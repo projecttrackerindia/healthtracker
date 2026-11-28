@@ -1771,7 +1771,7 @@ body.preg #bg{background:#F2F2EF!important}body.preg.gbalt #top .gbt .gbp{backgr
 <nav class="dock" id="dock"></nav>
 <div id="layer"></div>
 <script src="/a/three.9274bbce.js"></script><script src="/a/gltfloader.5c15967b.js" defer></script><script src="/a/meshopt.0de67743.js" defer></script><script src="/fetal.js?v=1" defer></script>
-<script src="/i18n.js?v=8"></script>
+<script src="/i18n.js?v=9"></script>
 <script>
 /* Calm in-app dialogs in place of the browser's prompt() and confirm(): same words, rounded sheet, 44 px buttons. */
 function uhDlgCss(){if(!document.getElementById('uhdlgcss')){const st=document.createElement('style');st.id='uhdlgcss';st.textContent=`.uhdlg{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,24,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:uhdf .18s ease}@media(min-width:700px){.uhdlg{align-items:center}}@keyframes uhdf{from{opacity:0}}@keyframes uhdu{from{transform:translateY(20px);opacity:0}}
@@ -3948,7 +3948,7 @@ function openInvite(rel0){layer(`<div class="modal glass"><div class="row"><div 
 function profileForm(pr,opts={}){pr=pr||{};const bl=['A+','A-','B+','B-','AB+','AB-','O+','O-','Unknown'];return`
  ${opts.legal?`<div class="sect">NAME AS ON AADHAAR</div><input class="inp2" name="legalName" required value="${esc(pr.legalName||opts.nameVal||'')}" placeholder="Full name as on Aadhaar" autocomplete="name"><p class="cap" style="margin:6px 4px 0">Used on reports, prescriptions and insurance. Changes once a week with an email code.</p>
  <div class="sect">DISPLAY NAME</div><input class="inp2" name="name" value="${esc(opts.nameVal||'')}" placeholder="What family calls you, in any language, e.g. ప్రసన్న"><div class="sect">CALL ME</div><input class="inp2" name="callName" value="${esc(pr.callName||'')}" placeholder="Short name for greetings, e.g. Prasanna" maxlength="30"><p class="cap" style="margin:6px 4px 0">Used in “Good morning, …” and reminders.</p><div class="sect">HEALTH ID (ABHA)</div><input class="inp2" name="abha" inputmode="numeric" value="${esc(pr.abha||'')}" placeholder="14 digits, optional" maxlength="17">`:opts.name!==false?`<div class="sect">NAME</div><input class="inp2" name="name" required value="${esc(opts.nameVal||'')}" autocomplete="name"><div class="sect">CALLED</div><input class="inp2" name="callName" value="${esc(pr.callName||'')}" placeholder="Optional, e.g. Chinnu" maxlength="30"><p class="cap" style="margin:6px 4px 0">Used in “Good morning, …” and reminders.</p>${opts.rel!==false?`<div class="sect">RELATION TO YOU</div>${relSel(pr.relation||'','relation')}`:''}`:''}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label${opts.kid?' style="grid-column:1/-1"':''}><div class="sect">DATE OF BIRTH</div><input class="inp2" type="date" name="dob" required value="${esc(pr.dob||'')}" max="${today()}"></label>${opts.kid?'':`<label><div class="sect">LAST DONATED</div><input class="inp2" type="date" name="donated" value="${esc(pr.donated||'')}" max="${today()}"></label>`}
+ <div class="dgrid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label${opts.kid?' style="grid-column:1/-1"':''}><div class="sect">DATE OF BIRTH</div><input class="inp2" type="date" name="dob" required value="${esc(pr.dob||'')}" max="${today()}"></label>${opts.kid?'':`<label><div class="sect">LAST DONATED</div><input class="inp2" type="date" name="donated" value="${esc(pr.donated||'')}" max="${today()}"></label>`}
  <div style="grid-column:1/-1" role="radiogroup" aria-label="Sex"><div class="sect">SEX</div><div class="pl2">${['female','male','other'].map((s,i)=>`<label><input type="radio" name="sex" value="${s}" ${pr.sex===s?'checked':''} ${i?'':'required'}><span>${s[0].toUpperCase()+s.slice(1)}</span></label>`).join('')}</div></div>
  <div style="grid-column:1/-1" role="radiogroup" aria-label="Blood group"><div class="sect">BLOOD GROUP</div><div class="pl2 b4">${bl.map((s,i)=>`<label${s==='Unknown'?' class="w2"':''}><input type="radio" name="blood" value="${s}" ${pr.blood===s?'checked':''} ${i?'':'required'}><span>${s==='Unknown'?'Don’t know':s}</span></label>`).join('')}</div></div>
  
@@ -6496,6 +6496,13 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
 .stimg{display:none}
 /* the sticky Continue on long steps sits on a soft band of the page colour, so fields scrolling under it never show through */
 #layer .page.obp .btn.pri{box-shadow:0 0 0 16px #FBFBFA,0 -12px 0 16px #FBFBFA,0 30px 0 16px #FBFBFA}
+/* r177 phone audit: a form inside a card (Add contact) keeps its button in place, never a sticky bar over its own fields */
+.page .pin form.card>.btn.pri,#layer .page.obp form.card>.btn.pri{position:static;box-shadow:0 6px 16px rgba(47,91,255,.22)}
+.mob input{margin:0!important}
+/* two fields side by side line up on the field, even when one label wraps to two lines */
+.dgrid2{align-items:end}
+@media (max-width:600px){.dn-h{display:grid;grid-template-columns:54px 1fr auto;column-gap:14px;row-gap:8px}.dn-h>div:nth-child(2){display:contents}.dn-h .dn-d{grid-column:1;grid-row:1}.dn-h b{grid-column:2;grid-row:1;line-height:1.25}.dn-h .tg5{grid-column:3;grid-row:1}.dn-h small{grid-column:1/-1;grid-row:2;margin:0}}
+
 #layer .page.auth .aflow .sth~.alogo{display:none!important}
 #layer .page.auth .asteps{padding:14px 18px!important;border-radius:22px!important}
 #layer .page.auth .asteps small{display:block;font-size:13px;color:#6E6E73;margin-bottom:6px}

@@ -76,7 +76,7 @@
     'Use a different number or email': 'வேறு எண் அல்லது மின்னஞ்சலைப் பயன்படுத்து', 'Send a new code': 'புதிய குறியீடு அனுப்பு', 'About you': 'உங்களைப் பற்றி',
     'Add your family': 'உங்கள் குடும்பத்தைச் சேர்', 'Invited': 'அழைக்கப்பட்டது', 'Invite adult': 'பெரியவரை அழை', 'Add dependent': 'சார்ந்தவரைச் சேர்',
     'Add Urban Health to your home screen': 'Urban Health-ஐ முகப்புத் திரையில் சேர்க்கவும்', 'Install app': 'ஆப்பை நிறுவு',
-    'Choose date': 'தேதியைத் தேர்ந்தெடு', 'Choose relationship': 'உறவைத் தேர்ந்தெடு', 'Relationship': 'உறவு', 'Save address': 'முகவரியைச் சேமி',
+    'Choose date': 'தேதி தேர்வு', 'Choose relationship': 'உறவைத் தேர்ந்தெடு', 'Relationship': 'உறவு', 'Save address': 'முகவரியைச் சேமி',
     'Remove address': 'முகவரியை அகற்று', 'Visit the lab instead': 'பதிலாக ஆய்வகத்திற்குச் செல்', 'Use current location': 'தற்போதைய இருப்பிடத்தைப் பயன்படுத்து',
     'Resend code': 'குறியீட்டை மீண்டும் அனுப்பு', 'Free government cover': 'இலவச அரசுக் காப்பீடு', 'Check eligibility': 'தகுதியைச் சரிபார்',
     'Your family': 'உங்கள் குடும்பம்', 'Quotes from a licensed partner': 'உரிமம் பெற்ற கூட்டாளியிடமிருந்து விலைகள்', 'Notify me': 'எனக்குத் தெரிவி',
@@ -904,7 +904,7 @@
   /* Language packs (/i18n/ta.js, te.js, hi.js): the rest of the app's words, loaded only for the language in use so
      English users download nothing extra. While the page is still being read the pack is written in as a normal
      script, so the first paint is already translated; a language switched later loads it and repaints. */
-  var PACKV = '1', PACKS = {};
+  var PACKV = '2', PACKS = {};
   var me = document.currentScript && document.currentScript.src || '';
   var base = me ? me.replace(/i18n\.js(\?.*)?$/, '') : '/';
   window.UHL_PACK = function (l, d, rules) {
