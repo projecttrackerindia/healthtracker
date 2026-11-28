@@ -21,7 +21,7 @@ from .db import get_db
 from .inbox import appt_json, msg_json, notify
 from .models import Appointment, Household, LabTest, Message, Order, PartnerUser, Store, StoreItem, StoredFile, now
 from .routes import STEPS_LAB, STEPS_MED, order_json
-from .security import check_pw, hash_pw, sign, verify
+from .security import check_pw, hash_pw, needs_rehash, sign, verify
 from .seed import CATALOG, TESTS
 
 r = APIRouter(prefix="/api/partner")
@@ -156,6 +156,8 @@ def login(body: Login, request: Request, response: Response, db: Session = Depen
         raise HTTPException(401, "Wrong email, mobile number or password.")
     _partner_totp(db, u, body)
     rl_clear(request, "partner-login")
+    if needs_rehash(u.pw_hash):
+        u.pw_hash = hash_pw(body.password)     # upgrade older, lighter hashes on the first good sign-in
     u.last_login, u.fails, u.locked_until = now(), 0, 0
     u.last_device = (request.headers.get("user-agent") or "")[:80]
     response.set_cookie(COOKIE, sign({"id": u.id, "k": "partner", "e": int(u.session_epoch or 0)}), httponly=True, samesite="strict", secure=request.headers.get("x-forwarded-proto", request.url.scheme) == "https", max_age=12 * 3600, path="/")

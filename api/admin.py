@@ -16,7 +16,7 @@ from . import ai as AI
 from .ai import LAST_ERROR as AI_LAST_ERROR
 from .db import get_db
 from .models import Admin, AiJob, Audit, Household, HouseholdState, HouseholdStateHistory, LabTest, PartnerUser, Order, Plan, Seasonal, Store, StoreItem, Subscription, Video, now
-from .security import check_pw, hash_pw, sign, verify
+from .security import check_pw, hash_pw, needs_rehash, sign, verify
 from .seed import CATALOG, TESTS
 
 r = APIRouter(prefix="/api/admin")
@@ -267,6 +267,8 @@ def login(body: Login, request: Request, response: Response, db: Session = Depen
     else:
         dev = _device_check(db, a, body, request, response)
     rl_clear(request, "admin-login")
+    if needs_rehash(a.pw_hash):
+        a.pw_hash = hash_pw(body.password)     # upgrade older, lighter hashes on the first good sign-in
     a.last_login = now()
     log(db, a.email, "login")
     response.set_cookie(COOKIE, sign({"id": a.id, "e": a.email, "ep": int(a.session_epoch or 0)}), httponly=True, samesite="strict", secure=request.url.scheme == "https", max_age=12 * 3600, path="/")

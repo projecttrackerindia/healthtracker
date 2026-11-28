@@ -595,7 +595,7 @@ def password_login(body: PwLogin, request: Request, response: Response, db: Sess
     u = find_user(db, body.id)
     bad = HTTPException(400, "Wrong email/mobile or password.")
     if not u or not u.pw_hash:
-        passwords.verify_pw(body.password, "scrypt$15$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")  # equal timing
+        passwords.verify_pw(body.password, "scrypt$16$8$2$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")  # equal timing
         raise bad
     if u.disabled:
         raise HTTPException(403, "This account is disabled. Contact support.")
@@ -624,6 +624,9 @@ def password_login(body: PwLogin, request: Request, response: Response, db: Sess
         if locked:   # already locked before this guess; the guess that sets the lock answers like any wrong one
             raise HTTPException(429, "Too many wrong passwords on this account. Your password still works, but we'll also send you a code to confirm it's you.")
         raise bad
+    if passwords.needs_rehash(u.pw_hash):
+        u.pw_hash = passwords.hash_pw(body.password)   # upgrade to today's settings now the password is proven
+        db.commit()
     if u.totp_secret and not locked:
         # an authenticator app on their phone: no code is sent, they type the 6 digits it shows
         f = new_flow(db, "step", 10, user_id=u.id, data={"kind": "totp", "target": ""})

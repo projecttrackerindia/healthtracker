@@ -81,10 +81,22 @@ def pwned(pw: str) -> int:
     return 0
 
 
+LN, R, P = 16, 8, 2       # scrypt N=2^16, r=8, p=2 (OWASP's equal-strength option to N=2^17, p=1; 64 MiB each)
+
+
 def hash_pw(pw: str) -> str:
     salt = secrets.token_bytes(16)
-    dk = hashlib.scrypt(pw.encode(), salt=salt, n=2 ** 15, r=8, p=1, maxmem=64 * 1024 * 1024, dklen=32)
-    return "scrypt$15$8$1$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(dk).decode()
+    dk = hashlib.scrypt(pw.encode(), salt=salt, n=2 ** LN, r=R, p=P, maxmem=96 * 1024 * 1024, dklen=32)
+    return f"scrypt${LN}${R}${P}$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(dk).decode()
+
+
+def needs_rehash(stored: str) -> bool:
+    """True for hashes made with lighter settings than today's; they are upgraded at the next right password."""
+    try:
+        alg, ln, r, p, _, _ = stored.split("$")
+        return alg == "scrypt" and (int(ln), int(r), int(p)) != (LN, R, P)
+    except Exception:
+        return False
 
 
 def verify_pw(pw: str, stored: str) -> bool:
@@ -92,7 +104,7 @@ def verify_pw(pw: str, stored: str) -> bool:
         alg, ln, r, p, s, d = stored.split("$")
         if alg != "scrypt":
             return False
-        dk = hashlib.scrypt(pw.encode(), salt=base64.b64decode(s), n=2 ** int(ln), r=int(r), p=int(p), maxmem=64 * 1024 * 1024, dklen=32)
+        dk = hashlib.scrypt(pw.encode(), salt=base64.b64decode(s), n=2 ** int(ln), r=int(r), p=int(p), maxmem=96 * 1024 * 1024, dklen=32)
         return hmac.compare_digest(dk, base64.b64decode(d))
     except Exception:
         return False

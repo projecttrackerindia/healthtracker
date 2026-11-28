@@ -13,19 +13,35 @@ SECRET = os.getenv("SECRET_KEY") or secrets.token_hex(32)  # set SECRET_KEY on R
 SESSION_HOURS = 12
 
 
+ROUNDS = 600_000          # OWASP 2023 guidance for PBKDF2-HMAC-SHA256; older hashes (200,000) still verify and are upgraded at sign-in
+
+
 def hash_pw(pw: str) -> str:
     salt = secrets.token_bytes(16)
-    dk = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 200_000)
-    return "pbkdf2$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(dk).decode()
+    dk = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, ROUNDS)
+    return f"pbkdf2${ROUNDS}$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(dk).decode()
+
+
+def _parts(stored: str):
+    p = stored.split("$")
+    if len(p) == 3:                                  # pbkdf2$salt$hash — the first format, 200,000 rounds
+        return 200_000, base64.b64decode(p[1]), base64.b64decode(p[2])
+    return int(p[1]), base64.b64decode(p[2]), base64.b64decode(p[3])
 
 
 def check_pw(pw: str, stored: str) -> bool:
     try:
-        _, s, d = stored.split("$")
-        salt, dk = base64.b64decode(s), base64.b64decode(d)
+        n, salt, dk = _parts(stored)
     except Exception:
         return False
-    return hmac.compare_digest(hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 200_000), dk)
+    return hmac.compare_digest(hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, n), dk)
+
+
+def needs_rehash(stored: str) -> bool:
+    try:
+        return _parts(stored)[0] < ROUNDS
+    except Exception:
+        return False
 
 
 def _b64(b: bytes) -> str:

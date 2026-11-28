@@ -442,6 +442,8 @@ def create_person(body: PersonIn, request: Request, u: User = Depends(need_user)
     else:
         if my_person(db, u):
             raise HTTPException(409, "You already have a profile")
+        if _under18(body.profile.get("dob")):
+            raise HTTPException(403, UNDER18)
         p = Person(household_id=h.id, owner_user=u.id, name=raw_name or body.name.strip(), color=COLORS[n % len(COLORS)], blob=encrypt(clean_profile(body.profile)))
         db.add(p)
         db.flush()
@@ -512,6 +514,8 @@ def edit_person(pid: str, body: PersonEdit, request: Request, u: User = Depends(
     if not newp.get("legalName"):
         newp["legalName"] = cur["legalName"]
     changed = [k for k in ID_KEYS if (newp.get(k) or "") != (cur.get(k) or "")]
+    if p.owner_user == u.id and "dob" in changed and _under18(newp.get("dob")):
+        raise HTTPException(403, UNDER18)
     if p.owner_user == u.id and changed and (cur.get("_idAt") or any(cur.get(k) for k in ID_KEYS)):
         lk = id_lock(cur)
         if lk["locked"]:
@@ -2045,14 +2049,30 @@ def get_quiet(u: User = Depends(need_user), db: Session = Depends(get_db, scope=
 
 
 # ---- deletion and retention --------------------------------------------------------------------------------------------
+# DPDP Act s.9: anyone under 18 is a child, whose data needs a parent's or guardian's verifiable consent. An account of
+# one's own is for adults; a child is added by a parent, whose own verified account is that consent.
+UNDER18 = "UNDER18:You need to be 18 or older for an account of your own. Ask a parent or guardian to add you to their family on Urban Health. They look after your records until you turn 18, then you can take them over."
+
+
+def _under18(dob) -> bool:
+    try:
+        d = _dt.date.fromisoformat(str(dob or "")[:10])
+    except ValueError:
+        return False
+    t = _dt.date.today()
+    return (t.year - d.year - ((t.month, t.day) < (d.month, d.day))) < 18
+
+
 def purge_person(db: Session, p: Person) -> None:
-    """Everything about one person: records, files in storage, sharing, guardians, access log, notices about them."""
+    """Everything about one person: records, files in storage, sharing, guardians, notices about them.
+    The access log (who opened what and when, no health data) is kept for one year, as the DPDP Rules require for
+    logs (we keep two years), and then cleared by purge()."""
     from . import storage
     try:
         storage.delete_household(db, p.id)          # per-person files live under the person's id
     except Exception as e:
         print("[people] file purge failed:", type(e).__name__, str(e)[:120], flush=True)
-    for model, col in ((HealthRecord, HealthRecord.person_id), (Grant, Grant.person_id), (Guardian, Guardian.person_id), (AccessLog, AccessLog.person_id)):
+    for model, col in ((HealthRecord, HealthRecord.person_id), (Grant, Grant.person_id), (Guardian, Guardian.person_id)):
         db.query(model).filter(col == p.id).delete(synchronize_session=False)
     db.query(Notice).filter(Notice.member_id == p.id).delete(synchronize_session=False)
     db.delete(p)
@@ -2094,7 +2114,7 @@ def delete_user_data(db: Session, u: User) -> None:
     db.query(NoticeMark).filter(NoticeMark.user_id == u.id).delete(synchronize_session=False)
     db.query(NoticePref).filter(NoticePref.user_id == u.id).delete(synchronize_session=False)
     db.query(Notice).filter(Notice.to_user == u.id).delete(synchronize_session=False)
-    db.query(AccessLog).filter(AccessLog.user_id == u.id).delete(synchronize_session=False)
+    # the access log stays (who, what, when; no health data) and is cleared after two years by purge()
 
 
 def purge(db: Session) -> dict:

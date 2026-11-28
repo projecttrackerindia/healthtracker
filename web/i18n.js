@@ -901,6 +901,28 @@
   try { lang = localStorage.getItem(KEY) || 'en'; } catch (_) {}
   if (!NAMES[lang]) lang = 'en';
 
+  /* Language packs (/i18n/ta.js, te.js, hi.js): the rest of the app's words, loaded only for the language in use so
+     English users download nothing extra. While the page is still being read the pack is written in as a normal
+     script, so the first paint is already translated; a language switched later loads it and repaints. */
+  var PACKV = '1', PACKS = {};
+  var me = document.currentScript && document.currentScript.src || '';
+  var base = me ? me.replace(/i18n\.js(\?.*)?$/, '') : '/';
+  window.UHL_PACK = function (l, d, rules) {
+    var t = DICT[l]; if (!t || !d) return;
+    Object.keys(d).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(t, k)) t[k] = d[k]; });
+    if (rules) RULES[l] = (RULES[l] || []).concat(rules.map(function (r) { return [new RegExp(r[0]), r[1]]; }));
+    delete LOWER[l]; PACKS[l] = 2;
+    if (l === lang && document.body) { busy = true; try { walk(document.body); } finally { mo.takeRecords(); busy = false; } }
+  };
+  function pack(l) {
+    if (l === 'en' || PACKS[l]) return;
+    PACKS[l] = 1;
+    var src = base + 'i18n/' + l + '.js?v=' + PACKV;
+    if (document.readyState === 'loading' && document.currentScript) { document.write('<script src="' + src + '"><\/script>'); return; }
+    var sc = document.createElement('script'); sc.src = src; sc.onerror = function () { PACKS[l] = 0; };
+    (document.head || document.documentElement).appendChild(sc);
+  }
+
   var DAYS = { ta: ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'], te: ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] };
   var MONTHS = { ta: ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'],
                  te: ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్'],
@@ -1115,6 +1137,7 @@
     if (!NAMES[l]) return;
     var was = lang;
     lang = l;
+    pack(l);
     try { localStorage.setItem(KEY, l); } catch (_) {}
     document.documentElement.lang = BCP[l];
     if (was !== l) { busy = true; try { walk(document.body); } finally { mo.takeRecords(); busy = false; } }
@@ -1130,5 +1153,6 @@
     speak: speak, hasVoice: hasVoice, personPref: personPref, setPersonPref: setPersonPref, doseLine: doseLine
   };
 
+  pack(lang);
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
