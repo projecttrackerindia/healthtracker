@@ -5,7 +5,7 @@
    Every Tamil, Telugu and Hindi line must be checked by a native speaker before each release. */
 (function () {
   'use strict';
-  var KEY = 'uh-lang', CHOSEN = 'uh-lang-chosen';
+  var KEY = 'uh-lang', CHOSEN = 'uh-lang-chosen';   // packs: web/i18n/<lang>.js
   var NAMES = { en: 'English', ta: 'தமிழ்', te: 'తెలుగు', hi: 'हिन्दी' };
   var BCP = { en: 'en-IN', ta: 'ta-IN', te: 'te-IN', hi: 'hi-IN' };
 
@@ -943,7 +943,16 @@
     var lo = lowerIndex(lang)[key.toLowerCase()];
     if (lo) return lo;
     var rs = RULES[lang] || [];
-    for (var i = 0; i < rs.length; i++) if (rs[i][0].test(key)) return key.replace(rs[i][0], rs[i][1]);
+    for (var i = 0; i < rs.length; i++) if (rs[i][0].test(key)) {
+      var rp = rs[i][1];
+      if (typeof rp !== 'string' || depth > 2) return key.replace(rs[i][0], rp);
+      // "Next: emergency contacts": the words caught by the rule are translated too when the table knows them;
+      // names, numbers and dates stay as they are
+      return key.replace(rs[i][0], function () {
+        var g = Array.prototype.slice.call(arguments, 1, -2);
+        return rp.replace(/\$(\d)/g, function (m, n) { var v = g[n - 1] || ''; var t = /[A-Za-z]{2}/.test(v) ? find(v, depth + 1) : null; return t || v; });
+      });
+    }
     var dm = key.match(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)$/);
     if (dm && DAYS[lang]) return DAYS[lang][EN_D.indexOf(dm[1])] + ', ' + dm[2] + ' ' + MONTHS[lang][EN_M.indexOf(dm[3])];
     if (depth > 2) return null;
@@ -1153,6 +1162,8 @@
     speak: speak, hasVoice: hasVoice, personPref: personPref, setPersonPref: setPersonPref, doseLine: doseLine
   };
 
+  // the 3D viewers are separate pages in frames: a change made in one page follows in every other open one
+  try { window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue && e.newValue !== lang && NAMES[e.newValue]) set(e.newValue); }); } catch (_) {}
   pack(lang);
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

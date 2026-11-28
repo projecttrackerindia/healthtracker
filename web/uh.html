@@ -5555,7 +5555,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck(
 setInterval(idleCheck,5000);
 /* A home-screen app can stay open for days. When it comes back to the front and a newer version is live, reload
    quietly if nothing is open; otherwise offer it. APPV matches the service-worker version. */
-const APPV='dk-r176';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
+const APPV='dk-r177';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
  if(!$('#layer .page')&&!document.querySelector('.sheetx,.idlew')&&!document.body.classList.contains('sosopen')&&!BODYF)location.reload();else toast('A new version is ready. It will load next time you open the app.')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60000);
 const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
@@ -6514,6 +6514,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
  .stimg{display:block;width:52px;height:64px;object-fit:cover;object-position:50% 8%;border-radius:14px;flex:none;background:#2C54EC}
 }
 </style>
-<style id="u18css">.u18{position:fixed;inset:0;z-index:9999;background:rgba(15,20,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}.u18c{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:28px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}.u18i{width:56px;height:56px;border-radius:50%;background:#EEF2FF;color:#2C54EC;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}.u18c h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}.u18c p{margin:0 0 18px;color:#555;line-height:1.5;font-size:15px}.u18b{display:flex;flex-direction:column;gap:10px}.u18b .btn{width:100%;min-height:48px;border-radius:999px;white-space:normal}</style>
+<style id="u18css">.u18{position:fixed;inset:0;z-index:9999;background:rgba(15,20,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}.u18c{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:28px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}.u18i{width:56px;height:56px;border-radius:50%;background:#EEF2FF;color:#2C54EC;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}.u18c h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}.u18c p{margin:0 0 18px;color:#555;line-height:1.5;font-size:15px}.u18b{display:flex;flex-direction:column;gap:10px}.u18b .btn{width:100%;min-height:48px;border-radius:999px;white-space:normal}.u18b .btn:focus{outline:none;box-shadow:0 0 0 4px rgba(47,91,255,.25)}</style>
+<style id="i18nfit">.mi5{flex-wrap:wrap;row-gap:10px}.mi5 .t{flex:1 1 120px}.mi5 .sg5{margin-left:auto}</style>
 </body>
 </html>
