@@ -431,6 +431,30 @@ def tests_due(db, t: int, lead_days: int = 3) -> int:
     return n
 
 
+def _fresh_preg(db: Session, hid: str, state: dict) -> None:
+    """The app keeps pregnancy dates as records; the older family state can lag. Use the record, so the
+    morning notice says the same week as the app."""
+    from .models import Person
+    from .people import active_pregnancy
+    try:
+        ppl = db.scalars(select(Person).where(Person.household_id == hid)).all()
+    except Exception:
+        return
+    by_name = {(p.name or "").strip().lower(): p for p in ppl}
+    for m in state.get("members") or []:
+        mid = m.get("id", "")
+        p = db.get(Person, mid) if mid else None
+        if p is None or p.household_id != hid:
+            p = by_name.get((m.get("name") or "").strip().lower())
+        if not p:
+            continue
+        pg = active_pregnancy(db, p.id)
+        if pg:
+            cur = dict(((state.setdefault("preg", {}) or {}).get(mid) or {}))
+            cur.update({"lmp": pg.get("lmp") or cur.get("lmp"), "stage": pg.get("stage") or cur.get("stage")})
+            state["preg"][mid] = cur
+
+
 def run_morning(today: date | None = None, force: bool = False) -> int:
     """One pass over every family: housekeeping, nudges (and the weekly report on Mondays). Returns notices written."""
     today = today or datetime.now(IST).date()
@@ -445,6 +469,7 @@ def run_morning(today: date | None = None, force: bool = False) -> int:
                 state = decrypt(st.blob)
             except Exception:
                 continue
+            _fresh_preg(db, h.id, state)
             items = nudges(state, today)
             # the cap is per day, not per run: a second pass the same day (restart, force) writes nothing more
             day_key = lambda i: f"nudgeday:{h.id}:{today.isoformat()}:{i}"  # noqa: E731

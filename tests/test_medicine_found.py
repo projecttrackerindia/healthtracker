@@ -24,7 +24,7 @@ def test_nothing_is_switched_on_without_the_persons_confirmation():
 
 def test_day_is_split_into_morning_afternoon_night_from_the_prescription():
     h = _fn("medFoundHtml")
-    assert "rxPlan(m).times" in h and "Morning" in h and "Afternoon" in h and "Night" in h and "Nothing here" in h
+    assert "rxPlan(m)" in h and "pl.times" in h and "Morning" in h and "Afternoon" in h and "Night" in h and "Nothing here" in h
 
 
 def test_headline_counts_the_medicines_found():

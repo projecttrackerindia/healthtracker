@@ -1274,7 +1274,7 @@ async def upload_report(pid: str, request: Request, file: UploadFile = File(...)
     flagged = [f for f in rec["findings"] if (f.get("flag") or "normal") not in ("normal", "unknown")]
     _note(db, p.household_id, "report", f"{p.name}: {rec['title']} read" if p.owner_user != u.id else f"Your {rec['title']} is read",
           ("Couldn't read it clearly. Retake the photo in good light." if rec["unreadable"] and not rec["findings"] else
-           (_compare_line(rec["compare"]) or (f"{len(flagged)} value{'s' if len(flagged) != 1 else ''} need attention" if flagged else "Everything is in range"))
+           (_compare_line(rec["compare"]) or ((f"{len(flagged)} values need attention" if len(flagged) != 1 else "1 value needs attention") if flagged else "Everything is in range"))
            + (f" · check {sum(1 for f in rec['findings'] if not f['sure'])} value(s) we weren't sure of" if any(not f["sure"] for f in rec["findings"]) else "")) if rec["findings"] or rec["unreadable"] else "Saved. Add the values if needed.",
           {"person": p.id}, member_id=p.id)
     same, _ = find_dup(db, p.id, date=rec["date"], sig=rec["sig"]) if rec["date"] and force != "1" else (None, "")
