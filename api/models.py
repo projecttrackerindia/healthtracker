@@ -1574,3 +1574,88 @@ class UploadLink(Base):
     revoked: Mapped[int] = mapped_column(Integer, default=0)
     created: Mapped[int] = mapped_column(Integer, default=now)
 
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The shop desk (r178): a medical shop runs its whole counter here, not only the orders that came from the app.
+# Stock is kept per batch, because expiry, recalls and the H1 register are all about the batch, never the brand.
+
+class StockBatch(Base):
+    """One batch of one medicine on a shop's shelf. Sales take from the batch that expires first."""
+    __tablename__ = "stock_batches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    sku: Mapped[str] = mapped_column(String(40), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    batch: Mapped[str] = mapped_column(String(40), default="")
+    exp: Mapped[str] = mapped_column(String(7), default="")          # YYYY-MM, as printed on the strip
+    qty: Mapped[int] = mapped_column(Integer, default=0)             # strips / packs on the shelf now
+    mrp: Mapped[float] = mapped_column(Float, default=0)             # per strip, GST included
+    cost: Mapped[float] = mapped_column(Float, default=0)            # what the shop paid per strip, before GST
+    gst: Mapped[float] = mapped_column(Float, default=5)             # GST rate on this medicine, %
+    supplier_id: Mapped[str] = mapped_column(String(32), default="")
+    purchase_id: Mapped[str] = mapped_column(String(32), default="")
+    returned: Mapped[int] = mapped_column(Integer, default=0)        # strips sent back to the supplier
+    created: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class StockLevel(Base):
+    """The shop's own reorder level for a medicine. Kept apart from batches, which come and go."""
+    __tablename__ = "stock_levels"
+    store_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    sku: Mapped[str] = mapped_column(String(40), primary_key=True)
+    reorder: Mapped[int] = mapped_column(Integer, default=0)
+    supplier_id: Mapped[str] = mapped_column(String(32), default="")
+
+
+class Supplier(Base):
+    __tablename__ = "suppliers"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("sp"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    gstin: Mapped[str] = mapped_column(String(20), default="")
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    return_days: Mapped[int] = mapped_column(Integer, default=0)     # how long before expiry they take strips back
+    created: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class Purchase(Base):
+    """A supplier invoice, entered by hand or read from its photo, then checked by a person before it adds stock."""
+    __tablename__ = "purchases"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("pr"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    supplier_id: Mapped[str] = mapped_column(String(32), index=True)
+    invoice_no: Mapped[str] = mapped_column(String(40), default="")
+    date: Mapped[str] = mapped_column(String(10), default="")
+    due: Mapped[str] = mapped_column(String(10), default="")
+    lines: Mapped[list] = mapped_column(JSON, default=list)          # [{sku,name,batch,exp,qty,free,rate,mrp,gst}]
+    taxable: Mapped[float] = mapped_column(Float, default=0)
+    tax: Mapped[float] = mapped_column(Float, default=0)
+    total: Mapped[float] = mapped_column(Float, default=0)
+    paid: Mapped[float] = mapped_column(Float, default=0)
+    status: Mapped[str] = mapped_column(String(12), default="draft")  # draft | added
+    photo: Mapped[str] = mapped_column(String(64), default="")
+    by: Mapped[str] = mapped_column(String(32), default="")
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+class CounterBill(Base):
+    """A sale at the counter. offline_id makes a bill sent twice (after a dropped connection) count once."""
+    __tablename__ = "counter_bills"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("cb"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    no: Mapped[int] = mapped_column(Integer, default=0)
+    offline_id: Mapped[str] = mapped_column(String(40), default="", index=True)
+    lines: Mapped[list] = mapped_column(JSON, default=list)          # [{sku,name,qty,mrp,gst,batches:[{id,batch,exp,qty}],schedule}]
+    mrp_total: Mapped[float] = mapped_column(Float, default=0)
+    discount: Mapped[float] = mapped_column(Float, default=0)
+    total: Mapped[int] = mapped_column(Integer, default=0)           # rounded, what was collected
+    tax: Mapped[float] = mapped_column(Float, default=0)
+    taxable: Mapped[float] = mapped_column(Float, default=0)
+    pay: Mapped[str] = mapped_column(String(8), default="cash")      # cash | upi | card
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    household_id: Mapped[str] = mapped_column(String(32), default="")
+    rx: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # {seen, patient, address, doctor, reg, file}
+    by: Mapped[str] = mapped_column(String(32), default="")
+    cancelled: Mapped[bool] = mapped_column(Boolean, default=False)
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
