@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import server  # noqa: E402
 from api.db import Base, engine, session  # noqa: E402
-from api.models import CatalogMed, Household, LabTest, Order, PartnerUser, Store, StoreItem, Token, VisitRx, now  # noqa: E402
+from api.models import CatalogMed, StockBatch, Household, LabTest, Order, PartnerUser, Store, StoreItem, Token, VisitRx, now  # noqa: E402
 from api.security import hash_pw  # noqa: E402
 
 H = {"x-tht": "1"}
@@ -41,6 +41,10 @@ def world():
                 db.add(StoreItem(store_id=st.id, sku=sku + st.id[-3:], name=n, mrp=40, price=35, stock=50))
                 if not db.get(CatalogMed, sku + st.id[-3:]):
                     db.add(CatalogMed(sku=sku + st.id[-3:], name=n, rx=True, mrp=40))
+        db.flush()
+        g = f"glyco{tag}" + p.id[-3:]
+        db.add_all([StockBatch(store_id=p.id, sku=g, name="Glycomet 500 SR", batch="GM2405", exp="2027-05", qty=8, mrp=40, cost=25),
+                    StockBatch(store_id=p.id, sku=g, name="Glycomet 500 SR", batch="GM2510", exp="2027-10", qty=42, mrp=40, cost=25)])
         for code, name, price in (("kft", "Kidney function", 650), ("hba1c", "HbA1c", 550)):
             db.add(LabTest(store_id=lb.id, code=code, name=name, price=price))
         h = Household(key=uuid.uuid4().hex, name="Ravi's family", city="Chennai", phone="+919444018123", lat=13.0, lng=80.2)
@@ -87,6 +91,12 @@ def test_prescription_to_pharmacy_lab_and_back_to_doctor():
     o = next(x for x in orders["orders"] if x["id"] == po)
     assert o["erx"]["doctor"] == "S. Anand" and o["erx"]["regNo"] == "TN-1" and o["erx"]["verified"]
     assert o["rxFiles"] == [] or o["rxFiles"] == [f"erx_{tid}"]
+    g = next(i for i in o["items"] if i["name"] == "Glycomet 500 SR")
+    assert [(b["batch"], b["qty"]) for b in g["batches"]] == [("GM2405", 8), ("GM2510", 10)]     # oldest expiry first
+    from api.models import StoreItem
+    from sqlalchemy import select as _sel
+    with session() as db:
+        assert db.scalar(_sel(StoreItem).where(StoreItem.store_id == pid, StoreItem.sku == g["sku"])).stock == 32
 
     # the lab: the booking becomes a visit, referred by the doctor; a critical value goes back to the clinic
     with session() as db:
@@ -130,6 +140,11 @@ def test_prescription_to_pharmacy_lab_and_back_to_doctor():
     assert r.json()["rx"]["sent"]["pharmacy"] == po and r.json()["rx"]["changedAt"] and "Telma 40" in r.json()["rx"]["was"]
     o = next(x for x in partner(f"ph{tag}@p.test").get("/api/partner/orders", headers=H).json()["orders"] if x["id"] == po)
     assert o["erx"]["changed"]
+    rp = doc.get("/api/partner/clinic/reports", headers=H).json()["reports"]
+    assert len(rp) == 1 and rp[0]["kind"] == "critical" and "HbA1c" in rp[0]["tests"]
+    pdf = doc.get(f"/api/partner/clinic/reports/{rp[0]['id']}.pdf", headers=H)
+    assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF"
+    assert partner(f"ph{tag}@p.test").get(f"/api/partner/clinic/reports/{rp[0]['id']}.pdf", headers=H).status_code == 404
     doc.post(f"/api/partner/clinic/alerts/{al[0]['id']}/close", headers=H)
     assert doc.get("/api/partner/clinic/alerts", headers=H).json()["alerts"] == []
 
@@ -138,3 +153,18 @@ def test_prescription_to_pharmacy_lab_and_back_to_doctor():
     assert [s["k"] for s in tr["steps"]] == ["signed", "meds", "tests", "visit"] and tr["steps"][0]["title"] == "Prescription changed"
     assert tr["steps"][2]["done"] and tr["alert"]
     assert [w["what"] for w in tr["who"]][1:] == ["this order only", "these tests only"]
+
+
+def test_cancelled_app_order_goes_back_on_the_shelf():
+    tag, key, tid, pid, lid, cid = world()
+    fam = TestClient(server.app)
+    K = {"x-dokko-key": key}
+    po = fam.post(f"/api/v1/rx/visit/{tid}/send", headers=K, json={"pharmacy": pid, "addr": {"line1": "12, 4th Cross St", "area": "Kasturba Nagar", "city": "Chennai", "pin": "600020", "lat": 13.0, "lng": 80.2}}).json()["sent"]["pharmacy"]
+    ph = partner(f"ph{tag}@p.test")
+    assert ph.post(f"/api/partner/orders/{po}/status", headers=H, json={"status": "cancelled", "note": "test"}).status_code == 200
+    from api.models import StoreItem
+    from sqlalchemy import select as _sel
+    with session() as db:
+        rows = {b.batch: b.qty for b in db.scalars(_sel(StockBatch).where(StockBatch.store_id == pid)).all()}
+        assert rows == {"GM2405": 8, "GM2510": 42}
+        assert db.scalar(_sel(StoreItem).where(StoreItem.store_id == pid, StoreItem.name == "Atorva 10")).stock == 50

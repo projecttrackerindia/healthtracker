@@ -202,7 +202,7 @@ def track(tid: str, db: Session = Depends(get_db, scope="function"), x_dokko_key
     clinic, doc = db.get(Store, row.store_id), db.get(PartnerUser, row.doctor_id)
     po = db.get(Order, sent["pharmacy"]) if sent.get("pharmacy") else None
     lo = db.get(Order, sent["lab"]) if sent.get("lab") else None
-    alert = db.scalar(select(CareAlert).where(CareAlert.token_id == tid).order_by(CareAlert.t.desc()).limit(1))
+    alert = db.scalar(select(CareAlert).where(CareAlert.token_id == tid, CareAlert.kind == "critical").order_by(CareAlert.t.desc()).limit(1))
     steps = [{"k": "signed", "title": "Prescription changed" if rx.get("changedAt") else "Prescription signed",
               "sub": f"Dr {rx.get('doctor', '')}" + (" · use the new one; ask your pharmacist about what changed" if rx.get("changedAt") else ""), "t": row.t, "done": True}]
     if po:
@@ -266,15 +266,20 @@ def lab_booking_visit(oid: str, db: Session = Depends(get_db, scope="function"),
 
 
 def critical_to_doctor(db: Session, lab: Store, v: LabVisit, crit: list[dict], signer: PartnerUser) -> None:
-    """Called by the lab when it signs a report with a critical value on a booking made from a doctor's prescription."""
+    """Called by the lab when it signs a report on a booking made from a doctor's prescription: the report goes to that
+    doctor; a critical value also raises an alert (and, unopened for 15 minutes, the desk)."""
     if not v.order_id:
         return
     o = db.get(Order, v.order_id)
     row = erx_of(db, o) if o else None
     if not row:
         return
+    if not crit:
+        db.add(CareAlert(kind="report", store_id=row.store_id, doctor_id=row.doctor_id, token_id=row.token_id, household_id=row.household_id,
+                         member=(o.member or "")[:80], lab_id=lab.id, visit_id=v.id, values=[], note=f"Signed by {signer.name}" if signer.name else ""))
+        return
     called = (v.checks or {}).get("called") or {}
-    a = CareAlert(store_id=row.store_id, doctor_id=row.doctor_id, token_id=row.token_id, household_id=row.household_id,
+    a = CareAlert(kind="critical", store_id=row.store_id, doctor_id=row.doctor_id, token_id=row.token_id, household_id=row.household_id,
                   member=(o.member or "")[:80], lab_id=lab.id, visit_id=v.id,
                   values=[{"name": x["name"], "v": x["v"], "unit": x.get("unit", ""), "ref": x.get("ref", ""), "last": x.get("last")} for x in crit],
                   note=f"{lab.name} called {called.get('note', 'the doctor')}" + (f" · signed by {signer.name}" if signer.name else ""))
@@ -303,7 +308,7 @@ ESCALATE = 15 * 60
 def escalate(db: Session) -> int:
     """Every minute (reminders tick): a critical result the doctor hasn't opened in 15 minutes goes to the clinic desk."""
     n = 0
-    rows = db.scalars(select(CareAlert).where(CareAlert.seen_at.is_(None), CareAlert.closed_at.is_(None), CareAlert.escalated_at.is_(None),
+    rows = db.scalars(select(CareAlert).where(CareAlert.kind == "critical", CareAlert.seen_at.is_(None), CareAlert.closed_at.is_(None), CareAlert.escalated_at.is_(None),
                                               CareAlert.t <= now() - ESCALATE)).all()
     for a in rows:
         a.escalated_at = now()
@@ -322,7 +327,7 @@ def escalate(db: Session) -> int:
 
 @pr.get("/clinic/alerts")
 def clinic_alerts(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
-    q = select(CareAlert).where(CareAlert.store_id == u.store_id, CareAlert.closed_at.is_(None))
+    q = select(CareAlert).where(CareAlert.store_id == u.store_id, CareAlert.kind == "critical", CareAlert.closed_at.is_(None))
     if u.role == "doctor":
         q = q.where(CareAlert.doctor_id == u.id)
     else:   # the desk sees a critical result once the doctor has let it sit for 15 minutes unopened
@@ -350,3 +355,35 @@ def clinic_alert_mark(aid: str, what: str, db: Session = Depends(get_db, scope="
     else:
         raise HTTPException(400)
     return {"ok": True}
+
+
+# ---- clinic: normal reports on tests the doctor asked for -------------------------------------------------------------
+@pr.get("/clinic/reports")
+def clinic_reports(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    q = select(CareAlert).where(CareAlert.store_id == u.store_id, CareAlert.closed_at.is_(None), CareAlert.t >= now() - 14 * 86400)
+    if u.role == "doctor":
+        q = q.where(CareAlert.doctor_id == u.id)
+    out = []
+    for a in db.scalars(q.order_by(CareAlert.t.desc()).limit(12)).all():
+        lab, v = db.get(Store, a.lab_id), db.get(LabVisit, a.visit_id)
+        out.append({"id": a.id, "member": a.member, "lab": lab.name if lab else "", "t": a.t, "kind": a.kind,
+                    "tests": [t.get("name") for t in (v.tests or [])] if v else [], "seen": bool(a.seen_at)})
+    return {"reports": out}
+
+
+@pr.get("/clinic/reports/{aid}.pdf")
+def clinic_report_pdf(aid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    from fastapi import Response
+    from .labdesk import _pdf, _ranges, visit_json
+    a = db.get(CareAlert, aid)
+    if not a or a.store_id != u.store_id or (u.role == "doctor" and a.doctor_id != u.id):
+        raise HTTPException(404)
+    v, lab = db.get(LabVisit, a.visit_id), db.get(Store, a.lab_id)
+    if not v or not lab or v.status != "signed":
+        raise HTTPException(404)
+    signer = db.get(PartnerUser, v.signed_by)
+    j = visit_json(db, v, _ranges(db, lab.id), {})
+    data = _pdf(lab, v, j["rows"], (signer.name if signer else "Pathologist") + (f", Reg. {signer.reg_no}" if signer and signer.reg_no else ""))
+    if u.role == "doctor" and a.kind == "report" and not a.seen_at:
+        a.seen_at = now()
+    return Response(data, media_type="application/pdf", headers={"content-disposition": f'inline; filename="{v.no}.pdf"', "Cache-Control": "private, no-store"})

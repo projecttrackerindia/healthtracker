@@ -436,6 +436,9 @@ def create_order(body: OrderReq, request: Request, db: Session = Depends(get_db,
         raise HTTPException(400, "nothing available at this store")
     if body.kind != "lab" and any(l.get("rx") for l in lines) and not body.rxShared:
         raise HTTPException(400, "This order has prescription-only medicines. Upload or choose the prescription first; the pharmacist must see it before dispensing.")
+    if body.kind != "lab" and s.kind == "pharmacy":
+        from .desk import order_take
+        order_take(db, s, lines)
     rx_files = [str(x)[:48] for x in body.rxDocs[:6]] if body.rxShared else []
     kind = "lab" if body.kind == "lab" else "shop" if s.kind == "shop" else "medicine"
     if body.payment not in ("cod", "upi", "online"):
@@ -618,7 +621,9 @@ def cancel(oid: str, request: Request, db: Session = Depends(get_db, scope="func
     o.status = "cancelled"
     o.timeline = (o.timeline or []) + [{"s": "cancelled", "t": now()}]
     from .bagshop import restock
+    from .desk import order_return
     restock(db, o)
+    order_return(db, o)
     return order_json(o)
 
 

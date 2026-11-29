@@ -1788,6 +1788,7 @@ class CareAlert(Base):
     member: Mapped[str] = mapped_column(String(80), default="")
     lab_id: Mapped[str] = mapped_column(String(32), default="")
     visit_id: Mapped[str] = mapped_column(String(32), default="")
+    kind: Mapped[str] = mapped_column(String(10), default="critical")   # critical | report (a normal report on tests the doctor asked for)
     values: Mapped[list] = mapped_column(JSON, default=list)
     note: Mapped[str] = mapped_column(String(240), default="")
     seen_at: Mapped[int | None] = mapped_column(Integer, nullable=True)

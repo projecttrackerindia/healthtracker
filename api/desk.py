@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from .db import get_db
 from .models import (CatalogMed, CounterBill, Order, PartnerUser, Purchase, StockBatch, StockLevel, Store, StoreItem,
-                     Supplier, User)
+                     Supplier, User, now)
 from .partner import me
 
 r = APIRouter(prefix="/api/partner/desk")
@@ -439,6 +439,49 @@ def set_level(sku: str, body: LevelIn, db: Session = Depends(get_db, scope="func
         lv.supplier_id = body.supplierId
     db.merge(lv)
     return {"ok": True}
+
+
+
+def order_take(db: Session, s: Store, lines: list[dict]) -> None:
+    """An app order takes the same shelf as the counter: oldest expiry first, batch noted on the line for the pharmacist.
+    (The app already took StoreItem.stock; for medicines kept in batches that number is resynced from the batches.)"""
+    for ln in lines:
+        rows = [b for b in _batches(db, s.id, [ln.get("sku")]) if b.qty > 0]
+        if not rows:
+            continue
+        left, took = int(ln.get("qty") or 0), []
+        for b in rows:
+            if not left:
+                break
+            n = min(left, b.qty)
+            b.qty -= n
+            left -= n
+            took.append({"id": b.id, "batch": b.batch, "exp": b.exp, "qty": n})
+        ln["batches"] = took
+        db.flush()
+        _sync_item(db, s, ln["sku"])
+
+
+def order_return(db: Session, o) -> None:
+    """A cancelled app order puts its medicines back on the shelf, into the batches they came from, once."""
+    if not o or o.kind != "medicine" or any(t.get("s") == "restocked" for t in (o.timeline or [])):
+        return
+    s = db.get(Store, o.store_id)
+    if not s:
+        return
+    for ln in (o.items or []):
+        if ln.get("batches"):
+            for t in ln["batches"]:
+                b = db.get(StockBatch, t["id"])
+                if b and b.store_id == s.id:
+                    b.qty += int(t["qty"])
+            db.flush()
+            _sync_item(db, s, ln["sku"])
+        else:
+            it = db.scalar(select(StoreItem).where(StoreItem.store_id == s.id, StoreItem.sku == ln.get("sku")))
+            if it:
+                it.stock += int(ln.get("qty") or 0)
+    o.timeline = (o.timeline or []) + [{"s": "restocked", "t": now()}]
 
 
 class MoveIn(BaseModel):

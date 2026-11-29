@@ -552,9 +552,8 @@ def sign(vid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUs
     v.status, v.signed_by, v.signed_at = "signed", u.id, now()
     data = _pdf(s, v, j["rows"], signer)
     sent = _deliver(db, s, v, data, u, j)
-    if j["critical"]:
-        from .carelink import critical_to_doctor
-        critical_to_doctor(db, s, v, j["critical"], u)
+    from .carelink import critical_to_doctor
+    critical_to_doctor(db, s, v, j["critical"], u)
     return {"visit": visit_json(db, v, rg, st), "sent": sent}
 
 

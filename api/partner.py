@@ -464,6 +464,9 @@ def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="fu
     if body.status == "delivered":
         o.done_at = now()
     o.status = body.status
+    if body.status == "cancelled":
+        from .desk import order_return
+        order_return(db, o)
     o.timeline = (o.timeline or []) + [{"s": body.status, "t": now(), "by": u.email, "note": body.note[:200]}]
     s = my_store(db, u)
     title = f"{s.name}: {LABEL.get(body.status, body.status)}"
