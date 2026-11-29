@@ -167,7 +167,8 @@ body.railon .fd-act{display:none}
 .fd-dk .fd-btn.fdx-sec{background:#182017;color:#F2F5EF;box-shadow:inset 0 0 0 1px #2A3428}
 .fd-dk .fd-btn{color:#10210A}
 .fd-dk .fd-note{background:#1F291D;color:#E1E8DC}
-@media (min-width:1180px){.fd-2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.fd-2c>div{display:flex;flex-direction:column;gap:12px;min-width:0}}
+.fd-2c,.fd-2c>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:1180px){.fd-2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 `;
   document.head.appendChild(s);
 }
@@ -401,7 +402,7 @@ function fdMove(p, d) {
   const mins = [0, 0, 0, 0, 0, 0, 0], str = new Set();
   (REC[p.id] || []).filter(x => x.kind === 'activity').forEach(x => { const dd = new Date((x.day || '') + 'T00:00'), i = Math.round((dd - mon) / 864e5); if (i >= 0 && i < 7) { mins[i] += +x.min || 0; if (x.strength) str.add(i); } });
   const mx = Math.max(30, ...mins), ti = (t0.getDay() + 6) % 7;
-  const bars = `<div class="fd-c"><div class="fd-h"><b>This week</b><small>${str.size} of 2 strength days</small></div>${mins.some(Boolean) ? '' : '<p style="margin:0 0 10px;font-size:13.5px;color:#5C5E66">Each session you finish here adds its minutes.</p>'}<div class="fd-bars">${mins.map(v => `<i class="${v ? '' : 'fdx-z'}" style="height:${v ? Math.max(8, Math.round(v / mx * 84)) : 6}px"></i>`).join('')}</div><div class="fd-bard">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<span class="${i === ti ? 'fdx-t' : ''}">${x}</span>`).join('')}</div></div>`;
+  const bars = `<div class="fd-c"><div class="fd-h"><b>This week</b><small>${str.size} of 2 strength days</small></div>${mins.some(Boolean) ? '' : '<p style="margin:0 0 10px;font-size:13.5px;color:#5C5E66">Each session you finish here adds its minutes.</p>'}<div class="fd-bars"${mins.some(Boolean) ? '' : ' style="height:12px"'}>${mins.map(v => `<i class="${v ? '' : 'fdx-z'}" style="height:${v ? Math.max(8, Math.round(v / mx * 84)) : 6}px"></i>`).join('')}</div><div class="fd-bard">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<span class="${i === ti ? 'fdx-t' : ''}">${x}</span>`).join('')}</div></div>`;
   const plan = r ? `<div class="fd-c" style="background:#111214;color:#fff"><div style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#A3A6AE;font-weight:600;letter-spacing:.04em">TODAY'S PLAN</small><b style="font-size:19px">${esc(r.t)}</b><small style="display:block;font-size:13px;color:#C9CBD1;margin-top:2px">${esc(r.d)}</small></span>${writer(p) ? `<button class="fd-btn" style="background:#fff;color:#111214;height:46px" onclick="fdStartMove('${p.id}','${k}')">Start</button>` : ''}</div></div>
   <div class="fd-c fd-tl">${r.m.map((m, i) => `<div class="fd-mv"><i>${i + 1}</i><b>${esc(m[0])}</b><span>${m[2] >= 60 ? Math.round(m[2] / 60) + ' min' : m[2] + ' s'}</span></div>`).join('')}</div>` : `<div class="fd-c"><b style="font-size:16px">Family play</b><p style="margin:6px 0 12px;font-size:14px;color:#5C5E66">Frog jumps, star jumps and a bear walk, with a parent. Five minutes.</p></div>`;
   const short = ['wake', 'desk', 'bed', 'breathe'].filter(x => RTN[x]).map(x => `<button class="fd-chip" onclick="fdStartMove('${p.id}','${x}')">${esc(RTN[x].t)} · ${esc(String(RTN[x].d).split(' · ')[0])}</button>`).join('');
@@ -438,13 +439,13 @@ function fdBody(p, d) {
   const hMin = s.height ? Math.ceil(18.5 * (s.height / 100) ** 2) : 40;
   const gv = goal || (t.mode === 'lose' ? Math.max(hMin, Math.round(s.weight - 5)) : Math.round(s.weight + 3));
   const col = `<span class="fdf-st"><small>Now</small><b>${s.weight} kg</b></span>${goal ? `<span class="fdf-st fdf-gl"><small>Goal</small><b>${goal} kg</b></span>` : ''}<span class="fdf-st"><small>BMI</small><b>${s.bmi}</b></span><span class="fdf-st"><small>Height</small><b>${s.height} cm</b></span>`;
-  return `${FDFIG[s.sex] ? fdFig(s.sex, 300, col, { alt: (firstName(p) || 'Your') + ' 3D body' }) : ''}
+  return `<div class="fd-2c"><div>${FDFIG[s.sex] ? fdFig(s.sex, 300, col, { alt: (firstName(p) || 'Your') + ' 3D body' }) : ''}</div><div>
   ${canGoal ? `<div class="fd-c"><label for="fdgoal" style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:600"><span>Goal weight</span><span id="fdgv">${gv} kg</span></label><input id="fdgoal" class="fd-range" type="range" min="${t.mode === 'lose' ? hMin : Math.round(s.weight)}" max="${t.mode === 'lose' ? Math.round(s.weight) : Math.round(s.weight + 15)}" step="0.5" value="${gv}" aria-label="Goal weight in kg" oninput="document.getElementById('fdgv').textContent=this.value+' kg'" onchange="fdSetGoal('${p.id}',this.value)"><small style="display:block;font-size:12.5px;color:#5C5E66;margin-top:4px">Never below a BMI of 18.5 (${hMin} kg for your height)</small></div>` : ''}
   <div class="fd-c"><div class="fd-bmi" aria-hidden="true"><i style="flex:4.5;background:#D9E6FF"></i><i style="flex:4.5;background:#BFE3C4"></i><i style="flex:2;background:#F6DFAE"></i><i style="flex:7;background:#F3C7B8"></i></div><div class="fd-bmik"><span style="left:${pos}%"></span></div>
   <div class="fd-bmil"><span>Under 18.5</span><span>18.5–22.9</span><span>23–24.9</span><span>25+</span></div><p style="margin:10px 0 0;font-size:14px;line-height:1.45">BMI ${s.bmi} is ${band}. Indian cut-offs; above 23, waist size matters too.</p></div>
   <div class="fd-stats"><div><small>Resting need</small><b>${t.bmr ? t.bmr.toLocaleString('en-IN') : '–'}</b> <small style="display:inline">kcal</small></div><div><small>Daily need</small><b>${t.need ? t.need.toLocaleString('en-IN') : '–'}</b> <small style="display:inline">kcal</small></div><div><small>Your target</small><b>${t.kcal ? t.kcal.toLocaleString('en-IN') : '–'}</b> <small style="display:inline">kcal</small></div></div>
   ${when ? `<p style="margin:0 4px;font-size:14px;line-height:1.45">${when}</p>` : ''}
-  ${writer(p) ? `<button class="fd-btn fdx-w" onclick="openVital()">Weigh in</button>` : ''}`;
+  ${writer(p) ? `<button class="fd-btn fdx-w" onclick="openVital()">Weigh in</button>` : ''}</div></div>`;
 }
 async function fdSetGoal(pid, v) { const s = FD.d[pid] && FD.d[pid].summary; if (!s) return; const pr = s.profile || {}; try { await fdApi(`/${pid}/profile`, { method: 'PUT', json: { mode: s.mode, style: pr.style || '', fasting: pr.fasting || [], cuisines: pr.cuisines || [], activity: pr.activity || 'sit', goal: +v } }); hap(10); fdLoad(pid, true); } catch (e) { toast(e.message) } }
 
@@ -469,7 +470,7 @@ function foodRail(p) {
   const showFig = FDFIG[s.sex] && !s.kid && sub !== 'you' && sub !== 'bd';
   const st = d.streak && d.streak.days ? `<span class="fd-strk">${ic(FDI.flame, '#C2410C', 16)}<span><b>${d.streak.days}-day streak</b><br>${d.streak.freezesLeft} free days left</span></span>` : `<span class="fd-strk">${ic(FDI.flame, '#C2410C', 16)}<span>Log a meal to start a streak</span></span>`;
   const col = `${s.bmi ? `<span class="fdf-st"><small>BMI · Indian cut-offs</small><b>${s.bmi}</b></span>` : ''}${s.profile && s.profile.goal ? `<span class="fdf-st fdf-gl"><small>${s.weight} kg now · goal</small><b>${s.profile.goal} kg</b></span>` : s.weight ? `<span class="fdf-st"><small>Weight</small><b>${s.weight} kg</b></span>` : ''}${st}<button class="fd-add" style="align-self:flex-start" onclick="S.sub='bd';renderAll()">Body and goal</button>`;
-  return `<div class="fd" style="${fdStyle(s)}">${showFig ? fdFig(s.sex, 340, col) : ''}
+  return `<div class="fd" style="${fdStyle(s)}">${showFig ? fdFig(s.sex, 340, col) : `<div class="fd-sect">Today's plate</div>${fdTodayList(p, d, d.pending || [])}${fdStreak(d)}`}
   <div class="fd-c" style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#5C5E66">This week</small><b style="font-size:16px">${d.weekMin} of 150 minutes</b></span>${writer(p) && r ? `<button class="fd-btn" style="height:42px;font-size:14px;white-space:nowrap" onclick="fdStartMove('${p.id}','${k}')">Start ${esc(r.d.split(' · ')[0])}</button>` : ''}</div>
   ${writer(p) ? `<div class="fd-grid2"><button class="fd-btn" style="white-space:nowrap" onclick="fdPhoto('${d.nextSlot}',true)">${ic(FDI.cam, '#fff', 18)}Snap a meal</button><button class="fd-btn fdx-sec" onclick="openFoodAdd('${d.nextSlot}')">Type or pick</button></div>` : ''}</div>`;
 }
