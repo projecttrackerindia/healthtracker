@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
 from .db import get_db
-from .models import (CareAlert, Household, LabTest, LabVisit, Order, PartnerUser, Store, StoreItem, Token, VisitRx, now)
+from .models import (CareAlert, CatalogMed, Household, LabTest, LabVisit, Order, PartnerUser, Store, StoreItem, Token, VisitRx, now)
 from .partner import me
 
 r = APIRouter(prefix="/api/v1")
@@ -59,9 +59,16 @@ def _match_item(it: dict, inv: list[StoreItem]) -> StoreItem | None:
     return hits[0] if hits else None
 
 
-def _qty(it: dict) -> int:
+def _qty(it: dict, pack: int = 10) -> int:
+    """Packs for the whole course: 1-0-1 for 90 days of a strip of 10 is 18 strips. One pack when it can't be told."""
     d, f = _days(it.get("duration", "")), PER_DAY.get(it.get("frequency", ""), 1)
-    return max(1, min(20, math.ceil(d * f / 10))) if d and f else 1
+    return max(1, min(20, math.ceil(d * f / max(1, pack)))) if d and f else 1
+
+
+def _pack(form: str) -> int:
+    m = re.search(r"(?:strip|pack|box|bottle)\s+of\s+(\d+)", (form or "").lower())
+    n = int(m.group(1)) if m else 10
+    return n if 1 < n <= 100 else 10
 
 
 def erx_of(db: Session, o: Order) -> VisitRx | None:
@@ -105,11 +112,12 @@ def where(tid: str, lat: float | None = None, lng: float | None = None, db: Sess
         if km is not None and km > 15:
             continue
         inv = db.scalars(select(StoreItem).where(StoreItem.store_id == s.id)).all()
+        forms = {m.sku: m.form for m in db.scalars(select(CatalogMed).where(CatalogMed.sku.in_([x.sku for x in inv]))).all()}
         lines = []
         for it in items:
             m = _match_item(it, inv)
             if m:
-                lines.append({"sku": m.sku, "name": m.name, "qty": _qty(it), "price": m.price, "for": it.get("name")})
+                lines.append({"sku": m.sku, "name": m.name, "qty": _qty(it, _pack(forms.get(m.sku, ""))), "price": m.price, "for": it.get("name")})
         if lines:
             ph.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": km, "have": len(lines), "need": len(items),
                        "total": sum(l["price"] * l["qty"] for l in lines), "delivery": bool(s.delivery), "eta": s.eta_min, "lines": lines})
@@ -278,6 +286,14 @@ def critical_to_doctor(db: Session, lab: Store, v: LabVisit, crit: list[dict], s
         print("[carelink] alert failed:", str(e)[:120], flush=True)
 
 
+def _phone(db: Session, hid: str, h: Household | None) -> str:
+    if h and h.phone:
+        return h.phone
+    from .models import User
+    u = db.scalar(select(User).where(User.household_id == hid, User.phone.is_not(None)).order_by(User.id).limit(1))
+    return (u.phone or "") if u else ""
+
+
 # ---- clinic: critical results waiting for the doctor ----------------------------------------------------------------
 @pr.get("/clinic/alerts")
 def clinic_alerts(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
@@ -289,7 +305,7 @@ def clinic_alerts(db: Session = Depends(get_db, scope="function"), u: PartnerUse
         lab, h, row = db.get(Store, a.lab_id), db.get(Household, a.household_id), db.get(VisitRx, a.token_id)
         d = db.get(PartnerUser, a.doctor_id)
         out.append({"id": a.id, "member": a.member, "values": a.values, "note": a.note, "t": a.t, "seen": a.seen_at,
-                    "lab": lab.name if lab else "", "labPhone": lab.phone if lab else "", "phone": h.phone if h else "",
+                    "lab": lab.name if lab else "", "labPhone": lab.phone if lab else "", "phone": _phone(db, a.household_id, h),
                     "doctor": d.name if d else "", "meds": [i["name"] for i in ((row.rx or {}).get("items") or [])] if row else []})
     return {"alerts": out}
 
