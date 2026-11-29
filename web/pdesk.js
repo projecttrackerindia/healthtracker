@@ -17,7 +17,16 @@
   const CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const SRCH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
+  // phones: every desk table reads as a stack of rows (label · value), never a sideways scroll with cut columns
+  function label(root) {
+    root.querySelectorAll('table.dk-t:not(.dk-rt)').forEach(t => {
+      const hs = [...t.querySelectorAll('thead th')].map(h => h.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.dataset.l) td.dataset.l = hs[i] || '' }));
+    });
+  }
+  let labelling = false;
   function css() {
+    if (!labelling) { labelling = true; new MutationObserver(() => { const m = document.getElementById('main'); if (m) label(m) }).observe(document.body, { childList: true, subtree: true }) }
     if (document.getElementById('dkcss')) return;
     const st = document.createElement('style'); st.id = 'dkcss';
     st.textContent = `
@@ -34,6 +43,7 @@
 .dk-team-tl .empty{min-height:0!important;height:auto!important;padding:28px 20px!important}
 .dk-rsl{min-height:300px}
 @media (max-width:700px){.dk-rsl{min-height:0}table.dk-rt{min-width:0!important}table.dk-rt thead{display:none}table.dk-rt tr{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid rgba(0,0,0,.07)}table.dk-rt tbody tr:first-child{border-top:0}table.dk-rt td{display:block;padding:0!important;border:0!important}table.dk-rt td:first-child{grid-column:1/-1}table.dk-rt td:nth-child(2){grid-row:2;grid-column:1}table.dk-rt td.u{grid-row:2;grid-column:2}table.dk-rt td.r{grid-row:2;grid-column:3}table.dk-rt td.rf{grid-row:3;grid-column:1;font-size:13px!important}table.dk-rt td.ls{grid-row:3;grid-column:2/-1;font-size:13px!important;text-align:right}table.dk-rt td.rf::before,table.dk-rt td.ls::before{content:attr(data-l) ' · ';color:#8E8E93}}
+@media (max-width:900px){.dk-tw{overflow:visible!important;margin:0!important}table.dk-t:not(.dk-rt){min-width:0!important;width:100%;display:block}table.dk-t:not(.dk-rt) thead{display:none}table.dk-t:not(.dk-rt) tbody,table.dk-t:not(.dk-rt) tr{display:block}table.dk-t:not(.dk-rt) tr{padding:12px 0;border-top:1px solid rgba(0,0,0,.07)}table.dk-t:not(.dk-rt) tbody tr:first-child{border-top:0}table.dk-t:not(.dk-rt) td{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);justify-items:end;align-items:center;column-gap:12px;row-gap:2px;padding:3px 0!important;border:0!important;text-align:right;min-height:0;white-space:normal}table.dk-t:not(.dk-rt) td>*{grid-column:2}table.dk-t:not(.dk-rt) td::before{content:attr(data-l);color:#8E8E93;font-size:13px;font-weight:600;text-align:left;justify-self:start;grid-column:1;grid-row:1/span 3}table.dk-t:not(.dk-rt) td:first-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding-bottom:4px!important}table.dk-t:not(.dk-rt) td:first-child *{text-align:left}.dk-ed table.dk-t td input{width:100%!important;justify-self:stretch}table.dk-t:not(.dk-rt) td:first-child::before{content:none}table.dk-t:not(.dk-rt) td[data-l=""]::before{content:none}table.dk-t:not(.dk-rt) td[data-l=""]{grid-template-columns:1fr}table.dk-t:not(.dk-rt) td[data-l=""]>*{grid-column:1}table.dk-t:not(.dk-rt) td .dk-in{width:100%!important;max-width:none}table.dk-t:not(.dk-rt) td:first-child>*{grid-column:auto}}
 .dk-pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .dk-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .dk-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}.dk-side{flex:1 1 360px;min-width:0}
