@@ -172,6 +172,8 @@ from api import phase5 as _p5  # noqa: E402
 app.include_router(_p5.ar)
 from api import desk as _desk  # noqa: E402
 app.include_router(_desk.r)
+from api import labdesk as _labdesk  # noqa: E402
+app.include_router(_labdesk.r)
 app.include_router(_p5.fr)
 from api import places as places_api, billing as billing_api, inbox as inbox_api, partner as partner_api  # noqa: E402
 app.include_router(places_api.r)

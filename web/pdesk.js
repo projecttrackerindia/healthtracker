@@ -81,6 +81,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
 .dk-ph{aspect-ratio:3/4;border-radius:18px;background:#ECECE8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#6E6E73;font-size:14px;font-weight:600;overflow:hidden}
 .dk-ph img{width:100%;height:100%;object-fit:contain;background:#fff}
 @media (max-width:700px){
+ .dk-h{flex-direction:column;align-items:flex-start}
  .dk-h h1{font-size:34px!important}
  .dk-line{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n q" "b a"}
  .dk-line .nm{grid-area:n}.dk-line .bt{grid-area:b}.dk-line .dk-qt{grid-area:q}.dk-line .am{grid-area:a}
@@ -91,7 +92,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
 
   function shell(eb, title, right, body) {
     css();
-    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">${E(eb)}</div><h1>${E(title)}</h1></div><div class="dk-chips" id="dkhr">${right || ''}</div></div>${body}</div>`;
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">${E(eb)}</div><h1>${E(title)}</h1></div><div class="dk-chips" id="dkhr" style="min-height:30px">${right || '<span class="dk-pl n" style="visibility:hidden" aria-hidden="true">·</span>'}</div></div>${body}</div>`;
   }
   function sheet(html) {
     const d = document.createElement('div'); d.className = 'dk-sheet'; d.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`;
@@ -467,6 +468,173 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
       ${navigator.canShare ? '<button class="dk-b p w" id="dkacc">Send to my accountant</button>' : ''}
       <div class="dk-ai" style="padding:14px 16px;font-size:14px"><i aria-hidden="true">✦</i><span style="flex:1">Figures are drafts from your bills and purchases. Your accountant files the return.</span></div></div></div>`;
     const ab = $('#dkacc'); if (ab) ab.onclick = async () => { try { const r = await fetch(dl('excel'), { credentials: 'same-origin' }); const b = await r.blob(); const f = new File([b], `sales-${RC.month}.csv`, { type: 'text/csv' }); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: `GST ${RC.month}`, text: `${ME.store.name} · sales for ${RC.month}` }); else location.href = dl('excel') } catch (e) {} };
+  }
+
+
+  // ========================================================================================= LAB
+  let LCAT = null;
+  async function labCat(force) { if (!LCAT || force) { try { LCAT = await api('/lab/catalog') } catch (e) { LCAT = LCAT || { tests: [], tubes: {}, ranges: [] } } } return LCAT }
+  const isSigner = () => ME && ['owner', 'manager', 'doctor', 'pathologist'].includes(ME.user.role);
+  const fmtV = (v, dp) => v == null ? '' : Number(v).toFixed(dp == null ? 1 : dp).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+  const FLAG = x => x.crit ? '<span class="dk-pl" style="background:#B3261E;color:#fff">Critical</span>' : x.held ? '<span class="dk-pl n">Held · control</span>' : x.flag === 'high' ? '<span class="dk-pl a">High</span>' : x.flag === 'low' ? '<span class="dk-pl a">Low</span>' : x.v != null ? '<span class="dk-pl g">In range</span>' : '';
+
+  // ---- Walk-ins
+  const WK = { phone: '', name: '', age: '', sex: '', ref: '', tests: [], pay: 'cash', app: false, send: true, last: {}, q: '' };
+  VIEWS.walkin = async () => {
+    await labCat();
+    shell(`${ME.store.name} · walk-ins`, 'New walk-in', '', `<div class="dk-row"><section class="dk-c dk-main" style="padding:24px;gap:18px" id="wkf"></section><div class="dk-side" style="display:flex;flex-direction:column;gap:16px"><div class="dk-c" style="padding:22px;min-height:180px" id="wkl"></div><div class="dk-c" style="padding:22px" id="wkp"></div></div></div>`);
+    drawWk(); drawWkSide();
+    api('/lab/visits').then(r => { const hr = $('#dkhr'); if (hr) hr.innerHTML = `<span class="dk-pl g">${r.counts.collected} collected today</span>${r.counts.waiting ? `<span class="dk-pl a">${r.counts.waiting} waiting at the desk</span>` : ''}` }).catch(() => {});
+  };
+  function drawWk() {
+    const el = $('#wkf'), q = WK.q.trim().toLowerCase();
+    const tests = LCAT.tests.filter(t => !q || t.name.toLowerCase().includes(q) || t.code.includes(q));
+    const lastTxt = Object.entries(WK.last).filter(([a]) => WK.tests.some(c => (LCAT.tests.find(t => t.code === c) || {}).analytes.includes(a))).map(([a, x]) => `${x.name} was ${x.v} on ${new Date(x.t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`);
+    el.innerHTML = `<div class="dk-grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <div><label for="wkph" class="dk-lb">Phone</label><input id="wkph" class="dk-in" inputmode="tel" value="${E(WK.phone)}" placeholder="+91"></div>
+        <div><label for="wkn" class="dk-lb">Name</label><input id="wkn" class="dk-in" value="${E(WK.name)}" autocomplete="off"></div>
+        <div><label for="wka" class="dk-lb">Age</label><input id="wka" class="dk-in" inputmode="numeric" value="${E(WK.age)}"></div>
+        <div><span class="dk-lb">Sex</span><div class="dk-seg" role="tablist" aria-label="Sex">${[['M', 'Male'], ['F', 'Female'], ['O', 'Other']].map(([k, n]) => `<button role="tab" aria-selected="${WK.sex === k}" data-sx="${k}">${n}</button>`).join('')}</div></div>
+        <div style="grid-column:1/-1"><label for="wkr" class="dk-lb">Referred by</label><input id="wkr" class="dk-in" value="${E(WK.ref)}" placeholder="Doctor’s name, or leave empty"></div></div>
+      ${WK.app ? `<div style="display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;background:#F3F8F7"><div style="flex:1;min-width:0"><b style="font-size:15px">Uses Urban Health</b><div style="font-size:13.5px;color:#515154">Send the report to their app and show it on their body</div></div><button class="dk-sw" role="switch" aria-checked="${WK.send}" aria-label="Send report to their app" id="wksw"></button></div>` : ''}
+      <div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:19px">Tests</h2><label style="display:flex;align-items:center;gap:8px;background:#F2F2EF;border-radius:999px;padding:0 14px;min-height:40px;min-width:min(220px,100%)">${SRCH}<input id="wkq" aria-label="Find a test" placeholder="Find a test" value="${E(WK.q)}" style="border:0;background:none;outline:0;font:500 14.5px inherit;font-family:inherit;flex:1;min-width:0;min-height:38px"></label></div>
+        <div class="dk-chips" style="margin-top:12px" id="wkt">${tests.map(t => `<button class="dk-chip" aria-pressed="${WK.tests.includes(t.code)}" data-t="${E(t.code)}" style="${WK.tests.includes(t.code) ? 'background:#0B8A7C;color:#fff' : ''}">${WK.tests.includes(t.code) ? '✓ ' : ''}${E(t.name)} · ${R0(t.price)}</button>`).join('') || '<span style="color:#6E6E73">No tests match.</span>'}</div>
+        ${lastTxt.length ? `<div class="dk-ai" style="margin-top:12px;padding:12px 14px;font-size:14px"><i aria-hidden="true">✦</i><span style="flex:1">From your own reports: ${E(lastTxt.join('; '))}.</span></div>` : ''}</div>`;
+    const ph = $('#wkph'); let tmo;
+    ph.oninput = () => { WK.phone = ph.value; clearTimeout(tmo); const d = ph.value.replace(/\D/g, ''); if (d.length >= 10) tmo = setTimeout(async () => { try { const r = await api('/lab/patient?phone=' + d); const had = WK.app; WK.app = r.app; WK.last = r.last || {}; if (r.patient && !WK.name) { WK.name = r.patient.name || ''; WK.age = r.patient.age || ''; WK.sex = r.patient.sex || '' } drawWk(); const p = $('#wkph'); p.focus(); p.setSelectionRange(p.value.length, p.value.length) } catch (e) {} }, 350) };
+    [['wkn', 'name'], ['wka', 'age'], ['wkr', 'ref']].forEach(([id, k]) => { const i = $('#' + id); i.oninput = () => { WK[k] = i.value } });
+    el.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { WK.sex = b.dataset.sx; el.querySelectorAll('[data-sx]').forEach(x => x.setAttribute('aria-selected', x === b)) });
+    const sw = $('#wksw'); if (sw) sw.onclick = () => { WK.send = !WK.send; sw.setAttribute('aria-checked', WK.send) };
+    const wq = $('#wkq'); wq.oninput = () => { WK.q = wq.value; drawWk(); const x = $('#wkq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length) };
+    el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const c = b.dataset.t; WK.tests = WK.tests.includes(c) ? WK.tests.filter(x => x !== c) : WK.tests.concat([c]); drawWk(); drawWkSide() });
+  }
+  function drawWkSide() {
+    const sel = WK.tests.map(c => LCAT.tests.find(t => t.code === c)).filter(Boolean), tubes = {};
+    sel.forEach(t => { (tubes[t.tube] = tubes[t.tube] || []).push(t.name + (t.fasting ? ' · fasting' : '')) });
+    const total = sel.reduce((a, t) => a + t.price, 0);
+    $('#wkl').innerHTML = `<h2 style="margin:0;font-size:19px">Sample labels</h2>${Object.keys(tubes).length ? `<div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">${Object.entries(tubes).map(([k, n]) => `<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:#F7F7F5"><span style="width:14px;height:40px;border-radius:7px;background:${(LCAT.tubes[k] || {}).color || '#ccc'};flex:none" aria-hidden="true"></span><div style="flex:1;min-width:0"><b>${E((LCAT.tubes[k] || {}).label || k)}</b><div style="font-size:13px;color:#515154">${E(n.join(', '))}</div></div></div>`).join('')}</div>` : '<p style="color:#6E6E73;font-size:14.5px;margin:14px 0 0">Choose tests to see which tubes to draw.</p>'}`;
+    $('#wkp').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">To collect</b><b style="font-size:32px;letter-spacing:-.02em">${R0(total)}</b></div>
+      <div class="dk-seg" role="tablist" aria-label="Payment" style="margin-top:14px">${['upi', 'cash', 'card'].map(p => `<button role="tab" aria-selected="${WK.pay === p}" data-pay="${p}">${p === 'upi' ? 'UPI' : p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div>
+      <button class="dk-b p w" id="wkgo" style="margin-top:12px;min-height:52px" ${sel.length ? '' : 'disabled'}>Register and collect ${R0(total)}</button>`;
+    $('#wkp').querySelectorAll('[data-pay]').forEach(b => b.onclick = () => { WK.pay = b.dataset.pay; drawWkSide() });
+    $('#wkgo').onclick = async () => {
+      if (!WK.name.trim()) { toast('Add the patient’s name'); $('#wkn').focus(); return }
+      const btn = $('#wkgo'); btn.disabled = true;
+      try { const r = await api('/lab/visits', { method: 'POST', body: { name: WK.name, age: parseInt(WK.age, 10) || 0, sex: WK.sex, phone: WK.phone, referred: WK.ref, tests: WK.tests, pay: WK.pay, sendToApp: WK.app && WK.send } });
+        const v = r.visit; printLabels(v); await api(`/lab/visits/${v.id}/collected`, { method: 'POST' });
+        Object.assign(WK, { phone: '', name: '', age: '', sex: '', ref: '', tests: [], app: false, send: true, last: {}, q: '' }); toast(`Sample ${v.no} registered`); VIEWS.walkin() } catch (e) { toast(e.message); btn.disabled = false }
+    };
+  }
+  function printLabels(v) {
+    const w = window.open('', '_blank', 'width=420,height=520'); if (!w) { toast('Allow pop-ups to print labels'); return }
+    w.document.write(`<!doctype html><title>Labels ${E(v.no)}</title><style>body{margin:0;font:12px system-ui}.l{width:50mm;height:25mm;padding:2mm 3mm;box-sizing:border-box;border-bottom:1px dashed #bbb;page-break-after:always}.l b{font:700 15px ui-monospace,monospace;letter-spacing:.06em;display:block}.l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}</style>${v.labels.map(l => `<div class="l"><b>${E(l.code)}</b>${E(v.patient.name)} · ${E(v.patient.age || '')}${E(v.patient.sex || '')}<br><i style="background:${l.color}"></i>${E(l.label)}<br><small>${E(l.tests.join(', '))}</small></div>`).join('')}<script>print()<\/script>`);
+    w.document.close();
+  }
+
+  // ---- Results
+  const RS = { list: null, sel: '' };
+  VIEWS.lresults = async () => {
+    shell(`${ME.store.name} · results`, 'Results', `<button class="dk-b" id="rsup">Upload a PDF report</button>`, `<div class="dk-row"><div class="dk-c" style="flex:1 1 250px;min-width:0;padding:10px;min-height:300px" id="rsl"><div class="dk-sk" style="height:260px;border-radius:18px"></div></div><div class="dk-main" id="rsm" style="flex:999 1 620px"><div class="dk-c dk-sk" style="height:420px"></div></div></div>`);
+    $('#rsup').onclick = () => { view = 'reports'; render() };
+    await labCat();
+    try { RS.list = await api('/lab/visits') } catch (e) { $('#rsm').innerHTML = `<div class="dk-c" style="padding:30px">${E(e.message)}</div>`; return }
+    if (!RS.list.visits.find(v => v.id === RS.sel)) RS.sel = (RS.list.visits.find(v => v.status !== 'registered') || RS.list.visits[0] || {}).id || '';
+    drawRsList(); drawVisit();
+  };
+  function drawRsList() {
+    const vs = RS.list.visits;
+    $('#rsl').innerHTML = `<div style="font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#6E6E73;padding:10px 12px 4px">TO REPORT · ${vs.length}</div>${vs.length ? vs.map(v => { const crit = v.critical.length, n = v.rows.filter(x => x.v != null).length; return `<button data-v="${v.id}" style="display:block;width:100%;text-align:left;padding:12px;border-radius:18px;border:0;cursor:pointer;font:inherit;color:#111214;background:${v.id === RS.sel ? '#E8F2F0' : 'none'}"><b>${E(v.patient.name)}</b><span style="display:block;font-size:13px;color:${crit ? '#B3261E' : v.status === 'registered' ? '#9A5B00' : '#515154'};font-weight:${crit ? 700 : 500}">${crit ? 'Critical value' : v.status === 'registered' ? 'Sample not collected yet' : n === v.rows.length ? 'Ready to check' : `${n} of ${v.rows.length} results in`} · ${E(v.no)}</span></button>` }).join('') : '<p style="padding:12px;color:#6E6E73">Nothing to report. New walk-ins and collected bookings show here.</p>'}`;
+    $('#rsl').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { RS.sel = b.dataset.v; drawRsList(); drawVisit() });
+  }
+  function drawVisit() {
+    const v = RS.list.visits.find(x => x.id === RS.sel), el = $('#rsm');
+    if (!v) { el.innerHTML = `<div class="dk-c" style="padding:60px 20px;text-align:center;color:#6E6E73;font-size:15px;min-height:420px;display:flex;align-items:center;justify-content:center">Choose a sample on the left.</div>`; return }
+    const crit = v.critical, c = v.checks || {}, held = v.rows.some(x => x.held), missing = v.rows.some(x => x.v == null);
+    const deltas = v.rows.filter(x => x.last && x.v != null).map(x => `${x.name} ${fmtV(x.last.v, 2)} → ${fmtV(x.v, 2)}`);
+    el.innerHTML = `<div class="dk-c" style="padding:16px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b style="font-size:18px">${E(v.patient.name)}</b><span style="color:#515154"> · ${E(v.patient.age || '')} ${E(v.patient.sex || '')} · ${E(v.no)}${v.referred ? ' · ' + E(v.referred) : ''}</span></div><div class="dk-chips">${v.orderId ? '<span class="dk-pl t">App booking</span>' : v.sendApp ? '<span class="dk-pl t">Report goes to their app</span>' : ''}${v.collectedAt ? `<span class="dk-pl n">Collected ${E(new Date(v.collectedAt * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }))}</span>` : ''}</div></div>
+      <div id="rscrit">${crit.length ? critBanner(v) : ''}</div>
+      <div class="dk-row"><section class="dk-c dk-main" style="padding:20px 24px"><div class="dk-tw" style="margin:0"><table class="dk-t" style="min-width:600px"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference</th><th>Last time</th><th class="r">Flag</th></tr></thead><tbody>${v.rows.map(x => `<tr id="rr-${x.analyte}" style="${x.crit ? 'background:#FFF7F6' : ''}"><td><b>${E(x.name)}</b></td><td><input class="dk-in" style="width:96px;min-height:40px;font-weight:700;padding:0 10px" inputmode="decimal" data-a="${x.analyte}" value="${x.v == null ? '' : x.v}" aria-label="${E(x.name)} result" ${v.status === 'signed' ? 'disabled' : ''}></td><td style="color:#515154">${E(x.unit)}</td><td style="color:#515154">${E(x.ref)}</td><td style="color:#515154">${x.last ? `${fmtV(x.last.v, 2)} · ${E(new Date(x.last.t * 1000).toLocaleDateString('en-IN', { month: 'short' }))}` : '—'}</td><td class="r" data-f="${x.analyte}">${FLAG(x)}</td></tr>`).join('')}</tbody></table></div>
+        ${deltas.length ? `<div class="dk-ai" style="margin-top:14px;padding:12px 14px;font-size:14px"><i aria-hidden="true">✦</i><span style="flex:1">Since this patient’s last report here: ${E(deltas.join('; '))}.</span></div>` : ''}</section>
+      <div class="dk-c dk-side" style="flex:1 1 300px;padding:22px;display:flex;flex-direction:column;gap:12px" id="rsside"></div></div>`;
+    drawSide(v);
+    let t;
+    el.querySelectorAll('input[data-a]').forEach(i => i.oninput = () => { clearTimeout(t); t = setTimeout(() => saveVals(v), 450) });
+    el.querySelectorAll('input[data-a]').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { const all = [...el.querySelectorAll('input[data-a]')], n = all[all.indexOf(i) + 1]; if (n) n.focus(); else i.blur() } });
+  }
+  function critBanner(v) {
+    return `<div style="margin-top:16px;padding:18px 22px;border-radius:26px;background:#FDECEA;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="width:44px;height:44px;border-radius:50%;background:#B3261E;display:inline-flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 16.5h.01"/><path d="M10.3 3.9L2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><div style="flex:1 1 320px;min-width:0;color:#5C1410"><b style="font-size:16.5px">${E(v.critical.map(x => `${x.name} ${fmtV(x.v, 2)} ${x.unit}`).join(', '))} is in your critical range</b><div style="font-size:14.5px;margin-top:3px;line-height:1.45">Rule out a damaged sample, then the doctor must hear it from you before you sign.</div></div></div>`;
+  }
+  function drawSide(v) {
+    const el = $('#rsside'), c = v.checks || {}, crit = v.critical.length, held = v.rows.some(x => x.held), missing = v.rows.some(x => x.v == null);
+    if (v.status === 'signed') { el.innerHTML = `<h2 style="margin:0;font-size:19px">Signed</h2><p style="margin:0;color:#515154">${v.sendApp || v.orderId ? 'Sent to the patient’s app.' : 'Print or share the report.'}</p><a class="dk-b p w" href="/api/partner/lab/visits/${v.id}/report.pdf" target="_blank" rel="noopener">Open report</a>`; return }
+    const ck = (on, label, act) => `<div style="display:flex;gap:10px;align-items:center;font-size:14.5px"><button class="dk-ck" role="checkbox" aria-checked="${!!on}" aria-label="${E(label)}" data-ck="${act}">${on ? CHECK : ''}</button><span style="flex:1">${label}</span></div>`;
+    el.innerHTML = `<h2 style="margin:0;font-size:19px">${crit ? 'Before you sign' : 'Report'}</h2>
+      ${crit ? `<div style="display:flex;flex-direction:column;gap:10px">${ck(c.sample, 'Sample checked for damage', 'sample')}
+        <div style="display:flex;gap:10px;align-items:center;font-size:14.5px"><span class="dk-ck" aria-hidden="true" style="${c.rerun ? 'border:0;background:#34C759' : ''}">${c.rerun ? CHECK : ''}</span><span style="flex:1;min-width:0">Rerun result</span><input class="dk-in" id="rsrr" inputmode="decimal" style="width:96px;min-height:40px;padding:0 10px" value="${c.rerun ? E(Object.values(c.rerun)[0]) : ''}" aria-label="Rerun value"></div>
+        ${c.called ? ck(true, `Told ${E(c.called.note)} · ${new Date(c.called.t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`, 'uncall') : `<div style="display:flex;flex-direction:column;gap:8px"><label class="dk-lb" for="rscl" style="margin:0">Spoke to the doctor</label><input class="dk-in" id="rscl" placeholder="Who did you tell?" style="min-height:44px"><button class="dk-b sm" id="rscb" style="align-self:flex-start">Save</button></div>`}</div>` : ''}
+      ${held ? '<div class="dk-pl n" style="white-space:normal;padding:10px 12px;border-radius:14px">A control failed for one of these tests. Rerun it on the Quality page before releasing.</div>' : ''}
+      <div style="padding:12px 14px;border-radius:18px;background:#F7F7F5;font-size:14px;line-height:1.45">${v.orderId || v.sendApp ? 'Signing sends the report to the patient’s app' + (crit ? ', with the critical value at the top. Your call and the time are logged.' : '.') : 'Signing makes the PDF report on your letterhead to print or share.'}</div>
+      ${isSigner() ? `<button class="dk-b w ${crit ? 'r' : 'p'}" id="rssign" style="min-height:54px" ${missing || held ? 'disabled' : ''}>${missing ? 'Enter every result to sign' : crit ? 'Sign and alert now' : 'Sign and send report'}</button>` : '<p class="dk-note">The pathologist or the owner signs reports.</p>'}`;
+    el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => check(v, b.dataset.ck === 'sample' ? { sample: !c.sample } : { called: '' }));
+    const rr = $('#rsrr'); if (rr) rr.onchange = () => { const a = v.critical[0]; if (a && rr.value) check(v, { rerun: { [a.analyte]: parseFloat(rr.value) } }) };
+    const cb = $('#rscb'); if (cb) cb.onclick = () => { const n = $('#rscl').value.trim(); if (n) check(v, { called: n }) };
+    const sb = $('#rssign'); if (sb) sb.onclick = async () => { sb.disabled = true; try { const r = await api(`/lab/visits/${v.id}/sign`, { method: 'POST' }); toast(r.sent ? 'Signed and sent' : 'Signed'); window.open(`/api/partner/lab/visits/${v.id}/report.pdf`, '_blank', 'noopener'); VIEWS.lresults() } catch (e) { toast(e.message); sb.disabled = false } };
+  }
+  async function check(v, body) { try { const r = await api(`/lab/visits/${v.id}/checks`, { method: 'POST', body }); Object.assign(v, { checks: r.visit.checks }); drawSide(v) } catch (e) { toast(e.message) } }
+  async function saveVals(v) {
+    const vals = {}; document.querySelectorAll('#rsm input[data-a]').forEach(i => { const x = i.value.trim(); vals[i.dataset.a] = x === '' ? null : parseFloat(x) });
+    try { const r = await api(`/lab/visits/${v.id}/results`, { method: 'PUT', body: { values: vals } }); const nv = r.visit;
+      nv.rows.forEach(x => { const old = v.rows.find(o => o.analyte === x.analyte); if (old) x.last = old.last; const f = document.querySelector(`[data-f="${x.analyte}"]`); if (f) f.innerHTML = FLAG(x); const tr = $('#rr-' + x.analyte); if (tr) tr.style.background = x.crit ? '#FFF7F6' : '' });
+      Object.assign(v, { rows: nv.rows, critical: nv.critical, status: nv.status }); const i = RS.list.visits.findIndex(x => x.id === v.id); RS.list.visits[i] = v;
+      $('#rscrit').innerHTML = v.critical.length ? critBanner(v) : ''; drawSide(v); drawRsList() } catch (e) { toast(e.message) }
+  }
+
+  // ---- Quality and machines
+  const QC = { analyte: '', level: 1 };
+  VIEWS.quality = async () => {
+    shell(`${ME.store.name} · morning checks`, 'Machines and quality', `<button class="dk-b" id="qcdev">Add a machine</button>`, `<div class="dk-k" id="qcd" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="dk-c dk-sk" style="height:96px"></div><div class="dk-c dk-sk" style="height:96px"></div><div class="dk-c dk-sk" style="height:96px"></div></div><div class="dk-row" style="margin-top:18px"><section class="dk-c dk-main" style="padding:20px 24px;min-height:380px" id="qcc"></section><div class="dk-c dk-side" style="flex:1 1 320px;padding:22px;display:flex;flex-direction:column;gap:12px;min-height:380px" id="qcs"></div></div>`);
+    $('#qcdev').onclick = addDevice;
+    let d, q; try { [d, q] = await Promise.all([api('/lab/devices'), api(`/lab/qc?analyte=${QC.analyte}&level=${QC.level}`)]) } catch (e) { toast(e.message); return }
+    QC.analyte = q.analyte; QC.level = q.level;
+    const ST = { ok: ['g', 'Connected'], check: ['a', 'Check control'], offline: ['r', 'Offline'] };
+    $('#qcd').innerHTML = d.devices.length ? d.devices.map(x => `<div class="dk-c" style="padding:20px 22px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${E(x.name)}</b><button class="dk-pl ${ST[x.status][0]}" data-dev="${x.id}" data-off="${x.status === 'offline' ? 0 : 1}" style="border:0;cursor:pointer;min-height:30px" title="Tap to mark ${x.status === 'offline' ? 'back online' : 'offline'}">${ST[x.status][1]}</button></div><div style="font-size:13.5px;color:#515154;margin-top:6px">${E([x.model, x.note].filter(Boolean).join(' · '))}</div></div>`).join('')
+      : `<div class="dk-c" style="padding:20px 22px;grid-column:1/-1;color:#515154">Add your analysers to see their status and which results their controls hold.</div>`;
+    document.querySelectorAll('[data-dev]').forEach(b => b.onclick = async () => { await api(`/lab/devices/${b.dataset.dev}`, { method: 'POST', body: { name: '', offline: b.dataset.off === '1' } }); VIEWS.quality() });
+    drawQC(q);
+  };
+  function drawQC(q) {
+    const c = $('#qcc'), s = $('#qcs');
+    const chips = q.controls.map(x => `<button class="dk-chip" aria-pressed="${x.analyte === q.analyte && x.level === q.level}" data-qa="${x.analyte}" data-ql="${x.level}">${E(x.name)}${q.controls.filter(y => y.analyte === x.analyte).length > 1 ? ' L' + x.level : ''}</button>`).join('');
+    if (!q.target) { c.innerHTML = `<h2 style="margin:0 0 10px;font-size:19px">Daily controls</h2><p style="color:#515154;font-size:15px;margin:0 0 14px">Set the target and SD from your control material’s insert. Then record each morning’s run here.</p><div class="dk-chips">${chips}</div>`; s.innerHTML = targetForm(q); bindTarget(); c.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => { QC.analyte = b.dataset.qa; QC.level = +b.dataset.ql; VIEWS.quality() }); return }
+    const m = q.target.mean, sd = q.target.sd, runs = q.runs, W = 810, X = i => 40 + i * (700 / Math.max(19, runs.length - 1)), Y = v => 130 - ((v - m) / sd) * 30;
+    const lines = [[0, '#3A3A3C', `Mean ${m}`], [1, '#C7C7CC', '+1 SD'], [-1, '#C7C7CC', '−1 SD'], [2, '#E0A44A', '+2 SD'], [-2, '#E0A44A', '−2 SD'], [3, '#D9534F', '+3 SD'], [-3, '#D9534F', '−3 SD']].map(([k, col, lab]) => `<line x1="36" x2="752" y1="${130 - k * 30}" y2="${130 - k * 30}" stroke="${col}" stroke-width="${k ? 1 : 1.5}" ${k ? 'stroke-dasharray="4 4"' : ''}/><text x="756" y="${134 - k * 30}" font-size="11" fill="#6E6E73">${lab}</text>`).join('');
+    const pts = runs.map((r, i) => [X(i), Math.max(8, Math.min(252, Y(r.v))), r]);
+    const svg = `<svg viewBox="0 0 ${W} 260" width="100%" role="img" aria-label="${E(q.name)} control, last ${runs.length} runs" style="display:block">${lines}${pts.length > 1 ? `<polyline points="${pts.map(p => p[0].toFixed(0) + ',' + p[1].toFixed(0)).join(' ')}" fill="none" stroke="#0B8A7C" stroke-width="2"/>` : ''}${pts.map((p, i) => `<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${i === pts.length - 1 ? 6 : 4}" fill="${p[2].rule ? (p[2].rule === '1-2s' ? '#9A5B00' : '#B3261E') : '#0B8A7C'}"/>`).join('')}</svg>`;
+    c.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0;font-size:19px">${E(q.name)} · level ${q.level} control · last ${runs.length} runs</h2><div style="font-size:13.5px;color:#515154;margin-top:2px">Target ${m} ${E(q.unit)} · 1 SD = ${sd}${q.target.lot ? ' · lot ' + E(q.target.lot) : ''}</div></div><div class="dk-chips">${chips}</div></div>
+      <div style="margin-top:12px;overflow-x:auto"><div style="min-width:560px">${runs.length ? svg : '<p style="color:#6E6E73;padding:40px 0;text-align:center">No runs yet. Record this morning’s control.</p>'}</div></div>`;
+    c.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => { QC.analyte = b.dataset.qa; QC.level = +b.dataset.ql; VIEWS.quality() });
+    const last = runs[runs.length - 1], st = q.state[q.analyte];
+    const RULE = { '1-2s': 'Above 2 SD, a warning. Rerun the control before releasing these results.', '1-3s': 'Beyond 3 SD. Reject the run: patient results are held.', '2-2s': 'Two runs in a row beyond 2 SD on the same side. Results are held.', 'R-4s': 'Runs 4 SD apart. Results are held.', '4-1s': 'Four runs in a row beyond 1 SD on one side. Results are held.', '10x': 'Ten runs in a row on one side of the mean. Results are held.' };
+    s.innerHTML = `<h2 style="margin:0;font-size:19px">${last ? `Latest run: ${last.v} ${E(q.unit)}` : 'No run today'}</h2>
+      ${last && last.rule ? `<div style="padding:12px 14px;border-radius:18px;background:${last.rule === '1-2s' ? '#FFF4E0;color:#6B3F00' : '#FDECEA;color:#5C1410'};font-size:14.5px;line-height:1.45"><b>${E(last.rule)}.</b> ${E(RULE[last.rule] || '')}</div>` : last ? '<div class="dk-pl g" style="white-space:normal;padding:10px 12px;border-radius:14px">Passed. Results are released as usual.</div>' : ''}
+      ${q.note ? `<div class="dk-ai" style="padding:12px 14px;font-size:14px"><i aria-hidden="true">✦</i><span style="flex:1">${E(q.note)}</span></div>` : ''}
+      <div><label class="dk-lb" for="qcv">Record a control run</label><div style="display:flex;gap:8px"><input class="dk-in" id="qcv" inputmode="decimal" placeholder="${E(q.unit)}" style="min-height:48px"><button class="dk-b p" id="qcgo">Save</button></div></div>
+      <button class="dk-b w" id="qct">Change target</button>
+      <p class="dk-note">Every run and action is kept for your NABL audit.</p>`;
+    $('#qcgo').onclick = async () => { const v = parseFloat($('#qcv').value); if (isNaN(v)) return; try { const r = await api('/lab/qc', { method: 'POST', body: { analyte: q.analyte, level: q.level, value: v, action: last && last.rule ? 'Rerun after ' + last.rule : '' } }); toast(r.state === 'pass' ? 'Passed' : r.state === 'warn' ? 'Warning: rerun before releasing' : 'Rejected: results held'); VIEWS.quality() } catch (e) { toast(e.message) } };
+    $('#qct').onclick = () => { s.innerHTML = targetForm(q); bindTarget() };
+  }
+  function targetForm(q) {
+    const opts = (LCAT ? LCAT.ranges : []).map(r => `<option value="${r.analyte}" ${r.analyte === q.analyte ? 'selected' : ''}>${E(r.name)}</option>`).join('');
+    return `<h2 style="margin:0;font-size:19px">Control target</h2><div><label class="dk-lb" for="qta">Test</label><select class="dk-in" id="qta">${opts}</select></div><div class="dk-grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><label class="dk-lb" for="qtl">Level</label><input class="dk-in" id="qtl" inputmode="numeric" value="${q.level || 1}"></div><div><label class="dk-lb" for="qtm">Target</label><input class="dk-in" id="qtm" inputmode="decimal" value="${q.target ? q.target.mean : ''}"></div><div><label class="dk-lb" for="qts">1 SD</label><input class="dk-in" id="qts" inputmode="decimal" value="${q.target ? q.target.sd : ''}"></div></div><div><label class="dk-lb" for="qtlot">Reagent lot</label><input class="dk-in" id="qtlot" value="${q.target ? E(q.target.lot) : ''}"></div><button class="dk-b p w" id="qtsave">Save target</button>`;
+  }
+  function bindTarget() { labCat(); const b = $('#qtsave'); if (b) b.onclick = async () => { try { await api('/lab/qc/target', { method: 'PUT', body: { analyte: $('#qta').value, level: parseInt($('#qtl').value, 10) || 1, mean: parseFloat($('#qtm').value), sd: parseFloat($('#qts').value), lot: $('#qtlot').value } }); QC.analyte = $('#qta').value; QC.level = parseInt($('#qtl').value, 10) || 1; VIEWS.quality() } catch (e) { toast(e.message) } } }
+  async function addDevice() {
+    await labCat();
+    const d = sheet(`<h2>Add a machine</h2><div style="display:flex;flex-direction:column;gap:12px"><div><label class="dk-lb" for="dvn">Name</label><input class="dk-in" id="dvn" placeholder="e.g. Biochemistry analyser"></div><div><label class="dk-lb" for="dvm">Model</label><input class="dk-in" id="dvm"></div><div><span class="dk-lb">Tests it runs</span><div class="dk-chips" id="dva">${LCAT.ranges.map(r => `<button class="dk-chip" aria-pressed="false" data-a="${r.analyte}">${E(r.name)}</button>`).join('')}</div></div></div><div style="display:flex;gap:10px;margin-top:18px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Add</button></div>`);
+    d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    d.querySelector('[data-ok]').onclick = async () => { try { await api('/lab/devices', { method: 'POST', body: { name: $('#dvn').value, model: $('#dvm').value, analytes: [...d.querySelectorAll('[data-a][aria-pressed=true]')].map(b => b.dataset.a) } }); d.remove(); VIEWS.quality() } catch (e) { toast(e.message) } };
   }
 
   // ----------------------------------------------------------------------------------------- the owner's brief, on Today

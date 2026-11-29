@@ -1659,3 +1659,80 @@ class CounterBill(Base):
     by: Mapped[str] = mapped_column(String(32), default="")
     cancelled: Mapped[bool] = mapped_column(Boolean, default=False)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+# --- the lab desk (r178): walk-ins, results with the lab's own ranges, critical values, quality control ---------------
+class LabRange(Base):
+    """A lab's own reference range and critical limits for one analyte. Labs print their own ranges; ours are only
+    starting values until the lab saves its kit's."""
+    __tablename__ = "lab_ranges"
+    store_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    analyte: Mapped[str] = mapped_column(String(20), primary_key=True)
+    lo: Mapped[float | None] = mapped_column(Float, nullable=True)
+    hi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lo_f: Mapped[float | None] = mapped_column(Float, nullable=True)     # women, where different
+    hi_f: Mapped[float | None] = mapped_column(Float, nullable=True)
+    crit_lo: Mapped[float | None] = mapped_column(Float, nullable=True)
+    crit_hi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    unit: Mapped[str] = mapped_column(String(20), default="")
+    t: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class LabVisit(Base):
+    """One patient's samples at a lab: a walk-in at the desk, or an app booking brought in by a technician."""
+    __tablename__ = "lab_visits"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("lv"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    no: Mapped[str] = mapped_column(String(24), index=True)
+    order_id: Mapped[str] = mapped_column(String(32), default="", index=True)
+    patient: Mapped[dict] = mapped_column(JSON, default=dict)        # {name, age, sex, phone}
+    phone: Mapped[str] = mapped_column(String(10), default="", index=True)
+    referred: Mapped[str] = mapped_column(String(120), default="")
+    tests: Mapped[list] = mapped_column(JSON, default=list)          # [{code,name,price,tube}]
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    pay: Mapped[str] = mapped_column(String(10), default="cash")
+    send_app: Mapped[bool] = mapped_column(Boolean, default=False)
+    household_id: Mapped[str] = mapped_column(String(32), default="")
+    status: Mapped[str] = mapped_column(String(12), default="registered", index=True)  # registered|collected|resulted|signed
+    results: Mapped[dict | None] = mapped_column(JSON, nullable=True)   # {analyte: {v, flag, crit, held}}
+    checks: Mapped[dict | None] = mapped_column(JSON, nullable=True)    # {sample: t, rerun: {analyte: v}, called: {t, by, note}}
+    signed_by: Mapped[str] = mapped_column(String(32), default="")
+    signed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    by: Mapped[str] = mapped_column(String(32), default="")
+    collected_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+class LabQCTarget(Base):
+    __tablename__ = "lab_qc_targets"
+    store_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    analyte: Mapped[str] = mapped_column(String(20), primary_key=True)
+    level: Mapped[int] = mapped_column(Integer, primary_key=True)
+    mean: Mapped[float] = mapped_column(Float)
+    sd: Mapped[float] = mapped_column(Float)
+    lot: Mapped[str] = mapped_column(String(40), default="")
+    lot_from: Mapped[str] = mapped_column(String(10), default="")     # YYYY-MM-DD the reagent lot changed
+
+
+class LabQC(Base):
+    __tablename__ = "lab_qc"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    analyte: Mapped[str] = mapped_column(String(20), index=True)
+    level: Mapped[int] = mapped_column(Integer, default=1)
+    value: Mapped[float] = mapped_column(Float)
+    rule: Mapped[str] = mapped_column(String(12), default="")         # "" pass | 1-2s warn | 1-3s / 2-2s / R-4s / 4-1s / 10x reject
+    action: Mapped[str] = mapped_column(String(240), default="")
+    by: Mapped[str] = mapped_column(String(32), default="")
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+class LabDevice(Base):
+    __tablename__ = "lab_devices"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("ld"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    model: Mapped[str] = mapped_column(String(80), default="")
+    analytes: Mapped[list] = mapped_column(JSON, default=list)
+    offline_since: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    t: Mapped[int] = mapped_column(Integer, default=now)
