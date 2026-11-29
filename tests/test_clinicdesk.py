@@ -92,3 +92,12 @@ def test_clinic_only():
         db.flush()
         db.add(PartnerUser(store_id=s.id, email=f"l{tag}@c.test", name="L", role="owner", pw_hash=hash_pw(PW), active=True, must_change=False))
     assert client(f"l{tag}@c.test").get("/api/partner/clinic/today", headers=H).status_code == 404
+
+
+def test_clash_check():
+    sid, tag, did = clinic()
+    desk = client(f"desk{tag}@c.test")
+    t = desk.post("/api/partner/queue/add", headers=H, json={"store": sid, "doctor": did, "member": "Kamala V", "phone": "9444018124", "why": "Knee"}).json()
+    doc = client(f"doc{tag}@c.test")
+    c = doc.post(f"/api/partner/queue/{t['id']}/rx/check", headers=H, json={"items": [{"name": "Ecosprin 75"}, {"name": "Brufen 400"}, {"name": "Warf 5"}]}).json()
+    assert any(w["kind"] == "pair" for w in c["warnings"])

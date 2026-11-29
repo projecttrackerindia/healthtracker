@@ -437,3 +437,15 @@ def rx_read(kind: str, rid: str, lang: str = "", db: Session = Depends(get_db, s
             flag_modified(row, "rx")
         out["reading"] = reading
     return out
+
+
+class RxCheckIn(BaseModel):
+    items: list[dict] = []
+
+
+@pr.post("/queue/{tid}/rx/check")
+def rx_check(tid: str, body: RxCheckIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(partner_me)):
+    """Before signing: the same medicine twice, well-known dangerous pairs, and the allergies and medicines shared for this visit."""
+    t = _doc_token(db, u, tid)
+    from .rxcheck import check
+    return check(db, body.items[:30], _ctx(db, t))

@@ -378,3 +378,4 @@ def claim_status(cid: str, body: ClaimStatus, db: Session = Depends(get_db, scop
     from .activity import act
     act(db, u, "clinic", f"Claim for {c.name or 'patient'} · {c.status}", c.id)
     return {"claim": claim_json(c)}
+
