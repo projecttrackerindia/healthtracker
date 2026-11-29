@@ -860,7 +860,24 @@ def h1_register(month: str = "", db: Session = Depends(get_db, scope="function")
             out.append({"bill": bl.id, "no": bl.no, "t": bl.t, "name": ln["name"], "qty": ln["qty"],
                         "batches": ", ".join(x["batch"] for x in ln.get("batches") or [] if x.get("batch")),
                         "patient": rx.get("patient", ""), "address": rx.get("address", ""), "doctor": rx.get("doctor", ""),
-                        "reg": rx.get("reg", ""), "missing": missing, "cancelled": bl.cancelled})
+                        "reg": rx.get("reg", ""), "missing": missing, "cancelled": bl.cancelled, "rxKind": "Paper · seen at the counter" if rx.get("seen") else ""})
+    # app orders that sold an H1 medicine: the pharmacist's check names the prescriber; a digital prescription is signed
+    from .carelink import erx_json
+    orders = db.scalars(select(Order).where(Order.store_id == s.id, Order.kind == "medicine", Order.created >= a, Order.created < b)).all()
+    skus = {i.get("sku") for o in orders for i in (o.items or [])}
+    sch = {c.sku: c.schedule for c in db.scalars(select(CatalogMed).where(CatalogMed.sku.in_(list(skus)))).all()} if skus else {}
+    for o in orders:
+        e = erx_json(db, o) if o.rx_shared else None
+        for ln in o.items or []:
+            if sch.get(ln.get("sku")) != "H1":
+                continue
+            doc, reg = (o.rx_doctor or (e or {}).get("doctor", "")), (o.rx_reg_no or (e or {}).get("regNo", ""))
+            missing = [k for k, v in (("patient", o.member), ("doctor", doc)) if not (v or "").strip()]
+            out.append({"bill": o.id, "no": o.id, "t": o.created, "name": ln.get("name"), "qty": ln.get("qty", 1),
+                        "batches": ", ".join(x["batch"] for x in ln.get("batches") or [] if x.get("batch")), "patient": o.member or "",
+                        "address": o.address or "", "doctor": doc, "reg": reg, "missing": missing, "cancelled": o.status == "cancelled",
+                        "rxKind": "Digital · signed" if e else "Paper · photo kept", "app": True})
+    out.sort(key=lambda x: -x["t"])
     return {"month": month or _month_now(), "entries": out, "gaps": sum(1 for x in out if x["missing"] and not x["cancelled"])}
 
 

@@ -393,6 +393,16 @@ def porder(db: Session, o: Order) -> dict:
                          "at": o.verified_at, "doctor": o.rx_doctor, "doctorReg": o.rx_reg_no,
                          "rxDate": o.rx_date, "rxAgeDays": rx_age_days(o.rx_date),
                          "note": o.verify_note} if o.verified_at else None
+        from .models import CatalogMed as _CM
+        skus = [i.get("sku") for i in (o.items or []) if i.get("sku")]
+        sch = {c.sku: c.schedule for c in db.scalars(select(_CM).where(_CM.sku.in_(skus))).all()} if skus else {}
+        j["h1Items"] = [i.get("name") for i in (o.items or []) if sch.get(i.get("sku")) == "H1"]
+        prev = set()
+        for po in db.scalars(select(Order).where(Order.store_id == o.store_id, Order.household_id == o.household_id, Order.kind == "medicine",
+                                                Order.id != o.id, Order.status == "delivered").limit(60)).all():
+            prev |= {i.get("sku") for i in (po.items or [])}
+        j["newFor"] = [i.get("name") for i in (o.items or []) if prev and i.get("sku") not in prev]
+        j["checks"] = next((t.get("checks") for t in reversed(o.timeline or []) if t.get("checks")), None)
     j["hasReport"] = bool(db.get(StoredFile, (o.household_id, f"labrep_{o.id}")))
     j["offerLeft"] = max(0, 180 - (now() - (o.offered_at or o.created or now()))) if o.status == "placed" else 0
     j["courier"], j["pack"] = o.courier or "", o.pack or None
@@ -737,6 +747,7 @@ class VerifyIn(BaseModel):
     regNo: str = ""           # their medical council registration
     rxDate: str = ""          # the date on the prescription
     note: str = ""
+    checks: dict = {}         # what the pharmacist confirmed: {"signature": bool, "clash": bool, "h1": bool}
 
 
 @r.post("/orders/{oid}/verify")
@@ -776,8 +787,11 @@ def verify_rx(oid: str, body: VerifyIn, db: Session = Depends(get_db, scope="fun
                                  "for example that you called the doctor, or refuse the order.")
     o.verified_by, o.verified_at = u.id, now()
     o.rx_doctor, o.rx_reg_no, o.rx_date, o.verify_note = doctor, reg, rxd.isoformat(), body.note.strip()[:400]
-    o.timeline = (o.timeline or []) + [{"s": "checking", "t": now(), "by": u.email,
+    checks = {k: bool(body.checks.get(k)) for k in ("signature", "clash", "h1") if k in body.checks}
+    o.timeline = (o.timeline or []) + [{"s": "checking", "t": now(), "by": u.email, "checks": checks or None,
                                         "note": f"Checked by {u.name or u.email} (Reg {u.reg_no})"}]
+    from .activity import act
+    act(db, u, "order", f"Prescription checked on order {o.id} · Dr {doctor} · Reg {reg}", o.id)
     s = my_store(db, u)
     notify(db, o.household_id, "order", f"{s.name}: prescription checked",
            f"{u.name or 'Our pharmacist'} has checked your prescription. Your order is being packed.",
