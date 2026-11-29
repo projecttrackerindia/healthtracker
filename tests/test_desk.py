@@ -174,6 +174,8 @@ def test_plan_request_and_branches():
     b = o.get("/api/partner/branches", headers=H).json()["branches"]
     assert len(b) == 2 and sum(x["here"] for x in b) == 1
     assert st.get("/api/partner/branches", headers=H).json()["branches"] == []
+    br = o.get("/api/partner/desk/brief", headers=H).json()
+    assert len(br["branches"]) == 2 and br["allSalesY"] == 0
     other = next(x["id"] for x in b if not x["here"])
     from api.models import StockBatch, StoreItem
     from sqlalchemy import select

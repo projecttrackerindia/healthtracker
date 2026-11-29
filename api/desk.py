@@ -1014,6 +1014,26 @@ def brief(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depe
         things.append({"kind": "out", "title": f"{st['kpi']['out']} medicine{'s' if st['kpi']['out'] != 1 else ''} out of stock",
                        "body": "Families who search for them on the app see another shop.", "action": {"label": "Reorder", "view": "stock"}})
     money = u.role in MONEY_ROLES
+    # an owner of several branches: yesterday at each, and a branch well below its usual day
+    branches = []
+    own = (s.owner_email or "").strip().lower()
+    if u.role == "owner" and own:
+        for b in db.scalars(select(Store).where(func.lower(Store.owner_email) == own, Store.kind == "pharmacy").order_by(Store.name)).all():
+            def bsales(a: float, sid: str = b.id) -> tuple[int, int]:
+                bl = db.scalars(select(CounterBill).where(CounterBill.store_id == sid, CounterBill.cancelled.is_(False), CounterBill.t >= a, CounterBill.t < a + 86400)).all()
+                return sum(x.total for x in bl), len(bl)
+            by, bn = bsales(y0)
+            bp = [bsales(y0 - 7 * 86400 * k)[0] for k in range(1, 5)]
+            bu = sum(bp) / len([x for x in bp if x]) if any(bp) else 0
+            branches.append({"id": b.id, "name": b.name, "area": b.area or b.city, "here": b.id == s.id, "salesY": by, "billsY": bn, "usual": int(bu),
+                             "down": int(round((1 - by / bu) * 100)) if bu and by < bu * 0.85 else 0})
+        if len(branches) < 2:
+            branches = []
+        for b in branches:
+            if b["down"] and not b["here"]:
+                things.insert(0, {"kind": "branch", "title": f"{b['area'] or b['name']} was {b['down']}% down yesterday",
+                                  "body": f"₹{b['salesY']:,} against about ₹{b['usual']:,} on a usual {datetime.fromtimestamp(y0).strftime('%A')}.",
+                                  "action": {"label": "See both branches" if len(branches) == 2 else "See branches", "view": "team"}})
     owed = 0.0
     nxt = ""
     if money:
@@ -1025,4 +1045,5 @@ def brief(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depe
             "kpi": {"salesY": ys if money else None, "billsY": yn, "usual": int(usual) if money else None,
                     "appY": sum(o.total for o in app_y) if money else None, "appN": len(app_y),
                     "rating": s.rating or 0, "ratingN": s.rating_n or 0, "owed": _r2(owed) if money else None, "nextDue": nxt},
-            "demand": demand[:6], "money": money, "t": int(now_t)}
+            "demand": demand[:6], "money": money, "t": int(now_t), "branches": branches,
+            "allSalesY": sum(b["salesY"] for b in branches) if branches else None, "allBillsY": sum(b["billsY"] for b in branches) if branches else None}

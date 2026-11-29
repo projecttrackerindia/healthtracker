@@ -154,6 +154,14 @@ def test_prescription_to_pharmacy_lab_and_back_to_doctor():
     assert [s["k"] for s in tr["steps"]] == ["signed", "meds", "tests", "visit"] and tr["steps"][0]["title"] == "Prescription changed"
     assert tr["steps"][2]["done"] and tr["alert"]
     assert [w["what"] for w in tr["who"]][1:] == ["this order only", "these tests only"]
+    # the family stops sharing with the doctor: the clinic no longer sees this prescription's reports
+    rid = doc.get("/api/partner/clinic/reports", headers=H).json()["reports"][0]["id"]
+    fam.post(f"/api/v1/rx/visit/{tid}/share", headers=K, json={"doctor": False})
+    assert doc.get("/api/partner/clinic/reports", headers=H).json()["reports"] == []
+    assert doc.get(f"/api/partner/clinic/reports/{rid}.pdf", headers=H).status_code == 404
+    assert fam.get(f"/api/v1/rx/visit/{tid}/track", headers=K).json()["who"][0]["stopped"]
+    fam.post(f"/api/v1/rx/visit/{tid}/share", headers=K, json={"doctor": True})
+    assert len(doc.get("/api/partner/clinic/reports", headers=H).json()["reports"]) == 1
 
 
 def test_cancelled_app_order_goes_back_on_the_shelf():

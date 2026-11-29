@@ -213,10 +213,11 @@ def track(tid: str, db: Session = Depends(get_db, scope="function"), x_dokko_key
         oj = order_json(lo)
         ready = lo.status in ("ready", "done")
         steps.append({"k": "tests", "title": "Report ready" if ready else "Tests " + (oj["steps"][max(0, oj["step"])].lower() if oj["step"] >= 0 else "cancelled"),
-                      "sub": (lo.store.name if lo.store else "") + (" · sent to Dr " + rx.get("doctor", "") if ready else ""), "done": ready, "order": lo.id})
+                      "sub": (lo.store.name if lo.store else "") + (" · sent to Dr " + rx.get("doctor", "") if ready and not rx.get("docStopped") else ""), "done": ready, "order": lo.id})
     if rx.get("nextVisit"):
         steps.append({"k": "visit", "title": f"Visit Dr {rx.get('doctor', '')}", "sub": date.fromisoformat(rx["nextVisit"]).strftime("%-d %b") + (" · they may call you sooner" if alert else ""), "done": False})
-    who = [{"name": f"Dr {rx.get('doctor', '')}", "what": "until " + date.fromisoformat(rx["nextVisit"]).strftime("%-d %b") if rx.get("nextVisit") else "this prescription"}]
+    who = [{"name": f"Dr {rx.get('doctor', '')}", "who": "doctor", "stopped": bool(rx.get("docStopped")),
+            "what": "stopped · reports don’t go to them" if rx.get("docStopped") else ("until " + date.fromisoformat(rx["nextVisit"]).strftime("%-d %b") if rx.get("nextVisit") else "this prescription")}]
     if po and po.store:
         who.append({"name": po.store.name, "what": "this order only"})
     if lo and lo.store:
@@ -272,7 +273,7 @@ def critical_to_doctor(db: Session, lab: Store, v: LabVisit, crit: list[dict], s
         return
     o = db.get(Order, v.order_id)
     row = erx_of(db, o) if o else None
-    if not row:
+    if not row or (row.rx or {}).get("docStopped"):
         return
     if not crit:
         db.add(CareAlert(kind="report", store_id=row.store_id, doctor_id=row.doctor_id, token_id=row.token_id, household_id=row.household_id,
@@ -360,11 +361,13 @@ def clinic_alert_mark(aid: str, what: str, db: Session = Depends(get_db, scope="
 # ---- clinic: normal reports on tests the doctor asked for -------------------------------------------------------------
 @pr.get("/clinic/reports")
 def clinic_reports(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
-    q = select(CareAlert).where(CareAlert.store_id == u.store_id, CareAlert.closed_at.is_(None), CareAlert.t >= now() - 14 * 86400)
+    q = select(CareAlert).where(CareAlert.store_id == u.store_id, CareAlert.t >= now() - 14 * 86400)   # a handled critical result stays a report
     if u.role == "doctor":
         q = q.where(CareAlert.doctor_id == u.id)
     out = []
     for a in db.scalars(q.order_by(CareAlert.t.desc()).limit(12)).all():
+        if (getattr(db.get(VisitRx, a.token_id), "rx", None) or {}).get("docStopped"):
+            continue
         lab, v = db.get(Store, a.lab_id), db.get(LabVisit, a.visit_id)
         out.append({"id": a.id, "member": a.member, "lab": lab.name if lab else "", "t": a.t, "kind": a.kind,
                     "tests": [t.get("name") for t in (v.tests or [])] if v else [], "seen": bool(a.seen_at)})
@@ -379,6 +382,8 @@ def clinic_report_pdf(aid: str, db: Session = Depends(get_db, scope="function"),
     if not a or a.store_id != u.store_id or (u.role == "doctor" and a.doctor_id != u.id):
         raise HTTPException(404)
     v, lab = db.get(LabVisit, a.visit_id), db.get(Store, a.lab_id)
+    if (getattr(db.get(VisitRx, a.token_id), "rx", None) or {}).get("docStopped"):
+        raise HTTPException(404, "The family stopped sharing this with the doctor.")
     if not v or not lab or v.status != "signed":
         raise HTTPException(404)
     signer = db.get(PartnerUser, v.signed_by)
@@ -387,3 +392,21 @@ def clinic_report_pdf(aid: str, db: Session = Depends(get_db, scope="function"),
     if u.role == "doctor" and a.kind == "report" and not a.seen_at:
         a.seen_at = now()
     return Response(data, media_type="application/pdf", headers={"content-disposition": f'inline; filename="{v.no}.pdf"', "Cache-Control": "private, no-store"})
+
+
+class ShareDocIn(BaseModel):
+    doctor: bool
+
+
+@r.post("/rx/visit/{tid}/share")
+def share_doctor(tid: str, body: ShareDocIn, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
+    """The family decides whether this prescription's reports keep going to the doctor who wrote it."""
+    h, row = _row(db, tid, x_dokko_key)
+    rx = dict(row.rx or {})
+    if body.doctor:
+        rx.pop("docStopped", None)
+    else:
+        rx["docStopped"] = now()
+    row.rx = rx
+    flag_modified(row, "rx")
+    return {"doctor": body.doctor}
