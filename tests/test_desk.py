@@ -174,3 +174,17 @@ def test_plan_request_and_branches():
     b = o.get("/api/partner/branches", headers=H).json()["branches"]
     assert len(b) == 2 and sum(x["here"] for x in b) == 1
     assert st.get("/api/partner/branches", headers=H).json()["branches"] == []
+    other = next(x["id"] for x in b if not x["here"])
+    from api.models import StockBatch, StoreItem
+    from sqlalchemy import select
+    with session() as db:
+        db.add_all([StockBatch(store_id=sid, sku=f"mv{tag}", name="Dolo 650", batch="B1", exp="2027-03", qty=6, mrp=30, cost=20),
+                    StockBatch(store_id=sid, sku=f"mv{tag}", name="Dolo 650", batch="B2", exp="2027-09", qty=10, mrp=30, cost=20)])
+    assert st.post("/api/partner/desk/transfer", headers=H, json={"to": other, "sku": f"mv{tag}", "qty": 2}).status_code == 403
+    assert o.post("/api/partner/desk/transfer", headers=H, json={"to": other, "sku": f"mv{tag}", "qty": 99}).status_code == 400
+    r = o.post("/api/partner/desk/transfer", headers=H, json={"to": other, "sku": f"mv{tag}", "qty": 8}).json()
+    assert r["moved"] == 8 and [l["batch"] for l in r["lines"]] == ["B1", "B2"]
+    with session() as db:
+        here = db.scalar(select(StoreItem).where(StoreItem.store_id == sid, StoreItem.sku == f"mv{tag}"))
+        there = db.scalar(select(StoreItem).where(StoreItem.store_id == other, StoreItem.sku == f"mv{tag}"))
+        assert here.stock == 8 and there.stock == 8 and there.name == "Dolo 650"

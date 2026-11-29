@@ -441,6 +441,43 @@ def set_level(sku: str, body: LevelIn, db: Session = Depends(get_db, scope="func
     return {"ok": True}
 
 
+class MoveIn(BaseModel):
+    to: str
+    sku: str
+    qty: int = Field(gt=0, le=10000)
+
+
+@r.post("/transfer")
+def transfer(body: MoveIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    """The owner moves strips to another of their shops: oldest expiry first, batch and expiry go with them."""
+    s = _shop(db, u)
+    if u.role != "owner":
+        raise HTTPException(403, "Only the owner moves stock between branches.")
+    to = db.get(Store, body.to)
+    own = (s.owner_email or "").strip().lower()
+    if not to or to.id == s.id or to.kind != "pharmacy" or not own or (to.owner_email or "").strip().lower() != own:
+        raise HTTPException(404, "That branch isn't one of your shops.")
+    rows = db.scalars(select(StockBatch).where(StockBatch.store_id == s.id, StockBatch.sku == body.sku, StockBatch.qty > 0)
+                      .order_by(StockBatch.exp, StockBatch.id)).all()
+    have = sum(b.qty for b in rows)
+    if have < body.qty:
+        raise HTTPException(400, f"Only {have} on the shelf here.")
+    left, lines, name = body.qty, [], rows[0].name if rows else ""
+    for b in rows:
+        if not left:
+            break
+        n = min(left, b.qty)
+        b.qty -= n
+        left -= n
+        db.add(StockBatch(store_id=to.id, sku=b.sku, name=b.name, batch=b.batch, exp=b.exp, qty=n, mrp=b.mrp, cost=b.cost, gst=b.gst,
+                          supplier_id=b.supplier_id, purchase_id=b.purchase_id))
+        lines.append({"batch": b.batch, "exp": b.exp, "qty": n})
+    db.flush()
+    _sync_item(db, s, body.sku, name, rows[0].mrp)
+    _sync_item(db, to, body.sku, name, rows[0].mrp)
+    return {"moved": body.qty, "to": to.name, "lines": lines}
+
+
 class ReturnIn(BaseModel):
     batches: list[int]
 

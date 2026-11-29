@@ -305,7 +305,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
        <div class="dk-c" style="margin-top:18px;padding:20px 24px;min-height:420px"><div class="dk-chips" id="dkf"></div><div id="dkst"><div class="dk-sk" style="height:300px;margin-top:14px;border-radius:18px"></div></div></div>`);
     $('#dkprices').onclick = () => { view = 'prices'; render() };
     $('#dkbuy').onclick = () => { PU.edit = blankInvoice(); view = 'purchases'; render() };
-    try { ST.data = await api('/desk/stock') } catch (e) { $('#dkst').innerHTML = `<div style="padding:30px;color:#6E6E73">${E(e.message)}</div>`; return }
+    try { const [a, b] = await Promise.all([api('/desk/stock'), own() ? api('/branches').catch(() => ({ branches: [] })) : { branches: [] }]); ST.data = a; ST.br = b.branches } catch (e) { $('#dkst').innerHTML = `<div style="padding:30px;color:#6E6E73">${E(e.message)}</div>`; return }
     drawStock();
   };
   function drawStock() {
@@ -340,7 +340,14 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     el.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => setLevel(d.items.find(i => i.sku === b.dataset.lv)));
   }
   function setLevel(x) {
-    const d = sheet(`<h2>${E(x.name)}</h2><label class="dk-lb" for="dklv">Reorder when stock falls to</label><input class="dk-in" id="dklv" inputmode="numeric" value="${x.reorder || ''}" placeholder="e.g. 30"><p class="dk-note" style="margin-top:8px">Sells about ${x.perDay} a day over the last 30 days.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Save</button></div>`);
+    const br = (ST.br || []).filter(b => !b.here);
+    const d = sheet(`<h2>${E(x.name)}</h2><label class="dk-lb" for="dklv">Reorder when stock falls to</label><input class="dk-in" id="dklv" inputmode="numeric" value="${x.reorder || ''}" placeholder="e.g. 30"><p class="dk-note" style="margin-top:8px">Sells about ${x.perDay} a day over the last 30 days.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Save</button></div>
+      ${br.length && x.qty > 0 ? `<div style="height:1px;background:rgba(0,0,0,.08);margin:22px 0 18px"></div><b style="font-size:17px">Move to another branch</b><p class="dk-note" style="margin:4px 0 12px">Oldest expiry goes first. Batch and expiry move with the strips.</p>
+      <label class="dk-lb" for="dkmto">To</label><select class="dk-in" id="dkmto">${br.map(b => `<option value="${E(b.id)}">${E(b.name)}${b.area && !b.name.toLowerCase().includes(b.area.toLowerCase()) ? ' · ' + E(b.area) : ''}</option>`).join('')}</select>
+      <label class="dk-lb" for="dkmq" style="margin-top:12px">How many (${x.qty} here)</label><input class="dk-in" id="dkmq" inputmode="numeric" placeholder="e.g. 10">
+      <button class="dk-b w" id="dkmv" style="margin-top:14px">Move</button>` : ''}`);
+    const mv = d.querySelector('#dkmv');
+    if (mv) mv.onclick = async () => { const q = parseInt($('#dkmq').value || '0', 10), to = $('#dkmto'); if (!(q > 0) || q > x.qty) return toast(`Enter 1 to ${x.qty}.`); if (!await uhConfirm(`Move ${q} of ${x.name} to ${to.options[to.selectedIndex].text}?`)) return; mv.disabled = true; try { const r = await api('/desk/transfer', { method: 'POST', body: { to: to.value, sku: x.sku, qty: q } }); toast(`Moved ${r.moved} to ${r.to}`); d.remove(); ST.data = await api('/desk/stock'); drawStock() } catch (e) { toast(e.message); mv.disabled = false } };
     d.querySelector('[data-x]').onclick = () => d.remove();
     d.querySelector('[data-ok]').onclick = async () => { const v = parseInt($('#dklv').value || '0', 10); try { await api(`/desk/stock/${encodeURIComponent(x.sku)}/level`, { method: 'PUT', body: { reorder: isNaN(v) ? 0 : v } }); d.remove(); ST.data = await api('/desk/stock'); drawStock() } catch (e) { toast(e.message) } };
   }
@@ -760,7 +767,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     const el = $('#dkbr'); if (!el) return;
     if (!r.branches.length) { el.remove(); return }
     el.className = 'dk-c dk-side'; el.style.padding = '22px 24px';
-    el.innerHTML = `<b style="font-size:20px">Branches</b>${r.branches.map(b => `<div style="padding:13px 0;border-top:1px solid rgba(0,0,0,.07);margin-top:8px"><div style="display:flex;justify-content:space-between;gap:10px"><b>${E(b.name)}</b>${b.here ? '<span class="dk-pl t">Here</span>' : ''}</div><small style="display:block;color:#515154;font-size:13.5px;margin-top:2px">${E(b.area || '')}${b.area ? ' · ' : ''}today ₹${b.total.toLocaleString('en-IN')} · ${b.bills} bill${b.bills === 1 ? '' : 's'}</small></div>`).join('')}<div style="font-size:13px;color:#6E6E73;margin-top:8px">Moving stock between branches is coming next.</div>`;
+    el.innerHTML = `<b style="font-size:20px">Branches</b>${r.branches.map(b => `<div style="padding:13px 0;border-top:1px solid rgba(0,0,0,.07);margin-top:8px"><div style="display:flex;justify-content:space-between;gap:10px"><b>${E(b.name)}</b>${b.here ? '<span class="dk-pl t">Here</span>' : ''}</div><small style="display:block;color:#515154;font-size:13.5px;margin-top:2px">${E(b.area || '')}${b.area ? ' · ' : ''}today ₹${b.total.toLocaleString('en-IN')} · ${b.bills} bill${b.bills === 1 ? '' : 's'}</small></div>`).join('')}<div style="font-size:13px;color:#6E6E73;margin-top:8px">To move strips to a branch, open Stock and tap the medicine’s name.</div>`;
   };
 
   // ========================================================================================= ASK
