@@ -122,9 +122,10 @@ def test_family_today_panel_and_lab_side_steps():
 
 def test_signup_steps_follow_the_boards_order_and_frame():
     assert "step=step??(!me?0:PERMS&&!PERMS.asked?2:!(me.medicalId.contacts||[]).length?3:4);" in H
-    assert "Who should we call <span class=\"hpl\">first</span>?" in H and "You decide each one, <span class=\"hpl\">separately</span>" in H
+    # approved Brand-blue sign-up (9615c8c): plain step titles, one "Step n of 4" header
+    assert "Who should we call first?" in H and "Choose what you share</h1>" in H
     assert "$('#on3').onclick=async()=>{await permsSave('signup');onboard(3)}}" in H
-    assert "${step+1} of 5" in H and "Create your account</b><span>1 of 5" in H
+    assert "'Step '+n+' of 4'" in H and "'Choose what you share','Add emergency contacts']" in H
 
 
 def test_first_run_and_ask_panel_on_laptop():
