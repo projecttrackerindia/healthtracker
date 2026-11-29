@@ -323,6 +323,19 @@ class VisitIn(BaseModel):
     orderId: str = ""
 
 
+def _refer(db: Session, v: LabVisit) -> dict | None:
+    """For a booking made from a doctor's prescription: who to call about a critical value, and that the report goes to them."""
+    if not v.order_id:
+        return None
+    from .carelink import erx_of
+    o = db.get(Order, v.order_id)
+    row = erx_of(db, o) if o else None
+    if not row:
+        return None
+    d, c = db.get(PartnerUser, row.doctor_id), db.get(Store, row.store_id)
+    return {"doctor": (row.rx or {}).get("doctor") or (d.name if d else ""), "phone": (d.phone if d and d.phone else "") or (c.phone if c else ""), "clinic": c.name if c else ""}
+
+
 def visit_json(db: Session, v: LabVisit, rg: dict | None = None, state: dict | None = None) -> dict:
     sex = (v.patient or {}).get("sex", "")
     rows = []
@@ -338,7 +351,7 @@ def visit_json(db: Session, v: LabVisit, rg: dict | None = None, state: dict | N
     for t in v.tests:
         tubes.setdefault(t.get("tube", "OTH"), []).append(t["name"])
     return {"id": v.id, "no": v.no, "orderId": v.order_id, "patient": v.patient, "phone": ("•••••" + v.phone[-5:]) if v.phone else "",
-            "referred": v.referred, "tests": v.tests, "total": v.total, "pay": v.pay, "status": v.status, "t": v.t,
+            "referred": v.referred, "refer": _refer(db, v), "tests": v.tests, "total": v.total, "pay": v.pay, "status": v.status, "t": v.t,
             "collectedAt": v.collected_at, "sendApp": bool(v.household_id), "rows": rows, "checks": v.checks or {},
             "critical": [x for x in rows if x["crit"]], "signedAt": v.signed_at,
             "labels": [{"tube": k, "label": TUBE[k][0], "color": TUBE[k][1], "tests": n, "code": f"{v.no}-{i + 1}"}
@@ -451,6 +464,7 @@ def put_results(vid: str, body: ResultsIn, db: Session = Depends(get_db, scope="
 
 
 class CheckIn(BaseModel):
+    hold: bool | None = None         # held for a rerun: nothing is signed or sent until it is released
     sample: bool | None = None
     rerun: dict[str, float] | None = None
     called: str | None = None        # who was told and what they said
@@ -461,6 +475,10 @@ def checks(vid: str, body: CheckIn, db: Session = Depends(get_db, scope="functio
     s = _lab(db, u)
     v = _visit(db, s, vid)
     c = dict(v.checks or {})
+    if body.hold is not None:
+        c["hold"] = {"t": now(), "by": u.name or u.email} if body.hold else None
+        from .activity import act
+        act(db, u, "lab", f"{'Held' if body.hold else 'Released'} {v.no} · {(v.patient or {}).get('name', '')}" + (" for a rerun" if body.hold else ""), v.id)
     if body.sample is not None:
         c["sample"] = now() if body.sample else None
     if body.rerun:
@@ -544,6 +562,8 @@ def sign(vid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUs
         raise HTTPException(400, "Enter every result first.")
     if any(x["held"] for x in j["rows"]):
         raise HTTPException(409, "A control failed for one of these tests. Rerun the control before releasing.")
+    if (v.checks or {}).get("hold"):
+        raise HTTPException(409, "This report is held for a rerun. Release it once the rerun is in.")
     if j["critical"]:
         c = v.checks or {}
         if not c.get("sample"):

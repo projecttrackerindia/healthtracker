@@ -129,4 +129,11 @@ def test_ask_lab_waiting_and_odd():
     o.put(f"/api/partner/lab/visits/{v2['id']}/results", headers=H, json={"values": {"creat": 4.2}})
     a = o.post("/api/partner/ask2", headers=H, json={"q": "Any results to look at again?"}).json()
     assert a["items"] and "Creatinine 4.2" in a["items"][0]["sub"]
-    assert "1 sample" in o.post("/api/partner/ask2", headers=H, json={"q": "which samples are still waiting"}).json()["answer"]
+    assert a["action"]["kind"] == "hold" and a["action"]["visits"] == [v2["id"]]
+    o.post(f"/api/partner/lab/visits/{v2['id']}/checks", headers=H, json={"hold": True})
+    o.put(f"/api/partner/lab/visits/{v2['id']}/results", headers=H, json={"values": {"creat": 0.95, "urea": 30, "uric": 5, "na": 140, "k": 4.2}})
+    assert o.post(f"/api/partner/lab/visits/{v2['id']}/sign", headers=H).status_code == 409
+    o.post(f"/api/partner/lab/visits/{v2['id']}/checks", headers=H, json={"hold": False})
+    assert o.post(f"/api/partner/lab/visits/{v2['id']}/sign", headers=H).status_code == 200
+    assert any("Held" in e["text"] for e in o.get("/api/partner/activity?kind=lab", headers=H).json()["events"])
+    assert "Nothing is waiting" in o.post("/api/partner/ask2", headers=H, json={"q": "which samples are still waiting"}).json()["answer"]

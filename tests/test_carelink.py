@@ -107,6 +107,7 @@ def test_prescription_to_pharmacy_lab_and_back_to_doctor():
     assert b[0]["id"] == lo and b[0]["doctor"] == "S. Anand"
     v = lab_c.post(f"/api/partner/lab/bookings/{lo}/visit", headers=H).json()["visit"]
     assert v["referred"] == "Dr S. Anand" and v["orderId"] == lo
+    assert v["refer"]["doctor"] == "S. Anand" and v["refer"]["phone"] == "04424400000"
     assert lab_c.get("/api/partner/lab/bookings", headers=H).json()["bookings"] == []
     lab_c.put(f"/api/partner/lab/visits/{v['id']}/results", headers=H, json={"values": {"creat": 1.6, "urea": 38, "uric": 6, "na": 139, "k": 6.8, "hba1c": 6.9}})
     lab_c.post(f"/api/partner/lab/visits/{v['id']}/checks", headers=H, json={"sample": True, "called": "Dr Anand at 11:04"})

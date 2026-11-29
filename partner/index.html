@@ -1766,7 +1766,7 @@ function gbHead(){const m=$('#main');if(!m)return;const h=m.querySelector('h1');
  const t=`${Number(r[0]).toLocaleString('en-IN')} ${r[1]}`;if(!p){h.insertAdjacentHTML('beforeend',' <span class="gbpill"></span>');p=h.querySelector('.gbpill')}if(p.textContent!==t)p.textContent=t}
 new MutationObserver(()=>{clearTimeout(gbHead.k);gbHead.k=setTimeout(gbHead,120)}).observe(document.documentElement,{childList:true,subtree:true});
 </script>
-<script src="/pdesk.js?v=7"></script>
+<script src="/pdesk.js?v=8"></script>
 <script>/* Ask bar steps aside while you scroll down through content, and comes back when you scroll up or reach the end */
 (()=>{let y=scrollY,t;addEventListener('scroll',()=>{const b=document.querySelector('.askbar,.pask');if(!b)return;const n=scrollY,end=n+innerHeight>=document.documentElement.scrollHeight-40;if(document.activeElement&&b.contains(document.activeElement)){y=n;return}b.classList.toggle('ask-away',n>y+4&&n>80&&!end);if(n<y-4||end)b.classList.remove('ask-away');y=n},{passive:true})})();</script>
 </body>

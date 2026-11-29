@@ -147,7 +147,8 @@ def _lab(db: Session, s: Store, u: PartnerUser, q: str) -> dict | None:
         if not flagged:
             return _ans("Nothing looks out of line against these patients’ last reports here.")
         return _ans(f"{len(flagged)} result{'s' if len(flagged) != 1 else ''} changed a lot since the last report here. A jump like this is often a sample mix-up, so it is worth a rerun before you sign:",
-                    flagged[:6], {"kind": "view", "view": "lresults", "label": "Open Results", "note": "Nothing is sent to a patient until you sign."})
+                    flagged[:6], {"kind": "hold", "visits": list(dict.fromkeys(f["visit"] for f in flagged))[:6], "label": "Hold and rerun" if len(flagged) == 1 else f"Hold {len({f['visit'] for f in flagged})} and rerun",
+                                  "note": "Nothing is sent to the patient until you release it."})
     if re.search(r"due|noon|late|overdue|today", q):
         from .models import LabTest
         tat = {t.code: t.tat_hours for t in db.scalars(select(LabTest).where(LabTest.store_id == s.id)).all()}
