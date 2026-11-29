@@ -703,6 +703,84 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     d.querySelector('[data-ok]').onclick = async () => { try { await api('/clinic/follows', { method: 'POST', body: { name: $('#fn').value, phone: $('#fp').value, doctorId: $('#fdoc').value, due: $('#fdue').value, reason: $('#fr').value } }); d.remove(); dkClinicToday() } catch (e) { toast(e.message) } };
   }
 
+
+  // ========================================================================================= ASK
+  const AS = { msgs: null, sug: null, busy: false };
+  const asKey = () => 'uh-ask-' + SID();
+  function asLoad() { if (AS.msgs) return; try { AS.msgs = JSON.parse(sessionStorage.getItem(asKey()) || '[]') } catch (e) { AS.msgs = [] } }
+  function asSave() { try { sessionStorage.setItem(asKey(), JSON.stringify(AS.msgs.slice(-30))) } catch (e) {} }
+  function askCss() {
+    if (document.getElementById('dkaskcss')) return;
+    const st = document.createElement('style'); st.id = 'dkaskcss';
+    st.textContent = `.dkai{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#F0F0FE;color:#4A48C8;font:700 15px inherit;font-family:inherit;cursor:pointer;white-space:nowrap;flex:none}
+.dkai[aria-expanded=true]{background:#5E5CE6;color:#fff}
+.dk-askp{position:fixed;top:12px;right:12px;bottom:12px;width:min(440px,calc(100% - 24px));background:#fff;border-radius:28px;box-shadow:0 24px 60px rgba(20,24,40,.22);display:flex;flex-direction:column;overflow:hidden;z-index:90;color:#111214;transform:translateX(0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.dk-askp.off{transform:translateX(110%);opacity:0;pointer-events:none}
+.dk-askp .hd{display:flex;align-items:center;gap:10px;padding:18px 18px 12px}
+.dk-askp .bd{flex:1;overflow-y:auto;padding:8px 18px 12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.dk-askp .uq{align-self:flex-end;max-width:84%;background:#0B8A7C;color:#fff;padding:11px 15px;border-radius:22px 22px 6px 22px;font-size:15px;font-weight:600;line-height:1.4}
+.dk-askp .ai{background:#F7F7F5;padding:15px;border-radius:22px 22px 22px 6px;font-size:14.5px;line-height:1.5}
+.dk-askp .it{display:flex;justify-content:space-between;gap:10px;padding:6px 0}.dk-askp .it b{display:block}.dk-askp .it small{display:block;color:#515154;font-size:13px}.dk-askp .it span{color:#515154;white-space:nowrap}
+.dk-askp .act{margin-top:12px;padding:12px;border-radius:16px;background:#F0F0FE}
+.dk-askp .ft{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(0,0,0,.06)}
+.dk-askp .in{display:flex;align-items:center;gap:8px;background:#F2F2EF;border-radius:999px;padding:6px 6px 6px 16px}
+.dk-askp .in input{flex:1;min-width:0;border:0;background:none;outline:0;font:500 16px inherit;font-family:inherit;min-height:36px}
+.dk-askp .rb{width:40px;height:40px;border-radius:50%;border:0;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.dk-askp .dots{display:inline-flex;gap:4px}.dk-askp .dots i{width:7px;height:7px;border-radius:50%;background:#8E8E93;animation:dkd 1s infinite}.dk-askp .dots i:nth-child(2){animation-delay:.15s}.dk-askp .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dkd{50%{opacity:.25}}
+body.dk-asking .pask{opacity:0;pointer-events:none}
+@media (min-width:861px){#dkai{display:none}}
+@media (max-width:860px){aside nav button[data-v=profile]{display:none}.dk-askp{top:0;right:0;bottom:0;width:100%;border-radius:0;padding-top:env(safe-area-inset-top)}.dkai{width:44px;height:44px;padding:0;min-height:44px}.dkai span{display:none}.dkai{margin:auto 2px;background:#F0F0FE}}`;
+    document.head.appendChild(st);
+  }
+  window.dkAskButton = () => { askCss(); return '<button class="dkai" id="dkai" aria-label="Ask" aria-expanded="false"><b aria-hidden="true">✦</b><span>Ask</span></button>' };
+  window.dkAskBind = () => { const b = document.getElementById('dkai'); if (b && document.querySelector('.dk-askp:not(.off)')) b.setAttribute('aria-expanded', 'true'); if (b) b.onclick = () => (document.querySelector('.dk-askp:not(.off)') ? dkAskClose() : dkAsk()) };
+  window.dkAskClose = () => { const p = document.querySelector('.dk-askp'); if (p) p.classList.add('off');document.body.classList.remove('dk-asking'); const b = document.getElementById('dkai'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus() } };
+  window.dkAsk = async q => {
+    css(); askCss(); asLoad();
+    let p = document.querySelector('.dk-askp');
+    const kind = { pharmacy: 'shop', lab: 'lab', hospital: 'clinic' }[ME.store.kind] || 'store';
+    if (!p) {
+      p = document.createElement('div'); p.className = 'dk-askp off'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask');
+      p.innerHTML = `<div class="hd"><span style="width:36px;height:36px;border-radius:50%;background:#F0F0FE;color:#5E5CE6;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none" aria-hidden="true">✦</span><div style="flex:1;min-width:0"><b style="font-size:18px">Ask</b><div style="font-size:12.5px;color:#515154">${E(ME.store.name)} · your ${kind}’s own data only</div></div><button class="rb" style="background:#F2F2EF;font-size:20px" aria-label="Close" id="dkax">×</button></div>
+        <div class="bd" id="dkab" aria-live="polite"></div>
+        <div class="ft"><div class="dk-chips" id="dkas" style="gap:6px"></div><form class="in" id="dkaf"><label for="dkaq" style="position:absolute;width:1px;height:1px;overflow:hidden">Ask</label><input id="dkaq" autocomplete="off" enterkeyhint="send" placeholder="Ask about your ${kind}">${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? '<button type="button" class="rb" id="dkam" style="background:#fff" aria-label="Speak"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : ''}<button class="rb" style="background:#5E5CE6;color:#fff;font-size:18px" aria-label="Send">↑</button></form></div>`;
+      document.body.appendChild(p);
+      p.querySelector('#dkax').onclick = dkAskClose;
+      p.addEventListener('keydown', e => { if (e.key === 'Escape') dkAskClose() });
+      p.querySelector('#dkaf').onsubmit = e => { e.preventDefault(); const i = p.querySelector('#dkaq'), v = i.value.trim(); if (v.length > 1) { i.value = ''; asSend(v) } };
+      const mb = p.querySelector('#dkam'); if (mb) mb.onclick = () => { const SR = window.SpeechRecognition || window.webkitSpeechRecognition, r = new SR(); r.lang = 'en-IN'; r.onresult = ev => { const t = ev.results[0][0].transcript; if (t) asSend(t) }; try { r.start(); toast('Listening…') } catch (e) {} };
+    }
+    p.classList.remove('off');document.body.classList.add('dk-asking');
+    const b = document.getElementById('dkai'); if (b) b.setAttribute('aria-expanded', 'true');
+    asDraw();
+    if (!AS.sug) { try { AS.sug = (await api('/ask/suggest')).suggest } catch (e) { AS.sug = [] } asDraw() }
+    if (q) asSend(q); else setTimeout(() => { const i = p.querySelector('#dkaq'); if (i && !('ontouchstart' in window)) i.focus() }, 50);
+  };
+  function asDraw() {
+    const bd = document.getElementById('dkab'); if (!bd) return;
+    const m = AS.msgs;
+    bd.innerHTML = (m.length ? '' : `<div class="ai">Ask about your own ${E({ pharmacy: 'stock, sales and suppliers', lab: 'samples, results and controls', hospital: 'queue and follow-ups' }[ME.store.kind] || 'numbers')}. Nothing is ordered, sent or changed unless you tap it.</div>`) +
+      m.map((x, i) => x.who === 'me' ? `<div class="uq">${E(x.text)}</div>` : `<div class="ai">${E(x.text)}${(x.items || []).length ? `<div style="margin-top:8px">${x.items.map(it => `<div class="it"><span style="flex:1;min-width:0;color:#111214;white-space:normal"><b>${E(it.title)}</b><small>${E(it.sub || '')}</small></span><span>${E(it.right || '')}</span></div>`).join('')}</div>` : ''}${x.action && !x.done ? `<div class="act">${x.action.note ? `<div style="font-size:13px;color:#515154;margin-bottom:10px">${E(x.action.note)}</div>` : ''}<div style="display:flex;gap:8px"><button class="dk-b v sm" style="flex:1" data-act="${i}">${E(x.action.label)}</button><button class="dk-b q sm" data-not="${i}">Not now</button></div></div>` : x.done ? `<div style="margin-top:10px;font-size:13px;color:#1A7F37;font-weight:600">${E(x.done)}</div>` : ''}${x.ai ? '<div style="margin-top:8px;font-size:12px;color:#6E6E73">Written by AI from your numbers. Check before acting.</div>' : ''}</div>`).join('') +
+      (AS.busy ? '<div class="ai" style="width:72px"><span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span></div>' : '');
+    bd.scrollTop = bd.scrollHeight;
+    const sg = document.getElementById('dkas');
+    if (sg) { sg.innerHTML = (AS.sug || []).slice(0, 3).map(t => `<button class="dk-chip" style="min-height:36px;font-size:13.5px">${E(t)}</button>`).join(''); sg.querySelectorAll('button').forEach(b => b.onclick = () => asSend(b.textContent)) }
+    bd.querySelectorAll('[data-act]').forEach(b => b.onclick = () => asAct(+b.dataset.act));
+    bd.querySelectorAll('[data-not]').forEach(b => b.onclick = () => { AS.msgs[+b.dataset.not].done = 'Left for now.'; asSave(); asDraw() });
+  }
+  async function asSend(q) {
+    if (AS.busy) return; AS.msgs.push({ who: 'me', text: q }); AS.busy = true; asDraw();
+    try { const r = await api('/ask2', { method: 'POST', body: { q } }); AS.msgs.push({ who: 'ai', text: r.answer, items: r.items, action: r.action, ai: r.ai }) }
+    catch (e) { AS.msgs.push({ who: 'ai', text: offline(e) ? 'No internet right now. Ask again when you’re back online.' : e.message }) }
+    AS.busy = false; asSave(); asDraw();
+  }
+  function asAct(i) {
+    const x = AS.msgs[i], a = x.action;
+    if (a.kind === 'po') { const cur = LS.get('uh-desk-po-', []); const add = a.lines.filter(l => !cur.some(c => c.sku === l.sku)); LS.set('uh-desk-po-', cur.concat(add)); x.done = `Added ${add.length} to your order list in Purchases.`; asSave(); asDraw(); return }
+    if (a.kind === 'view') { x.done = 'Opened.'; asSave(); view = a.view; render(); if (innerWidth <= 860) dkAskClose(); }
+  }
+
   // ----------------------------------------------------------------------------------------- the owner's brief, on Today
   window.dkBriefLoad = async function () {
     if (!ME || ME.store.kind !== 'pharmacy' || !own()) return null;

@@ -117,3 +117,16 @@ def test_lab_only():
         db.flush()
         db.add(PartnerUser(store_id=s.id, email=f"p{tag}@l.test", name="P", role="owner", pw_hash=hash_pw(PW), active=True, must_change=False))
     assert client(f"p{tag}@l.test").get("/api/partner/lab/visits", headers=H).status_code == 404
+
+
+def test_ask_lab_waiting_and_odd():
+    sid, tag, _ = lab()
+    o = client(f"owner{tag}@l.test")
+    v = o.post("/api/partner/lab/visits", headers=H, json={"name": "Fathima", "phone": "9840000001", "tests": ["kft"]}).json()["visit"]
+    o.put(f"/api/partner/lab/visits/{v['id']}/results", headers=H, json={"values": {"creat": 0.9, "urea": 30, "uric": 5, "na": 140, "k": 4.2}})
+    o.post(f"/api/partner/lab/visits/{v['id']}/sign", headers=H)
+    v2 = o.post("/api/partner/lab/visits", headers=H, json={"name": "Fathima", "phone": "9840000001", "tests": ["kft"]}).json()["visit"]
+    o.put(f"/api/partner/lab/visits/{v2['id']}/results", headers=H, json={"values": {"creat": 4.2}})
+    a = o.post("/api/partner/ask2", headers=H, json={"q": "Any results to look at again?"}).json()
+    assert a["items"] and "Creatinine 4.2" in a["items"][0]["sub"]
+    assert "1 sample" in o.post("/api/partner/ask2", headers=H, json={"q": "which samples are still waiting"}).json()["answer"]

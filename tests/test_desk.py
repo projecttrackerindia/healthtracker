@@ -144,3 +144,15 @@ def test_desk_is_for_pharmacies_only():
         db.add(PartnerUser(store_id=s.id, email=f"l{tag}@p.test", name="L", role="owner", pw_hash=hash_pw(PW), active=True, must_change=False))
     c = client(f"l{tag}@p.test")
     assert c.get("/api/partner/desk/stock", headers=H).status_code == 404
+
+
+def test_ask_reorder_and_staff_money():
+    sid, tag = shop()
+    o, st = client(f"owner{tag}@p.test"), client(f"staff{tag}@p.test")
+    buy(o, tag, [{"sku": f"dolo{tag}", "name": "Dolo 650", "batch": "B1", "exp": ym(20), "qty": 10, "rate": 24, "mrp": 33.6, "gst": 5}])
+    for _ in range(3):
+        o.post("/api/partner/desk/bills", headers=H, json={"lines": [{"sku": f"dolo{tag}", "qty": 3}]})
+    a = o.post("/api/partner/ask2", headers=H, json={"q": "What should I reorder?"}).json()
+    assert a["action"]["kind"] == "po" and a["items"][0]["title"] == "Dolo 650"
+    assert "owner" in st.post("/api/partner/ask2", headers=H, json={"q": "how were sales yesterday"}).json()["answer"]
+    assert "Discount" not in " ".join(st.get("/api/partner/ask/suggest", headers=H).json()["suggest"])
