@@ -2501,7 +2501,7 @@ function labRead(p){if(!can(p,'summary'))return'';const all=(REC[p.id]||[]).filt
  const d=r.day?esc(dShort(r.day))+' ':'',t=bad.length?`${your} ${d}${labWord(r)} has ${bad.length} result${bad.length>1?'s':''} the lab marked: ${esc(bad.slice(0,2).map(f=>String(f.test).replace(/\s*\(.*\)/,'')).join(' and '))}${bad.length>2?' and more':''}.`:rv.length?`${your} ${d}${labWord(r)} has ${rv.length} result${rv.length>1?'s':''} for the doctor to review. Labs print adult ranges.`:`${your} ${d}${labWord(r)} is in range on the lab’s report${same.length>1&&clean?', like every report this year':''}.`;
  return`<div class="card lbrd"><small>${ic(I.spark,'#4A48C8',13)}READ FOR YOU</small><b>${t}</b><span>Not a diagnosis. ${p.self?'Your':'The'} doctor decides what it means for ${p.self?'you':esc(firstName(p)||'them')}.</span><div>${bad.length&&writer(p)?`<button class="pri" onclick="gbBookTest()">Book a home test</button>`:''}<button onclick="openAI()">Ask about ${p.self?'my':'these'} reports ›</button></div></div>`}
 function labOnBody(p){if(!can(p,'summary'))return'';const fs=findings(p.id).filter(f=>!f.baby);if(!fs.length)return'';const f=fs.find(x=>x.flag&&x.flag!=='normal')||fs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0],st=statusOf(f),fem=(p.sex||(p.medicalId||{}).sex)==='female';
- return`<button class="card lbob" onclick="openBody(${f.org?`'organ:${esc(f.org)}'`:"'self'"})"><img src="/a/${fem?'gb-body-f.ec2efda4.webp':'gb-body-m.009bc972.webp'}" alt="" width="58" height="58" loading="lazy"><span class="g"><small>On ${p.self?'your':'the'} body${f.date?' · from '+esc(dShort(f.date)):''}</small><b>${esc(String(f.test).replace(/\s*\(.*\)/,''))} ${esc(f.value)} <i>${esc(f.unit||'')}</i></b></span>${stPill(st,1)}</button>`}
+ return`<button class="card lbob" onclick="openBody(${f.org?`'organ:${esc(f.org)}'`:"'self'"})"><img src="/a/${fem?'gb-body-f.ec2efda4.webp':'gb-body-m.009bc972.webp'}" alt="" width="58" height="58" loading="lazy"><span class="g"><small>On ${p.self?'your':'the'} body${f.date?' · from '+esc(dShort(f.date)):''}</small><b>${esc(String(f.test).replace(/\s*\(.*\)/,''))} ${esc(f.value)} <i>${esc(f.unit||'')}</i></b>${stPill(st,1)}</span>${ic(I.chev,'#C7C7CC',18)}</button>`}
 function labOnBodyBig(p){if(!can(p,'summary'))return'';const fs=findings(p.id).filter(f=>!f.baby);if(!fs.length)return'';const f=fs.find(x=>x.flag&&x.flag!=='normal')||fs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0],st=statusOf(f),fem=(p.sex||(p.medicalId||{}).sex)==='female';
  return`<button class="rcard lbbig" onclick="openBody(${f.org?`'organ:${esc(f.org)}'`:"'self'"})"><span class="st"><img src="/a/${fem?'gb-body-f.ec2efda4.webp':'gb-body-m.009bc972.webp'}" alt=""><span class="ch"><small>${esc(String(f.test).replace(/\s*\(.*\)/,''))}</small><b>${esc(f.value)} <i>${esc(f.unit||'')}</i></b><em class="${st.k}">${esc(st.s||st.w)}</em></span></span><span class="ft"><b>On ${p.self?'your':'the'} body</b>${f.date?' · from '+esc(dShort(f.date)):''}${ic(I.chev,'#9A9BA2',16)}</span></button>`}
 function labRow(r){const k=recKind(r),fs=labMine(r),bad=fs.filter(f=>f.flag!=='normal'),rv=fs.filter(f=>f.flag==='normal'&&statusOf(f).k==='review').length,ok=fs.length-bad.length-rv,d=new Date((r.day||'')+'T00:00'),src=recSource(r),ord=['urgent','doc','watch','none','ok'];
@@ -5340,7 +5340,7 @@ function authDress(){const L=$('#layer');if(!L)return;
  const pw=L.querySelector('[data-pwrules]');const gp=()=>pw&&pw.dispatchEvent(new Event('input',{bubbles:true}));
  if(window.UHFX){go();gp()}else addEventListener('load',()=>{go();gp()},{once:true})}
 /* create account (approved Nov 2026): the same step header on every step, phone and laptop; four numbered steps, then family */
-function stepHead(n){const done=n>4;return`<div class="sth"><span>${done?'Almost done':'Step '+n+' of 4'}</span>${n===1?`<a href="#" onclick="authPage('signin');return false">Sign in instead</a>`:''}</div><div class="stp">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
+function stepHead(n){const done=n>4;return`<div class="sth"><span>${done?'Almost done':'Step '+n+' of 4'}</span>${n===1?`<a href="#" onclick="authPage('signin');return false">Sign in instead</a>`:''}</div><div class="stp4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
 function stepImg(){return'<img class="stimg" src="/brand/auth-blue.webp" alt="" width="52" height="66">'}
 async function authPage(mode){mode=mode||'signin';try{localStorage.removeItem('uh-act')}catch(_){}const cfg=await authCfg();
  const su=mode==='signup';document.body.dataset.uhstep=su?'s1':'signin';mode='signin';{const pkOK=!!window.PublicKeyCredential&&!su,keep=su||!!sessionStorage.getItem('uh-id')||!pkOK;
@@ -6491,8 +6491,11 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
 #layer .page.auth .aflow .alang button.on{box-shadow:none}
 .sth{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:13.5px;font-weight:600;color:#6E6E73}
 .sth a{color:#2F5BFF!important;text-decoration:none}
-.stp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 22px}
-.stp i{height:4px;border-radius:2px;background:#E5E5EA}.stp i.on{background:#2F5BFF}
+.stp4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 22px}
+.stp4 i{height:4px;border-radius:2px;background:#E5E5EA}.stp4 i.on{background:#2F5BFF}
+/* the status pill on the On your body card keeps its own width; the test name always has room */
+.lbob .stp{margin-top:7px;max-width:100%}
+.lbob>svg{flex:none}
 .stimg{display:none}
 /* the sticky Continue on long steps sits on a soft band of the page colour, so fields scrolling under it never show through */
 #layer .page.obp .btn.pri{box-shadow:0 0 0 16px #FBFBFA,0 -12px 0 16px #FBFBFA,0 30px 0 16px #FBFBFA}
