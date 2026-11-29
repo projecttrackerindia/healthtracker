@@ -1774,3 +1774,22 @@ class ClaimFile(Base):
     docs: Mapped[list] = mapped_column(JSON, default=list)            # [{label, have}]
     status: Mapped[str] = mapped_column(String(12), default="papers")  # papers | sent | approved | denied
     t: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class CareAlert(Base):
+    """A critical lab value on tests a doctor ordered, waiting for that doctor (carelink.py)."""
+
+    __tablename__ = "care_alerts"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("ca"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)        # the doctor's clinic
+    doctor_id: Mapped[str] = mapped_column(String(32), index=True)
+    token_id: Mapped[str] = mapped_column(String(32), index=True)        # the visit whose prescription asked for the tests
+    household_id: Mapped[str] = mapped_column(String(32), default="")
+    member: Mapped[str] = mapped_column(String(80), default="")
+    lab_id: Mapped[str] = mapped_column(String(32), default="")
+    visit_id: Mapped[str] = mapped_column(String(32), default="")
+    values: Mapped[list] = mapped_column(JSON, default=list)
+    note: Mapped[str] = mapped_column(String(240), default="")
+    seen_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    closed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)

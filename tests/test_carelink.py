@@ -1,0 +1,117 @@
+"""Connected care: signed prescription → family chooses pharmacy and lab → pharmacy sees the digital prescription →
+lab result on those tests, if critical, reaches the doctor → the family's tracker and who can see.
+
+Run: python -m pytest -q tests/test_carelink.py
+"""
+import os
+import uuid
+from datetime import date, timedelta
+
+os.environ.setdefault("OTP_DEMO", "1")
+os.environ.setdefault("PWNED_CHECK", "0")
+os.environ["DATABASE_URL"] = "sqlite:///./data/test_carelink.db"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+import server  # noqa: E402
+from api.db import Base, engine, session  # noqa: E402
+from api.models import CatalogMed, Household, LabTest, Order, PartnerUser, Store, StoreItem, Token, VisitRx, now  # noqa: E402
+from api.security import hash_pw  # noqa: E402
+
+H = {"x-tht": "1"}
+PW = "Zq!8vB#2mLp@9xT"
+Base.metadata.create_all(engine)
+
+
+def world():
+    tag = uuid.uuid4().hex[:8]
+    with session() as db:
+        c = Store(kind="hospital", name=f"Lotus {tag}", city="Chennai", lat=13.0, lng=80.2, active=True, verified=True, phone="04424400000")
+        p = Store(kind="pharmacy", name=f"Sri Sai {tag}", city="Chennai", lat=13.005, lng=80.2, active=True, verified=True)
+        far = Store(kind="pharmacy", name=f"Far {tag}", city="Madurai", lat=9.9, lng=78.1, active=True, verified=True)
+        lb = Store(kind="lab", name=f"Nila {tag}", city="Chennai", lat=13.01, lng=80.2, active=True, verified=True, home_collection=True, collection_fee=50, phone="04424411111")
+        db.add_all([c, p, far, lb])
+        db.flush()
+        d = PartnerUser(store_id=c.id, email=f"doc{tag}@c.test", name="S. Anand", role="doctor", reg_no="TN-1", verified=True, pw_hash=hash_pw(PW), active=True, must_change=False)
+        db.add_all([d, PartnerUser(store_id=c.id, email=f"desk{tag}@c.test", name="Desk", role="owner", pw_hash=hash_pw(PW), active=True, must_change=False),
+                    PartnerUser(store_id=p.id, email=f"ph{tag}@p.test", name="Revathi", role="owner", pw_hash=hash_pw(PW), active=True, must_change=False),
+                    PartnerUser(store_id=lb.id, email=f"lab{tag}@l.test", name="Path", role="owner", pw_hash=hash_pw(PW), active=True, must_change=False)])
+        for st in (p, far):
+            for sku, n in ((f"glyco{tag}", "Glycomet 500 SR"), (f"atorva{tag}", "Atorva 10")):
+                db.add(StoreItem(store_id=st.id, sku=sku + st.id[-3:], name=n, mrp=40, price=35, stock=50))
+                if not db.get(CatalogMed, sku + st.id[-3:]):
+                    db.add(CatalogMed(sku=sku + st.id[-3:], name=n, rx=True, mrp=40))
+        for code, name, price in (("kft", "Kidney function", 650), ("hba1c", "HbA1c", 550)):
+            db.add(LabTest(store_id=lb.id, code=code, name=name, price=price))
+        h = Household(key=uuid.uuid4().hex, name="Ravi's family", city="Chennai", phone="+919444018123", lat=13.0, lng=80.2)
+        db.add(h)
+        db.flush()
+        t = Token(store_id=c.id, doctor_id=d.id, household_id=h.id, member="Ravi Kumar", number=1, state="done", why="Sugar review")
+        db.add(t)
+        db.flush()
+        db.add(VisitRx(token_id=t.id, store_id=c.id, household_id=h.id, doctor_id=d.id, t=now(),
+                       rx={"items": [{"name": "Glycomet 500 SR", "strength": "500", "frequency": "bd", "duration": "90 days"},
+                                     {"name": "Atorva 10", "frequency": "od", "duration": "90 days"},
+                                     {"name": "Telma 40", "frequency": "od", "duration": "90 days"}],
+                           "tests": [{"code": "kft", "name": "Kidney function", "when": "before visit"}, {"code": "hba1c", "name": "HbA1c", "when": ""}],
+                           "doctor": "S. Anand", "regNo": "TN-1", "nextVisit": (date.today() + timedelta(days=20)).isoformat()}))
+        return tag, h.key, t.id, p.id, lb.id, c.id
+
+
+def partner(email):
+    c = TestClient(server.app)
+    assert c.post("/api/partner/login", json={"email": email, "password": PW}, headers=H).status_code == 200
+    return c
+
+
+def test_prescription_to_pharmacy_lab_and_back_to_doctor():
+    tag, key, tid, pid, lid, cid = world()
+    fam = TestClient(server.app)
+    K = {"x-dokko-key": key}
+    w = fam.get(f"/api/v1/rx/visit/{tid}/where", headers=K).json()
+    assert [x["id"] for x in w["pharmacies"]] == [pid]                       # the far one is out of range
+    ph = w["pharmacies"][0]
+    assert ph["have"] == 2 and ph["need"] == 3
+    assert {l["for"]: l["qty"] for l in ph["lines"]} == {"Glycomet 500 SR": 18, "Atorva 10": 9}
+    assert w["labs"][0]["id"] == lid and w["labs"][0]["have"] == 2 and w["labs"][0]["slot"]
+    assert fam.get(f"/api/v1/rx/visit/{tid}/where", headers={"x-dokko-key": uuid.uuid4().hex}).status_code in (400, 404)
+
+    r = fam.post(f"/api/v1/rx/visit/{tid}/send", headers=K, json={"pharmacy": pid, "lab": lid, "slot": w["labs"][0]["slot"],
+                                                                    "addr": {"line1": "12, 4th Cross St", "area": "Kasturba Nagar", "city": "Chennai", "pin": "600020", "lat": 13.0, "lng": 80.2}})
+    assert r.status_code == 200, r.text
+    po, lo = r.json()["sent"]["pharmacy"], r.json()["sent"]["lab"]
+
+    # the pharmacy sees a digital prescription, signed, with the doctor's registration
+    ph_c = partner(f"ph{tag}@p.test")
+    orders = ph_c.get("/api/partner/orders", headers=H).json()
+    o = next(x for x in orders["orders"] if x["id"] == po)
+    assert o["erx"]["doctor"] == "S. Anand" and o["erx"]["regNo"] == "TN-1" and o["erx"]["verified"]
+    assert o["rxFiles"] == [] or o["rxFiles"] == [f"erx_{tid}"]
+
+    # the lab: the booking becomes a visit, referred by the doctor; a critical value goes back to the clinic
+    with session() as db:
+        x = db.get(Order, lo)
+        x.status, x.done_at = "collected", now()
+    lab_c = partner(f"lab{tag}@l.test")
+    b = lab_c.get("/api/partner/lab/bookings", headers=H).json()["bookings"]
+    assert b[0]["id"] == lo and b[0]["doctor"] == "S. Anand"
+    v = lab_c.post(f"/api/partner/lab/bookings/{lo}/visit", headers=H).json()["visit"]
+    assert v["referred"] == "Dr S. Anand" and v["orderId"] == lo
+    assert lab_c.get("/api/partner/lab/bookings", headers=H).json()["bookings"] == []
+    lab_c.put(f"/api/partner/lab/visits/{v['id']}/results", headers=H, json={"values": {"creat": 1.6, "urea": 38, "uric": 6, "na": 139, "k": 6.8, "hba1c": 6.9}})
+    lab_c.post(f"/api/partner/lab/visits/{v['id']}/checks", headers=H, json={"sample": True, "called": "Dr Anand at 11:04"})
+    assert lab_c.post(f"/api/partner/lab/visits/{v['id']}/sign", headers=H).status_code == 200
+
+    doc = partner(f"doc{tag}@c.test")
+    al = doc.get("/api/partner/clinic/alerts", headers=H).json()["alerts"]
+    assert len(al) == 1 and al[0]["member"] == "Ravi Kumar" and al[0]["values"][0]["name"]
+    assert al[0]["phone"].endswith("9444018123") and "Atorva 10" in al[0]["meds"]
+    assert partner(f"ph{tag}@p.test").get("/api/partner/clinic/alerts", headers=H).json()["alerts"] == []
+    doc.post(f"/api/partner/clinic/alerts/{al[0]['id']}/close", headers=H)
+    assert doc.get("/api/partner/clinic/alerts", headers=H).json()["alerts"] == []
+
+    # the family's tracker and who can see
+    tr = fam.get(f"/api/v1/rx/visit/{tid}/track", headers=K).json()
+    assert [s["k"] for s in tr["steps"]] == ["signed", "meds", "tests", "visit"]
+    assert tr["steps"][2]["done"] and tr["alert"]
+    assert [w["what"] for w in tr["who"]][1:] == ["this order only", "these tests only"]

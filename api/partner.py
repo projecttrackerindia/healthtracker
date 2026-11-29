@@ -376,6 +376,8 @@ def porder(db: Session, o: Order) -> dict:
     j["memberId"] = o.member_id or ""
     j["householdId"] = o.household_id
     j["rxFiles"] = [f for f in (o.rx_files or []) if db.get(StoredFile, (o.household_id, f)) or (o.member_id and db.get(StoredFile, (o.member_id, f)))] if o.rx_shared else []
+    from .carelink import erx_json
+    j["erx"] = erx_json(db, o) if o.rx_shared else None
     # "assigned" is deliberately not a plain status button: it needs a person, so the console gets its own
     # Assign control instead and posts to /assign.
     j["next"] = [k for k in (NEXT_LAB if o.kind == "lab" else NEXT_MED).get(j["status"], []) if k != "assigned"]
