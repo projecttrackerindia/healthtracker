@@ -313,10 +313,11 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
   // ----------------------------------------------------------------------------------------- Stock
   const ST = { f: 'attention', q: '', data: null };
   VIEWS.dstock = async () => {
-    shell(`${ME.store.name} · stock`, 'Stock', `<button class="dk-b" id="dkprices">App prices</button><button class="dk-b p" id="dkbuy">Add a purchase</button>`,
+    shell(`${ME.store.name} · stock`, 'Stock', `${own() || ME.user.role === 'pharmacist' ? '<button class="dk-b" id="dkcnt">Count stock</button>' : ''}<button class="dk-b" id="dkprices">App prices</button><button class="dk-b p" id="dkbuy">Add a purchase</button>`,
       `<div class="dk-k" id="dkk">${'<div class="dk-c dk-sk" style="height:128px"></div>'.repeat(own() ? 4 : 3)}</div><div id="dktip"></div>
        <div class="dk-c" style="margin-top:18px;padding:20px 24px;min-height:420px"><div class="dk-chips" id="dkf"></div><div id="dkst"><div class="dk-sk" style="height:300px;margin-top:14px;border-radius:18px"></div></div></div>`);
     $('#dkprices').onclick = () => { view = 'prices'; render() };
+    if ($('#dkcnt')) $('#dkcnt').onclick = () => { view = 'dcount'; render() };
     $('#dkbuy').onclick = () => { PU.edit = blankInvoice(); view = 'purchases'; render() };
     try { const [a, b] = await Promise.all([api('/desk/stock'), own() ? api('/branches').catch(() => ({ branches: [] })) : { branches: [] }]); ST.data = a; ST.br = b.branches } catch (e) { $('#dkst').innerHTML = `<div style="padding:30px;color:#6E6E73">${E(e.message)}</div>`; return }
     drawStock();
@@ -454,6 +455,42 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     $('#dkdraft').onclick = () => save(false); $('#dkstock').onclick = () => save(true);
   }
 
+  // ----------------------------------------------------------------------------------------- Count stock
+  const CNT = { q: '', res: null };
+  VIEWS.dcount = async () => {
+    const draft = LS.get('uh-count-', {});
+    shell(`${ME.store.name} · shelf count`, 'Count stock', `<button class="dk-b" id="dkcb">Back to stock</button><button class="dk-b p" id="dkcs">Save count</button>`, `<div id="dkct"><div class="dk-c dk-sk" style="height:420px"></div></div>`);
+    $('#dkcb').onclick = () => { CNT.res = null; view = 'dstock'; render() };
+    let d; try { d = await api('/desk/stock') } catch (e) { $('#dkct').innerHTML = `<div class="dk-c" style="padding:30px;color:#6E6E73">${E(e.message)}</div>`; return }
+    if (view !== 'dcount') return;
+    const items = d.items.filter(x => x.batches && x.batches.length || x.qty > 0).sort((a, b) => a.name.localeCompare(b.name));
+    const el = $('#dkct');
+    if (CNT.res) {
+      const r = CNT.res;
+      $('#dkcs').hidden = true;
+      el.innerHTML = `<div class="dk-k"><div class="dk-c"><small>Counted</small><b>${r.counted}</b><span>medicines</span></div><div class="dk-c"><small>Differences</small><b>${r.lines.length}</b><span>${r.lines.length ? 'stock corrected to the shelf' : 'shelf matches the system'}</span></div><div class="dk-c"><small>Short</small><b>₹${Math.round(r.short).toLocaleString('en-IN')}</b><span>at cost</span></div><div class="dk-c"><small>Extra</small><b>₹${Math.round(r.extra).toLocaleString('en-IN')}</b><span>at cost</span></div></div>
+        ${r.lines.length ? `<div class="dk-c" style="padding:20px 24px;margin-top:18px"><b style="font-size:20px">What changed</b><div class="dk-tw" style="margin-top:8px"><table class="dk-t"><thead><tr><th>Medicine</th><th>System</th><th>Shelf</th><th>Difference</th><th>At cost</th></tr></thead><tbody>${r.lines.map(x => `<tr><td><b>${E(x.name)}</b></td><td>${x.system}</td><td>${x.counted}</td><td><span class="dk-pl ${x.diff < 0 ? 'r' : 't'}">${x.diff > 0 ? '+' : ''}${x.diff}</span></td><td>₹${Math.round(x.value).toLocaleString('en-IN')}</td></tr>`).join('')}</tbody></table></div><p class="dk-note" style="margin:12px 0 0">Shortfalls came off the oldest-expiry batches; extra strips went onto the newest. Each line is in Activity.</p></div>` : ''}`;
+      return;
+    }
+    const n = Object.keys(draft).length;
+    el.innerHTML = `<div class="dk-c" style="padding:20px 24px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="dk-in" style="display:flex;align-items:center;gap:8px;flex:1 1 240px;min-height:44px">${SRCH}<input id="dkcq" placeholder="Find a medicine" value="${E(CNT.q)}" style="border:0;background:none;outline:0;font:inherit;flex:1;min-width:0" aria-label="Find a medicine"></label><span class="dk-note" id="dkcn" style="margin:0">${n} of ${items.length} counted · saved on this device as you type</span></div>
+      <div id="dkcl" style="margin-top:6px"></div></div>`;
+    const draw = () => {
+      const q = CNT.q.toLowerCase(), rows = items.filter(x => !q || x.name.toLowerCase().includes(q) || (x.salt || '').toLowerCase().includes(q));
+      $('#dkcl').innerHTML = rows.length ? rows.map(x => { const v = draft[x.sku], df = v == null ? null : v - x.qty; return `<div style="display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(0,0,0,.07)"><div style="flex:1 1 0;min-width:0"><b>${E(x.name)}</b><small style="display:block;color:#6E6E73;font-size:13px">${E(x.salt || '')}${x.salt ? ' · ' : ''}system ${x.qty}</small></div><span class="dk-pl ${df == null ? 'n' : df < 0 ? 'r' : df > 0 ? 't' : 'g'}" style="min-width:56px;text-align:center;flex:none;${df == null ? 'visibility:hidden' : ''}">${df == null ? '·' : df === 0 ? 'Matches' : (df > 0 ? '+' : '') + df}</span><input class="dk-in" data-ct="${E(x.sku)}" inputmode="numeric" placeholder="Count" value="${v == null ? '' : v}" aria-label="${E(x.name)} on shelf" style="width:clamp(84px,22vw,120px);flex:none"></div>` }).join('') : '<p style="padding:20px 0 4px;color:#6E6E73;margin:0">No medicine by that name.</p>';
+      $('#dkcl').querySelectorAll('[data-ct]').forEach(i => i.oninput = () => { const v = i.value.trim(); if (v === '') delete draft[i.dataset.ct]; else if (/^\d+$/.test(v)) draft[i.dataset.ct] = +v; LS.set('uh-count-', draft); const x = items.find(y => y.sku === i.dataset.ct), pl = i.previousElementSibling, df = draft[x.sku] == null ? null : draft[x.sku] - x.qty; pl.style.visibility = df == null ? 'hidden' : ''; pl.className = 'dk-pl ' + (df == null ? 'n' : df < 0 ? 'r' : df > 0 ? 't' : 'g'); pl.textContent = df == null ? '·' : df === 0 ? 'Matches' : (df > 0 ? '+' : '') + df; $('#dkcn').textContent = `${Object.keys(draft).length} of ${items.length} counted · saved on this device as you type` });
+    };
+    draw();
+    $('#dkcq').oninput = e => { CNT.q = e.target.value; draw() };
+    $('#dkcs').onclick = async () => {
+      const lines = Object.entries(draft).map(([sku, counted]) => ({ sku, counted }));
+      if (!lines.length) return toast('Type what’s on the shelf for at least one medicine.');
+      const diffs = lines.filter(l => { const x = items.find(y => y.sku === l.sku); return x && x.qty !== l.counted }).length;
+      if (!await uhConfirm(`Save ${lines.length} counted? ${diffs ? diffs + ' will be corrected to the shelf.' : 'All match the system.'}`)) return;
+      $('#dkcs').disabled = true;
+      try { CNT.res = await api('/desk/count', { method: 'POST', body: { lines } }); LS.set('uh-count-', {}); VIEWS.dcount() } catch (e) { toast(e.message); $('#dkcs').disabled = false }
+    };
+  };
   // ----------------------------------------------------------------------------------------- Activity (who did what)
   const AC = { day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), kind: '', who: '' };
   const ACK = [['', 'All'], ['bill', 'Bills'], ['discount', 'Discounts'], ['cancel', 'Cancels'], ['stock', 'Stock'], ['purchase', 'Purchases'], ['order', 'App orders'], ['lab', 'Lab'], ['clinic', 'Clinic'], ['team', 'Team']];

@@ -494,6 +494,58 @@ def order_return(db: Session, o) -> None:
     o.timeline = (o.timeline or []) + [{"s": "restocked", "t": now()}]
 
 
+class CountLine(BaseModel):
+    sku: str
+    counted: int = Field(ge=0, le=100000)
+
+
+class CountIn(BaseModel):
+    lines: list[CountLine] = Field(min_length=1, max_length=2000)
+
+
+@r.post("/count")
+def count_stock(body: CountIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    """A shelf count. A shortfall comes off the oldest-expiry batches first (as it would have been sold); extra strips
+    go onto the newest batch. Every difference is valued at cost and written to Activity."""
+    s = _shop(db, u)
+    if u.role not in MONEY_ROLES and u.role != "pharmacist":
+        raise HTTPException(403, "The owner, a manager or the pharmacist counts stock.")
+    out = []
+    for ln in body.lines:
+        rows = _batches(db, s.id, [ln.sku])
+        if not rows:
+            continue
+        live = [b for b in rows if b.qty > 0]
+        system = sum(b.qty for b in live)
+        diff = ln.counted - system
+        if not diff:
+            continue
+        cost = 0.0
+        if diff < 0:
+            left = -diff
+            for b in live:
+                if not left:
+                    break
+                n = min(left, b.qty)
+                b.qty -= n
+                left -= n
+                cost += n * (b.cost or 0)
+        else:
+            nb = max(rows, key=lambda b: (b.exp or "", b.id))
+            nb.qty += diff
+            cost = diff * (nb.cost or 0)
+        db.flush()
+        _sync_item(db, s, ln.sku)
+        out.append({"sku": ln.sku, "name": rows[0].name, "system": system, "counted": ln.counted, "diff": diff, "value": _r2(cost)})
+    short = _r2(sum(x["value"] for x in out if x["diff"] < 0))
+    extra = _r2(sum(x["value"] for x in out if x["diff"] > 0))
+    from .activity import act
+    for x in out:
+        act(db, u, "stock", f"Count · {x['name']} · shelf {x['counted']}, system {x['system']} ({'+' if x['diff'] > 0 else ''}{x['diff']})", x["sku"], x["value"])
+    act(db, u, "stock", f"Stock count saved · {len(body.lines)} counted · {len(out)} differences", "", short)
+    return {"lines": out, "counted": len(body.lines), "short": short, "extra": extra}
+
+
 class MoveIn(BaseModel):
     to: str
     sku: str

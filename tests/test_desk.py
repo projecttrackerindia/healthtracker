@@ -218,3 +218,24 @@ def test_activity_people_and_delivery():
         d.pw_hash, d.invite_hash, d.email = hash_pw(PW), "", f"del{tag}@p.test"
     dl = client(f"del{tag}@p.test")
     assert dl.get("/api/partner/desk/stock", headers=H).status_code == 403
+
+
+def test_count_stock():
+    sid, tag = shop()
+    o, st = client(f"owner{tag}@p.test"), client(f"staff{tag}@p.test")
+    buy(o, tag, [{"name": "Dolo 650", "sku": f"dolo{tag}", "batch": "D1", "exp": "08/2027", "qty": 10, "rate": 20, "mrp": 30, "gst": 12},
+                 {"name": "Dolo 650", "sku": f"dolo{tag}", "batch": "D2", "exp": "12/2027", "qty": 10, "rate": 20, "mrp": 30, "gst": 12}])
+    assert st.post("/api/partner/desk/count", headers=H, json={"lines": [{"sku": f"dolo{tag}", "counted": 1}]}).status_code == 403
+    r = o.post("/api/partner/desk/count", headers=H, json={"lines": [{"sku": f"dolo{tag}", "counted": 16}]}).json()
+    assert r["lines"][0]["diff"] == -4 and r["short"] == 80 and r["extra"] == 0
+    from api.models import StockBatch, StoreItem
+    from sqlalchemy import select
+    with session() as db:
+        q = {b.batch: b.qty for b in db.scalars(select(StockBatch).where(StockBatch.store_id == sid)).all()}
+        assert q == {"D1": 6, "D2": 10}
+        assert db.scalar(select(StoreItem).where(StoreItem.store_id == sid, StoreItem.sku == f"dolo{tag}")).stock == 16
+    r = o.post("/api/partner/desk/count", headers=H, json={"lines": [{"sku": f"dolo{tag}", "counted": 18}]}).json()
+    assert r["lines"][0]["diff"] == 2 and r["extra"] == 40
+    with session() as db:
+        assert {b.batch: b.qty for b in db.scalars(select(StockBatch).where(StockBatch.store_id == sid)).all()}["D2"] == 12
+    assert any(e["text"].startswith("Stock count saved") for e in o.get("/api/partner/activity?kind=stock", headers=H).json()["events"])
