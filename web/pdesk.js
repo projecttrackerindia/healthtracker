@@ -31,6 +31,8 @@
 .dk-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px!important;border:0;font:700 15.5px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;background:#ECECE8;color:#111214;text-decoration:none}
 .dk-b.p{background:#0B8A7C;color:#fff}.dk-b.v{background:#5E5CE6;color:#fff}.dk-b.q{background:none;color:#515154;padding:0 12px}.dk-b.r{background:#B3261E;color:#fff}
 .dk-b.sm{min-height:40px;padding:0 16px;font-size:14px}.dk-b:disabled{opacity:.45;cursor:default}.dk-b.w{width:100%}
+.dk-team-tl .empty{min-height:0!important;height:auto!important;padding:28px 20px!important}
+.dk-pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .dk-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .dk-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}.dk-side{flex:1 1 360px;min-width:0}
 .dk-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
@@ -703,6 +705,52 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     d.querySelector('[data-ok]').onclick = async () => { try { await api('/clinic/follows', { method: 'POST', body: { name: $('#fn').value, phone: $('#fp').value, doctorId: $('#fdoc').value, due: $('#fdue').value, reason: $('#fr').value } }); d.remove(); dkClinicToday() } catch (e) { toast(e.message) } };
   }
 
+
+
+  // ========================================================================================= PLAN
+  const PLN = { listed: 'Listed', daily: 'Daily', group: 'Group' };
+  VIEWS.plan = async () => {
+    css();
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Profile · plan and billing</div><h1>Your plan</h1></div><div class="dk-chips" id="dkhr" style="min-height:30px"><span class="dk-pl n" style="visibility:hidden">·</span></div></div><div class="dk-sk" style="height:420px"></div></div>`;
+    let r; try { r = await api('/plan') } catch (e) { $('#main').querySelector('.dk-sk').outerHTML = `<div class="dk-c" style="padding:22px">${E(e.message)}</div>`; return }
+    if (view !== 'plan') return;
+    const k = ME.store.kind, run = { pharmacy: ['Run the whole counter here', 'Counter bills and returns', 'Stock, expiry and purchases', 'GST, H1 register and reports'], lab: ['Run the whole lab here', 'Walk-ins and barcoded samples', 'Results, sign-off and PDF reports', 'Quality control and devices'], hospital: ['Run the whole OPD here', 'Tokens, vitals and paid', 'Follow-ups and reminders', 'Insurance claim files'] }[k] || ['Run your daily work here', 'Daily tools', 'Reports', 'Team'];
+    const price = p => r.prices[p] != null ? `<b style="font-size:34px;letter-spacing:-.02em">₹${r.prices[p].toLocaleString('en-IN')}</b><span style="color:#515154"> / ${p === 'group' ? 'branch / ' : ''}month</span>` : `<b style="font-size:20px">Price from Urban Health</b>`;
+    const cards = [
+      ['listed', 'Take Urban Health orders', `<b style="font-size:34px;letter-spacing:-.02em">Free</b>`, ['Orders, bookings and messages from the app', 'Earnings and payouts', r.commission != null ? `${r.commission}% on each Urban Health order` : 'The agreed % on each Urban Health order']],
+      ['daily', run[0], price('daily'), ['Everything in Listed', run[1], run[2], run[3]]],
+      ['group', 'More than one branch', price('group'), ['Everything in Daily', 'See every branch in one place', 'Unlimited people and roles', 'One report across branches']]];
+    const rq = r.requested;
+    const body = `${rq ? `<div class="dk-ai" style="margin-bottom:16px"><i aria-hidden="true">✦</i><span style="flex:1 1 260px">You asked to move to <b>${E(PLN[rq.plan])}</b> on ${new Date(rq.at * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}. Urban Health will call to confirm. Nothing changes or is charged until you agree.</span>${r.owner ? `<button class="dk-b q sm" data-pl="${E(r.plan)}">Withdraw</button>` : ''}</div>` : ''}
+      <div class="dk-pg">${cards.map(([id, sub, pr, li]) => { const cur = id === r.plan; return `<div class="dk-c" style="padding:24px;display:flex;flex-direction:column;gap:12px;${cur ? 'box-shadow:0 0 0 2px #0B8A7C,0 10px 30px rgba(20,24,40,.06)' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:22px">${PLN[id]}</b>${cur ? '<span class="dk-pl t">Your plan</span>' : ''}</div><div style="color:#515154;font-size:14.5px">${E(sub)}</div><div>${pr}</div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;flex:1">${li.map(x => `<li style="display:flex;gap:10px;font-size:15px;line-height:1.4"><span style="color:#1A7F37;font-weight:800" aria-hidden="true">✓</span><span>${E(x)}</span></li>`).join('')}</ul>${cur ? '' : r.owner ? `<button class="dk-b ${id === 'daily' ? 'p' : ''} w" data-pl="${id}" ${rq && rq.plan === id ? 'disabled' : ''}>${rq && rq.plan === id ? 'Asked' : 'Move to ' + PLN[id]}</button>` : '<div style="font-size:13.5px;color:#6E6E73">Only the owner can change the plan.</div>'}</div>` }).join('')}</div>
+      <div class="dk-row" style="margin-top:20px"><div class="dk-c dk-main" style="padding:22px 24px"><b style="font-size:20px">Invoices</b><div style="display:flex;align-items:center;gap:14px;padding:18px 0 4px"><span style="width:44px;height:44px;border-radius:50%;background:#F2F2EF;display:inline-flex;align-items:center;justify-content:center;flex:none" aria-hidden="true">₹</span><span style="color:#515154;font-size:15px;line-height:1.45">No invoices yet. Urban Health has not charged this ${k === 'pharmacy' ? 'shop' : k === 'lab' ? 'lab' : 'clinic'} for a plan. When it does, each month’s GST invoice will be here to download.</span></div></div>
+      <div class="dk-c dk-side" style="padding:22px 24px;font-size:15px;line-height:1.5;color:#3A3A3C"><b style="display:block;font-size:20px;color:#111214;margin-bottom:8px">Your data stays yours</b>Leave any time and download every bill, stock list and report from ${k === 'pharmacy' ? 'Records' : 'Reports'}.</div></div>`;
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Profile · plan and billing</div><h1>Your plan</h1></div><div class="dk-chips" id="dkhr" style="min-height:30px"><span class="dk-pl t">${E(PLN[r.plan])}</span></div></div>${body}</div>`;
+    $('#main').querySelectorAll('[data-pl]').forEach(b => b.onclick = async () => {
+      const to = b.dataset.pl;
+      if (to !== r.plan && !await uhConfirm(`Ask Urban Health to move you to ${PLN[to]}? They will call to confirm the price before anything changes.`)) return;
+      b.disabled = true; try { await api('/plan/request', { method: 'POST', body: { plan: to } }); toast(to === r.plan ? 'Request withdrawn' : 'Asked · we’ll call you'); VIEWS.plan() } catch (e) { toast(e.message); b.disabled = false }
+    });
+  };
+
+  // ========================================================================================= TEAM: roles + branches
+  const ROLES = {
+    pharmacy: [['Owner', 'Everything, money and the team'], ['Manager', 'Bills, stock, purchases and money; not the team'], ['Pharmacist', 'Bills, prescriptions and stock'], ['Counter', 'Bills only; discounts up to 10%']],
+    lab: [['Owner', 'Everything, money and the team'], ['Pathologist', 'Signs reports and critical calls'], ['Technician', 'Walk-ins, samples, results and controls'], ['Collector', 'Home collections given to them']],
+    hospital: [['Owner', 'Everything, money and the team'], ['Doctor', 'Their own queue, consults and prescriptions'], ['Front desk', 'Tokens, vitals, paid and follow-ups']]};
+  window.dkTeamExtra = async () => {
+    css(); const m = $('#main'); if (!m || m.querySelector('#dktx')) return;
+    const w = document.createElement('div'); w.id = 'dktx'; w.className = 'dk'; w.style.cssText = 'padding-bottom:0;margin-top:20px';
+    const rl = ROLES[ME.store.kind] || ROLES.pharmacy;
+    w.innerHTML = `<div class="dk-row"><div class="dk-c dk-main" style="padding:22px 24px"><b style="font-size:20px">Who can do what</b><div style="margin-top:6px">${rl.map(([n, d]) => `<div style="display:flex;gap:2px 16px;padding:13px 0;border-top:1px solid rgba(0,0,0,.07);flex-wrap:wrap"><b style="flex:0 0 130px">${E(n)}</b><span style="flex:1 1 200px;color:#3A3A3C">${E(d)}</span></div>`).join('')}</div><div class="dk-ai" style="margin-top:14px"><i aria-hidden="true">✦</i><span style="flex:1 1 220px">Every bill, discount and change shows who did it and when.</span></div></div><div class="dk-side" id="dkbr"></div></div>`;
+    m.appendChild(w); const tl = $('#tl'); if (tl) tl.classList.add('dk-team-tl');
+    if (ME.user.role !== 'owner') { $('#dkbr').remove(); return }
+    let r; try { r = await api('/branches') } catch (e) { r = { branches: [] } }
+    const el = $('#dkbr'); if (!el) return;
+    if (!r.branches.length) { el.remove(); return }
+    el.className = 'dk-c dk-side'; el.style.padding = '22px 24px';
+    el.innerHTML = `<b style="font-size:20px">Branches</b>${r.branches.map(b => `<div style="padding:13px 0;border-top:1px solid rgba(0,0,0,.07);margin-top:8px"><div style="display:flex;justify-content:space-between;gap:10px"><b>${E(b.name)}</b>${b.here ? '<span class="dk-pl t">Here</span>' : ''}</div><small style="display:block;color:#515154;font-size:13.5px;margin-top:2px">${E(b.area || '')}${b.area ? ' · ' : ''}today ₹${b.total.toLocaleString('en-IN')} · ${b.bills} bill${b.bills === 1 ? '' : 's'}</small></div>`).join('')}<div style="font-size:13px;color:#6E6E73;margin-top:8px">Moving stock between branches is coming next.</div>`;
+  };
 
   // ========================================================================================= ASK
   const AS = { msgs: null, sug: null, busy: false };

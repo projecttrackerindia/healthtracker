@@ -156,3 +156,21 @@ def test_ask_reorder_and_staff_money():
     assert a["action"]["kind"] == "po" and a["items"][0]["title"] == "Dolo 650"
     assert "owner" in st.post("/api/partner/ask2", headers=H, json={"q": "how were sales yesterday"}).json()["answer"]
     assert "Discount" not in " ".join(st.get("/api/partner/ask/suggest", headers=H).json()["suggest"])
+
+
+def test_plan_request_and_branches():
+    sid, tag = shop()
+    with session() as db:
+        db.get(Store, sid).owner_email = f"boss{tag}@p.test"
+        db.add(Store(kind="pharmacy", name=f"Branch {tag}", city="Chennai", area="Velachery", lat=13.0, lng=80.2,
+                     active=True, verified=True, owner_email=f"BOSS{tag}@p.test"))
+    o, st = client(f"owner{tag}@p.test"), client(f"staff{tag}@p.test")
+    r = o.get("/api/partner/plan", headers=H).json()
+    assert r["plan"] == "listed" and r["invoices"] == [] and r["prices"]["daily"] is None
+    assert st.post("/api/partner/plan/request", headers=H, json={"plan": "daily"}).status_code == 403
+    assert o.post("/api/partner/plan/request", headers=H, json={"plan": "daily"}).json()["requested"]["plan"] == "daily"
+    assert o.get("/api/partner/plan", headers=H).json()["requested"]["plan"] == "daily"
+    assert o.post("/api/partner/plan/request", headers=H, json={"plan": "listed"}).json()["requested"] is None
+    b = o.get("/api/partner/branches", headers=H).json()["branches"]
+    assert len(b) == 2 and sum(x["here"] for x in b) == 1
+    assert st.get("/api/partner/branches", headers=H).json()["branches"] == []
