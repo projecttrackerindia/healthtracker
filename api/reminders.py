@@ -83,6 +83,11 @@ def tick(now_dt: datetime | None = None) -> int:
             daily_people(db, now_dt)
             from .surprise import deliver_due
             deliver_due(db)
+            try:
+                from .carelink import escalate
+                escalate(db)
+            except Exception as e:
+                print("[reminders] care escalate failed:", str(e)[:160], flush=True)
             if now_dt.hour == 8:
                 morning_people(db, now_dt)
                 from .phase5 import send_morning_summary

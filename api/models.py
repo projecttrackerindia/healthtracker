@@ -1791,5 +1791,6 @@ class CareAlert(Base):
     values: Mapped[list] = mapped_column(JSON, default=list)
     note: Mapped[str] = mapped_column(String(240), default="")
     seen_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    escalated_at: Mapped[int | None] = mapped_column(Integer, nullable=True)   # desk told: doctor hadn't opened it in 15 min
     closed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)

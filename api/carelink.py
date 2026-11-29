@@ -87,7 +87,8 @@ def erx_json(db: Session, o: Order) -> dict | None:
     rx, d, c = row.rx or {}, db.get(PartnerUser, row.doctor_id), db.get(Store, row.store_id)
     return {"doctor": rx.get("doctor") or (d.name if d else ""), "regNo": rx.get("regNo") or (d.reg_no if d else ""),
             "clinic": c.name if c else rx.get("store", ""), "area": (c.area or c.city) if c else "", "t": row.t,
-            "items": rx.get("items", []), "tests": rx.get("tests", []), "verified": bool(d and d.verified)}
+            "items": rx.get("items", []), "tests": rx.get("tests", []), "verified": bool(d and d.verified),
+            "changed": rx.get("changedAt"), "was": rx.get("was", [])}
 
 
 def _row(db: Session, tid: str, key: str | None) -> tuple[Household, VisitRx]:
@@ -202,7 +203,8 @@ def track(tid: str, db: Session = Depends(get_db, scope="function"), x_dokko_key
     po = db.get(Order, sent["pharmacy"]) if sent.get("pharmacy") else None
     lo = db.get(Order, sent["lab"]) if sent.get("lab") else None
     alert = db.scalar(select(CareAlert).where(CareAlert.token_id == tid).order_by(CareAlert.t.desc()).limit(1))
-    steps = [{"k": "signed", "title": "Prescription signed", "sub": f"Dr {rx.get('doctor', '')}", "t": row.t, "done": True}]
+    steps = [{"k": "signed", "title": "Prescription changed" if rx.get("changedAt") else "Prescription signed",
+              "sub": f"Dr {rx.get('doctor', '')}" + (" · use the new one; ask your pharmacist about what changed" if rx.get("changedAt") else ""), "t": row.t, "done": True}]
     if po:
         oj = order_json(po)
         steps.append({"k": "meds", "title": "Medicines " + ("delivered" if po.status in ("delivered", "done") else oj["steps"][max(0, oj["step"])].lower() if oj["step"] >= 0 else "cancelled"),
@@ -295,18 +297,43 @@ def _phone(db: Session, hid: str, h: Household | None) -> str:
 
 
 # ---- clinic: critical results waiting for the doctor ----------------------------------------------------------------
+ESCALATE = 15 * 60
+
+
+def escalate(db: Session) -> int:
+    """Every minute (reminders tick): a critical result the doctor hasn't opened in 15 minutes goes to the clinic desk."""
+    n = 0
+    rows = db.scalars(select(CareAlert).where(CareAlert.seen_at.is_(None), CareAlert.closed_at.is_(None), CareAlert.escalated_at.is_(None),
+                                              CareAlert.t <= now() - ESCALATE)).all()
+    for a in rows:
+        a.escalated_at = now()
+        d = db.get(PartnerUser, a.doctor_id)
+        try:
+            from .partner import alert_store
+            alert_store(db, a.store_id, f"Critical result not opened · {a.member or 'patient'}",
+                        f"Dr {d.name if d else ''} hasn't opened a critical result for {a.member or 'a patient'} in 15 minutes: "
+                        + ", ".join(f"{x['name']} {x['v']:g} {x.get('unit', '')}" for x in a.values)
+                        + ".\nPlease reach the doctor, or open Today in the partner portal to call the patient.")
+        except Exception as e:
+            print("[carelink] escalate failed:", str(e)[:120], flush=True)
+        n += 1
+    return n
+
+
 @pr.get("/clinic/alerts")
 def clinic_alerts(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     q = select(CareAlert).where(CareAlert.store_id == u.store_id, CareAlert.closed_at.is_(None))
     if u.role == "doctor":
         q = q.where(CareAlert.doctor_id == u.id)
+    else:   # the desk sees a critical result once the doctor has let it sit for 15 minutes unopened
+        q = q.where((CareAlert.escalated_at.is_not(None)) | ((CareAlert.seen_at.is_(None)) & (CareAlert.t <= now() - ESCALATE)))
     out = []
     for a in db.scalars(q.order_by(CareAlert.t.desc()).limit(10)).all():
         lab, h, row = db.get(Store, a.lab_id), db.get(Household, a.household_id), db.get(VisitRx, a.token_id)
         d = db.get(PartnerUser, a.doctor_id)
         out.append({"id": a.id, "member": a.member, "values": a.values, "note": a.note, "t": a.t, "seen": a.seen_at,
                     "lab": lab.name if lab else "", "labPhone": lab.phone if lab else "", "phone": _phone(db, a.household_id, h),
-                    "doctor": d.name if d else "", "meds": [i["name"] for i in ((row.rx or {}).get("items") or [])] if row else []})
+                    "doctor": d.name if d else "", "token": a.token_id, "mine": a.doctor_id == u.id, "escalated": bool(a.escalated_at) and not a.seen_at, "meds": [i["name"] for i in ((row.rx or {}).get("items") or [])] if row else []})
     return {"alerts": out}
 
 
@@ -316,7 +343,8 @@ def clinic_alert_mark(aid: str, what: str, db: Session = Depends(get_db, scope="
     if not a or a.store_id != u.store_id or (u.role == "doctor" and a.doctor_id != u.id):
         raise HTTPException(404)
     if what == "seen":
-        a.seen_at = a.seen_at or now()
+        if a.doctor_id == u.id:
+            a.seen_at = a.seen_at or now()
     elif what == "close":
         a.seen_at, a.closed_at = a.seen_at or now(), now()
     else:

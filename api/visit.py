@@ -364,7 +364,16 @@ def rx_sign(tid: str, body: RxIn, db: Session = Depends(get_db, scope="function"
     except Exception as e:
         print("[visit] rx store failed:", type(e).__name__, str(e)[:200], flush=True)
         raise HTTPException(502, "The prescription could not be stored right now; try again in a minute.")
-    row = db.get(VisitRx, t.id) or VisitRx(token_id=t.id, store_id=t.store_id, household_id=t.household_id, member_id=t.member_id or "", doctor_id=u.id)
+    row = db.get(VisitRx, t.id)
+    prev = dict(row.rx or {}) if row else {}
+    row = row or VisitRx(token_id=t.id, store_id=t.store_id, household_id=t.household_id, member_id=t.member_id or "", doctor_id=u.id)
+    if prev:   # a change after signing (e.g. from a critical result): keep where it was sent, and say it changed
+        if prev.get("sent"):
+            rx["sent"] = prev["sent"]
+        if prev.get("nextVisit") and not body.nextVisit:
+            rx["nextVisit"] = prev["nextVisit"]
+        rx["changedAt"] = now()
+        rx["was"] = [i.get("name") for i in prev.get("items", [])][:15]
     row.rx, row.t = rx, now()
     db.add(row)
     if body.nextVisit:
@@ -373,7 +382,16 @@ def rx_sign(tid: str, body: RxIn, db: Session = Depends(get_db, scope="function"
         rx["nextVisit"] = body.nextVisit[:10]
     pharm = _usual_pharmacy(db, t.household_id)
     names = ", ".join(i["name"] for i in items[:3]) + (" …" if len(items) > 3 else "")
-    notify(db, t.household_id, "prescription", f"Prescription from Dr {u.name}",
+    if prev.get("sent", {}).get("pharmacy"):
+        po = db.get(Order, prev["sent"]["pharmacy"])
+        if po and po.status not in ("delivered", "done", "cancelled"):
+            try:
+                from .partner import alert_store
+                alert_store(db, po.store_id, f"Prescription changed · order {po.id}",
+                            f"Dr {u.name} changed the prescription on order {po.id} ({po.member or 'patient'}). Now: {names}. Please check before you pack or deliver.")
+            except Exception as e:
+                print("[visit] pharmacy change alert failed:", str(e)[:120], flush=True)
+    notify(db, t.household_id, "prescription", f"Dr {u.name} changed your prescription" if prev else f"Prescription from Dr {u.name}",
            f"{names}." + (f" Order from {pharm} in one tap." if pharm else " Open Medicines to order.") + (f" {tests[0]['name']} in {tests[0]['when']}." if tests and tests[0]["when"] else ""),
            {"token": t.id, "fileId": f"erx_{t.id}", "store": s.name if s else "", "doctor": u.name, "items": items, "tests": tests,
             "mime": "application/pdf", "name": f"Prescription · Dr {u.name}", "diagnosis": rx["diagnosis"], "pharmacy": pharm},

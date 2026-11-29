@@ -103,15 +103,38 @@ def test_prescription_to_pharmacy_lab_and_back_to_doctor():
     assert lab_c.post(f"/api/partner/lab/visits/{v['id']}/sign", headers=H).status_code == 200
 
     doc = partner(f"doc{tag}@c.test")
+    desk = partner(f"desk{tag}@c.test")
+    assert desk.get("/api/partner/clinic/alerts", headers=H).json()["alerts"] == []      # the doctor has 15 minutes first
+    from api.carelink import escalate
+    from api.models import CareAlert
+    from sqlalchemy import select
+    with session() as db:
+        a = db.scalar(select(CareAlert).where(CareAlert.token_id == tid))
+        a.t -= 16 * 60
+        db.flush()
+        assert escalate(db) == 1
+    da = desk.get("/api/partner/clinic/alerts", headers=H).json()["alerts"]
+    assert len(da) == 1 and da[0]["escalated"] and not da[0]["mine"]
+    desk.post(f"/api/partner/clinic/alerts/{da[0]['id']}/seen", headers=H)               # the desk looking doesn't count as the doctor seeing it
+    with session() as db:
+        assert db.scalar(select(CareAlert).where(CareAlert.token_id == tid)).seen_at is None
     al = doc.get("/api/partner/clinic/alerts", headers=H).json()["alerts"]
+    assert al[0]["mine"] and al[0]["token"] == tid
     assert len(al) == 1 and al[0]["member"] == "Ravi Kumar" and al[0]["values"][0]["name"]
     assert al[0]["phone"].endswith("9444018123") and "Atorva 10" in al[0]["meds"]
     assert partner(f"ph{tag}@p.test").get("/api/partner/clinic/alerts", headers=H).json()["alerts"] == []
+    # the doctor changes the prescription from the alert: it stays sent, the pharmacy and the family see it changed
+    r = doc.put(f"/api/partner/queue/{tid}/rx", headers=H, json={"items": [{"name": "Glycomet 500 SR", "strength": "500", "frequency": "bd", "duration": "90 days"},
+                                                                        {"name": "Atorva 10", "frequency": "od", "duration": "90 days"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["rx"]["sent"]["pharmacy"] == po and r.json()["rx"]["changedAt"] and "Telma 40" in r.json()["rx"]["was"]
+    o = next(x for x in partner(f"ph{tag}@p.test").get("/api/partner/orders", headers=H).json()["orders"] if x["id"] == po)
+    assert o["erx"]["changed"]
     doc.post(f"/api/partner/clinic/alerts/{al[0]['id']}/close", headers=H)
     assert doc.get("/api/partner/clinic/alerts", headers=H).json()["alerts"] == []
 
     # the family's tracker and who can see
     tr = fam.get(f"/api/v1/rx/visit/{tid}/track", headers=K).json()
-    assert [s["k"] for s in tr["steps"]] == ["signed", "meds", "tests", "visit"]
+    assert [s["k"] for s in tr["steps"]] == ["signed", "meds", "tests", "visit"] and tr["steps"][0]["title"] == "Prescription changed"
     assert tr["steps"][2]["done"] and tr["alert"]
     assert [w["what"] for w in tr["who"]][1:] == ["this order only", "these tests only"]
