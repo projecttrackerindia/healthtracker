@@ -117,6 +117,7 @@ def ensure_columns() -> None:
                                ("refill_days", "INTEGER DEFAULT 0"), ("cold", "BOOLEAN DEFAULT FALSE")]}
     # "admins" was listed twice in the literal above, so the first list (phone, fails, locks, epoch, summary) was being
     # dropped. Kept as one list now.
+    wanted["tokens"] = [("vitals", "JSON"), ("paid", "VARCHAR(12) DEFAULT ''")]
     wanted["admins"] += [("totp_secret", "VARCHAR(200) DEFAULT ''"), ("totp_step", "INTEGER DEFAULT 0")]
     wanted["users"] += [("totp_secret", "VARCHAR(200) DEFAULT ''"), ("totp_step", "INTEGER DEFAULT 0")]
     wanted["partner_users"] += [("totp_secret", "VARCHAR(200) DEFAULT ''"), ("totp_step", "INTEGER DEFAULT 0"), ("reg_doc", "VARCHAR(64) DEFAULT ''"),

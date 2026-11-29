@@ -332,6 +332,7 @@ class RxIn(BaseModel):
     followUp: str = ""
     diagnosis: str = ""
     tests: list[dict] = []
+    nextVisit: str = ""          # YYYY-MM-DD: makes a follow-up the desk reminds and tracks
 
 
 @pr.put("/queue/{tid}/rx")
@@ -366,6 +367,10 @@ def rx_sign(tid: str, body: RxIn, db: Session = Depends(get_db, scope="function"
     row = db.get(VisitRx, t.id) or VisitRx(token_id=t.id, store_id=t.store_id, household_id=t.household_id, member_id=t.member_id or "", doctor_id=u.id)
     row.rx, row.t = rx, now()
     db.add(row)
+    if body.nextVisit:
+        from .clinicdesk import follow_from_visit
+        follow_from_visit(db, t, u, body.nextVisit, rx)
+        rx["nextVisit"] = body.nextVisit[:10]
     pharm = _usual_pharmacy(db, t.household_id)
     names = ", ".join(i["name"] for i in items[:3]) + (" …" if len(items) > 3 else "")
     notify(db, t.household_id, "prescription", f"Prescription from Dr {u.name}",

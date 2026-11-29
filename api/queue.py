@@ -78,9 +78,13 @@ def token_json(db: Session, t: Token, *, counter: bool = False) -> dict:
            "doctor": (d.name or "") if d else "", "doctorId": t.doctor_id,
            "calledAt": t.called_at, "startedAt": t.started_at, "doneAt": t.done_at}
     if counter:
+        from .models import VisitShare
         out["phone"] = t.phone
         out["householdId"] = t.household_id
         out["waitedMin"] = max(0, round((now() - t.created) / 60))
+        out["vitals"] = t.vitals or None
+        out["paid"] = t.paid or ""
+        out["shared"] = bool(t.household_id and db.get(VisitShare, t.id))
         return out
     from .models import VisitShare
     out["memberId"] = t.member_id or ""

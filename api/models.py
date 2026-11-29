@@ -684,6 +684,8 @@ class Token(Base):
     called_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     started_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     done_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    vitals: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
+    paid: Mapped[str] = mapped_column(String(12), default="")               # cash | upi | card | online | "" (at the desk)
 
 
 class RateHit(Base):
@@ -1735,4 +1737,40 @@ class LabDevice(Base):
     model: Mapped[str] = mapped_column(String(80), default="")
     analytes: Mapped[list] = mapped_column(JSON, default=list)
     offline_since: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    t: Mapped[int] = mapped_column(Integer, default=now)
+
+
+# --- the clinic desk (r178): follow-ups that come back, cashless claim papers ---------------------------------------------
+class ClinicFollow(Base):
+    """A patient the doctor wants to see again by a date. Made when the prescription is signed with a next visit,
+    or by the desk. Booked is worked out from the queue and appointments, never typed in."""
+    __tablename__ = "clinic_follows"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("cf"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    doctor_id: Mapped[str] = mapped_column(String(32), default="")
+    name: Mapped[str] = mapped_column(String(80))
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    household_id: Mapped[str] = mapped_column(String(32), default="")
+    member_id: Mapped[str] = mapped_column(String(32), default="")
+    reason: Mapped[str] = mapped_column(String(160), default="")
+    due: Mapped[str] = mapped_column(String(10), index=True)          # YYYY-MM-DD
+    token_id: Mapped[str] = mapped_column(String(32), default="")    # the visit that asked for it
+    reminded_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reminded_by: Mapped[str] = mapped_column(String(12), default="")  # whatsapp | app | desk
+    closed: Mapped[str] = mapped_column(String(12), default="")       # "" | done | cancelled
+    t: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class ClaimFile(Base):
+    """The papers a cashless insurance claim needs, and which ones the clinic already has."""
+    __tablename__ = "claim_files"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("cl"))
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    household_id: Mapped[str] = mapped_column(String(32), default="")
+    insurer: Mapped[str] = mapped_column(String(80), default="")
+    what: Mapped[str] = mapped_column(String(160), default="")
+    docs: Mapped[list] = mapped_column(JSON, default=list)            # [{label, have}]
+    status: Mapped[str] = mapped_column(String(12), default="papers")  # papers | sent | approved | denied
     t: Mapped[int] = mapped_column(Integer, default=now)

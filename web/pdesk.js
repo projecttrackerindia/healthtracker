@@ -637,6 +637,72 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     d.querySelector('[data-ok]').onclick = async () => { try { await api('/lab/devices', { method: 'POST', body: { name: $('#dvn').value, model: $('#dvm').value, analytes: [...d.querySelectorAll('[data-a][aria-pressed=true]')].map(b => b.dataset.a) } }); d.remove(); VIEWS.quality() } catch (e) { toast(e.message) } };
   }
 
+
+  // ========================================================================================= CLINIC
+  window.dkCss = css;
+  window.dkVitals = (tid, done) => {
+    css();
+    const d = sheet(`<h2>Vitals</h2><div class="dk-grid2" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label class="dk-lb" for="vbp">BP</label><input class="dk-in" id="vbp" placeholder="120/80" inputmode="numeric"></div><div><label class="dk-lb" for="vpu">Pulse</label><input class="dk-in" id="vpu" inputmode="numeric" placeholder="per min"></div><div><label class="dk-lb" for="vte">Temperature</label><input class="dk-in" id="vte" inputmode="decimal" placeholder="°F"></div><div><label class="dk-lb" for="vwe">Weight</label><input class="dk-in" id="vwe" inputmode="decimal" placeholder="kg"></div><div><label class="dk-lb" for="vsp">SpO₂</label><input class="dk-in" id="vsp" inputmode="numeric" placeholder="%"></div></div><div style="display:flex;gap:10px;margin-top:18px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Save</button></div>`);
+    const n = id => { const v = $(id).value.trim(); return v === '' ? null : Number(v) };
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    d.querySelector('[data-ok]').onclick = async () => { try { await api(`/clinic/tokens/${tid}/vitals`, { method: 'POST', body: { bp: $('#vbp').value.trim(), pulse: n('#vpu'), temp: n('#vte'), weight: n('#vwe'), spo2: n('#vsp') } }); d.remove(); done && done() } catch (e) { toast(e.message) } };
+  };
+  window.dkPaid = (tid, done) => {
+    css();
+    const d = sheet(`<h2>How was the visit paid?</h2><div class="dk-seg" role="tablist" aria-label="Paid by" style="grid-auto-columns:minmax(0,1fr)">${[['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card']].map(([k, n]) => `<button role="tab" aria-selected="false" data-h="${k}">${n}</button>`).join('')}</div><div style="margin-top:16px"><button class="dk-b w" data-x>Cancel</button></div>`);
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    d.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { try { await api(`/clinic/tokens/${tid}/paid`, { method: 'POST', body: { how: b.dataset.h } }); d.remove(); done && done() } catch (e) { toast(e.message) } });
+  };
+  window.dkClinicToday = async () => {
+    let t; try { t = await api('/clinic/today') } catch (e) { shell(ME.store.name, 'Follow-ups', '', `<div class="dk-c" style="padding:30px">${E(e.message)}</div>`); return }
+    const k = t.kpi, open = t.open;
+    shell(`${ME.store.name} · this week`, 'Follow-ups', `${k.reminded ? `<span class="dk-pl g">${k.reminded} reminded</span>` : ''}${open.length ? `<span class="dk-pl a">${open.length} still to book</span>` : '<span class="dk-pl g">Everyone due has booked</span>'}<button class="dk-b" id="cfadd">Add a follow-up</button>${open.some(x => !x.reminded && x.days >= 0 && x.days <= 3) ? '<button class="dk-b p" id="cfall">Remind those due soon</button>' : ''}`,
+      `<div class="dk-k"><div class="dk-c"><small>Due this week</small><b>${k.due}</b><span>${k.reminded ? `reminders sent to ${k.reminded}` : 'no reminders sent yet'}</span></div>
+        <div class="dk-c"><small>Missed last week</small><b>${k.missed}</b><span>${k.rebooked ? `${k.rebooked} already rebooked` : k.missed ? 'not rebooked yet' : 'nobody missed'}</span></div>
+        <div class="dk-c"><small>Video visits today</small><b>${k.video}</b><span>${k.nextVideo ? 'next at ' + E(t12(k.nextVideo)) : 'none left today'}</span></div></div>
+      <div class="dk-row" style="margin-top:18px"><section class="dk-c dk-main" style="padding:20px 24px;min-height:300px"><h2 style="margin:0;font-size:19px">Still to book</h2>
+        ${open.length ? `<div class="dk-tw"><table class="dk-t" style="min-width:720px"><thead><tr><th>Patient</th><th>Why</th><th>Due</th><th>Reminder</th><th class="r">Next step</th></tr></thead><tbody>${open.map(x => `<tr><td><b>${E(x.name)}</b><small>${E(x.doctor ? 'Dr ' + x.doctor : '')}</small></td><td>${E(x.reason || '—')}</td><td>${x.days < 0 ? `<span class="dk-pl r">${E(x.dueDay)}</span>` : E(x.dueDay)}</td><td style="color:#515154">${x.reminded ? `Sent ${E(new Date(x.reminded * 1000).toLocaleDateString('en-IN', { weekday: 'short' }))} · ${x.remindedBy === 'whatsapp' ? 'WhatsApp' : x.remindedBy === 'app' ? 'app' : 'from the desk'}` : 'Not yet'}</td>
+          <td class="r"><span class="dk-chips" style="justify-content:flex-end">${x.reminded ? `<button class="dk-b sm p" data-cq="${x.id}">Add to today’s queue</button>` : `<button class="dk-b sm" data-cr="${x.id}" ${x.hasPhone || x.app ? '' : 'disabled title="Add a phone number first"'}>Send reminder</button>`}<button class="dk-b q sm" data-cd="${x.id}" aria-label="Mark ${E(x.name)} done">Done</button></span></td></tr>`).join('')}</tbody></table></div>`
+          : `<div style="padding:60px 10px;text-align:center;color:#6E6E73;font-size:15px">Nobody to chase this week. Follow-ups appear here when a doctor signs a prescription with a next visit.</div>`}</section>
+       <div class="dk-side" style="display:flex;flex-direction:column;gap:16px">
+        <div class="dk-c" style="padding:22px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0;font-size:19px">Next video visit</h2>${t.video ? `<span class="dk-pl t">${E(t12(t.video.time))}</span>` : ''}</div>
+          ${t.video ? `<div style="font-size:15px;margin-top:10px"><b>${E(t.video.name)}</b>${t.video.why ? ' · ' + E(t.video.why) : ''}</div><button class="dk-b p w" id="cfvid" style="margin-top:14px">Start video${t.video.doctor ? ' with ' + E(t.video.doctor) : ''}</button>` : '<p style="color:#515154;margin:10px 0 0">None left today.</p>'}</div>
+        <div class="dk-c" style="padding:22px" id="cfcl"></div></div></div>`);
+    drawClaims(t.claims);
+    const bind = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+    bind('[data-cr]', async b => { b.disabled = true; try { const r = await api(`/clinic/follows/${b.dataset.cr}/remind`, { method: 'POST' }); if (r.link) window.open(r.link, '_blank', 'noopener'); else toast(r.how === 'whatsapp' ? 'Sent on WhatsApp' : 'Sent to their app'); dkClinicToday() } catch (e) { toast(e.message); b.disabled = false } });
+    bind('[data-cq]', async b => { b.disabled = true; try { const r = await api(`/clinic/follows/${b.dataset.cq}/queue`, { method: 'POST' }); toast(`Token ${r.token}`); dkClinicToday() } catch (e) { toast(e.message); b.disabled = false } });
+    bind('[data-cd]', async b => { try { await api(`/clinic/follows/${b.dataset.cd}/close`, { method: 'POST', body: { how: 'done' } }); dkClinicToday() } catch (e) { toast(e.message) } });
+    const all = $('#cfall'); if (all) all.onclick = async () => { all.disabled = true; try { const r = await api('/clinic/follows/remind-due', { method: 'POST' }); toast(`${r.sent} sent${r.links.length ? `, ${r.links.length} to send from your phone` : ''}`); r.links.slice(0, 5).forEach(l => window.open(l.link, '_blank', 'noopener')); dkClinicToday() } catch (e) { toast(e.message); all.disabled = false } };
+    $('#cfadd').onclick = addFollow;
+    const vb = $('#cfvid'); if (vb) vb.onclick = () => { view = 'consults'; render() };
+  };
+  const t12 = t => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return `${h % 12 || 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}` };
+  function drawClaims(cl) {
+    const el = $('#cfcl'), c = cl[0];
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0;font-size:19px">Cashless claim</h2>${c ? `<span class="dk-pl ${c.have === c.need ? 'g' : 'a'}">${c.have} of ${c.need} papers</span>` : ''}</div>
+      ${c ? `<div style="font-size:15px;margin-top:10px"><b>${E(c.name)}</b>${c.what ? ' · ' + E(c.what) : ''}${c.insurer ? ' · ' + E(c.insurer) : ''}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:14px">${c.docs.map(d => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${E(d.label)}</span><button class="dk-ck" role="checkbox" aria-checked="${d.have}" aria-label="${E(d.label)} received" data-dl="${E(d.label)}">${d.have ? CHECK : ''}</button></div>`).join('')}</div>
+        ${c.have < c.need ? `<button class="dk-b w" id="clask" style="margin-top:14px" ${c.app || c.hasPhone ? '' : 'disabled'}>Ask ${E(c.name.split(' ')[0])} for the ${E((c.docs.find(d => !d.have) || {}).label || '').toLowerCase()}</button>` : `<button class="dk-b p w" id="clsent" style="margin-top:14px">Mark sent to the insurer</button>`}` : '<p style="color:#515154;margin:10px 0 0">No claims waiting for papers.</p>'}
+      <button class="dk-b q sm" id="clnew" style="margin-top:10px">New claim</button>`;
+    if (c) {
+      el.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { try { const r = await api(`/clinic/claims/${c.id}/doc`, { method: 'POST', body: { label: b.dataset.dl, have: b.getAttribute('aria-checked') !== 'true' } }); cl[0] = r.claim; drawClaims(cl) } catch (e) { toast(e.message) } });
+      const a = $('#clask'); if (a) a.onclick = async () => { try { const r = await api(`/clinic/claims/${c.id}/ask`, { method: 'POST', body: { label: (c.docs.find(d => !d.have) || {}).label } }); if (r.link) window.open(r.link, '_blank', 'noopener'); else toast('Asked') } catch (e) { toast(e.message) } };
+      const sb = $('#clsent'); if (sb) sb.onclick = async () => { try { await api(`/clinic/claims/${c.id}/status`, { method: 'POST', body: { status: 'sent' } }); dkClinicToday() } catch (e) { toast(e.message) } };
+    }
+    $('#clnew').onclick = () => {
+      const d = sheet(`<h2>New cashless claim</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="dk-grid2"><div><label class="dk-lb" for="cln">Patient</label><input class="dk-in" id="cln"></div><div><label class="dk-lb" for="clp">Phone</label><input class="dk-in" id="clp" inputmode="tel"></div></div><div class="dk-grid2"><div><label class="dk-lb" for="cli">Insurer</label><input class="dk-in" id="cli"></div><div><label class="dk-lb" for="clw">For</label><input class="dk-in" id="clw" placeholder="e.g. Knee MRI and consult"></div></div><div><label class="dk-lb" for="cld">Papers needed (one per line)</label><textarea class="dk-in" id="cld" rows="4" style="padding:12px 16px;min-height:110px">Policy card and ID\nDoctor’s note and estimate\nReports for this visit</textarea></div></div><div style="display:flex;gap:10px;margin-top:18px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Create</button></div>`);
+      d.querySelector('[data-x]').onclick = () => d.remove();
+      d.querySelector('[data-ok]').onclick = async () => { try { await api('/clinic/claims', { method: 'POST', body: { name: $('#cln').value, phone: $('#clp').value, insurer: $('#cli').value, what: $('#clw').value, docs: $('#cld').value.split('\n') } }); d.remove(); dkClinicToday() } catch (e) { toast(e.message) } };
+    };
+  }
+  async function addFollow() {
+    let docs = []; try { docs = (await api('/doctors')).doctors } catch (e) {}
+    const d = sheet(`<h2>Add a follow-up</h2><div style="display:flex;flex-direction:column;gap:12px"><div class="dk-grid2"><div><label class="dk-lb" for="fn">Patient</label><input class="dk-in" id="fn"></div><div><label class="dk-lb" for="fp">Phone</label><input class="dk-in" id="fp" inputmode="tel"></div></div><div class="dk-grid2"><div><label class="dk-lb" for="fdoc">Doctor</label><select class="dk-in" id="fdoc">${docs.map(x => `<option value="${E(x.id)}" ${ME.user.id === x.id ? 'selected' : ''}>${E(x.name)}</option>`).join('')}</select></div><div><label class="dk-lb" for="fdue">See again by</label><input class="dk-in" id="fdue" type="date"></div></div><div><label class="dk-lb" for="fr">Why</label><input class="dk-in" id="fr"></div></div><div style="display:flex;gap:10px;margin-top:18px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Add</button></div>`);
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    d.querySelector('[data-ok]').onclick = async () => { try { await api('/clinic/follows', { method: 'POST', body: { name: $('#fn').value, phone: $('#fp').value, doctorId: $('#fdoc').value, due: $('#fdue').value, reason: $('#fr').value } }); d.remove(); dkClinicToday() } catch (e) { toast(e.message) } };
+  }
+
   // ----------------------------------------------------------------------------------------- the owner's brief, on Today
   window.dkBriefLoad = async function () {
     if (!ME || ME.store.kind !== 'pharmacy' || !own()) return null;
