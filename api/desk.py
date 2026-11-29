@@ -40,6 +40,8 @@ def _shop(db: Session, u: PartnerUser) -> Store:
     s = db.get(Store, u.store_id)
     if not s or s.kind != "pharmacy":
         raise HTTPException(404, "The counter is for medical shops.")
+    if u.role == "delivery":
+        raise HTTPException(403, "Delivery sees only the orders to take out.")
     return s
 
 
@@ -330,6 +332,10 @@ def make_bill(body: BillIn, db: Session = Depends(get_db, scope="function"), u: 
                    ref={"bill": b.id, "store": s.id, "skus": skus}, url="/app#medicines")
             b.household_id = hit.household_id
             sent = True
+    from .activity import act
+    act(db, u, "bill", f"Bill {b.no} · {len(out_lines)} item{'s' if len(out_lines) != 1 else ''} · {b.pay.upper()}" + (" · prescription seen" if (b.rx or {}).get('seen') else ""), b.id, b.total)
+    if b.discount and b.mrp_total and b.discount / b.mrp_total > 0.0501:
+        act(db, u, "discount", f"Bill {b.no} · {round(b.discount / b.mrp_total * 100)}% off · ₹{round(b.discount)}", b.id, b.discount)
     db.flush()
     return {"bill": bill_json(b), "sent": sent}
 
@@ -362,6 +368,8 @@ def cancel_bill(bid: str, db: Session = Depends(get_db, scope="function"), u: Pa
             if x and x.store_id == s.id:
                 x.qty += int(t["qty"])
         _sync_item(db, s, ln["sku"])
+    from .activity import act
+    act(db, u, "cancel", f"Cancelled bill {b.no} · strips back on the shelf", b.id, b.total)
     b.cancelled = True
     return {"bill": bill_json(b)}
 
@@ -438,6 +446,8 @@ def set_level(sku: str, body: LevelIn, db: Session = Depends(get_db, scope="func
     if body.supplierId:
         lv.supplier_id = body.supplierId
     db.merge(lv)
+    from .activity import act
+    act(db, u, "stock", f"Reorder level for {sku} set to {body.reorder}", sku)
     return {"ok": True}
 
 
@@ -518,6 +528,8 @@ def transfer(body: MoveIn, db: Session = Depends(get_db, scope="function"), u: P
     db.flush()
     _sync_item(db, s, body.sku, name, rows[0].mrp)
     _sync_item(db, to, body.sku, name, rows[0].mrp)
+    from .activity import act
+    act(db, u, "stock", f"Moved {body.qty} of {name} to {to.name}", body.sku)
     return {"moved": body.qty, "to": to.name, "lines": lines}
 
 
@@ -542,6 +554,8 @@ def make_return(body: ReturnIn, db: Session = Depends(get_db, scope="function"),
         _sync_item(db, s, b.sku)
     if not lines:
         raise HTTPException(400, "Nothing left to return in those batches.")
+    from .activity import act
+    act(db, u, "stock", f"Return list made · {len(lines)} batch{'es' if len(lines) != 1 else ''} · ₹{_r2(credit)} credit", "", credit)
     return {"lines": lines, "credit": _r2(credit)}
 
 
@@ -640,6 +654,8 @@ def save_purchase(body: PurchaseIn, db: Session = Depends(get_db, scope="functio
     db.flush()
     if body.add:
         _add_to_stock(db, s, p, sup)
+        from .activity import act
+        act(db, u, "purchase", f"Added invoice {p.invoice_no} from {sup.name} to stock · {len(out)} lines", p.id, p.total)
     return {"purchase": _pjson(p, sup)}
 
 
@@ -672,6 +688,8 @@ def add_purchase(pid: str, db: Session = Depends(get_db, scope="function"), u: P
     if bad:
         raise HTTPException(400, f"Check {bad[0]} first.")
     _add_to_stock(db, s, p, db.get(Supplier, p.supplier_id))
+    from .activity import act
+    act(db, u, "purchase", f"Added invoice {p.invoice_no or ''} to stock · {len(p.lines or [])} lines", p.id, p.total)
     return {"purchase": _pjson(p, db.get(Supplier, p.supplier_id))}
 
 
@@ -705,6 +723,8 @@ def purchase_paid(pid: str, body: PaidIn, db: Session = Depends(get_db, scope="f
     if not p or p.store_id != s.id:
         raise HTTPException(404)
     p.paid = _r2(min(p.total, p.paid + body.amount))
+    from .activity import act
+    act(db, u, "purchase", f"Marked invoice {p.invoice_no or ''} paid", p.id, p.total)
     return {"purchase": _pjson(p, db.get(Supplier, p.supplier_id))}
 
 

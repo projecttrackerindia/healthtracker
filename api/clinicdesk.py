@@ -208,6 +208,8 @@ def close(fid: str, body: CloseIn, db: Session = Depends(get_db, scope="function
     s = _clinic(db, u)
     f = _follow(db, s, fid)
     f.closed = body.how if body.how in ("done", "cancelled") else "done"
+    from .activity import act
+    act(db, u, "clinic", f"Follow-up for {f.name or 'patient'} closed · {f.closed}", f.id)
     return {"ok": True}
 
 
@@ -270,6 +272,8 @@ def paid(tid: str, body: PaidIn, db: Session = Depends(get_db, scope="function")
     if body.how not in ("cash", "upi", "card", "online", ""):
         raise HTTPException(400, "cash, upi, card or online")
     t.paid = body.how
+    from .activity import act
+    act(db, u, "clinic", f"Token {t.number} · {t.member or 'patient'} · paid {t.paid}", t.id)
     return {"paid": t.paid}
 
 
@@ -371,4 +375,6 @@ def claim_status(cid: str, body: ClaimStatus, db: Session = Depends(get_db, scop
     if body.status not in ("papers", "sent", "approved", "denied"):
         raise HTTPException(400)
     c.status = body.status
+    from .activity import act
+    act(db, u, "clinic", f"Claim for {c.name or 'patient'} · {c.status}", c.id)
     return {"claim": claim_json(c)}

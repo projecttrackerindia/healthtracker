@@ -1795,3 +1795,18 @@ class CareAlert(Base):
     escalated_at: Mapped[int | None] = mapped_column(Integer, nullable=True)   # desk told: doctor hadn't opened it in 15 min
     closed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+class StoreEvent(Base):
+    """Who did what at a partner store, in plain words: bills, discounts, cancels, stock, orders, results (activity.py)."""
+
+    __tablename__ = "store_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    user_id: Mapped[str] = mapped_column(String(32), default="")
+    who: Mapped[str] = mapped_column(String(80), default="")
+    kind: Mapped[str] = mapped_column(String(16), default="")       # bill | discount | cancel | stock | purchase | order | lab | clinic | team | plan
+    text: Mapped[str] = mapped_column(String(240), default="")
+    ref: Mapped[str] = mapped_column(String(40), default="")
+    amount: Mapped[float] = mapped_column(Float, default=0)
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)

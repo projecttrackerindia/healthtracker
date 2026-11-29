@@ -175,6 +175,8 @@ def add_qc(body: QCIn, db: Session = Depends(get_db, scope="function"), u: Partn
     q = LabQC(store_id=s.id, analyte=body.analyte, level=body.level, value=body.value, rule=rule, action=body.action[:240], by=u.id)
     db.add(q)
     db.flush()
+    from .activity import act
+    act(db, u, "lab", f"Control {body.analyte} level {body.level} · {body.value:g}" + (f" · {rule}" if rule else " · pass") + (f" · {body.action[:80]}" if body.action else ""), q.id)
     return {"rule": rule, "state": "reject" if rule and rule != "1-2s" else ("warn" if rule else "pass")}
 
 
@@ -554,6 +556,8 @@ def sign(vid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUs
     sent = _deliver(db, s, v, data, u, j)
     from .carelink import critical_to_doctor
     critical_to_doctor(db, s, v, j["critical"], u)
+    from .activity import act
+    act(db, u, "lab", f"Signed report {v.no} · {(v.patient or {}).get('name', '')}" + (f" · {len(j['critical'])} critical" if j["critical"] else ""), v.id)
     return {"visit": visit_json(db, v, rg, st), "sent": sent}
 
 

@@ -183,6 +183,8 @@ app.include_router(_plandesk.r)
 from api import carelink as _carelink  # noqa: E402
 app.include_router(_carelink.r)
 app.include_router(_carelink.pr)
+from api import activity as _activity  # noqa: E402
+app.include_router(_activity.r)
 app.include_router(_p5.fr)
 from api import places as places_api, billing as billing_api, inbox as inbox_api, partner as partner_api  # noqa: E402
 app.include_router(places_api.r)

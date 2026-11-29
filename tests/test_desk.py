@@ -188,3 +188,33 @@ def test_plan_request_and_branches():
         here = db.scalar(select(StoreItem).where(StoreItem.store_id == sid, StoreItem.sku == f"mv{tag}"))
         there = db.scalar(select(StoreItem).where(StoreItem.store_id == other, StoreItem.sku == f"mv{tag}"))
         assert here.stock == 8 and there.stock == 8 and there.name == "Dolo 650"
+
+
+def test_activity_people_and_delivery():
+    sid, tag = shop()
+    o, st = client(f"owner{tag}@p.test"), client(f"staff{tag}@p.test")
+    buy(o, tag, [{"name": "Dolo 650", "sku": f"dolo{tag}", "batch": "D1", "exp": "08/2027", "qty": 50, "rate": 20, "mrp": 30, "gst": 12}])
+    b = o.post("/api/partner/desk/bills", headers=H, json={"lines": [{"sku": f"dolo{tag}", "qty": 3}], "discount": 10, "pay": "upi"}).json()["bill"]
+    o.post(f"/api/partner/desk/bills/{b['id']}/cancel", headers=H)
+    ev = o.get("/api/partner/activity", headers=H).json()
+    kinds = [e["kind"] for e in ev["events"]]
+    assert {"bill", "discount", "cancel", "purchase"} <= set(kinds), kinds
+    assert all(e["who"] for e in ev["events"])
+    assert o.get("/api/partner/activity?kind=discount", headers=H).json()["events"][0]["text"].startswith(f"Bill {b['no']}")
+    assert st.get("/api/partner/activity", headers=H).status_code == 403
+    # people: everyone with role and last in; invite a delivery person
+    r = o.post("/api/partner/techs", headers=H, json={"role": "delivery", "name": "Prakash D", "phone": "98" + tag[:8].translate(str.maketrans("abcdef", "123456"))})
+    assert r.status_code == 200, r.text
+    ppl = o.get("/api/partner/people", headers=H).json()["people"]
+    assert {p["role"] for p in ppl} == {"owner", "staff", "delivery"} and any(p["you"] for p in ppl)
+    assert st.get("/api/partner/people", headers=H).status_code == 403
+    assert any(e["kind"] == "team" for e in o.get("/api/partner/activity", headers=H).json()["events"])
+    # delivery can't use the counter
+    from api.models import PartnerUser
+    from api.security import hash_pw
+    from sqlalchemy import select
+    with session() as db:
+        d = db.scalar(select(PartnerUser).where(PartnerUser.store_id == sid, PartnerUser.role == "delivery"))
+        d.pw_hash, d.invite_hash, d.email = hash_pw(PW), "", f"del{tag}@p.test"
+    dl = client(f"del{tag}@p.test")
+    assert dl.get("/api/partner/desk/stock", headers=H).status_code == 403

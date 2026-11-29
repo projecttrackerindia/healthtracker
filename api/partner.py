@@ -439,6 +439,8 @@ def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="fu
         raise HTTPException(400, "Choose the technician who is going — use Assign on the booking.")
     if body.status not in allowed:
         raise HTTPException(400, f"From '{LABEL.get(cur, cur)}' you can go to: {', '.join(LABEL.get(a, a) for a in allowed) or 'nothing'}.")
+    if u.role == "delivery" and body.status not in ("out", "delivered"):
+        raise HTTPException(403, "Delivery can mark an order out for delivery or delivered. Ask the pharmacist for the rest.")
     if u.role == "tech":
         # a technician works the visit they were sent on; confirming, cancelling and reports stay with the lab
         if o.agent_id != u.id:
@@ -467,6 +469,8 @@ def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="fu
     if body.status == "cancelled":
         from .desk import order_return
         order_return(db, o)
+    from .activity import act
+    act(db, u, "order", f"App order {o.id} · {o.member or 'patient'} · {LABEL.get(body.status, body.status)}", o.id, o.total)
     o.timeline = (o.timeline or []) + [{"s": body.status, "t": now(), "by": u.email, "note": body.note[:200]}]
     s = my_store(db, u)
     title = f"{s.name}: {LABEL.get(body.status, body.status)}"
@@ -519,6 +523,8 @@ def tech_json(db: Session, t: PartnerUser) -> dict:
 SELF_ROLES = {
     "tech": {"kinds": ("lab",), "label": "technician", "reg": False, "team": "Collection team"},
     "pharmacist": {"kinds": ("pharmacy",), "label": "pharmacist", "reg": True, "team": "Pharmacists"},
+    "staff": {"kinds": ("pharmacy", "lab", "hospital"), "label": "staff member", "reg": False, "team": "Counter and desk"},
+    "delivery": {"kinds": ("pharmacy",), "label": "delivery person", "reg": False, "team": "Delivery"},
 }
 
 
@@ -624,6 +630,8 @@ def tech_add(body: TechIn, request: Request, db: Session = Depends(get_db, scope
     # authenticator app; nobody else ever sees a password.
     sent = _send_invite(request, t, s, tok)
     out = tech_json(db, t) if body.role == "tech" else staff_json(db, t)
+    from .activity import act
+    act(db, u, "team", f"Invited {name} as {spec['label']}", t.id)
     out["sentTo"] = sent
     out["signIn"] = digits
     from . import messaging
@@ -665,6 +673,8 @@ def tech_active(uid: str, body: TechOff, db: Session = Depends(get_db, scope="fu
         if live:
             raise HTTPException(400, f"They are out on a collection right now (THT-{live[0].id}). Reassign it first.")
     t.active = bool(body.active)
+    from .activity import act
+    act(db, u, "team", f"{'Turned on' if t.active else 'Turned off'} {t.name or t.phone}'s sign-in", t.id)
     return tech_json(db, t) if t.role == "tech" else staff_json(db, t)
 
 
@@ -1561,3 +1571,23 @@ def partner_ask(body: PAskIn, db: Session = Depends(get_db, scope="function"), u
     w = snap["last7days"]
     top = ", ".join(f"{x['name']} ({x['qty']})" for x in snap["topItems"][:3]) or "nothing yet"
     return {"answer": f"In the last 7 days: {w['orders']} orders, {w['completed']} completed, ₹{w['revenue']:,} in sales. Most sold: {top}.", "ai": False}
+
+
+@r.get("/people")
+def people(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    """Everyone who signs in for this store (and, for an owner of several, every branch): role, branch, last in."""
+    if u.role not in ("owner", "manager"):
+        raise HTTPException(403, "The team list is for the owner and managers.")
+    s = my_store(db, u)
+    stores = [s]
+    own = (s.owner_email or "").strip().lower()
+    if u.role == "owner" and own:
+        stores = db.scalars(select(Store).where(func.lower(Store.owner_email) == own, Store.kind == s.kind)).all() or [s]
+    names = {x.id: x.area or x.name for x in stores}
+    rows = db.scalars(select(PartnerUser).where(PartnerUser.store_id.in_(list(names))).order_by(PartnerUser.role, PartnerUser.name)).all()
+    out = []
+    for p in rows:
+        real = "" if p.email.endswith(".invalid") else p.email
+        out.append({"id": p.id, "name": p.name or real or p.phone, "role": p.role, "regNo": p.reg_no or "", "branch": names.get(p.store_id, ""),
+                    "here": p.store_id == s.id, "lastIn": p.last_login, "active": p.active, "you": p.id == u.id, "invited": bool(p.invite_hash) and not p.pw_hash})
+    return {"people": out, "branches": len(stores)}

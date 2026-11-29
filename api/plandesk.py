@@ -58,6 +58,8 @@ def plan_request(body: PlanIn, db: Session = Depends(get_db, scope="function"), 
         s.notes = ((s.notes or "") + f"\n[{datetime.now():%d %b %Y}] Plan change asked: {body.plan} by {u.name or u.email}").strip()
     s.profile = pr
     flag_modified(s, "profile")
+    from .activity import act
+    act(db, u, "plan", f"Asked to move to {body.plan}" if pr.get("planReq") else "Withdrew the plan change")
     db.commit()
     return {"requested": pr.get("planReq")}
 

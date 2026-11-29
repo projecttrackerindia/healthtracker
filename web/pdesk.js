@@ -111,6 +111,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
   function sheet(html) {
     const d = document.createElement('div'); d.className = 'dk-sheet'; d.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`;
     d.addEventListener('click', e => { if (e.target === d) d.remove() });
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') d.remove() });
     document.body.appendChild(d);
     const f = d.querySelector('input,button'); if (f) f.focus();
     return d;
@@ -453,15 +454,35 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     $('#dkdraft').onclick = () => save(false); $('#dkstock').onclick = () => save(true);
   }
 
+  // ----------------------------------------------------------------------------------------- Activity (who did what)
+  const AC = { day: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), kind: '', who: '' };
+  const ACK = [['', 'All'], ['bill', 'Bills'], ['discount', 'Discounts'], ['cancel', 'Cancels'], ['stock', 'Stock'], ['purchase', 'Purchases'], ['order', 'App orders'], ['lab', 'Lab'], ['clinic', 'Clinic'], ['team', 'Team']];
+  async function actPane(el) {
+    const kinds = ACK.filter(([k]) => !k || ({ pharmacy: ['bill', 'discount', 'cancel', 'stock', 'purchase', 'order', 'team'], lab: ['order', 'lab', 'team'], hospital: ['clinic', 'team'] }[ME.store.kind] || []).includes(k));
+    const r = await api(`/activity?day=${AC.day}&kind=${AC.kind}&who=${encodeURIComponent(AC.who)}`);
+    const tm = t => new Date(t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    el.innerHTML = `<div class="dk-c" style="padding:20px 24px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="dk-chips" role="group" aria-label="What">${kinds.map(([k, n]) => `<button class="dk-chip" aria-pressed="${AC.kind === k}" data-ak="${k}">${n}</button>`).join('')}</div><span style="flex:1"></span><select class="dk-in" id="dkaw" aria-label="Who" style="width:auto;min-height:40px"><option value="">Everyone</option>${r.people.map(p => `<option value="${E(p.id)}" ${AC.who === p.id ? 'selected' : ''}>${E(p.name)}</option>`).join('')}</select></div>
+      ${r.events.length ? `<div style="margin-top:8px">${r.events.map(e => `<div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(0,0,0,.07)"><span style="flex:0 0 72px;color:#6E6E73;font-size:14px;font-variant-numeric:tabular-nums">${tm(e.t)}</span><div style="flex:1;min-width:0"><b style="font-weight:600">${E(e.text)}</b><span style="display:block;font-size:13px;color:#6E6E73">${E(e.who)}</span></div>${e.amount ? `<span style="font-weight:600;white-space:nowrap">₹${Math.round(e.amount).toLocaleString('en-IN')}</span>` : ''}</div>`).join('')}</div>`
+        : `<div style="padding:28px 6px 10px;color:#6E6E73;text-align:center">Nothing ${AC.kind ? 'of this kind ' : ''}on this day${AC.who ? ' by this person' : ''}.</div>`}
+      <p class="dk-note" style="margin:14px 0 0">Every line is written when it happens and can’t be edited or deleted.</p></div>`;
+    el.querySelectorAll('[data-ak]').forEach(b => b.onclick = () => { AC.kind = b.dataset.ak; actPane(el) });
+    $('#dkaw').onchange = e => { AC.who = e.target.value; actPane(el) };
+  }
+  VIEWS.activity = async () => {
+    shell(`Who did what · ${ME.store.name}`, 'Activity', `<input type="date" class="dk-in" id="dkad" value="${AC.day}" aria-label="Day" style="width:auto;min-height:44px">`, `<div id="dkrc"><div class="dk-c dk-sk" style="height:420px"></div></div>`);
+    $('#dkad').onchange = e => { AC.day = e.target.value; VIEWS.activity() };
+    try { await actPane($('#dkrc')) } catch (e) { $('#dkrc').innerHTML = `<div class="dk-c" style="padding:30px;color:#6E6E73">${E(e.message)}</div>` }
+  };
   // ----------------------------------------------------------------------------------------- Records
   const RC = { tab: 'h1', month: new Date().toISOString().slice(0, 7) };
   VIEWS.records = async () => {
-    const tabs = [['h1', 'H1 register']].concat(own() ? [['gst', 'GST']] : []);
-    shell(`Registers and tax · ${ME.store.name}`, 'Records', `<input type="month" class="dk-in" id="dkmo" value="${RC.month}" aria-label="Month" style="width:auto;min-height:44px"><div class="dk-seg" role="tablist" aria-label="Records">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${RC.tab === k}" data-t="${k}">${n}</button>`).join('')}</div>`,
+    const tabs = [['h1', 'H1 register']].concat(own() ? [['gst', 'GST'], ['act', 'Activity']] : []);
+    shell(`Registers and tax · ${ME.store.name}`, 'Records', `${RC.tab === 'act' ? `<input type="date" class="dk-in" id="dkad" value="${AC.day}" aria-label="Day" style="width:auto;min-height:44px">` : `<input type="month" class="dk-in" id="dkmo" value="${RC.month}" aria-label="Month" style="width:auto;min-height:44px">`}<div class="dk-seg" role="tablist" aria-label="Records">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${RC.tab === k}" data-t="${k}">${n}</button>`).join('')}</div>`,
       `<div id="dkrc"><div class="dk-c dk-sk" style="height:420px"></div></div>`);
     document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { RC.tab = b.dataset.t; VIEWS.records() });
-    $('#dkmo').onchange = e => { RC.month = e.target.value; VIEWS.records() };
-    try { RC.tab === 'gst' ? await gstPane() : await h1Pane() } catch (e) { $('#dkrc').innerHTML = `<div class="dk-c" style="padding:30px;color:#6E6E73">${E(e.message)}</div>` }
+    if ($('#dkmo')) $('#dkmo').onchange = e => { RC.month = e.target.value; VIEWS.records() };
+    if ($('#dkad')) $('#dkad').onchange = e => { AC.day = e.target.value; VIEWS.records() };
+    try { RC.tab === 'act' ? await actPane($('#dkrc')) : RC.tab === 'gst' ? await gstPane() : await h1Pane() } catch (e) { $('#dkrc').innerHTML = `<div class="dk-c" style="padding:30px;color:#6E6E73">${E(e.message)}</div>` }
   };
   async function h1Pane() {
     const r = await api('/desk/h1?month=' + RC.month);
@@ -762,6 +783,47 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
       b.disabled = true; try { await api('/plan/request', { method: 'POST', body: { plan: to } }); toast(to === r.plan ? 'Request withdrawn' : 'Asked · we’ll call you'); VIEWS.plan() } catch (e) { toast(e.message); b.disabled = false }
     });
   };
+
+  // ----------------------------------------------------------------------------------------- Team (shops and clinics): everyone, roles, branches
+  const RN = { owner: 'Owner', manager: 'Manager', pharmacist: 'Pharmacist', staff: { pharmacy: 'Counter', lab: 'Front desk', hospital: 'Front desk' }, delivery: 'Delivery', tech: 'Technician', doctor: 'Doctor', pathologist: 'Pathologist' };
+  const RCAN = { owner: 'Everything, money and the team', manager: 'Bills, stock, purchases and money; not the team', pharmacist: 'Bills, prescriptions and stock', staff: { pharmacy: 'Bills only; discounts up to 10%', lab: 'Walk-ins and payments', hospital: 'Tokens, vitals, paid and follow-ups' }, delivery: 'Orders to take out; marks them out and delivered', tech: 'Home collections given to them', doctor: 'Their own queue, consults and prescriptions', pathologist: 'Signs reports and critical calls' };
+  const rv = (m, r) => { const x = m[r]; return x && typeof x === 'object' ? (x[ME.store.kind] || '') : (x || r) };
+  const INV = { pharmacy: [['pharmacist', 'Pharmacist'], ['staff', 'Counter'], ['delivery', 'Delivery']], hospital: [['staff', 'Front desk']], lab: [['staff', 'Front desk']] };
+  const TM = { br: 'all' };
+  const lastIn = t => { if (!t) return 'Not yet'; const d = Date.now() / 1000 - t; if (d < 600) return 'Now'; const x = new Date(t * 1000); return d < 86400 && x.getDate() === new Date().getDate() ? x.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) };
+  const teamOld = VIEWS.team;
+  VIEWS.team = async () => {
+    if (ME.store.kind === 'lab' || !own()) return teamOld();
+    const isO = ME.user.role === 'owner';
+    shell(`${ME.store.name} · team`, 'Team', `<span class="dk-pl n" style="visibility:hidden">·</span>`, `<div id="dktm"><div class="dk-c dk-sk" style="height:380px"></div></div>`);
+    let p, b; try { [p, b] = await Promise.all([api('/people'), isO ? api('/branches').catch(() => ({ branches: [] })) : { branches: [] }]) } catch (e) { $('#dktm').innerHTML = `<div class="dk-c" style="padding:30px;color:#6E6E73">${E(e.message)}</div>`; return }
+    if (view !== 'team') return;
+    const multi = p.branches > 1, rows = p.people.filter(x => TM.br === 'all' || x.branch === TM.br), brs = [...new Set(p.people.map(x => x.branch))];
+    const hr = $('#dkhr'); if (hr) hr.innerHTML = `<span class="dk-pl n">${p.people.length} ${p.people.length === 1 ? 'person' : 'people'}${multi ? ' · ' + p.branches + ' branches' : ''}</span>`;
+    const canAct = x => isO && !x.you && ['pharmacist', 'staff', 'delivery', 'tech'].includes(x.role);
+    $('#dktm').innerHTML = `<div class="dk-c" style="padding:20px 24px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${multi && brs.length > 1 ? `<div class="dk-seg" role="tablist" aria-label="Branch">${[['all', 'All branches']].concat(brs.map(x => [x, x])).map(([k, n]) => `<button role="tab" aria-selected="${TM.br === k}" data-tb="${E(k)}">${E(n)}</button>`).join('')}</div>` : '<b style="font-size:20px">Everyone</b>'}<span style="flex:1"></span><button class="dk-b q sm" data-v2="activity">Activity ›</button>${isO ? '<button class="dk-b p sm" id="dkinv">Invite someone</button>' : ''}</div>
+      <div class="dk-tw" style="margin-top:10px"><table class="dk-t"><thead><tr><th>Person</th><th>Role</th>${multi ? '<th>Branch</th>' : ''}<th>Can</th><th>Last in</th><th></th></tr></thead><tbody>${rows.map(x => `<tr><td><b>${E(x.name)}</b>${x.you ? ' <span class="dk-pl n">You</span>' : ''}${x.regNo ? `<small>Reg. ${E(x.regNo)}</small>` : ''}${!x.active ? '<small style="color:#B3261E">Sign-in turned off</small>' : x.invited ? '<small style="color:#9A5B00">Invite sent · not set up yet</small>' : ''}</td><td>${E(rv(RN, x.role))}</td>${multi ? `<td>${E(x.branch)}</td>` : ''}<td style="color:#3A3A3C">${E(rv(RCAN, x.role))}</td><td>${E(lastIn(x.lastIn))}</td><td style="text-align:right">${canAct(x) ? `<button class="dk-b q sm" data-off="${E(x.id)}" data-on="${x.active ? 0 : 1}">${x.active ? 'Turn off' : 'Turn on'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="dk-ai" style="margin-top:14px"><i aria-hidden="true">✦</i><span style="flex:1 1 220px">Every bill, discount and stock change shows who did it and when. Check any day in Activity.</span></div></div>
+      <div id="dkbr2"></div>`;
+    $('#dktm').querySelectorAll('[data-tb]').forEach(x => x.onclick = () => { TM.br = x.dataset.tb; VIEWS.team() });
+    $('#dktm').querySelectorAll('[data-v2]').forEach(x => x.onclick = () => { view = x.dataset.v2; render() });
+    $('#dktm').querySelectorAll('[data-off]').forEach(x => x.onclick = async () => { const on = x.dataset.on === '1'; if (!on && !await uhConfirm('Turn off this person’s sign-in? They can’t sign in until you turn it back on.')) return; x.disabled = true; try { await api(`/techs/${x.dataset.off}/active`, { method: 'POST', body: { active: on } }); VIEWS.team() } catch (e) { toast(e.message); x.disabled = false } });
+    const inv = $('#dkinv'); if (inv) inv.onclick = invite;
+    const br = (b.branches || []);
+    if (br.length) $('#dkbr2').outerHTML = `<div class="dk-c" style="padding:20px 24px;margin-top:20px"><b style="font-size:20px">Branches</b>${br.map(x => `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:13px 0;border-top:1px solid rgba(0,0,0,.07);margin-top:8px"><div><b>${E(x.name)}</b>${x.here ? ' <span class="dk-pl t">Here</span>' : ''}<small style="display:block;color:#515154;font-size:13.5px">${E(x.area || '')}</small></div><span style="font-weight:600">Today ₹${x.total.toLocaleString('en-IN')} · ${x.bills} bill${x.bills === 1 ? '' : 's'}</span></div>`).join('')}${ME.store.kind === 'pharmacy' ? '<p class="dk-note" style="margin:8px 0 0">To move strips to a branch, open Stock and tap the medicine’s name.</p>' : ''}</div>`;
+  };
+  function invite() {
+    const ro = INV[ME.store.kind] || [];
+    const d = sheet(`<h2>Invite someone</h2><p class="dk-note" style="margin:0 0 14px">They get a one-time link by SMS to set their own password. Nobody else sees it.</p>
+      <label class="dk-lb" for="dkir">Role</label><select class="dk-in" id="dkir">${ro.map(([k, n]) => `<option value="${k}">${n} · ${E(rv(RCAN, k))}</option>`).join('')}</select>
+      <label class="dk-lb" for="dkin" style="margin-top:12px">Full name</label><input class="dk-in" id="dkin" autocomplete="off">
+      <label class="dk-lb" for="dkip" style="margin-top:12px">Mobile number</label><input class="dk-in" id="dkip" inputmode="tel" placeholder="10 digits">
+      <div id="dkirg" ${ro[0] && ro[0][0] === 'pharmacist' ? '' : 'hidden'}><label class="dk-lb" for="dkireg" style="margin-top:12px">Pharmacy Council registration no.</label><input class="dk-in" id="dkireg" autocomplete="off"></div>
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="dk-b w" data-x>Cancel</button><button class="dk-b p w" data-ok>Send invite</button></div>`);
+    d.querySelector('#dkir').onchange = e => { d.querySelector('#dkirg').hidden = e.target.value !== 'pharmacist' };
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    d.querySelector('[data-ok]').onclick = async e => { e.target.disabled = true; try { const r = await api('/techs', { method: 'POST', body: { role: d.querySelector('#dkir').value, name: d.querySelector('#dkin').value, phone: d.querySelector('#dkip').value, regNo: (d.querySelector('#dkireg') || {}).value || '' } }); d.remove(); toast(r.sentTo ? 'Invite sent' : 'Added · share the sign-in link'); VIEWS.team() } catch (x) { toast(x.message); e.target.disabled = false } };
+  }
 
   // ========================================================================================= TEAM: roles + branches
   const ROLES = {
