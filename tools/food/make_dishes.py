@@ -1,0 +1,126 @@
+"""Writes api/data/dishes_tn.json: the starter Tamil Nadu dish library for Food & Move.
+
+Values are per standard home serving and APPROXIMATE (typical home recipes). A registered dietitian must check every
+row against IFCT 2017 before launch (plan doc, gate 1). GI is filled ONLY where an Indian study measured it:
+- vada sambar 36.89 (low), onion dosa 79.69 (high): Shakappa et al., PMC9304465
+- adai and wheat dosa medium, broken-wheat upma low, finger-millet ball high: PMC9552392
+Tags: rice, millet, wholegrain, dal, greens, veg, fruit, dairy, egg, meat, fish, fried, sweet, coconut, salty,
+      fermented, rootveg (onion/garlic/potato: not Jain), organ.
+Allergens: milk, egg, fish, gluten, peanut, nuts, soy, sesame.
+"""
+import json, pathlib
+
+# id, name, tamil, aliases, slots, serving, kcal_lo, kcal_hi, protein, carbs, fat, fibre, tags, groups, style, allergens, gi, ingredients, steps
+D = [
+("idli", "Idli", "இட்லி", ["idly", "idlis"], "b", "2 pieces", 130, 150, 4, 28, 0.5, 1.5, "rice fermented", "grain", "vegan", "", "",
+ ["Idli batter (rice and urad dal) · 200 ml"], ["Grease the idli plates lightly.", "Pour the batter into the moulds.", "Steam for 10 to 12 minutes.", "Rest 2 minutes, then lift out with a wet spoon."]),
+("idli-sambar", "Idli with sambar", "இட்லி சாம்பார்", ["idli sambar"], "b", "2 idli + 1 katori sambar", 220, 260, 9, 40, 4, 5, "rice fermented dal", "grain protein veg", "vegan", "", "",
+ ["Idli batter · 200 ml", "Toor dal · 30 g", "Mixed vegetables · 80 g", "Sambar powder · 1 tsp", "Tamarind · small piece"], ["Steam the idlis.", "Cook the dal soft.", "Boil the vegetables in tamarind water with sambar powder.", "Add the dal, simmer 5 minutes, temper with mustard and curry leaves."]),
+("dosa", "Plain dosa", "தோசை", ["dosai", "sada dosa"], "b d", "2 dosas", 260, 320, 6, 44, 8, 2, "rice fermented", "grain", "vegan", "", "",
+ ["Dosa batter · 200 ml", "Oil · 2 tsp"], ["Heat the tawa well.", "Spread a ladle of batter thin in circles.", "Add a few drops of oil around the edge.", "Cook until golden, fold and serve."]),
+("onion-dosa", "Onion dosa", "வெங்காய தோசை", ["onion dosai", "vengaya dosai"], "b d", "2 dosas", 290, 350, 7, 48, 9, 3, "rice fermented rootveg", "grain veg", "vegan", "", "high",
+ ["Dosa batter · 200 ml", "Onion · 1 small", "Oil · 2 tsp"], ["Spread the batter thick on a hot tawa.", "Scatter chopped onion and press lightly.", "Cook both sides with a little oil."]),
+("masala-dosa", "Masala dosa", "மசாலா தோசை", ["masala dosai"], "b", "1 dosa", 350, 420, 7, 55, 12, 4, "rice fermented rootveg", "grain veg", "vegan", "", "",
+ ["Dosa batter · 120 ml", "Potato · 1 medium", "Onion · ½", "Oil · 2 tsp"], ["Make a dry potato and onion filling.", "Spread a thin dosa.", "Fill, fold and serve hot."]),
+("ragi-dosa", "Ragi dosa", "கேழ்வரகு தோசை", ["ragi dosai", "kezhvaragu dosai", "finger millet dosa"], "b d", "2 dosas", 250, 300, 6, 42, 7, 6, "millet", "grain", "veg", "milk", "",
+ ["Ragi flour · 60 g", "Curd · 2 tbsp", "Onion · ½ small", "Green chilli · 1", "Gingelly oil · 1 tsp"], ["Mix ragi flour, curd and water to a thin batter; rest 15 minutes.", "Add onion and chilli.", "Pour on a hot tawa from the outside in.", "Cook until the edges lift; serve with chutney."]),
+("adai", "Adai", "அடை", ["adai dosa", "lentil dosa"], "b d", "2 pieces", 300, 350, 13, 42, 9, 7, "dal wholegrain", "grain protein", "vegan", "", "medium",
+ ["Rice · 40 g", "Toor, chana, urad and moong dal · 50 g", "Red chilli · 2", "Ginger, curry leaves", "Oil · 2 tsp"], ["Soak rice and dals 3 hours.", "Grind coarse with chilli and ginger.", "Spread thick on a hot tawa.", "Cook both sides with a little oil."]),
+("pesarattu", "Pesarattu", "பெசரட்டு", ["moong dosa", "green gram dosa"], "b", "2 pieces", 260, 300, 14, 34, 7, 6, "dal", "protein", "vegan", "", "",
+ ["Whole green gram · 80 g", "Ginger · small piece", "Green chilli · 1", "Oil · 2 tsp"], ["Soak green gram overnight.", "Grind with ginger and chilli.", "Spread on a hot tawa and cook both sides."]),
+("wheat-dosa", "Wheat dosa", "கோதுமை தோசை", ["godhumai dosai"], "b d", "2 dosas", 250, 300, 7, 40, 7, 4, "wholegrain", "grain", "vegan", "gluten", "medium",
+ ["Wheat flour · 60 g", "Onion · ½ small", "Oil · 2 tsp"], ["Whisk wheat flour and water to a thin batter.", "Add onion and salt.", "Pour on a hot tawa and cook both sides."]),
+("rava-upma", "Rava upma", "ரவா உப்புமா", ["upma", "sooji upma"], "b", "1 katori", 230, 280, 5, 36, 8, 2, "", "grain", "vegan", "gluten", "",
+ ["Rava · 50 g", "Onion · ½", "Mixed vegetables · 50 g", "Oil · 2 tsp"], ["Roast the rava.", "Temper mustard, onion and vegetables.", "Add boiling water, then rava slowly; stir until thick."]),
+("wheat-upma", "Broken wheat upma", "கோதுமை ரவா உப்புமா", ["godhumai rava upma", "dalia upma"], "b", "1 katori", 210, 250, 6, 34, 6, 5, "wholegrain", "grain veg", "vegan", "gluten", "low",
+ ["Broken wheat · 50 g", "Mixed vegetables · 80 g", "Oil · 1½ tsp"], ["Roast the broken wheat.", "Cook vegetables in the tempering.", "Add water and wheat; cook covered until soft."]),
+("pongal", "Ven pongal", "வெண் பொங்கல்", ["pongal", "khara pongal"], "b", "1 katori", 300, 350, 8, 40, 13, 2, "rice dal", "grain protein", "veg", "milk", "",
+ ["Rice · 40 g", "Moong dal · 20 g", "Ghee · 2 tsp", "Pepper, cumin, cashew"], ["Pressure-cook rice and dal soft.", "Temper pepper, cumin and curry leaves in ghee.", "Mix in and serve hot."]),
+("millet-pongal", "Millet pongal", "சிறுதானிய பொங்கல்", ["kuthiraivali pongal", "barnyard millet pongal"], "b", "1 katori", 260, 300, 8, 38, 9, 5, "millet dal", "grain protein", "veg", "milk", "",
+ ["Barnyard millet · 40 g", "Moong dal · 20 g", "Ghee · 1 tsp", "Pepper, cumin"], ["Rinse millet and dal.", "Cook soft with 3 times the water.", "Temper with pepper and cumin in ghee."]),
+("vada-sambar", "Medu vada with sambar", "மெதுவடை சாம்பார்", ["vadai", "medu vadai", "vada"], "b s", "2 vadas + sambar", 330, 380, 12, 32, 18, 6, "dal fried", "protein", "vegan", "", "low",
+ ["Urad dal · 50 g", "Sambar · 1 katori", "Oil for frying"], ["Grind soaked urad dal fluffy.", "Shape and deep-fry until golden.", "Serve dipped in hot sambar."]),
+("poori", "Poori with potato masala", "பூரி மசாலா", ["puri", "poori masala"], "b", "3 pooris + masala", 400, 470, 8, 50, 20, 4, "fried rootveg", "grain veg", "vegan", "gluten", "",
+ ["Wheat flour · 60 g", "Potato · 1", "Onion · ½", "Oil for frying"], ["Knead a stiff dough.", "Roll small circles and deep-fry.", "Serve with potato masala."]),
+("appam-stew", "Appam with vegetable stew", "ஆப்பம் குருமா", ["appam"], "b d", "2 appams + stew", 300, 350, 6, 50, 9, 4, "rice fermented coconut", "grain veg", "vegan", "", "",
+ ["Appam batter · 150 ml", "Coconut milk · ½ cup", "Mixed vegetables · 100 g"], ["Swirl the batter in a hot appam pan; cover and cook.", "Simmer vegetables in coconut milk with spices."]),
+("idiyappam", "Idiyappam with kurma", "இடியாப்பம் குருமா", ["string hoppers", "idiyappam"], "b d", "3 pieces + kurma", 300, 360, 7, 52, 8, 4, "rice coconut", "grain veg", "vegan", "", "",
+ ["Rice flour · 60 g", "Vegetable kurma · 1 katori"], ["Make a soft dough with hot water.", "Press through the mould onto plates.", "Steam 8 minutes; serve with kurma."]),
+("kambu-koozh", "Kambu koozh", "கம்பங்கூழ்", ["koozh", "pearl millet porridge", "kambu kool"], "b s", "1 glass", 120, 160, 4, 25, 1.5, 3, "millet", "grain dairy", "veg", "milk", "",
+ ["Pearl millet flour · 30 g", "Buttermilk · ½ glass", "Small onion · 2"], ["Cook millet in water to a thick porridge; cool overnight.", "Mix with buttermilk and salt.", "Serve with chopped small onion."]),
+("boiled-egg", "Boiled eggs", "அவித்த முட்டை", ["egg", "eggs", "boiled egg"], "b s", "2 eggs", 140, 160, 12, 1, 10, 0, "egg", "protein", "egg", "egg", "",
+ ["Eggs · 2"], ["Boil 10 minutes.", "Cool in water and peel."]),
+("omelette", "Omelette", "ஆம்லெட்", ["omelet"], "b s", "2 eggs", 180, 220, 12, 2, 15, 0.5, "egg rootveg", "protein", "egg", "egg", "",
+ ["Eggs · 2", "Onion · ½ small", "Oil · 1 tsp"], ["Beat eggs with onion, chilli and salt.", "Cook on a hot pan with a little oil."]),
+("rice", "Rice", "சாதம்", ["white rice", "sadam", "plain rice"], "l d", "1 katori cooked", 180, 200, 4, 42, 0.4, 0.6, "rice", "grain", "vegan", "", "",
+ ["Raw rice · 50 g"], ["Wash and cook with 2½ times the water until soft."]),
+("sambar", "Sambar", "சாம்பார்", ["sambhar"], "l d b", "1 katori", 100, 130, 5, 14, 3, 4, "dal", "protein veg", "vegan", "", "",
+ ["Toor dal · 25 g", "Vegetables · 80 g", "Tamarind, sambar powder"], ["Cook the dal soft.", "Boil vegetables with tamarind and sambar powder.", "Add dal, simmer, temper."]),
+("rasam", "Rasam", "ரசம்", ["saaru", "pepper rasam"], "l d", "1 katori", 40, 60, 1, 7, 1.5, 1, "", "veg", "vegan", "", "",
+ ["Tomato · 1", "Tamarind · small piece", "Pepper, cumin, garlic"], ["Boil tomato and tamarind water.", "Add crushed pepper, cumin and garlic.", "Temper and switch off at first froth."]),
+("keerai-kootu", "Keerai kootu", "கீரை கூட்டு", ["spinach kootu", "greens kootu"], "l d", "1 katori", 110, 140, 6, 12, 4, 5, "greens dal", "veg protein", "vegan", "", "",
+ ["Greens (spinach or amaranth) · 100 g", "Moong dal · 25 g", "Coconut · 1 tbsp"], ["Cook dal soft.", "Add chopped greens and cook 5 minutes.", "Add ground coconut and cumin; temper."]),
+("keerai-poriyal", "Keerai poriyal", "கீரை பொரியல்", ["greens stir fry"], "l d", "1 katori", 80, 110, 3, 6, 5, 4, "greens coconut", "veg", "vegan", "", "",
+ ["Greens · 150 g", "Coconut · 1 tbsp", "Oil · 1 tsp"], ["Temper mustard and urad dal.", "Add chopped greens; cook uncovered.", "Finish with grated coconut."]),
+("beans-poriyal", "Beans poriyal", "பீன்ஸ் பொரியல்", ["beans stir fry"], "l d", "1 katori", 90, 120, 3, 9, 5, 4, "veg coconut", "veg", "vegan", "", "",
+ ["Beans · 120 g", "Coconut · 1 tbsp", "Oil · 1 tsp"], ["Chop beans fine.", "Cook in the tempering with a splash of water.", "Add coconut and salt."]),
+("avial", "Avial", "அவியல்", ["aviyal"], "l", "1 katori", 150, 180, 3, 10, 11, 4, "veg coconut", "veg", "veg", "milk", "",
+ ["Mixed vegetables · 150 g", "Coconut · 2 tbsp", "Curd · 2 tbsp", "Coconut oil · 1 tsp"], ["Cook vegetables in little water.", "Add ground coconut, chilli and cumin.", "Stir in curd, finish with coconut oil and curry leaves."]),
+("curd", "Curd", "தயிர்", ["yogurt", "dahi", "thayir"], "l d s", "1 katori", 90, 110, 5, 7, 5, 0, "dairy", "dairy", "veg", "milk", "",
+ ["Curd · 150 g"], []),
+("curd-rice", "Curd rice", "தயிர் சாதம்", ["thayir sadam"], "l d", "1 katori", 200, 240, 6, 34, 5, 1, "rice dairy", "grain dairy", "veg", "milk", "",
+ ["Cooked rice · 100 g", "Curd · 100 g"], ["Mash rice soft.", "Mix with curd and salt; temper with mustard and curry leaves."]),
+("sambar-rice", "Sambar rice", "சாம்பார் சாதம்", ["sambar sadam", "bisibelebath"], "l", "1½ katori", 300, 360, 9, 55, 6, 5, "rice dal", "grain protein veg", "vegan", "", "",
+ ["Rice · 50 g", "Toor dal · 30 g", "Vegetables · 80 g"], ["Cook rice and dal together soft.", "Add sambar with vegetables; simmer.", "Temper with ghee or oil."]),
+("lemon-rice", "Lemon rice", "எலுமிச்சை சாதம்", ["elumichai sadam"], "l", "1 katori", 280, 330, 5, 48, 9, 1, "rice", "grain", "vegan", "peanut", "",
+ ["Cooked rice · 150 g", "Lemon · ½", "Peanuts · 1 tbsp", "Oil · 2 tsp"], ["Temper mustard, chana dal, peanuts and turmeric.", "Mix with rice and lemon juice."]),
+("chapati", "Chapati", "சப்பாத்தி", ["roti", "chappathi", "phulka"], "l d", "2 chapatis", 200, 240, 6, 36, 6, 4, "wholegrain", "grain", "vegan", "gluten", "",
+ ["Wheat flour · 60 g", "Oil · 1 tsp"], ["Knead a soft dough; rest 15 minutes.", "Roll thin and cook on a hot tawa."]),
+("paruppu", "Paruppu (dal)", "பருப்பு", ["dal", "paruppu", "moong dal"], "l d", "1 katori", 120, 150, 7, 18, 3, 5, "dal", "protein", "vegan", "", "",
+ ["Toor or moong dal · 40 g", "Ghee or oil · 1 tsp"], ["Cook dal soft with turmeric.", "Mash and add salt; temper with cumin."]),
+("chicken-curry", "Chicken curry", "கோழிக் குழம்பு", ["kozhi kuzhambu", "chicken kulambu"], "l d", "1 katori", 220, 280, 22, 6, 14, 1, "meat rootveg", "protein", "nonveg", "", "",
+ ["Chicken · 120 g", "Onion · 1", "Tomato · 1", "Oil · 2 tsp"], ["Brown onion and spices.", "Add chicken and tomato.", "Cook covered until tender."]),
+("meen-kuzhambu", "Meen kuzhambu", "மீன் குழம்பு", ["fish curry", "fish kulambu"], "l d", "1 katori", 170, 220, 18, 6, 9, 1, "fish", "protein", "nonveg", "fish", "",
+ ["Fish · 120 g", "Tamarind", "Small onion, tomato", "Gingelly oil · 2 tsp"], ["Simmer tamarind water with spices.", "Add fish and cook gently 8 minutes."]),
+("fish-fry", "Fish fry", "மீன் வறுவல்", ["meen varuval"], "l d", "2 pieces", 230, 280, 20, 3, 15, 0, "fish fried", "protein", "nonveg", "fish", "",
+ ["Fish · 120 g", "Chilli powder, turmeric", "Oil for shallow frying"], ["Marinate fish with spices.", "Shallow-fry both sides until crisp."]),
+("egg-curry", "Egg curry", "முட்டைக் குழம்பு", ["muttai kuzhambu"], "l d", "2 eggs + gravy", 230, 280, 13, 8, 17, 2, "egg rootveg", "protein", "egg", "egg", "",
+ ["Eggs · 2", "Onion · 1", "Tomato · 1", "Oil · 2 tsp"], ["Boil and peel eggs.", "Cook an onion-tomato gravy.", "Add eggs and simmer."]),
+("sundal", "Chana sundal", "கொண்டைக்கடலை சுண்டல்", ["sundal", "chickpea sundal"], "s", "1 katori", 140, 170, 8, 22, 3, 7, "dal", "protein", "vegan", "", "",
+ ["Chickpeas · 40 g dry", "Coconut · 1 tbsp"], ["Soak and boil chickpeas.", "Temper mustard and curry leaves.", "Toss with coconut and salt."]),
+("paneer-poriyal", "Paneer poriyal", "பனீர் பொரியல்", ["paneer bhurji"], "l d", "100 g paneer", 280, 320, 17, 6, 22, 1, "dairy rootveg", "protein dairy", "veg", "milk", "",
+ ["Paneer · 100 g", "Onion · ½", "Oil · 1 tsp"], ["Crumble paneer.", "Cook onion and spices, add paneer, toss 3 minutes."]),
+("ragi-kali", "Ragi kali", "கேழ்வரகு களி", ["ragi ball", "ragi mudde"], "l d", "1 ball", 280, 320, 6, 60, 2, 5, "millet", "grain", "vegan", "", "high",
+ ["Ragi flour · 80 g"], ["Boil water with salt.", "Add ragi flour and stir hard until it comes together.", "Shape into a ball while warm."]),
+("payasam", "Payasam", "பாயசம்", ["kheer"], "s", "1 small bowl", 220, 280, 5, 38, 7, 1, "sweet dairy", "dairy", "veg", "milk nuts", "",
+ ["Milk · 150 ml", "Vermicelli or rice · 20 g", "Sugar or jaggery · 2 tbsp"], ["Cook vermicelli in milk.", "Add sugar, cardamom and fried cashew."]),
+("coffee", "Filter coffee with sugar", "காபி", ["coffee", "kaapi"], "b s", "1 cup", 80, 110, 3, 12, 3, 0, "dairy sweet", "dairy", "veg", "milk", "", [], []),
+("tea", "Tea with sugar", "தேநீர்", ["tea", "chai", "teaa"], "b s", "1 cup", 60, 90, 2, 10, 2, 0, "dairy sweet", "dairy", "veg", "milk", "", [], []),
+("banana", "Banana", "வாழைப்பழம்", ["vazhaipazham"], "s", "1 medium", 90, 110, 1, 24, 0.3, 2.5, "fruit", "fruit", "vegan", "", "", [], []),
+("guava", "Guava", "கொய்யா", ["koyya"], "s", "1 medium", 50, 70, 1.5, 12, 0.5, 5, "fruit", "fruit", "vegan", "", "", [], []),
+("murukku", "Murukku", "முறுக்கு", ["chakli"], "s", "1 handful", 150, 180, 3, 18, 8, 1, "fried salty", "grain", "vegan", "", "", [], []),
+("mysore-pak", "Mysore pak", "மைசூர் பாக்", ["sweet"], "s", "1 piece", 170, 200, 2, 18, 11, 0.5, "sweet", "", "veg", "milk", "", [], []),
+("buttermilk", "Neer mor", "நீர் மோர்", ["buttermilk", "mor", "chaas"], "s l", "1 glass", 30, 50, 2, 3, 1.5, 0, "dairy", "dairy", "veg", "milk", "", [], []),
+("tomato-chutney", "Tomato chutney", "தக்காளி சட்னி", ["thakkali chutney"], "b d", "2 tbsp", 40, 60, 1, 4, 3, 1, "veg rootveg", "veg", "vegan", "", "", [], []),
+("coconut-chutney", "Coconut chutney", "தேங்காய் சட்னி", ["thengai chutney"], "b d", "2 tbsp", 70, 100, 1, 3, 7, 2, "coconut", "", "vegan", "", "", [], []),
+("pickle", "Pickle", "ஊறுகாய்", ["oorugai", "achar"], "l d", "1 tsp", 20, 40, 0, 1, 2, 0, "salty", "", "vegan", "", "", [], []),
+("papad", "Appalam", "அப்பளம்", ["papad", "pappadam"], "l", "2 pieces", 90, 120, 3, 8, 6, 1, "fried salty", "", "vegan", "", "", [], []),
+]
+SLOT = {"b": "breakfast", "l": "lunch", "s": "snack", "d": "dinner"}
+out = []
+for r in D:
+    (i, n, ta, al, sl, srv, lo, hi, p, c, f, fb, tags, groups, style, alg, gi, ing, steps) = r
+    out.append({"id": i, "name": n, "ta": ta, "aliases": al, "slots": [SLOT[x] for x in sl.split()], "serving": srv,
+                "kcal": [lo, hi], "protein": p, "carbs": c, "fat": f, "fibre": fb, "tags": tags.split(), "groups": groups.split(),
+                "style": style, "allergens": alg.split(), "gi": gi, "ingredients": ing, "steps": steps, "videos": []})
+# meal sets the family kitchen can cook as one dinner or lunch
+SETS = [{"id": "set-sambar", "name": "Sambar, keerai poriyal, rice, curd", "dishes": ["rice", "sambar", "keerai-poriyal", "curd"], "slots": ["lunch", "dinner"], "mins": 40},
+        {"id": "set-chapati", "name": "Chapati, dal, beans poriyal", "dishes": ["chapati", "paruppu", "beans-poriyal"], "slots": ["dinner", "lunch"], "mins": 35},
+        {"id": "set-ragi", "name": "Ragi dosa, tomato chutney, sambar", "dishes": ["ragi-dosa", "tomato-chutney", "sambar"], "slots": ["dinner", "breakfast"], "mins": 30},
+        {"id": "set-pongal", "name": "Millet pongal, sambar", "dishes": ["millet-pongal", "sambar"], "slots": ["breakfast", "dinner"], "mins": 30},
+        {"id": "set-kootu", "name": "Rice, keerai kootu, rasam, curd", "dishes": ["rice", "keerai-kootu", "rasam", "curd"], "slots": ["lunch", "dinner"], "mins": 35},
+        {"id": "set-adai", "name": "Adai with avial", "dishes": ["adai", "avial"], "slots": ["dinner", "lunch"], "mins": 30},
+        {"id": "set-fish", "name": "Rice, meen kuzhambu, beans poriyal", "dishes": ["rice", "meen-kuzhambu", "beans-poriyal"], "slots": ["lunch", "dinner"], "mins": 45}]
+p = pathlib.Path(__file__).resolve().parents[2] / "api" / "data" / "dishes_tn.json"
+p.write_text(json.dumps({"region": "Tamil Nadu", "reviewed": False, "note": "Approximate values per home serving; a registered dietitian checks each row against IFCT 2017 before launch.", "dishes": out, "sets": SETS}, ensure_ascii=False, indent=1), encoding="utf-8")
+print(len(out), "dishes,", len(SETS), "sets ->", p)

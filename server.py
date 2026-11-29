@@ -147,6 +147,8 @@ from api import ops as _ops  # noqa: E402
 from api import share2 as _share2  # noqa: E402
 app.include_router(_ops.r)
 app.include_router(_share2.r)
+from api import food as _food  # noqa: E402
+app.include_router(_food.r)
 app.include_router(auth_api.r)
 app.include_router(family_api.r)
 app.include_router(more_api.r)

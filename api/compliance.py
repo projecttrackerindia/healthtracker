@@ -26,7 +26,8 @@ from .models import Admin, HealthRecord, Person, Setting, User, now
 ar = APIRouter(prefix="/api/admin")
 pub = APIRouter(prefix="/api/v2")
 
-SERVICES = {"medicine": "Medicine orders", "lab": "Home tests", "visits": "Hospital visits", "insurance": "Buy insurance"}
+SERVICES = {"medicine": "Medicine orders", "lab": "Home tests", "visits": "Hospital visits", "insurance": "Buy insurance",
+            "dietitian": "Dietitian plans", "tiffin": "Healthy tiffin"}
 BOARD_HOURS = 72
 
 
@@ -149,7 +150,7 @@ def uploads_note(rid: str, b: TeamNote, a: Admin = Depends(admin_me), db: Sessio
 
 
 # ---- services by city -------------------------------------------------------------------------------------------------
-NEEDS_PARTNER = {"medicine": "pharmacy", "lab": "lab", "visits": "hospital"}
+NEEDS_PARTNER = {"medicine": "pharmacy", "lab": "lab", "visits": "hospital", "dietitian": "dietitian", "tiffin": "kitchen"}
 
 
 def _live(db: Session, key: str) -> int:

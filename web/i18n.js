@@ -904,7 +904,7 @@
   /* Language packs (/i18n/ta.js, te.js, hi.js): the rest of the app's words, loaded only for the language in use so
      English users download nothing extra. While the page is still being read the pack is written in as a normal
      script, so the first paint is already translated; a language switched later loads it and repaints. */
-  var PACKV = '2', PACKS = {};
+  var PACKV = '3', PACKS = {};
   var me = document.currentScript && document.currentScript.src || '';
   var base = me ? me.replace(/i18n\.js(\?.*)?$/, '') : '/';
   window.UHL_PACK = function (l, d, rules) {

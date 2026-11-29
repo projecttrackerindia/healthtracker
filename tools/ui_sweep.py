@@ -18,8 +18,8 @@ from playwright.async_api import async_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8077").rstrip("/")
 OUT = sys.argv[2] if len(sys.argv) > 2 else "sweep"
-TABS = ["summary", "records", "meds", "cover", "visits"]
-OPENERS = ("openSettings openAddresses openContacts openDoctors openMedId openLanguage openNotifSettings openBookings openSecurity "
+TABS = ["summary", "records", "meds", "cover", "visits", "food"]
+OPENERS = ("openYourTabs openFamilyKitchen openTiffin openFoodWhatsApp openSettings openAddresses openContacts openDoctors openMedId openLanguage openNotifSettings openBookings openSecurity "
            "openPrivacy openAccessLog openCycle openSharing openProfile openOrders openLabs openBook openBag openInbox openAidList "
            "openNominee openConsents openData openSimple openPregnancy openHealthCard openScans openVital openEmergencySetup "
            "openSchemes openVax").split()

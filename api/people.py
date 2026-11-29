@@ -50,7 +50,11 @@ KIND_LEVEL = {"contact": "medid", "report": "summary", "vital": "summary", "med"
               "visitnote": "all",     # what the doctor said after a visit, and the follow-up date
               "eye": "summary",       # an eye exam sent by the eye doctor (api/eye.py); never written by the family
               "pain": "summary",      # a spot marked on the 3D body before a visit: where, how bad, since when, one tap a day
-              "watch": "summary"}     # what a doctor marked to watch after a visit (api/visit.py); never written by the family
+              "watch": "summary",     # what a doctor marked to watch after a visit (api/visit.py); never written by the family
+              "diet": "all",          # Food & Move: diet mode, food style, activity (api/food.py)
+              "meal": "all"}          # Food & Move: one logged meal (api/food.py); read by date, never in the default list
+LIST_SKIP = {"meal"}                  # many a day: kept out of the default records list so reports are never crowded out
+FOOD_ONLY = {"meal", "diet"}          # written only through /api/v2/food, which checks their shape
 WOMENS = {"preg", "kick", "cycle", "mood"}
 RELATIONS = ("Wife", "Husband", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Grandfather", "Grandmother",
              "Grandson", "Granddaughter", "Father-in-law", "Mother-in-law", "Son-in-law", "Daughter-in-law", "Brother-in-law",
@@ -704,6 +708,8 @@ def _check_pain(d: dict):
 
 
 def _check_record(kind: str, data: dict, day: str):
+    if kind in FOOD_ONLY:
+        raise HTTPException(422, "Use the Food tab for meals and diet mode")
     if kind not in KIND_LEVEL:
         raise HTTPException(400, "Unknown kind")
     if kind == "eye":
@@ -759,7 +765,7 @@ def _check_record(kind: str, data: dict, day: str):
 @r.get("/people/{pid}/records")
 def list_records(pid: str, kind: str = "", since: str = "", u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
     p, a = person_or_404(db, u, pid)
-    kinds = [k for k in (kind.split(",") if kind else KIND_LEVEL.keys()) if a.can_kind(k)]
+    kinds = [k for k in (kind.split(",") if kind else [k for k in KIND_LEVEL if k not in LIST_SKIP]) if a.can_kind(k)]
     if kind and not kinds:
         raise HTTPException(403, "Not shared with you")
     q = select(HealthRecord).where(HealthRecord.person_id == p.id, HealthRecord.kind.in_(kinds))

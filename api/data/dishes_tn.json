@@ -1,0 +1,2252 @@
+{
+ "region": "Tamil Nadu",
+ "reviewed": false,
+ "note": "Approximate values per home serving; a registered dietitian checks each row against IFCT 2017 before launch.",
+ "dishes": [
+  {
+   "id": "idli",
+   "name": "Idli",
+   "ta": "இட்லி",
+   "aliases": [
+    "idly",
+    "idlis"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "2 pieces",
+   "kcal": [
+    130,
+    150
+   ],
+   "protein": 4,
+   "carbs": 28,
+   "fat": 0.5,
+   "fibre": 1.5,
+   "tags": [
+    "rice",
+    "fermented"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Idli batter (rice and urad dal) · 200 ml"
+   ],
+   "steps": [
+    "Grease the idli plates lightly.",
+    "Pour the batter into the moulds.",
+    "Steam for 10 to 12 minutes.",
+    "Rest 2 minutes, then lift out with a wet spoon."
+   ],
+   "videos": []
+  },
+  {
+   "id": "idli-sambar",
+   "name": "Idli with sambar",
+   "ta": "இட்லி சாம்பார்",
+   "aliases": [
+    "idli sambar"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "2 idli + 1 katori sambar",
+   "kcal": [
+    220,
+    260
+   ],
+   "protein": 9,
+   "carbs": 40,
+   "fat": 4,
+   "fibre": 5,
+   "tags": [
+    "rice",
+    "fermented",
+    "dal"
+   ],
+   "groups": [
+    "grain",
+    "protein",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Idli batter · 200 ml",
+    "Toor dal · 30 g",
+    "Mixed vegetables · 80 g",
+    "Sambar powder · 1 tsp",
+    "Tamarind · small piece"
+   ],
+   "steps": [
+    "Steam the idlis.",
+    "Cook the dal soft.",
+    "Boil the vegetables in tamarind water with sambar powder.",
+    "Add the dal, simmer 5 minutes, temper with mustard and curry leaves."
+   ],
+   "videos": []
+  },
+  {
+   "id": "dosa",
+   "name": "Plain dosa",
+   "ta": "தோசை",
+   "aliases": [
+    "dosai",
+    "sada dosa"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 dosas",
+   "kcal": [
+    260,
+    320
+   ],
+   "protein": 6,
+   "carbs": 44,
+   "fat": 8,
+   "fibre": 2,
+   "tags": [
+    "rice",
+    "fermented"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Dosa batter · 200 ml",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Heat the tawa well.",
+    "Spread a ladle of batter thin in circles.",
+    "Add a few drops of oil around the edge.",
+    "Cook until golden, fold and serve."
+   ],
+   "videos": []
+  },
+  {
+   "id": "onion-dosa",
+   "name": "Onion dosa",
+   "ta": "வெங்காய தோசை",
+   "aliases": [
+    "onion dosai",
+    "vengaya dosai"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 dosas",
+   "kcal": [
+    290,
+    350
+   ],
+   "protein": 7,
+   "carbs": 48,
+   "fat": 9,
+   "fibre": 3,
+   "tags": [
+    "rice",
+    "fermented",
+    "rootveg"
+   ],
+   "groups": [
+    "grain",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "high",
+   "ingredients": [
+    "Dosa batter · 200 ml",
+    "Onion · 1 small",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Spread the batter thick on a hot tawa.",
+    "Scatter chopped onion and press lightly.",
+    "Cook both sides with a little oil."
+   ],
+   "videos": []
+  },
+  {
+   "id": "masala-dosa",
+   "name": "Masala dosa",
+   "ta": "மசாலா தோசை",
+   "aliases": [
+    "masala dosai"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "1 dosa",
+   "kcal": [
+    350,
+    420
+   ],
+   "protein": 7,
+   "carbs": 55,
+   "fat": 12,
+   "fibre": 4,
+   "tags": [
+    "rice",
+    "fermented",
+    "rootveg"
+   ],
+   "groups": [
+    "grain",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Dosa batter · 120 ml",
+    "Potato · 1 medium",
+    "Onion · ½",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Make a dry potato and onion filling.",
+    "Spread a thin dosa.",
+    "Fill, fold and serve hot."
+   ],
+   "videos": []
+  },
+  {
+   "id": "ragi-dosa",
+   "name": "Ragi dosa",
+   "ta": "கேழ்வரகு தோசை",
+   "aliases": [
+    "ragi dosai",
+    "kezhvaragu dosai",
+    "finger millet dosa"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 dosas",
+   "kcal": [
+    250,
+    300
+   ],
+   "protein": 6,
+   "carbs": 42,
+   "fat": 7,
+   "fibre": 6,
+   "tags": [
+    "millet"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Ragi flour · 60 g",
+    "Curd · 2 tbsp",
+    "Onion · ½ small",
+    "Green chilli · 1",
+    "Gingelly oil · 1 tsp"
+   ],
+   "steps": [
+    "Mix ragi flour, curd and water to a thin batter; rest 15 minutes.",
+    "Add onion and chilli.",
+    "Pour on a hot tawa from the outside in.",
+    "Cook until the edges lift; serve with chutney."
+   ],
+   "videos": []
+  },
+  {
+   "id": "adai",
+   "name": "Adai",
+   "ta": "அடை",
+   "aliases": [
+    "adai dosa",
+    "lentil dosa"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 pieces",
+   "kcal": [
+    300,
+    350
+   ],
+   "protein": 13,
+   "carbs": 42,
+   "fat": 9,
+   "fibre": 7,
+   "tags": [
+    "dal",
+    "wholegrain"
+   ],
+   "groups": [
+    "grain",
+    "protein"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "medium",
+   "ingredients": [
+    "Rice · 40 g",
+    "Toor, chana, urad and moong dal · 50 g",
+    "Red chilli · 2",
+    "Ginger, curry leaves",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Soak rice and dals 3 hours.",
+    "Grind coarse with chilli and ginger.",
+    "Spread thick on a hot tawa.",
+    "Cook both sides with a little oil."
+   ],
+   "videos": []
+  },
+  {
+   "id": "pesarattu",
+   "name": "Pesarattu",
+   "ta": "பெசரட்டு",
+   "aliases": [
+    "moong dosa",
+    "green gram dosa"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "2 pieces",
+   "kcal": [
+    260,
+    300
+   ],
+   "protein": 14,
+   "carbs": 34,
+   "fat": 7,
+   "fibre": 6,
+   "tags": [
+    "dal"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Whole green gram · 80 g",
+    "Ginger · small piece",
+    "Green chilli · 1",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Soak green gram overnight.",
+    "Grind with ginger and chilli.",
+    "Spread on a hot tawa and cook both sides."
+   ],
+   "videos": []
+  },
+  {
+   "id": "wheat-dosa",
+   "name": "Wheat dosa",
+   "ta": "கோதுமை தோசை",
+   "aliases": [
+    "godhumai dosai"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 dosas",
+   "kcal": [
+    250,
+    300
+   ],
+   "protein": 7,
+   "carbs": 40,
+   "fat": 7,
+   "fibre": 4,
+   "tags": [
+    "wholegrain"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "gi": "medium",
+   "ingredients": [
+    "Wheat flour · 60 g",
+    "Onion · ½ small",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Whisk wheat flour and water to a thin batter.",
+    "Add onion and salt.",
+    "Pour on a hot tawa and cook both sides."
+   ],
+   "videos": []
+  },
+  {
+   "id": "rava-upma",
+   "name": "Rava upma",
+   "ta": "ரவா உப்புமா",
+   "aliases": [
+    "upma",
+    "sooji upma"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    230,
+    280
+   ],
+   "protein": 5,
+   "carbs": 36,
+   "fat": 8,
+   "fibre": 2,
+   "tags": [],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Rava · 50 g",
+    "Onion · ½",
+    "Mixed vegetables · 50 g",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Roast the rava.",
+    "Temper mustard, onion and vegetables.",
+    "Add boiling water, then rava slowly; stir until thick."
+   ],
+   "videos": []
+  },
+  {
+   "id": "wheat-upma",
+   "name": "Broken wheat upma",
+   "ta": "கோதுமை ரவா உப்புமா",
+   "aliases": [
+    "godhumai rava upma",
+    "dalia upma"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    210,
+    250
+   ],
+   "protein": 6,
+   "carbs": 34,
+   "fat": 6,
+   "fibre": 5,
+   "tags": [
+    "wholegrain"
+   ],
+   "groups": [
+    "grain",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "gi": "low",
+   "ingredients": [
+    "Broken wheat · 50 g",
+    "Mixed vegetables · 80 g",
+    "Oil · 1½ tsp"
+   ],
+   "steps": [
+    "Roast the broken wheat.",
+    "Cook vegetables in the tempering.",
+    "Add water and wheat; cook covered until soft."
+   ],
+   "videos": []
+  },
+  {
+   "id": "pongal",
+   "name": "Ven pongal",
+   "ta": "வெண் பொங்கல்",
+   "aliases": [
+    "pongal",
+    "khara pongal"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    300,
+    350
+   ],
+   "protein": 8,
+   "carbs": 40,
+   "fat": 13,
+   "fibre": 2,
+   "tags": [
+    "rice",
+    "dal"
+   ],
+   "groups": [
+    "grain",
+    "protein"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Rice · 40 g",
+    "Moong dal · 20 g",
+    "Ghee · 2 tsp",
+    "Pepper, cumin, cashew"
+   ],
+   "steps": [
+    "Pressure-cook rice and dal soft.",
+    "Temper pepper, cumin and curry leaves in ghee.",
+    "Mix in and serve hot."
+   ],
+   "videos": []
+  },
+  {
+   "id": "millet-pongal",
+   "name": "Millet pongal",
+   "ta": "சிறுதானிய பொங்கல்",
+   "aliases": [
+    "kuthiraivali pongal",
+    "barnyard millet pongal"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    260,
+    300
+   ],
+   "protein": 8,
+   "carbs": 38,
+   "fat": 9,
+   "fibre": 5,
+   "tags": [
+    "millet",
+    "dal"
+   ],
+   "groups": [
+    "grain",
+    "protein"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Barnyard millet · 40 g",
+    "Moong dal · 20 g",
+    "Ghee · 1 tsp",
+    "Pepper, cumin"
+   ],
+   "steps": [
+    "Rinse millet and dal.",
+    "Cook soft with 3 times the water.",
+    "Temper with pepper and cumin in ghee."
+   ],
+   "videos": []
+  },
+  {
+   "id": "vada-sambar",
+   "name": "Medu vada with sambar",
+   "ta": "மெதுவடை சாம்பார்",
+   "aliases": [
+    "vadai",
+    "medu vadai",
+    "vada"
+   ],
+   "slots": [
+    "breakfast",
+    "snack"
+   ],
+   "serving": "2 vadas + sambar",
+   "kcal": [
+    330,
+    380
+   ],
+   "protein": 12,
+   "carbs": 32,
+   "fat": 18,
+   "fibre": 6,
+   "tags": [
+    "dal",
+    "fried"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "low",
+   "ingredients": [
+    "Urad dal · 50 g",
+    "Sambar · 1 katori",
+    "Oil for frying"
+   ],
+   "steps": [
+    "Grind soaked urad dal fluffy.",
+    "Shape and deep-fry until golden.",
+    "Serve dipped in hot sambar."
+   ],
+   "videos": []
+  },
+  {
+   "id": "poori",
+   "name": "Poori with potato masala",
+   "ta": "பூரி மசாலா",
+   "aliases": [
+    "puri",
+    "poori masala"
+   ],
+   "slots": [
+    "breakfast"
+   ],
+   "serving": "3 pooris + masala",
+   "kcal": [
+    400,
+    470
+   ],
+   "protein": 8,
+   "carbs": 50,
+   "fat": 20,
+   "fibre": 4,
+   "tags": [
+    "fried",
+    "rootveg"
+   ],
+   "groups": [
+    "grain",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Wheat flour · 60 g",
+    "Potato · 1",
+    "Onion · ½",
+    "Oil for frying"
+   ],
+   "steps": [
+    "Knead a stiff dough.",
+    "Roll small circles and deep-fry.",
+    "Serve with potato masala."
+   ],
+   "videos": []
+  },
+  {
+   "id": "appam-stew",
+   "name": "Appam with vegetable stew",
+   "ta": "ஆப்பம் குருமா",
+   "aliases": [
+    "appam"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 appams + stew",
+   "kcal": [
+    300,
+    350
+   ],
+   "protein": 6,
+   "carbs": 50,
+   "fat": 9,
+   "fibre": 4,
+   "tags": [
+    "rice",
+    "fermented",
+    "coconut"
+   ],
+   "groups": [
+    "grain",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Appam batter · 150 ml",
+    "Coconut milk · ½ cup",
+    "Mixed vegetables · 100 g"
+   ],
+   "steps": [
+    "Swirl the batter in a hot appam pan; cover and cook.",
+    "Simmer vegetables in coconut milk with spices."
+   ],
+   "videos": []
+  },
+  {
+   "id": "idiyappam",
+   "name": "Idiyappam with kurma",
+   "ta": "இடியாப்பம் குருமா",
+   "aliases": [
+    "string hoppers",
+    "idiyappam"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "3 pieces + kurma",
+   "kcal": [
+    300,
+    360
+   ],
+   "protein": 7,
+   "carbs": 52,
+   "fat": 8,
+   "fibre": 4,
+   "tags": [
+    "rice",
+    "coconut"
+   ],
+   "groups": [
+    "grain",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Rice flour · 60 g",
+    "Vegetable kurma · 1 katori"
+   ],
+   "steps": [
+    "Make a soft dough with hot water.",
+    "Press through the mould onto plates.",
+    "Steam 8 minutes; serve with kurma."
+   ],
+   "videos": []
+  },
+  {
+   "id": "kambu-koozh",
+   "name": "Kambu koozh",
+   "ta": "கம்பங்கூழ்",
+   "aliases": [
+    "koozh",
+    "pearl millet porridge",
+    "kambu kool"
+   ],
+   "slots": [
+    "breakfast",
+    "snack"
+   ],
+   "serving": "1 glass",
+   "kcal": [
+    120,
+    160
+   ],
+   "protein": 4,
+   "carbs": 25,
+   "fat": 1.5,
+   "fibre": 3,
+   "tags": [
+    "millet"
+   ],
+   "groups": [
+    "grain",
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Pearl millet flour · 30 g",
+    "Buttermilk · ½ glass",
+    "Small onion · 2"
+   ],
+   "steps": [
+    "Cook millet in water to a thick porridge; cool overnight.",
+    "Mix with buttermilk and salt.",
+    "Serve with chopped small onion."
+   ],
+   "videos": []
+  },
+  {
+   "id": "boiled-egg",
+   "name": "Boiled eggs",
+   "ta": "அவித்த முட்டை",
+   "aliases": [
+    "egg",
+    "eggs",
+    "boiled egg"
+   ],
+   "slots": [
+    "breakfast",
+    "snack"
+   ],
+   "serving": "2 eggs",
+   "kcal": [
+    140,
+    160
+   ],
+   "protein": 12,
+   "carbs": 1,
+   "fat": 10,
+   "fibre": 0,
+   "tags": [
+    "egg"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "egg",
+   "allergens": [
+    "egg"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Eggs · 2"
+   ],
+   "steps": [
+    "Boil 10 minutes.",
+    "Cool in water and peel."
+   ],
+   "videos": []
+  },
+  {
+   "id": "omelette",
+   "name": "Omelette",
+   "ta": "ஆம்லெட்",
+   "aliases": [
+    "omelet"
+   ],
+   "slots": [
+    "breakfast",
+    "snack"
+   ],
+   "serving": "2 eggs",
+   "kcal": [
+    180,
+    220
+   ],
+   "protein": 12,
+   "carbs": 2,
+   "fat": 15,
+   "fibre": 0.5,
+   "tags": [
+    "egg",
+    "rootveg"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "egg",
+   "allergens": [
+    "egg"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Eggs · 2",
+    "Onion · ½ small",
+    "Oil · 1 tsp"
+   ],
+   "steps": [
+    "Beat eggs with onion, chilli and salt.",
+    "Cook on a hot pan with a little oil."
+   ],
+   "videos": []
+  },
+  {
+   "id": "rice",
+   "name": "Rice",
+   "ta": "சாதம்",
+   "aliases": [
+    "white rice",
+    "sadam",
+    "plain rice"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori cooked",
+   "kcal": [
+    180,
+    200
+   ],
+   "protein": 4,
+   "carbs": 42,
+   "fat": 0.4,
+   "fibre": 0.6,
+   "tags": [
+    "rice"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Raw rice · 50 g"
+   ],
+   "steps": [
+    "Wash and cook with 2½ times the water until soft."
+   ],
+   "videos": []
+  },
+  {
+   "id": "sambar",
+   "name": "Sambar",
+   "ta": "சாம்பார்",
+   "aliases": [
+    "sambhar"
+   ],
+   "slots": [
+    "lunch",
+    "dinner",
+    "breakfast"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    100,
+    130
+   ],
+   "protein": 5,
+   "carbs": 14,
+   "fat": 3,
+   "fibre": 4,
+   "tags": [
+    "dal"
+   ],
+   "groups": [
+    "protein",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Toor dal · 25 g",
+    "Vegetables · 80 g",
+    "Tamarind, sambar powder"
+   ],
+   "steps": [
+    "Cook the dal soft.",
+    "Boil vegetables with tamarind and sambar powder.",
+    "Add dal, simmer, temper."
+   ],
+   "videos": []
+  },
+  {
+   "id": "rasam",
+   "name": "Rasam",
+   "ta": "ரசம்",
+   "aliases": [
+    "saaru",
+    "pepper rasam"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    40,
+    60
+   ],
+   "protein": 1,
+   "carbs": 7,
+   "fat": 1.5,
+   "fibre": 1,
+   "tags": [],
+   "groups": [
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Tomato · 1",
+    "Tamarind · small piece",
+    "Pepper, cumin, garlic"
+   ],
+   "steps": [
+    "Boil tomato and tamarind water.",
+    "Add crushed pepper, cumin and garlic.",
+    "Temper and switch off at first froth."
+   ],
+   "videos": []
+  },
+  {
+   "id": "keerai-kootu",
+   "name": "Keerai kootu",
+   "ta": "கீரை கூட்டு",
+   "aliases": [
+    "spinach kootu",
+    "greens kootu"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    110,
+    140
+   ],
+   "protein": 6,
+   "carbs": 12,
+   "fat": 4,
+   "fibre": 5,
+   "tags": [
+    "greens",
+    "dal"
+   ],
+   "groups": [
+    "veg",
+    "protein"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Greens (spinach or amaranth) · 100 g",
+    "Moong dal · 25 g",
+    "Coconut · 1 tbsp"
+   ],
+   "steps": [
+    "Cook dal soft.",
+    "Add chopped greens and cook 5 minutes.",
+    "Add ground coconut and cumin; temper."
+   ],
+   "videos": []
+  },
+  {
+   "id": "keerai-poriyal",
+   "name": "Keerai poriyal",
+   "ta": "கீரை பொரியல்",
+   "aliases": [
+    "greens stir fry"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    80,
+    110
+   ],
+   "protein": 3,
+   "carbs": 6,
+   "fat": 5,
+   "fibre": 4,
+   "tags": [
+    "greens",
+    "coconut"
+   ],
+   "groups": [
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Greens · 150 g",
+    "Coconut · 1 tbsp",
+    "Oil · 1 tsp"
+   ],
+   "steps": [
+    "Temper mustard and urad dal.",
+    "Add chopped greens; cook uncovered.",
+    "Finish with grated coconut."
+   ],
+   "videos": []
+  },
+  {
+   "id": "beans-poriyal",
+   "name": "Beans poriyal",
+   "ta": "பீன்ஸ் பொரியல்",
+   "aliases": [
+    "beans stir fry"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    90,
+    120
+   ],
+   "protein": 3,
+   "carbs": 9,
+   "fat": 5,
+   "fibre": 4,
+   "tags": [
+    "veg",
+    "coconut"
+   ],
+   "groups": [
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Beans · 120 g",
+    "Coconut · 1 tbsp",
+    "Oil · 1 tsp"
+   ],
+   "steps": [
+    "Chop beans fine.",
+    "Cook in the tempering with a splash of water.",
+    "Add coconut and salt."
+   ],
+   "videos": []
+  },
+  {
+   "id": "avial",
+   "name": "Avial",
+   "ta": "அவியல்",
+   "aliases": [
+    "aviyal"
+   ],
+   "slots": [
+    "lunch"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    150,
+    180
+   ],
+   "protein": 3,
+   "carbs": 10,
+   "fat": 11,
+   "fibre": 4,
+   "tags": [
+    "veg",
+    "coconut"
+   ],
+   "groups": [
+    "veg"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Mixed vegetables · 150 g",
+    "Coconut · 2 tbsp",
+    "Curd · 2 tbsp",
+    "Coconut oil · 1 tsp"
+   ],
+   "steps": [
+    "Cook vegetables in little water.",
+    "Add ground coconut, chilli and cumin.",
+    "Stir in curd, finish with coconut oil and curry leaves."
+   ],
+   "videos": []
+  },
+  {
+   "id": "curd",
+   "name": "Curd",
+   "ta": "தயிர்",
+   "aliases": [
+    "yogurt",
+    "dahi",
+    "thayir"
+   ],
+   "slots": [
+    "lunch",
+    "dinner",
+    "snack"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    90,
+    110
+   ],
+   "protein": 5,
+   "carbs": 7,
+   "fat": 5,
+   "fibre": 0,
+   "tags": [
+    "dairy"
+   ],
+   "groups": [
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Curd · 150 g"
+   ],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "curd-rice",
+   "name": "Curd rice",
+   "ta": "தயிர் சாதம்",
+   "aliases": [
+    "thayir sadam"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    200,
+    240
+   ],
+   "protein": 6,
+   "carbs": 34,
+   "fat": 5,
+   "fibre": 1,
+   "tags": [
+    "rice",
+    "dairy"
+   ],
+   "groups": [
+    "grain",
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Cooked rice · 100 g",
+    "Curd · 100 g"
+   ],
+   "steps": [
+    "Mash rice soft.",
+    "Mix with curd and salt; temper with mustard and curry leaves."
+   ],
+   "videos": []
+  },
+  {
+   "id": "sambar-rice",
+   "name": "Sambar rice",
+   "ta": "சாம்பார் சாதம்",
+   "aliases": [
+    "sambar sadam",
+    "bisibelebath"
+   ],
+   "slots": [
+    "lunch"
+   ],
+   "serving": "1½ katori",
+   "kcal": [
+    300,
+    360
+   ],
+   "protein": 9,
+   "carbs": 55,
+   "fat": 6,
+   "fibre": 5,
+   "tags": [
+    "rice",
+    "dal"
+   ],
+   "groups": [
+    "grain",
+    "protein",
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Rice · 50 g",
+    "Toor dal · 30 g",
+    "Vegetables · 80 g"
+   ],
+   "steps": [
+    "Cook rice and dal together soft.",
+    "Add sambar with vegetables; simmer.",
+    "Temper with ghee or oil."
+   ],
+   "videos": []
+  },
+  {
+   "id": "lemon-rice",
+   "name": "Lemon rice",
+   "ta": "எலுமிச்சை சாதம்",
+   "aliases": [
+    "elumichai sadam"
+   ],
+   "slots": [
+    "lunch"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    280,
+    330
+   ],
+   "protein": 5,
+   "carbs": 48,
+   "fat": 9,
+   "fibre": 1,
+   "tags": [
+    "rice"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [
+    "peanut"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Cooked rice · 150 g",
+    "Lemon · ½",
+    "Peanuts · 1 tbsp",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Temper mustard, chana dal, peanuts and turmeric.",
+    "Mix with rice and lemon juice."
+   ],
+   "videos": []
+  },
+  {
+   "id": "chapati",
+   "name": "Chapati",
+   "ta": "சப்பாத்தி",
+   "aliases": [
+    "roti",
+    "chappathi",
+    "phulka"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "2 chapatis",
+   "kcal": [
+    200,
+    240
+   ],
+   "protein": 6,
+   "carbs": 36,
+   "fat": 6,
+   "fibre": 4,
+   "tags": [
+    "wholegrain"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Wheat flour · 60 g",
+    "Oil · 1 tsp"
+   ],
+   "steps": [
+    "Knead a soft dough; rest 15 minutes.",
+    "Roll thin and cook on a hot tawa."
+   ],
+   "videos": []
+  },
+  {
+   "id": "paruppu",
+   "name": "Paruppu (dal)",
+   "ta": "பருப்பு",
+   "aliases": [
+    "dal",
+    "paruppu",
+    "moong dal"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    120,
+    150
+   ],
+   "protein": 7,
+   "carbs": 18,
+   "fat": 3,
+   "fibre": 5,
+   "tags": [
+    "dal"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Toor or moong dal · 40 g",
+    "Ghee or oil · 1 tsp"
+   ],
+   "steps": [
+    "Cook dal soft with turmeric.",
+    "Mash and add salt; temper with cumin."
+   ],
+   "videos": []
+  },
+  {
+   "id": "chicken-curry",
+   "name": "Chicken curry",
+   "ta": "கோழிக் குழம்பு",
+   "aliases": [
+    "kozhi kuzhambu",
+    "chicken kulambu"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    220,
+    280
+   ],
+   "protein": 22,
+   "carbs": 6,
+   "fat": 14,
+   "fibre": 1,
+   "tags": [
+    "meat",
+    "rootveg"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "nonveg",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Chicken · 120 g",
+    "Onion · 1",
+    "Tomato · 1",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Brown onion and spices.",
+    "Add chicken and tomato.",
+    "Cook covered until tender."
+   ],
+   "videos": []
+  },
+  {
+   "id": "meen-kuzhambu",
+   "name": "Meen kuzhambu",
+   "ta": "மீன் குழம்பு",
+   "aliases": [
+    "fish curry",
+    "fish kulambu"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    170,
+    220
+   ],
+   "protein": 18,
+   "carbs": 6,
+   "fat": 9,
+   "fibre": 1,
+   "tags": [
+    "fish"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "nonveg",
+   "allergens": [
+    "fish"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Fish · 120 g",
+    "Tamarind",
+    "Small onion, tomato",
+    "Gingelly oil · 2 tsp"
+   ],
+   "steps": [
+    "Simmer tamarind water with spices.",
+    "Add fish and cook gently 8 minutes."
+   ],
+   "videos": []
+  },
+  {
+   "id": "fish-fry",
+   "name": "Fish fry",
+   "ta": "மீன் வறுவல்",
+   "aliases": [
+    "meen varuval"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "2 pieces",
+   "kcal": [
+    230,
+    280
+   ],
+   "protein": 20,
+   "carbs": 3,
+   "fat": 15,
+   "fibre": 0,
+   "tags": [
+    "fish",
+    "fried"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "nonveg",
+   "allergens": [
+    "fish"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Fish · 120 g",
+    "Chilli powder, turmeric",
+    "Oil for shallow frying"
+   ],
+   "steps": [
+    "Marinate fish with spices.",
+    "Shallow-fry both sides until crisp."
+   ],
+   "videos": []
+  },
+  {
+   "id": "egg-curry",
+   "name": "Egg curry",
+   "ta": "முட்டைக் குழம்பு",
+   "aliases": [
+    "muttai kuzhambu"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "2 eggs + gravy",
+   "kcal": [
+    230,
+    280
+   ],
+   "protein": 13,
+   "carbs": 8,
+   "fat": 17,
+   "fibre": 2,
+   "tags": [
+    "egg",
+    "rootveg"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "egg",
+   "allergens": [
+    "egg"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Eggs · 2",
+    "Onion · 1",
+    "Tomato · 1",
+    "Oil · 2 tsp"
+   ],
+   "steps": [
+    "Boil and peel eggs.",
+    "Cook an onion-tomato gravy.",
+    "Add eggs and simmer."
+   ],
+   "videos": []
+  },
+  {
+   "id": "sundal",
+   "name": "Chana sundal",
+   "ta": "கொண்டைக்கடலை சுண்டல்",
+   "aliases": [
+    "sundal",
+    "chickpea sundal"
+   ],
+   "slots": [
+    "snack"
+   ],
+   "serving": "1 katori",
+   "kcal": [
+    140,
+    170
+   ],
+   "protein": 8,
+   "carbs": 22,
+   "fat": 3,
+   "fibre": 7,
+   "tags": [
+    "dal"
+   ],
+   "groups": [
+    "protein"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [
+    "Chickpeas · 40 g dry",
+    "Coconut · 1 tbsp"
+   ],
+   "steps": [
+    "Soak and boil chickpeas.",
+    "Temper mustard and curry leaves.",
+    "Toss with coconut and salt."
+   ],
+   "videos": []
+  },
+  {
+   "id": "paneer-poriyal",
+   "name": "Paneer poriyal",
+   "ta": "பனீர் பொரியல்",
+   "aliases": [
+    "paneer bhurji"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "100 g paneer",
+   "kcal": [
+    280,
+    320
+   ],
+   "protein": 17,
+   "carbs": 6,
+   "fat": 22,
+   "fibre": 1,
+   "tags": [
+    "dairy",
+    "rootveg"
+   ],
+   "groups": [
+    "protein",
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Paneer · 100 g",
+    "Onion · ½",
+    "Oil · 1 tsp"
+   ],
+   "steps": [
+    "Crumble paneer.",
+    "Cook onion and spices, add paneer, toss 3 minutes."
+   ],
+   "videos": []
+  },
+  {
+   "id": "ragi-kali",
+   "name": "Ragi kali",
+   "ta": "கேழ்வரகு களி",
+   "aliases": [
+    "ragi ball",
+    "ragi mudde"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 ball",
+   "kcal": [
+    280,
+    320
+   ],
+   "protein": 6,
+   "carbs": 60,
+   "fat": 2,
+   "fibre": 5,
+   "tags": [
+    "millet"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "high",
+   "ingredients": [
+    "Ragi flour · 80 g"
+   ],
+   "steps": [
+    "Boil water with salt.",
+    "Add ragi flour and stir hard until it comes together.",
+    "Shape into a ball while warm."
+   ],
+   "videos": []
+  },
+  {
+   "id": "payasam",
+   "name": "Payasam",
+   "ta": "பாயசம்",
+   "aliases": [
+    "kheer"
+   ],
+   "slots": [
+    "snack"
+   ],
+   "serving": "1 small bowl",
+   "kcal": [
+    220,
+    280
+   ],
+   "protein": 5,
+   "carbs": 38,
+   "fat": 7,
+   "fibre": 1,
+   "tags": [
+    "sweet",
+    "dairy"
+   ],
+   "groups": [
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk",
+    "nuts"
+   ],
+   "gi": "",
+   "ingredients": [
+    "Milk · 150 ml",
+    "Vermicelli or rice · 20 g",
+    "Sugar or jaggery · 2 tbsp"
+   ],
+   "steps": [
+    "Cook vermicelli in milk.",
+    "Add sugar, cardamom and fried cashew."
+   ],
+   "videos": []
+  },
+  {
+   "id": "coffee",
+   "name": "Filter coffee with sugar",
+   "ta": "காபி",
+   "aliases": [
+    "coffee",
+    "kaapi"
+   ],
+   "slots": [
+    "breakfast",
+    "snack"
+   ],
+   "serving": "1 cup",
+   "kcal": [
+    80,
+    110
+   ],
+   "protein": 3,
+   "carbs": 12,
+   "fat": 3,
+   "fibre": 0,
+   "tags": [
+    "dairy",
+    "sweet"
+   ],
+   "groups": [
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "tea",
+   "name": "Tea with sugar",
+   "ta": "தேநீர்",
+   "aliases": [
+    "tea",
+    "chai",
+    "teaa"
+   ],
+   "slots": [
+    "breakfast",
+    "snack"
+   ],
+   "serving": "1 cup",
+   "kcal": [
+    60,
+    90
+   ],
+   "protein": 2,
+   "carbs": 10,
+   "fat": 2,
+   "fibre": 0,
+   "tags": [
+    "dairy",
+    "sweet"
+   ],
+   "groups": [
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "banana",
+   "name": "Banana",
+   "ta": "வாழைப்பழம்",
+   "aliases": [
+    "vazhaipazham"
+   ],
+   "slots": [
+    "snack"
+   ],
+   "serving": "1 medium",
+   "kcal": [
+    90,
+    110
+   ],
+   "protein": 1,
+   "carbs": 24,
+   "fat": 0.3,
+   "fibre": 2.5,
+   "tags": [
+    "fruit"
+   ],
+   "groups": [
+    "fruit"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "guava",
+   "name": "Guava",
+   "ta": "கொய்யா",
+   "aliases": [
+    "koyya"
+   ],
+   "slots": [
+    "snack"
+   ],
+   "serving": "1 medium",
+   "kcal": [
+    50,
+    70
+   ],
+   "protein": 1.5,
+   "carbs": 12,
+   "fat": 0.5,
+   "fibre": 5,
+   "tags": [
+    "fruit"
+   ],
+   "groups": [
+    "fruit"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "murukku",
+   "name": "Murukku",
+   "ta": "முறுக்கு",
+   "aliases": [
+    "chakli"
+   ],
+   "slots": [
+    "snack"
+   ],
+   "serving": "1 handful",
+   "kcal": [
+    150,
+    180
+   ],
+   "protein": 3,
+   "carbs": 18,
+   "fat": 8,
+   "fibre": 1,
+   "tags": [
+    "fried",
+    "salty"
+   ],
+   "groups": [
+    "grain"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "mysore-pak",
+   "name": "Mysore pak",
+   "ta": "மைசூர் பாக்",
+   "aliases": [
+    "sweet"
+   ],
+   "slots": [
+    "snack"
+   ],
+   "serving": "1 piece",
+   "kcal": [
+    170,
+    200
+   ],
+   "protein": 2,
+   "carbs": 18,
+   "fat": 11,
+   "fibre": 0.5,
+   "tags": [
+    "sweet"
+   ],
+   "groups": [],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "buttermilk",
+   "name": "Neer mor",
+   "ta": "நீர் மோர்",
+   "aliases": [
+    "buttermilk",
+    "mor",
+    "chaas"
+   ],
+   "slots": [
+    "snack",
+    "lunch"
+   ],
+   "serving": "1 glass",
+   "kcal": [
+    30,
+    50
+   ],
+   "protein": 2,
+   "carbs": 3,
+   "fat": 1.5,
+   "fibre": 0,
+   "tags": [
+    "dairy"
+   ],
+   "groups": [
+    "dairy"
+   ],
+   "style": "veg",
+   "allergens": [
+    "milk"
+   ],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "tomato-chutney",
+   "name": "Tomato chutney",
+   "ta": "தக்காளி சட்னி",
+   "aliases": [
+    "thakkali chutney"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 tbsp",
+   "kcal": [
+    40,
+    60
+   ],
+   "protein": 1,
+   "carbs": 4,
+   "fat": 3,
+   "fibre": 1,
+   "tags": [
+    "veg",
+    "rootveg"
+   ],
+   "groups": [
+    "veg"
+   ],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "coconut-chutney",
+   "name": "Coconut chutney",
+   "ta": "தேங்காய் சட்னி",
+   "aliases": [
+    "thengai chutney"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "serving": "2 tbsp",
+   "kcal": [
+    70,
+    100
+   ],
+   "protein": 1,
+   "carbs": 3,
+   "fat": 7,
+   "fibre": 2,
+   "tags": [
+    "coconut"
+   ],
+   "groups": [],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "pickle",
+   "name": "Pickle",
+   "ta": "ஊறுகாய்",
+   "aliases": [
+    "oorugai",
+    "achar"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "serving": "1 tsp",
+   "kcal": [
+    20,
+    40
+   ],
+   "protein": 0,
+   "carbs": 1,
+   "fat": 2,
+   "fibre": 0,
+   "tags": [
+    "salty"
+   ],
+   "groups": [],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  },
+  {
+   "id": "papad",
+   "name": "Appalam",
+   "ta": "அப்பளம்",
+   "aliases": [
+    "papad",
+    "pappadam"
+   ],
+   "slots": [
+    "lunch"
+   ],
+   "serving": "2 pieces",
+   "kcal": [
+    90,
+    120
+   ],
+   "protein": 3,
+   "carbs": 8,
+   "fat": 6,
+   "fibre": 1,
+   "tags": [
+    "fried",
+    "salty"
+   ],
+   "groups": [],
+   "style": "vegan",
+   "allergens": [],
+   "gi": "",
+   "ingredients": [],
+   "steps": [],
+   "videos": []
+  }
+ ],
+ "sets": [
+  {
+   "id": "set-sambar",
+   "name": "Sambar, keerai poriyal, rice, curd",
+   "dishes": [
+    "rice",
+    "sambar",
+    "keerai-poriyal",
+    "curd"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "mins": 40
+  },
+  {
+   "id": "set-chapati",
+   "name": "Chapati, dal, beans poriyal",
+   "dishes": [
+    "chapati",
+    "paruppu",
+    "beans-poriyal"
+   ],
+   "slots": [
+    "dinner",
+    "lunch"
+   ],
+   "mins": 35
+  },
+  {
+   "id": "set-ragi",
+   "name": "Ragi dosa, tomato chutney, sambar",
+   "dishes": [
+    "ragi-dosa",
+    "tomato-chutney",
+    "sambar"
+   ],
+   "slots": [
+    "dinner",
+    "breakfast"
+   ],
+   "mins": 30
+  },
+  {
+   "id": "set-pongal",
+   "name": "Millet pongal, sambar",
+   "dishes": [
+    "millet-pongal",
+    "sambar"
+   ],
+   "slots": [
+    "breakfast",
+    "dinner"
+   ],
+   "mins": 30
+  },
+  {
+   "id": "set-kootu",
+   "name": "Rice, keerai kootu, rasam, curd",
+   "dishes": [
+    "rice",
+    "keerai-kootu",
+    "rasam",
+    "curd"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "mins": 35
+  },
+  {
+   "id": "set-adai",
+   "name": "Adai with avial",
+   "dishes": [
+    "adai",
+    "avial"
+   ],
+   "slots": [
+    "dinner",
+    "lunch"
+   ],
+   "mins": 30
+  },
+  {
+   "id": "set-fish",
+   "name": "Rice, meen kuzhambu, beans poriyal",
+   "dishes": [
+    "rice",
+    "meen-kuzhambu",
+    "beans-poriyal"
+   ],
+   "slots": [
+    "lunch",
+    "dinner"
+   ],
+   "mins": 45
+  }
+ ]
+}
