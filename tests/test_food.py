@@ -162,3 +162,21 @@ def test_first_paint_waits_for_the_first_full_render():
     assert "body.in:not(.rdy) #scroll,body:not(.rdy) #gl,body:not(.rdy) #herobg{visibility:hidden}" in UHH
     assert "renderAll();requestAnimationFrame(()=>document.body.classList.add('rdy'));" in UHH
     assert "setTimeout(()=>document.body.classList.add('rdy'),2500)" in UHH   # never stays hidden
+
+
+def test_diet_mode_switch_keeps_settings_and_meals():
+    c = person("Diet")
+    assert c.get(f"/api/v2/food/{c.pid}/profile").json()["profile"] is None          # never set up: diet mode off
+    j = c.put(f"/api/v2/food/{c.pid}/profile", json={"mode": "lose", "style": "veg", "activity": "sit", "goal": 60}).json()
+    assert j["profile"]["on"] is True and j["profile"]["goal"] == 60
+    c.post(f"/api/v2/food/{c.pid}/meals", json={"day": dt.date.today().isoformat(), "slot": "breakfast", "items": [{"id": "idli", "qty": 1}]})
+    j = c.put(f"/api/v2/food/{c.pid}/profile", json={"mode": "lose", "style": "veg", "activity": "sit", "goal": 60, "on": False}).json()
+    assert j["profile"]["on"] is False and j["profile"]["style"] == "veg" and j["profile"]["goal"] == 60
+    assert len(c.get(f"/api/v2/food/{c.pid}/day?day={dt.date.today().isoformat()}").json()["meals"]) == 1   # meals kept
+
+
+def test_food_tab_follows_diet_mode():
+    assert "function fdDietOn()" in FJS and "localStorage.setItem('uh-diet'" in FJS
+    assert "if (fdDietOn()) { if (!t.includes('food'))" in FJS and "else if (t.includes('food'))" in FJS
+    assert "'Diet mode', fdDietOn() ? 'On' : 'Off', 'openDietMode()'" in FJS
+    assert "Show Food in my tab bar" not in FJS and "on: true } });" in FJS

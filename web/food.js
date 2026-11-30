@@ -183,6 +183,8 @@ async function fdLoad(pid, force) {
     catch (e) { FD.d[pid] = { error: e.message || 'Could not load', status: e.status }; }
     FD.ld[pid] = null;
     fdQueueApply(pid);
+    /* diet mode changed on another device: the tab bar follows straight away */
+    if (typeof ME !== 'undefined' && ME && pid === ME.me) { let was = null; try { was = localStorage.getItem('uh-diet') } catch (_) {} const now = fdDietOn() ? '1' : '0'; if (was !== null && was !== now && document.body.classList.contains('rdy')) { if (now === '0' && S.tab === 'food' && P() && P().id === pid) { S.tab = 'summary'; S.sub = 0; try { history.replaceState(null, '', '/app/summary') } catch (_) {} } renderAll(); return; } }
     if (S.tab === 'food' && P() && P().id === pid) { renderSheet(); try { gbTop() } catch (_) {} }
     else if (S.tab === 'summary' && P() && P().id === pid) { const h = document.getElementById('fdhome'); if (h) h.outerHTML = foodHome(P()); }
   })();
@@ -447,7 +449,7 @@ function fdBody(p, d) {
   ${when ? `<p style="margin:0 4px;font-size:14px;line-height:1.45">${when}</p>` : ''}
   ${writer(p) ? `<button class="fd-btn fdx-w" onclick="openVital()">Weigh in</button>` : ''}</div></div>`;
 }
-async function fdSetGoal(pid, v) { const s = FD.d[pid] && FD.d[pid].summary; if (!s) return; const pr = s.profile || {}; try { await fdApi(`/${pid}/profile`, { method: 'PUT', json: { mode: s.mode, style: pr.style || '', fasting: pr.fasting || [], cuisines: pr.cuisines || [], activity: pr.activity || 'sit', goal: +v } }); hap(10); fdLoad(pid, true); } catch (e) { toast(e.message) } }
+async function fdSetGoal(pid, v) { const s = FD.d[pid] && FD.d[pid].summary; if (!s) return; const pr = s.profile || {}; try { await fdApi(`/${pid}/profile`, { method: 'PUT', json: { mode: s.mode, style: pr.style || '', fasting: pr.fasting || [], cuisines: pr.cuisines || [], activity: pr.activity || 'sit', goal: +v, on: pr.on !== false } }); hap(10); fdLoad(pid, true); } catch (e) { toast(e.message) } }
 
 /* Home: one strip with the day's meals, under the body (board "Home Today strip") */
 function foodHome(p) {
@@ -456,7 +458,8 @@ function foodHome(p) {
   if (!d) { fdLoad(p.id); return `<div id="fdhome" style="min-height:0"></div>`; }
   if (d.error) return `<div id="fdhome"></div>`;
   const s = d.summary;
-  if (!s.profile && !s.pregnant) { let off = ''; try { off = localStorage.getItem('uh-fdnudge') } catch (_) {} if (off) return '<div id="fdhome"></div>';
+  if (s.profile && s.profile.on === false) return '<div id="fdhome"></div>';
+  if (!s.profile) { let off = ''; try { off = localStorage.getItem('uh-fdnudge') } catch (_) {} if (off) return '<div id="fdhome"></div>';
     return `<div id="fdhome" class="fd" style="${fdStyle(s)};margin-top:12px"><div class="fd-soon"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.fork, 'var(--fa)', 20)}</span><span class="fdx-tx"><b>Plan your plate</b><small>Meals, local dishes and home workouts, in four taps</small></span><button class="fd-add" onclick="openFoodSetup('${p.id}')">Start</button><button aria-label="Not now" onclick="try{localStorage.setItem('uh-fdnudge','1')}catch(_){};this.closest('#fdhome').innerHTML=''" style="border:0;background:none;width:36px;height:36px;display:grid;place-items:center;cursor:pointer">${ic('<path d="M6 6l12 12M18 6L6 18"/>', '#8E8E93', 16)}</button></div></div>`; }
   const got = new Set(d.meals.map(m => m.slot));
   return `<div id="fdhome" class="fd" style="${fdStyle(s)};margin-top:12px"><button class="fd-soon" onclick="S.tab='food';S.sub=0;history.replaceState(null,'','/app/food');renderAll()"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.fork, 'var(--fa)', 20)}</span><span class="fdx-tx"><b>Today's plate</b><small>${FDSLOTS.map(x => (got.has(x) ? '● ' : '○ ') + FDSLOTN[x]).join('  ')}</small></span>${s.targets.kcal && d.left != null ? `<span style="font-weight:700;font-size:15px;flex:none">${d.left >= 0 ? d.left.toLocaleString('en-IN') + ' left' : 'over'}</span>` : ''}</button></div>`;
@@ -482,28 +485,27 @@ function openFoodSetup(pid) {
   const d = FD.d[pid];
   if (!d || d.error) { fdLoad(pid).then(() => openFoodSetup(pid)); return; }
   const s = d.summary, pr = s.profile || {};
-  if (!FDSET || FDSET.pid !== pid) FDSET = { pid, mode: pr.mode || s.allowed[0].key, style: pr.style || '', activity: pr.activity || 'sit', fasting: pr.fasting || [], tab: true };
+  if (!FDSET || FDSET.pid !== pid) FDSET = { pid, mode: pr.mode || s.allowed[0].key, style: pr.style || '', activity: pr.activity || 'sit', fasting: pr.fasting || [] };
   const allowed = s.allowed, MSUB = { eat: 'Balanced plates, no counting needed', lose: 'About 0.5 kg a week, safely', gain: 'Strength days, protein from real food', gainw: 'More energy and protein, gently', strength: 'Protein and calcium, strength and balance', preg: 'Plate parts for you and the baby; no calorie cuts', mother: 'Plate parts while you recover and feed', growth: 'Plate parts for growing up; no calorie numbers' };
   const goal = allowed.map(m => `<button class="fd-opt${FDSET.mode === m.key ? ' fdx-on' : ''}" role="radio" aria-checked="${FDSET.mode === m.key}" onclick="FDSET.mode='${m.key}';openFoodSetup('${pid}')"><span class="fdx-rd">${FDSET.mode === m.key ? ic(FDI.tick, '#fff', 14) : ''}</span><span class="fdx-tx"><b>${esc(m.name)}</b><small>${esc(MSUB[m.key] || '')}</small></span></button>`).join('');
   const styles = [['veg', 'Vegetarian'], ['egg', 'Eggetarian'], ['nonveg', 'Non-veg'], ['vegan', 'Vegan'], ['jain', 'Jain']].map(([k, n]) => `<button class="fd-chip${FDSET.style === k ? ' fdx-on' : ''}" aria-pressed="${FDSET.style === k}" onclick="FDSET.style='${k}';openFoodSetup('${pid}')">${n}</button>`).join('');
   const acts = [['sit', 'Mostly sitting'], ['feet', 'On my feet'], ['physical', 'Physical work'], ['exercise', 'I exercise']].map(([k, n]) => `<button class="${FDSET.activity === k ? 'fdx-on' : ''}" aria-pressed="${FDSET.activity === k}" onclick="FDSET.activity='${k}';openFoodSetup('${pid}')">${n}</button>`).join('');
   const meLine = [s.height ? s.height + ' cm' : '', s.weight ? s.weight + ' kg' : '', s.allergies ? 'allergies: ' + s.allergies : 'no allergies listed'].filter(Boolean).join(' · ');
-  const tabsOn = fdTabsHas('food');
   page('Food & Move', `<div class="fd" style="${fdStyle({ mode: FDSET.mode })}">
   <div style="font-size:14px;font-weight:600;color:var(--fa)">${esc(p.self ? 'For you' : 'For ' + (firstName(p) || p.name))}</div>
   <div class="fd-sect">Goal</div><div class="fd-c" role="radiogroup" aria-label="Goal" style="padding:2px 16px">${goal}</div>
   ${s.pregnant || s.kid ? '' : `<div class="fd-sect">Food style</div><div class="fd-chips">${styles}</div>`}
   <div class="fd-sect">How active</div><div class="fd-seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${acts}</div>
   <div class="fd-c fd-tl"><div class="fd-row"><span class="fdx-tx"><small>Home cuisine · from your address</small><b>${esc(s.region)}</b></span><span class="fd-badge fdx-o">More regions soon</span></div><div class="fd-row"><span class="fdx-tx"><small>From the health profile</small><b style="font-size:15px">${esc(meLine)}</b></span><button class="fd-add" onclick="openProfile()">Edit</button></div></div>
-  ${p.self ? `<label class="fd-c" style="display:flex;align-items:center;gap:12px;cursor:pointer"><span style="flex:1"><b style="display:block;font-size:15.5px">Show Food in my tab bar</b><small style="display:block;font-size:13px;color:#5C5E66">${tabsOn ? 'It is in your tab bar' : 'Takes Insurance’s place; Insurance stays in your profile menu'}</small></span><input type="checkbox" ${FDSET.tab || tabsOn ? 'checked' : ''} ${tabsOn ? 'disabled' : ''} onchange="FDSET.tab=this.checked" style="width:24px;height:24px;accent-color:var(--fa)"></label>` : ''}
+  ${p.self && !fdDietOn() ? `<p style="margin:0 4px;font-size:13.5px;color:#5C5E66;line-height:1.45">Starting turns on diet mode: Food joins your tab bar in Insurance’s place. Insurance stays in your profile menu.</p>` : ''}
   <button class="fd-btn fdx-w" id="fdsave" onclick="fdSaveSetup('${pid}')"${!s.pregnant && !s.kid && !FDSET.style ? ' disabled' : ''}>${s.profile ? 'Save' : 'Start'}</button>
   ${!s.pregnant && !s.kid && !FDSET.style ? '<p style="margin:-4px 0 0;text-align:center;font-size:13px;color:#5C5E66">Pick a food style to continue</p>' : ''}</div>`, 'FOOD');
 }
 async function fdSaveSetup(pid) {
   const b = $('#fdsave'); if (b) { b.disabled = true; b.textContent = 'Saving…'; }
   try {
-    await fdApi(`/${pid}/profile`, { method: 'PUT', json: { mode: FDSET.mode, style: FDSET.style, fasting: FDSET.fasting, cuisines: ['Tamil Nadu'], activity: FDSET.activity } });
-    if (P(pid) && P(pid).self && FDSET.tab && !fdTabsHas('food')) fdTabsAdd('food', 'cover');
+    const pr0 = (FD.d[pid] && FD.d[pid].summary && FD.d[pid].summary.profile) || {};
+    await fdApi(`/${pid}/profile`, { method: 'PUT', json: { mode: FDSET.mode, style: FDSET.style, fasting: FDSET.fasting, cuisines: ['Tamil Nadu'], activity: FDSET.activity, goal: pr0.goal || null, on: true } });
     FDSET = null; FD.dishes = null; FD.w[pid] = null; await fdLoad(pid, true);
     closeL(); S.tab = 'food'; S.sub = 0; try { history.replaceState(null, '', '/app/food') } catch (_) {} renderAll(); toast('Saved');
   } catch (e) { if (b) { b.disabled = false; b.textContent = 'Try again'; } toast(e.message); }
@@ -677,23 +679,58 @@ async function fdShareWeek(pid) {
   } catch (e) { if (e && e.name !== 'AbortError') toast(e.message || 'Could not share'); }
 }
 
-/* Your tabs: Home and SOS stay; pick four of Lab, Medicine, Food, Insurance, Appointments (board 7) */
-const FDTABS = ['records', 'meds', 'food', 'cover', 'visits'];
-function fdTabsGet() { let t = null; try { t = JSON.parse(localStorage.getItem('uh-tabs') || 'null') } catch (_) {} return Array.isArray(t) && t.length === 4 && t.every(x => FDTABS.includes(x)) ? t : null; }
-function fdTabsHas(k) { const t = fdTabsGet(); return t ? t.includes(k) : ['records', 'meds', 'cover', 'visits'].includes(k); }
+/* Diet mode decides the Food tab: while it is on, Food sits in the tab bar (in Insurance's place unless the person chose
+   otherwise in Your tabs); while it is off, there is no Food tab. It is kept with the person's diet profile on the server,
+   so phone and laptop agree; this phone remembers the last answer so the tab bar is right on the very first paint. */
+const FDTABS = ['records', 'meds', 'food', 'cover', 'visits'], FDDEF = ['records', 'meds', 'cover', 'visits'];
+function fdDietOn() {
+  const me = typeof ME !== 'undefined' && ME && ME.me, d = me && FD.d[me];
+  if (d && !d.error && d.summary) { const pr = d.summary.profile, on = !!(pr && pr.on !== false); try { localStorage.setItem('uh-diet', on ? '1' : '0') } catch (_) {} return on; }
+  try { return localStorage.getItem('uh-diet') === '1' } catch (_) { return false }
+}
+function fdTabsGet() { let t = null; try { t = JSON.parse(localStorage.getItem('uh-tabs') || 'null') } catch (_) {} return Array.isArray(t) && t.length === 4 && new Set(t).size === 4 && t.every(x => FDTABS.includes(x)) ? t : null; }
 function fdTabsSet(t) { try { localStorage.setItem('uh-tabs', JSON.stringify(t)) } catch (_) {} }
-function fdTabsAdd(k, instead) { const t = fdTabsGet() || ['records', 'meds', 'cover', 'visits']; if (t.includes(k)) return; const i = t.indexOf(instead); if (i >= 0) t[i] = k; else t[3] = k; fdTabsSet(t); }
+/* the four tabs after Home, as they show now */
+function fdTabsEff() {
+  const t = (fdTabsGet() || FDDEF).slice();
+  if (fdDietOn()) { if (!t.includes('food')) { const i = t.indexOf('cover'); t[i >= 0 ? i : 3] = 'food'; } }
+  else if (t.includes('food')) t[t.indexOf('food')] = FDDEF.find(k => !t.includes(k));
+  return t;
+}
+function fdTabsHas(k) { return fdTabsEff().includes(k); }
 function tabsNow() {
   const ALL = { summary: ['summary', 'Home', `<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>`], records: ['records', 'Lab', `<path d="M9.5 3h5M10.5 3v6L5 19.5A1 1 0 0 0 6 21h12a1 1 0 0 0 .9-1.5L13.5 9V3"/><path d="M7.5 15h9"/>`], meds: ['meds', 'Medicine', null], cover: ['cover', 'Insurance', null], visits: ['visits', 'Appointments', `<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/>`], food: ['food', 'Food', FDI.fork] };
-  const t = fdTabsGet() || ['records', 'meds', 'cover', 'visits'];
-  return [ALL.summary, ...t.map(k => ALL[k])];
+  return [ALL.summary, ...fdTabsEff().map(k => ALL[k])];
+}
+/* Diet mode: one switch, in Settings and on the Food set-up */
+function openDietMode() {
+  fdCss(); const me = ME.me, d = FD.d[me];
+  if (!d || d.error) { fdLoad(me, true).then(() => FD.d[me] && !FD.d[me].error ? openDietMode() : toast('Could not load. Try again.')); return; }
+  const s = d.summary, pr = s.profile, on = fdDietOn();
+  const STY = { veg: 'Vegetarian', egg: 'Eggetarian', nonveg: 'Non-veg', vegan: 'Vegan', jain: 'Jain' };
+  page('Diet mode', `<div class="fd" style="${fdStyle(s)}">
+  <div class="fd-c" style="display:flex;align-items:center;gap:12px"><span class="fdx-tx" style="flex:1;min-width:0"><b style="display:block;font-size:17px">Diet mode</b><small style="display:block;font-size:13.5px;color:#5C5E66;line-height:1.4">${on ? 'On · Food is in your tab bar' : 'Off · no Food tab'}</small></span>
+  <button role="switch" aria-checked="${on}" aria-label="Diet mode" id="fddm" onclick="fdDietSet(${on ? 0 : 1})" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#34C759' : '#E5E5EA'};position:relative;display:block;transition:background .2s"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>
+  ${pr ? `<div class="fd-c fd-tl"><div class="fd-row"><span class="fdx-tx"><small>Goal</small><b>${esc(s.modeName)}${pr.goal ? ' · ' + pr.goal + ' kg' : ''}</b></span><button class="fd-add" onclick="openFoodSetup('${me}')">Change</button></div>${pr.style ? `<div class="fd-row"><span class="fdx-tx"><small>Food style</small><b>${esc(STY[pr.style] || pr.style)}</b></span></div>` : ''}</div>` : ''}
+  <p style="margin:0 4px;font-size:13.5px;color:#5C5E66;line-height:1.5">With diet mode on, the Food tab shows your plate for the day, meal ideas from Tamil Nadu dishes, home workouts and your body numbers. Turning it off hides the tab; your settings and the meals you logged are kept.</p></div>`, 'YOU');
+}
+async function fdDietSet(on) {
+  const me = ME.me, d = FD.d[me], pr = d && d.summary && d.summary.profile;
+  if (on && !pr) { closeL(); setTimeout(() => openFoodSetup(me), 220); return; }
+  const b = $('#fddm'); if (b) b.disabled = true;
+  try {
+    await fdApi(`/${me}/profile`, { method: 'PUT', json: { mode: d.summary.mode, style: pr.style || '', fasting: pr.fasting || [], cuisines: pr.cuisines || [], activity: pr.activity || 'sit', goal: pr.goal || null, on: !!on } });
+    await fdLoad(me, true); hap(10);
+    if (!on && S.tab === 'food') { S.tab = 'summary'; S.sub = 0; try { history.replaceState(null, '', '/app/summary') } catch (_) {} }
+    renderAll(); openDietMode(); toast(on ? 'Diet mode on · Food is in your tab bar' : 'Diet mode off');
+  } catch (e) { if (b) b.disabled = false; toast(e.message); }
 }
 let FDTSEL = null;
 function openYourTabs() {
-  fdCss(); if (!FDTSEL) FDTSEL = (fdTabsGet() || ['records', 'meds', 'cover', 'visits']).slice();
+  fdCss(); if (!FDTSEL) FDTSEL = fdTabsEff().slice(); const dOn = fdDietOn();
   const N = { records: ['Lab', 'Reports and tests'], meds: ['Medicine', 'Reminders and orders'], food: ['Food', 'Meals, body, workouts'], cover: ['Insurance', 'Cards, claims, schemes'], visits: ['Appointments', 'Doctors and vaccines'] };
-  const order = [...FDTSEL, ...FDTABS.filter(k => !FDTSEL.includes(k))];
-  const rows = order.map((k, i) => { const on = FDTSEL.includes(k), j = FDTSEL.indexOf(k); return `<div class="fd-row"><span class="fd-ord">${on ? `<button aria-label="Move ${N[k][0]} earlier" ${j === 0 ? 'disabled' : ''} onclick="fdTabMove('${k}',-1)">${ic('<path d="M6 15l6-6 6 6"/>', '#3A3C42', 16)}</button><button aria-label="Move ${N[k][0]} later" ${j === 3 ? 'disabled' : ''} onclick="fdTabMove('${k}',1)">${ic('<path d="M6 9l6 6 6-6"/>', '#3A3C42', 16)}</button>` : ''}</span><span class="fdx-tx"><b>${N[k][0]}</b><small>${on ? N[k][1] : 'Off · in your profile menu'}</small></span><button role="switch" aria-checked="${on}" aria-label="${N[k][0]} in the tab bar" onclick="fdTabToggle('${k}')" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#34C759' : '#E5E5EA'};position:relative;display:block"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>`; }).join('');
+  const order = [...FDTSEL, ...FDTABS.filter(k => !FDTSEL.includes(k) && k !== 'food')];
+  const rows = order.map((k, i) => { const on = FDTSEL.includes(k), j = FDTSEL.indexOf(k); return `<div class="fd-row"><span class="fd-ord">${on ? `<button aria-label="Move ${N[k][0]} earlier" ${j === 0 ? 'disabled' : ''} onclick="fdTabMove('${k}',-1)">${ic('<path d="M6 15l6-6 6 6"/>', '#3A3C42', 16)}</button><button aria-label="Move ${N[k][0]} later" ${j === 3 ? 'disabled' : ''} onclick="fdTabMove('${k}',1)">${ic('<path d="M6 9l6 6 6-6"/>', '#3A3C42', 16)}</button>` : ''}</span><span class="fdx-tx"><b>${N[k][0]}</b><small>${k === 'food' ? 'On while diet mode is on' : on ? N[k][1] : 'Off · in your profile menu'}</small></span><button role="switch" aria-checked="${on}" aria-label="${N[k][0]} in the tab bar"${k === 'food' ? ' aria-disabled="true"' : ''} onclick="fdTabToggle('${k}')" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#34C759' : '#E5E5EA'};position:relative;display:block;opacity:${k === 'food' ? .55 : 1}"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>`; }).join('');
   const prev = ['summary', ...FDTSEL].map(k => ({ summary: 'Home', records: 'Lab', meds: 'Medicine', food: 'Food', cover: 'Insurance', visits: 'Visits' })[k]);
   let acc = ''; try { acc = localStorage.getItem('uh-fdacc') || '' } catch (_) {}
   const sw = [['', 'Follow my mode'], ['#2F5BFF', 'Blue'], ['#1A7F37', 'Green'], ['#C2410C', 'Orange'], ['#A33A63', 'Rose']].map(([c, n]) => `<button aria-pressed="${acc === c}" onclick="try{localStorage.setItem('uh-fdacc','${c}')}catch(_){};openYourTabs()" style="border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:inherit;min-width:0"><span style="width:40px;height:40px;border-radius:20px;background:${c || 'conic-gradient(#2F5BFF 0 25%,#1A7F37 0 50%,#C2410C 0 75%,#A33A63 0)'};${acc === c ? `box-shadow:0 0 0 3px #F2F2EF,0 0 0 5px ${c || '#111214'}` : ''}"></span><small style="font-size:11.5px;color:#3A3C42;text-align:center;line-height:1.2">${n}</small></button>`).join('');
@@ -701,16 +738,16 @@ function openYourTabs() {
   <div aria-label="Tab bar preview" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0;height:52px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:space-around;font-size:12px;color:#5C5E66;padding:0 6px">${prev.map((n, i) => `<span style="${i === 0 ? 'color:#111214;font-weight:600' : ''};white-space:nowrap">${n}</span>`).join('')}</div><span style="width:52px;height:52px;border-radius:26px;background:#E5323B;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none">SOS</span></div>
   <div style="display:flex;justify-content:space-between;padding:0 4px;font-size:13px;font-weight:600;color:#5C5E66"><span>CHOOSE 4</span><span>${FDTSEL.length} of 4</span></div>
   <div class="fd-c fd-tl">${rows}</div>
-  <p style="margin:-2px 4px 0;font-size:13px;color:#5C5E66;line-height:1.45">Home and SOS always stay. A tab you switch off is never lost: it stays in your profile menu.</p>
+  <p style="margin:-2px 4px 0;font-size:13px;color:#5C5E66;line-height:1.45">Home and SOS always stay. A tab you switch off is never lost: it stays in your profile menu. ${dOn ? 'Food stays while diet mode is on.' : 'Food appears when you turn on diet mode.'}</p>
   <div class="fd-sect">Food colour</div><div class="fd-c" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;justify-items:center">${sw}</div>
   <button class="fd-btn fdx-w" ${FDTSEL.length === 4 ? '' : 'disabled'} onclick="fdTabsSet(FDTSEL);FDTSEL=null;closeL();renderAll();toast('Saved')">Save</button>
   ${FDTSEL.length === 4 ? '' : '<p style="margin:-4px 0 0;text-align:center;font-size:13px;color:#5C5E66">Choose exactly four</p>'}</div>`, 'YOU');
 }
-function fdTabToggle(k) { if (FDTSEL.includes(k)) FDTSEL = FDTSEL.filter(x => x !== k); else if (FDTSEL.length < 4) FDTSEL.push(k); else { toast('Switch one off first'); return; } hap(8); openYourTabs(); }
+function fdTabToggle(k) { if (k === 'food') { toast(fdDietOn() ? 'Food stays while diet mode is on' : 'Turn on diet mode to add Food'); return; } if (FDTSEL.includes(k)) FDTSEL = FDTSEL.filter(x => x !== k); else if (FDTSEL.length < 4) FDTSEL.push(k); else { toast('Switch one off first'); return; } hap(8); openYourTabs(); }
 function fdTabMove(k, d) { const i = FDTSEL.indexOf(k), j = i + d; if (i < 0 || j < 0 || j > 3) return; [FDTSEL[i], FDTSEL[j]] = [FDTSEL[j], FDTSEL[i]]; openYourTabs(); }
 /* the rows the app shows in its own settings and profile menu */
 function foodYouRows() {
-  const hidden = FDTABS.filter(k => !fdTabsHas(k)), N = { records: ['Lab', '#2F5BFF'], meds: ['Medicine', '#34C759'], food: ['Food', '#1A7F37'], cover: ['Insurance', '#1F7A4D'], visits: ['Appointments', '#FF9500'] };
-  return yuRow(FDI.fork, '#1A7F37', 'Food &amp; Move', 'Goal, food style', `closeL();openFoodSetup('${ME.me}')`) + yuRow('<rect x="3" y="15" width="18" height="5" rx="2.5"/><path d="M7 11h10"/>', '#8E8E93', 'Your tabs', 'Choose four', 'openYourTabs()') +
+  const hidden = FDTABS.filter(k => k !== 'food' && !fdTabsHas(k)), N = { records: ['Lab', '#2F5BFF'], meds: ['Medicine', '#34C759'], food: ['Food', '#1A7F37'], cover: ['Insurance', '#1F7A4D'], visits: ['Appointments', '#FF9500'] };
+  return yuRow(FDI.fork, '#1A7F37', 'Diet mode', fdDietOn() ? 'On' : 'Off', 'openDietMode()') + yuRow('<rect x="3" y="15" width="18" height="5" rx="2.5"/><path d="M7 11h10"/>', '#8E8E93', 'Your tabs', 'Choose four', 'openYourTabs()') +
     hidden.map(k => yuRow(k === 'food' ? FDI.fork : k === 'cover' ? '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>' : FDI.chev, N[k][1], N[k][0], 'Not in your tab bar', `closeL();S.tab='${k}';S.sub=0;history.replaceState(null,'','/app/${k}');renderAll()`)).join('');
 }

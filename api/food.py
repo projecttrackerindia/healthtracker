@@ -354,6 +354,7 @@ class ProfileIn(BaseModel):
     cuisines: list[str] = Field(default_factory=list)
     activity: str = "sit"
     goal: float | None = None
+    on: bool = True   # diet mode: while on, Food sits in the tab bar; off keeps the settings and every logged meal
 
 
 def summary(db: Session, p: Person, f: dict, prof: dict, sig: list[dict]) -> dict:
@@ -384,7 +385,7 @@ def set_profile(pid: str, body: ProfileIn, request: Request, u: User = Depends(n
     if body.activity not in ACTIVITY:
         raise HTTPException(422, "Unknown activity")
     data = {"mode": body.mode, "style": body.style, "fasting": [x for x in body.fasting if x in ("mon", "tue", "wed", "thu", "fri", "sat", "sun", "ekadashi")][:8],
-            "cuisines": [re.sub(r"[^A-Za-z .-]", "", c)[:30] for c in body.cuisines if c.strip()][:3], "activity": body.activity}
+            "cuisines": [re.sub(r"[^A-Za-z .-]", "", c)[:30] for c in body.cuisines if c.strip()][:3], "activity": body.activity, "on": bool(body.on)}
     if body.goal is not None and body.mode in ("lose", "gain", "gainw"):
         g = round(float(body.goal), 1)
         if not 30 <= g <= 200:
