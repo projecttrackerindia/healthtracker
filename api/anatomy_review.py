@@ -73,6 +73,9 @@ ITEMS = [
      "The value for each test past which a result reads \"Talk to your doctor\" (HbA1c 9, fasting sugar 200, random sugar 250, "
      "potassium 3 and 5.5, sodium 130, creatinine 1.5, haemoglobin 8, oxygen 92, eGFR 45; DOCT in uh.html, URGB in body.html).",
      "Urban Health's starting values, for the research team to confirm or change"),
+    ("inside", "kidneys, liver, lungs, eyes · Inside; heart · Valves; Explore · Placenta and cord", "Inside views of the organs",
+     "Where each organ is cut, the colours of each part, the plain names and lines shown, and where each label's dot sits.",
+     "HuBMAP CCF 3D Reference Organs, Visible Human male and female (CC BY 4.0)"),
     ("cells", "any close-up · Cells and markers", "Cells and markers",
      "Which atlas table each close-up uses and how its parts are matched to the table's structures.",
      "HuBMAP ASCT+B tables (CC BY 4.0)"),

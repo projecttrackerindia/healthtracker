@@ -612,3 +612,59 @@ const _o2SheetR=o2Sheet;o2Sheet=function(o){_o2SheetR(o);const id=o2RvId(o),card
 /* while the cells panel is open, the numbered labels step aside so nothing sits over the model; any move away brings them back */
 const _vshowC=vshow;vshow=function(...a){document.body.classList.remove('o2cellson');return _vshowC.apply(this,a)};
 (()=>{const st=document.createElement('style');st.textContent='body.o2cellson #h3tags,body.o2cellson #ogpin,body.o2cellson #o2leg{display:none!important}';document.head.appendChild(st)})();
+
+/* ===================== Inside views (1 Dec 2026): the organs opened up, from the HuBMAP CCF 3D Reference Organs
+   (Visible Human male and female, CC BY 4.0). Each part keeps its own name; the cut faces are drawn solid; each label's
+   dot is stored on the part's visible surface in the opening view (extras.pin). tools/make_inside.py, tools/inside_pins.py
+   Opened from the organ's own view (Outside | Inside), so the realistic outer models stay as they are. ===================== */
+const O2INF={kidney_in:{m:'/a/in-kidney.ef3a2700.glb',f:'/a/in-kidney-f.5c0b270c.glb'},heart_in:{m:'/a/in-heart.d8c59643.glb',f:'/a/in-heart-f.eac7843e.glb'},
+ liver_in:{m:'/a/in-liver.1741d7ff.glb',f:'/a/in-liver-f.0256fbd5.glb'},lung_in:{m:'/a/in-lung.aa3b9992.glb',f:'/a/in-lung-f.1afc4c83.glb'},
+ eye_in:{m:'/a/in-eye.f7b87edd.glb',f:'/a/in-eye-f.09500ed0.glb'},placenta:{f:'/a/in-placenta-f.9eb183f4.glb'}};
+const O2INB={kidney_in:'kidney',heart_in:'heart',liver_in:'liver',lung_in:'lung',eye_in:'eye',placenta:'uterus'};
+const O2INOF={kidney:'kidney_in',liver:'liver_in',lung:'lung_in',eye:'eye_in'};
+for(const k in O2INF){O2NEW.add(k);O2TINT[k]=[1,1,1]}
+Object.assign(ORGI,{kidney_in:['Kidneys','Inside the kidney','Cut open down the middle: the cortex that filters the blood, the pyramids that concentrate urine, and the pelvis where urine collects.'],
+ heart_in:['Heart','Valves and chambers','Cut open from the front: the four chambers and the four valves an echo report talks about.'],
+ liver_in:['Liver','Liver segments','Doctors split the liver into eight segments (I to VIII) and name scan findings by segment.'],
+ lung_in:['Lungs','Lung segments','Each lobe is made of segments, each with its own airway. X-ray and CT reports name findings by lobe and segment.'],
+ eye_in:['Eyes','Inside the eye','Cut open from the side: the cornea and lens that focus, and the retina, macula and optic disc that eye checks look at.'],
+ placenta:['Placenta','Placenta and cord','The placenta feeds the baby through the cord. Scans report where it sits and how blood flows in the cord.']});
+Object.assign(OGL,{kidney_in:[[/^Kidney capsule$/,'Kidney capsule'],[/^Medullary pyramids$/,'Medullary pyramids'],[/^Renal columns$/,'Renal columns'],[/^Renal pelvis and hilum$/,'Renal pelvis and hilum']],
+ heart_in:[[/^Aortic valve$/,'Aortic valve'],[/^Pulmonary valve$/,'Pulmonary valve'],[/^Mitral valve$/,'Mitral valve'],[/^Tricuspid valve$/,'Tricuspid valve'],[/^Left ventricle$/,'Left ventricle'],[/^Right ventricle$/,'Right ventricle'],[/^Septum$/,'Septum']],
+ liver_in:[[/^Segment VIII$/,'Segment VIII'],[/^Segment IVa$/,'Segment IVa'],[/^Segment III$/,'Segment III'],[/^Segment V$/,'Segment V'],[/^Falciform ligament$/,'Falciform ligament']],
+ lung_in:[[/^Right apical segment/,'Right apical (S1)'],[/^Right anterior segment/,'Right anterior (S3)'],[/^Right lateral segment/,'Right middle lobe (S4)'],[/^Left apical segment/,'Left apical'],[/^Lingula, upper part/,'Lingula (S4)']],
+ eye_in:[[/^Cornea$/,'Cornea'],[/^Iris$/,'Iris'],[/^Lens$/,'Lens'],[/^Retina$/,'Retina'],[/^Macula$/,'Macula'],[/^Optic disc$/,'Optic disc']],
+ placenta:[[/^Maternal side$/,'Maternal side'],[/^Fetal side$/,'Fetal side'],[/^Placental vessels$/,'Placental vessels'],[/^Umbilical cord$/,'Umbilical cord']]});
+Object.assign(O2CTK,{kidney_in:'kidney',liver_in:'liver',lung_in:'lung'});
+const _ogfIn=ogf;ogf=function(o){const f=O2INF[o];if(f)return(STATE.base==='female'&&f.f)||f.m||f.f;return _ogfIn(o)};
+/* the label's dot sits on the point stored for the opening view (found by a colour-ID render of that view) */
+const _o2AnchIn=o2Anch;o2Anch=function(l,out){const p=OG&&O2INF[OG.o]&&l.n&&l.n.userData&&l.n.userData.pin;if(p){out.set(p[0],p[1],p[2]);l.n.localToWorld(out);return true}return _o2AnchIn(l,out)};
+/* from Valves back to the heart's own Outside or Inside view */
+function o2HeartK(k){const top=VSTACK[VSTACK.length-1];if(top&&top.v&&top.v.k==='heart')vpop();else vshow({k:'heart'});let n=0;const t=setInterval(()=>{n++;if(n>60)return clearInterval(t);if(VIEW&&VIEW.k==='heart'&&H3&&H3.root){clearInterval(t);if(H3.kind!==k)h3Show(k)}},150)}
+function o2InGo(o){const k=O2INOF[o];if(k)vgo({k:'organ',o:k},(ORGI[o]||[o])[0])}
+function o2InOut(){const o=OG&&OG.o,b=O2INB[o];if(!b)return;const top=VSTACK[VSTACK.length-1];if(top&&top.v&&(top.v.o===b||(b==='heart'&&top.v.k==='heart')))return vpop();vshow(b==='heart'?{k:'heart'}:{k:'organ',o:b})}
+const _o2BarIn=o2Bar;o2Bar=function(o){_o2BarIn(o);const b=$('#o2bar');if(!b)return;
+ if(O2INF[o]){if(o==='heart_in'){b.innerHTML=`<div class="h3seg o2seg"><button onclick="o2HeartK('out')">Outside</button><button onclick="o2HeartK('in')">Inside</button><button class="on" aria-pressed="true">Valves</button></div>`;b.hidden=false}
+  else if(o!=='placenta'){b.innerHTML=`<div class="h3seg o2seg"><button onclick="o2InOut()">Outside</button><button class="on" aria-pressed="true">Inside</button></div>`;b.hidden=false}return}
+ if(!O2INOF[o])return;const seg=b.querySelector('.o2seg');const btn=`<button onclick="o2InGo('${o}')">Inside</button>`;
+ if(seg){const first=seg.querySelector('button');first?first.insertAdjacentHTML('afterend',btn):seg.insertAdjacentHTML('beforeend',btn)}
+ else{b.insertAdjacentHTML('afterbegin',`<div class="h3seg o2seg"><button class="on">Outside</button>${btn}</div>`);b.hidden=false}};
+/* the cut faces: solid, in the colour of the tissue that was cut (extras.capcol) */
+const _o2NatIn=o2Nat;o2Nat=async function(root,key){if(O2INF[key])root.traverse(n=>{if(n.userData&&n.userData.capcol&&!n.userData.o2capc){n.userData.o2capc=1;n.traverse(m=>{if(m.isMesh)m.userData.o2capcol=n.userData.capcol})}});
+ await _o2NatIn(root,key);if(!O2INF[key])return;root.traverse(m=>{if(m.isMesh&&m.userData.o2cap&&m.parent&&m.parent.userData.o2capcol){m.material.color.set(m.parent.userData.o2capcol)}})};
+/* the sheet: what the view shows, the person's own results for that organ, and the source */
+const _o2SheetIn=o2Sheet;o2Sheet=function(o){_o2SheetIn(o);if(!O2INF[o])return;const card=$('#card');if(!card)return;const b=O2INB[o];
+ const fs=b==='uterus'?[]:latest().filter(f=>f.org===b).sort((x,y)=>fRank(y)-fRank(x)).slice(0,4);
+ if(fs.length)card.insertAdjacentHTML('beforeend',`<div class="o2box"><div class="ove" style="color:var(--ink3)">YOUR ${esc((ORGI[b]||[b])[0].toUpperCase())} RESULTS</div>${fs.map(f=>o2Row(f.test,f)).join('')}</div>`);
+ card.insertAdjacentHTML('beforeend','<p class="o2src">3D: HuBMAP CCF 3D Reference Organs (Visible Human), CC BY 4.0. Cut open and coloured by Urban Health.</p>')};
+const _o2RvIdIn=o2RvId;o2RvId=function(o){return O2INF[o]?'inside':_o2RvIdIn(o)};
+/* the heart has its own Outside | Inside: valves and chambers come after them */
+const _h3SubIn=h3Sub;h3Sub=function(){_h3SubIn();const s=$('#sub .h3seg');if(s&&!s.querySelector('.o2valv')){const c=s.querySelector('.o2cell'),h=`<button class="o2valv" onclick="vgo({k:'organ',o:'heart_in'},'Heart')">Valves</button>`;c?c.insertAdjacentHTML('beforebegin',h):s.insertAdjacentHTML('beforeend',h)}};
+/* the placenta, for anyone expecting */
+const _o2ExploreIn=o2Explore;o2Explore=function(){_o2ExploreIn();const P=DATA.person||{};if(!(STATE.base==='female'&&P.pregnancy))return;const g=$('#card .o2grid');if(g&&!g.querySelector('.o2plac'))g.insertAdjacentHTML('beforeend',`<button class="o2plac" onclick="vgo({k:'organ',o:'placenta'},'Explore')">Placenta and cord</button>`)};
+(()=>{const st=document.createElement('style');st.textContent='#o2bar .o2seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}#o2bar .o2seg::-webkit-scrollbar{display:none}@media (max-width:400px){#o2bar .o2seg button,#sub .h3seg button{padding:0 10px}}.o2valv{border:0;background:none;border-radius:15px;padding:0 14px;font:600 14px Geist,Inter,sans-serif;color:#3A3A3C;white-space:nowrap}';document.head.appendChild(st)})();
+const _o2NoLabIn=o2NoLab;o2NoLab=function(o){return O2INF[o]?[ORGI[o][1],ORGI[o][2]]:_o2NoLabIn(o)};
+/* a tap on a cut face picks the part that was cut (its inside is drawn as the cut face), not what lies behind it */
+const _ogTapIn=ogTap;ogTap=function(x,y){if(!OG||!O2INF[OG.o])return _ogTapIn(x,y);const ch=[];OG.root.traverse(m=>{if(m.isMesh&&m.material&&!m.material.isMeshBasicMaterial&&m.material.side!==THREE.DoubleSide){ch.push([m.material,m.material.side]);m.material.side=THREE.DoubleSide}});try{return _ogTapIn(x,y)}finally{ch.forEach(([mt,s])=>mt.side=s)}};
+/* the inside files name every part already: the mesh nodes under a named part are not parts of their own */
+const _ogGetIn=ogGet;ogGet=async function(o){const g=await _ogGetIn(o);if(g&&O2INF[o]&&!g.userData.o2inn){g.userData.o2inn=1;g.scene.traverse(n=>{if(!n.userData||!n.userData.display_name||n.userData.source)return;let q=n.parent;while(q){if(q.userData&&q.userData.source){delete n.userData.display_name;delete n.userData.anatomy_kind;break}q=q.parent}})}return g};

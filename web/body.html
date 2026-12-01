@@ -1833,6 +1833,7 @@ function mCredits(){shape();head(who()+' · BODY','About the 3D model','');$('#s
  <p><b>Body, bones, muscles, vessels, nerves, organs and lymph nodes</b>: Z-Anatomy, based on BodyParts3D © The Database Center for Life Science (DBCLS), licensed CC BY-SA. Changed by Urban Health: shaped to your height and weight, recoloured, simplified for phones.</p>
  <p><b>Female body</b>: skin and organs from the HuBMAP Human Reference Atlas 3D reference objects, CC BY 4.0. Muscles, bones, vessels and nerves: the Z-Anatomy male layers fitted to the female body by Urban Health (CC BY-SA 4.0).</p>
  <p><b>Organ close-ups</b>: BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Women's organs: Human Reference Atlas 3D Reference Organs (female, v1.5), HuBMAP, CC BY 4.0. Changed by Urban Health: textured, labelled and simplified for phones.</p>
+ <p><b>Inside views</b> (kidney, heart valves and chambers, liver and lung segments, inside the eye, placenta): HuBMAP CCF 3D Reference Organs, Visible Human male and female, CC BY 4.0. Changed by Urban Health: cut open, coloured, labelled and simplified for phones.</p>
  <p><b>Lymph vessels, thoracic duct, fat, fascia, chest detail, skin layers</b>: built by Urban Health on the models above, shared under the same CC BY-SA licence.</p>
  <p><b>Joint close-ups</b> (elbow, wrist, ankle, neck, skull) and <b>ear, nose and throat</b>: cut from Z-Anatomy / BodyParts3D, CC BY-SA 4.0; linings added by Urban Health.</p>
  <p><b>Air sacs, kidney filter, skin block, brain and lung linings</b>: built by Urban Health after the HuBMAP Human Reference Atlas tissue illustrations and 3D organs, CC BY 4.0. Brain regions: Allen Human Brain Atlas, via the Human Reference Atlas, CC BY 4.0.</p>
@@ -1952,7 +1953,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.ty
 /* ?e=1: embedded in another screen (the doctor's consult): the body and its organ tags only, no page chrome */
 if(/[?&]e=1\b/.test(location.search)){document.body.classList.add('emb');const st=document.createElement('style');st.textContent='body.emb .top,body.emb #zbar,body.emb #card,body.emb #extra{display:none!important}';document.head.appendChild(st)}
 /* preview without the app: /body?demo */
-fit();frame();</script><script src="/organs2.js?v=11"></script><script>
+fit();frame();</script><script src="/organs2.js?v=12"></script><script>
 if(/[?&]demo\b/.test(location.search))boot({person:{name:'You',age:35,sex:'male'},findings:[],meds:[],vitals:null,canWrite:false});
 send('ready');
 
