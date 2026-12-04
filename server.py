@@ -526,7 +526,7 @@ def join_link(request: Request, token: str = ""):
 # either a signed-in surface or the same landing HTML under another path (/signin, /signup, /reset, /join/<token>),
 # which is duplicate content — those carry a canonical back to "/" as well, but keeping crawlers out is cheaper than
 # relying on it. The sitemap is generated rather than written by hand so a new public page cannot be forgotten here.
-PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms")
+PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account")
 CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
 
@@ -651,6 +651,7 @@ def site_preview(request: Request):
 
 @app.api_route("/privacy", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/terms", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/delete-account", methods=["GET", "HEAD"], include_in_schema=False)
 def legal_page(request: Request):
     import html as _html
     s = (SITE / (request.url.path.strip("/") + ".html")).read_text(encoding="utf-8")
