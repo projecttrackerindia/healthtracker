@@ -1967,7 +1967,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),tt=clock.elapsedTime;id
  if(cur&&cur.wombG.visible){cur.baby.rotation.y=Math.sin(tt*.8)*.15;cur.womb.material.opacity=.32+.06*Math.sin(tt*1.6)}
  if(!document.body.classList.contains('flat')&&!document.hidden&&!document.querySelector('#layer .page')){R.render(scene,cam);placeLabels();kdPin()}requestAnimationFrame(frame)}
 const v3=new THREE.Vector3();
-function placeLabels(){if(!LABS.length){$('#lines').innerHTML='';return}const r=canvas.getBoundingClientRect();let svg='';const used={'-1':[],'1':[]};
+function placeLabels(){const L0=$('#lines');if(!L0||!canvas)return;if(!LABS.length){L0.innerHTML='';return}const r=canvas.getBoundingClientRect();let svg='';const used={'-1':[],'1':[]};
  LABS.forEach((o,i)=>{if(o.k==='womb'){const bb=PGH.obj&&PGH.obj.userData.baby;if(bb)bb.getWorldPosition(v3);else v3.copy(cur.wombG.position).applyMatrix4(root.matrixWorld);v3.project(cam)}else{const a=anchorOf(cur,o.k);if(!a)return;v3.copy(a).applyMatrix4(root.matrixWorld).project(cam)}
   const x=r.left+(v3.x*.5+.5)*r.width,y=r.top+(-v3.y*.5+.5)*r.height;
   if(o.dot){o.el.style.left=x+'px';o.el.style.top=y+'px';return}
@@ -1993,7 +1993,7 @@ let ME=null;const S={person:null,tab:'summary',focus:0,mini:false,week:null};con
 const P=id=>(ME&&ME.people||[]).find(p=>p.id===(id||S.person));
 const isMe=p=>p&&p.self;
 const nameOf=p=>p?(p.self?'You':p.name):'';
-const can=(p,l)=>({none:0,medid:1,summary:2,all:3,guardian:4,owner:5})[p.access]>=({medid:1,summary:2,all:3})[l];
+const can=(p,l)=>!!p&&({none:0,medid:1,summary:2,all:3,guardian:4,owner:5})[p.access]>=({medid:1,summary:2,all:3})[l];
 const writer=p=>p&&(p.access==='owner'||p.access==='guardian');
 function preg(p){p=p||P();return p&&p.pregnancy&&p.pregnancy.stage==='pregnant'?p.pregnancy:null}
 /* where a woman is: pregnant, after birth (first 12 weeks), after a loss (until she moves on), trying, or her cycle */
@@ -4022,7 +4022,7 @@ function appVersion(){let v='1.3.3';try{if(localStorage.getItem('uh-twa')==='1')
    reminder language on this phone, and reading reminders aloud for elders who prefer listening. */
 function saveLang(l){API('/api/v2/me/lang',{method:'PUT',json:{lang:l}}).then(()=>{if(ME&&ME.user)ME.user.lang=l}).catch(()=>{})}
 const LGN={en:'English',ta:'Tamil',te:'Telugu',hi:'Hindi'};
-function openLanguage(){if(!window.UHL)return;UHL.css();const cur=UHL.get(),ppl=ME.people.filter(p=>can(p,'summary'));
+function openLanguage(){if(!window.UHL||!ME)return;UHL.css();const cur=UHL.get(),ppl=(ME.people||[]).filter(p=>can(p,'summary'));
  const voice=(()=>{try{return localStorage.getItem('uh-voice-on')==='1'}catch(_){return false}})();
  page('Language',`<div class="uhl-sect" style="margin-left:16px">App language</div>
  <div class="uhl-list" style="margin:0" role="radiogroup" data-noi18n>${['en','hi','ta','te'].map(l=>`<button class="lg-row ${cur===l?'on':''}" role="radio" aria-checked="${cur===l}" lang="${l}" onclick="langPick('${l}')"><span class="uhl-big" style="font-size:17px">${UHL.names[l]}</span><span class="uhl-sub" style="margin-left:8px">${l==='en'?'':LGN[l]}</span><span class="uhl-rad"></span></button>`).join('')}</div>
@@ -4087,7 +4087,7 @@ function yuSide(me,sec){const u=ME.user||{},ph=String(u.phone||'').replace(/\D/g
  const it=[['you','You','#2F5BFF','you',''],['family','Family','#30B0C7','fam',String(ME.people.length)],['mid','Medical ID','#111214','mid',''],['donor','Blood donor','#E5383B','drop',DON.on?'On':'Off'],['safety','Safety','#34C759','phone',cs<2?'1 to do':''],['privacy','Privacy','#5E5CE6','shield',''],['perms','Notifications','#FF9500','bell',ps.notif?'On':'Off'],['lang','Language','#1A9E85','globe',window.UHL?UHL.name():''],['docs','My doctors','#30B0C7','doc',''],['sec','Sign-in and security','#8E8E93','key',''],['simple','Simple mode','#5E5CE6','simple',smLang()?'On':'Off']];
  return`<nav class="yuside" aria-label="You menu"><div class="yusp"><span class="av" style="background:${me.color}">${esc((firstName(me)||me.name||'?')[0])}</span><span class="g"><b>${esc(firstName(me)||me.name)}</b><small>${ph?'+91 •••• ••'+ph.slice(-3):esc(u.email||'')}</small></span></div>${it.map(([k,t,c,icn,v])=>`<button class="yusi${k===sec?' on':''}${k==='donor'&&k===sec?' red':''}" onclick="yuGo('${k}')"${k===sec?' aria-current="page"':''}><span class="yui" style="background:${k===sec?'rgba(255,255,255,.22)':c}">${ic(yuIcon(icn),'#fff',15)}</span><span class="t">${t}</span><span class="v${(v==='1 to do'||(k==='perms'&&v==='Off'))?' w':''}">${esc(v)}</span></button>`).join('')}<span style="flex:1"></span><button class="yuout" onclick="signOut()">Sign out</button></nav>`}
 function yuGo(k){const m={perms:'openPerms()',lang:'openLanguage()',docs:'openDoctors()',sec:'openSecurity()',simple:'openSimple()',privacy:'openPrivacy()',mid:'openMedId()'};if(m[k])return(new Function(m[k]))();openYou(k)}
-function openYou(sec){sec=sec||'you';const me=P(ME.me);if(!me)return;const W=innerWidth>=980;YU.sec=sec;
+function openYou(sec){sec=sec||'you';if(!ME)return;const me=P(ME.me);if(!me)return;const W=innerWidth>=980;YU.sec=sec;
  if(!DON.loaded&&!openYou.dl){openYou.dl=1;donorLoad().then(ch=>{if(ch&&$('#layer .page[data-t="You"]'))openYou(YU.sec)}).catch(()=>{})}
  if(!DOCS.length&&!openYou.dd){openYou.dd=1;API('/api/v2/my-doctors').then(r=>{DOCS=r.rows||[];const e=$('#docn');if(e)e.textContent=DOCS.length?DOCS.length+' added':'None yet'}).catch(()=>{})}
  setTimeout(async()=>{try{const rows=await API(`/api/v2/people/${me.id}/sharing`),L={medid:'Medical ID only',summary:'Reports',all:'Everything',guardian:'Guardian'},el=document.getElementById('shsum');if(el&&rows&&rows.length)el.textContent=rows.slice(0,2).map(r=>firstName({name:r.name})+': '+(L[r.level]||r.level)).join(' · ')+(rows.length>2?' · +'+(rows.length-2):'')}catch(_){}},0);
@@ -5192,7 +5192,7 @@ function famTodayPanel(){const L=needsList(),h12=t=>{const[a,b]=t.split(':');ret
  const ppl=[...(ME.people||[])].sort((a,b)=>(b.self?1:0)-(a.self?1:0));
  return`<div class="nyp ftp"><div class="nyh"><b>Family today</b></div><h2 class="gbt">Everyone, in <span class="gbp">one</span> glance</h2>${ppl.map(card).join('')}
  <button class="rcard ftx" onclick="openSharing()">${ic(I.lock,'#2F5BFF',18)}<span><b>What I share with family</b><small>Choose what each person can see</small></span>${ic(I.chev,'#C7C7CC',16)}</button><button class="ftadd" onclick="openAddFamily()">${ic(I.plus,'#2F5BFF',16)} Add a parent to look after</button></div>`}
-function ddAsk(){const p=P(),fs=findings(p.id),pg=preg(p),meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false),T={summary:'Home',records:'Lab',meds:'Medicine',cover:'Insurance',visits:'Appointments',food:'Food',family:'Your family'};
+function ddAsk(){const p=P();if(!p)return;const fs=findings(p.id),pg=preg(p),meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false),T={summary:'Home',records:'Lab',meds:'Medicine',cover:'Insurance',visits:'Appointments',food:'Food',family:'Your family'};
  const Q=!can(p,'summary')?['What is on their Medical ID?','Who should I call in an emergency?']:pg?[`Is week ${pg.week} going well?`,'What should I avoid eating?','Which tests are due this trimester?']:({
   summary:fs.length?[`What does ${fs.find(f=>f.flag&&f.flag!=='normal')?.test||fs[0].test} mean for me?`,'What has changed since my last report?','What should I ask the doctor?']:['How do I add a report?','What should a yearly check-up include?'],
   records:['Explain my latest report simply','Which tests are due?','Book a home test for Saturday'],

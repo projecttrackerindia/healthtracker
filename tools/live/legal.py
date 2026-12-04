@@ -156,7 +156,7 @@ TERMS = [
 (SITE / "privacy.html").write_text(page(
     "Privacy Policy", "How Urban Health protects your family's health information.", "Privacy Policy",
     "Your health data stays yours.", "What we collect, what stays on your device, who we share with, and the rights you have under India's data protection law.",
-    [("📱", "Records on your device", "Reports, results and your health card are stored in your browser, not on our servers."),
+    [("📱", "Encrypted and kept in India", "Reports, results and your health card are encrypted and stored on our servers in India."),
      ("✋", "You choose what leaves", "Nothing is shared with a doctor, pharmacy or AI reading unless you switch it on."),
      ("🚫", "Never sold", "No ads, no selling of data, no marketing from your health information.")],
     PRIVACY, "/privacy"), encoding="utf-8")

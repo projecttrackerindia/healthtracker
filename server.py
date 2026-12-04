@@ -633,12 +633,12 @@ def sitemap(request: Request):
 # privacy policy and terms: legal details come from Railway variables so they can change without a code change
 LEGAL = {
     "ENTITY": os.getenv("LEGAL_ENTITY", "Urban Health"),
-    "ADDRESS": os.getenv("LEGAL_ADDRESS", "Hyderabad, Telangana, India"),
+    "ADDRESS": os.getenv("LEGAL_ADDRESS", "Chennai, Tamil Nadu, India"),
     "GRIEVANCE_NAME": os.getenv("GRIEVANCE_NAME", "Grievance Officer, Urban Health"),
     # the company's public address is support@urbanhealth.in; the admin sign-in address is never shown to the public
     "GRIEVANCE_EMAIL": os.getenv("GRIEVANCE_EMAIL") or os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
     "SUPPORT_EMAIL": os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
-    "UPDATED": os.getenv("POLICY_UPDATED", "14 November 2026"),
+    "UPDATED": os.getenv("POLICY_UPDATED", "4 December 2026"),
 }
 
 

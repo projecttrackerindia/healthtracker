@@ -52,7 +52,7 @@ OTP_DEMO=0
 | `PWNED_CHECK` | no | `1` (default) rejects passwords found in known breaches using Have I Been Pwned's k-anonymity API. |
 | `OTP_DEMO` | no | `1` shows codes on screen instead of sending them. Testing only. |
 | `DOKKO_REGION` | no | `IN`. |
-| `LEGAL_ENTITY`, `LEGAL_ADDRESS` | yes before launch | Shown on /privacy and /terms (registered name and address of the business). Defaults: `Urban Health`, `Hyderabad, Telangana, India`. |
+| `LEGAL_ENTITY`, `LEGAL_ADDRESS` | yes before launch | Shown on /privacy and /terms (registered name and address of the business). Defaults: `Urban Health`, `Chennai, Tamil Nadu, India`. |
 | `GRIEVANCE_NAME`, `GRIEVANCE_EMAIL` | yes before launch | Grievance Officer shown in the privacy policy (DPDP Act). `GRIEVANCE_EMAIL` falls back to `SUPPORT_EMAIL`, then `ADMIN_EMAIL`. |
 | `SUPPORT_EMAIL` | recommended | Contact address on /terms. |
 | `POLICY_UPDATED` | no | Date shown on the policy pages, e.g. `18 October 2026`. |
