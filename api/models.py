@@ -1705,6 +1705,30 @@ class LabVisit(Base):
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
 
 
+class ReportLink(Base):
+    """A signed lab report shared with a patient who may not have the app: a link the lab sends with its PDF.
+    The page opens only with the last four digits of the patient's phone, locks after five wrong tries and ends by itself.
+    Only the hash of the code is used for lookup; the code is kept encrypted so the lab can copy the link again.
+    The report shown is a copy made at signing (encrypted), so the page never changes after the pathologist signs."""
+    __tablename__ = "report_links"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("rl"))
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    code_enc: Mapped[bytes] = mapped_column(LargeBinary, default=b"")
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    visit_id: Mapped[str] = mapped_column(String(32), default="", index=True)
+    last4: Mapped[str] = mapped_column(String(4), default="")
+    blob: Mapped[bytes] = mapped_column(LargeBinary)                  # AES-GCM: {lab, patient, date, no, rows, signer}
+    file_id: Mapped[str] = mapped_column(String(40), default="")      # an uploaded signed PDF (labs with their own software)
+    tries: Mapped[int] = mapped_column(Integer, default=0)
+    opens: Mapped[int] = mapped_column(Integer, default=0)
+    opened_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    saved_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    saved_household: Mapped[str] = mapped_column(String(32), default="")
+    expires: Mapped[int] = mapped_column(Integer)
+    revoked: Mapped[int] = mapped_column(Integer, default=0)
+    created: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
 class LabQCTarget(Base):
     __tablename__ = "lab_qc_targets"
     store_id: Mapped[str] = mapped_column(String(32), primary_key=True)

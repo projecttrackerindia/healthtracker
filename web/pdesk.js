@@ -649,7 +649,8 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
   }
   function drawSide(v) {
     const el = $('#rsside'), c = v.checks || {}, crit = v.critical.length, held = v.rows.some(x => x.held), missing = v.rows.some(x => x.v == null);
-    if (v.status === 'signed') { el.innerHTML = `<h2 style="margin:0;font-size:19px">Signed</h2><p style="margin:0;color:#515154">${v.sendApp || v.orderId ? 'Sent to the patient’s app.' : 'Print or share the report.'}</p><a class="dk-b p w" href="/api/partner/lab/visits/${v.id}/report.pdf" target="_blank" rel="noopener">Open report</a>`; return }
+    if (v.status === 'signed') { el.innerHTML = `<h2 style="margin:0;font-size:19px">Signed</h2><p style="margin:0;color:#515154">${v.sendApp || v.orderId ? 'Sent to the patient’s app.' : 'Print the report, or send the patient their link.'}</p><a class="dk-b p w" href="/api/partner/lab/visits/${v.id}/report.pdf" target="_blank" rel="noopener">Open report</a><div id="rslink"></div>`;
+      api(`/lab/visits/${v.id}/link`).then(r => { const h = $('#rslink'); if (h && r.link) { h.innerHTML = linkCard(r.link, r.name, r.lab); wireLink(h, r.link, r.name, r.lab) } }).catch(() => { }); return }
     const ck = (on, label, act) => `<div style="display:flex;gap:10px;align-items:center;font-size:14.5px"><button class="dk-ck" role="checkbox" aria-checked="${!!on}" aria-label="${E(label)}" data-ck="${act}">${on ? CHECK : ''}</button><span style="flex:1">${label}</span></div>`;
     el.innerHTML = `<h2 style="margin:0;font-size:19px">${crit ? 'Before you sign' : 'Report'}</h2>
       ${crit ? `<div style="display:flex;flex-direction:column;gap:10px">${ck(c.sample, 'Sample checked for damage', 'sample')}
@@ -674,6 +675,62 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
       nv.rows.forEach(x => { const old = v.rows.find(o => o.analyte === x.analyte); if (old) x.last = old.last; const f = document.querySelector(`[data-f="${x.analyte}"]`); if (f) f.innerHTML = FLAG(x); const tr = $('#rr-' + x.analyte); if (tr) tr.style.background = x.crit ? '#FFF7F6' : '' });
       Object.assign(v, { rows: nv.rows, critical: nv.critical, status: nv.status }); const i = RS.list.visits.findIndex(x => x.id === v.id); RS.list.visits[i] = v;
       $('#rscrit').innerHTML = v.critical.length ? critBanner(v) : ''; drawSide(v); drawRsList() } catch (e) { toast(e.message) }
+  }
+
+  // ---- Sent reports: the link each patient gets with their signed report, and what happened to it
+  const linkMsg = (l, name, lab) => `Dear ${name || 'patient'}, your report from ${lab} is ready.\nOpen it here: ${l.url}\n${l.phone ? 'To open it, enter the last 4 digits of the mobile number you gave us. ' : ''}The link works for 7 days.`;
+  const linkState = l => !l ? ['n', 'No link'] : l.savedAt ? ['g', 'Saved to their app'] : l.locked ? ['r', 'Locked'] : !l.live ? ['n', 'Ended'] : l.openedAt ? ['t', 'Opened'] : ['a', 'Not opened yet'];
+  function linkCard(l, name, lab) {
+    const st = linkState(l);
+    return `<div style="padding:14px;border-radius:20px;background:#F7F7F5;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:15px">Patient link</b><span class="dk-pl ${st[0]}">${st[1]}</span></div>
+      <div style="font-size:13.5px;line-height:1.45;color:#3A3A3C;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:14px;padding:10px 12px">${E(linkMsg(l, name, lab))}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dk-b sm p" data-lc>Copy message</button><a class="dk-b sm" data-lw target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(linkMsg(l, name, lab))}">WhatsApp</a><button class="dk-b sm" data-lq>Print QR</button></div>
+      <div style="font-size:12.5px;color:#6E6E73">Sent from your own number, in your lab’s name. The patient opens the report without installing anything.</div></div>`;
+  }
+  function wireLink(root, l, name, lab) {
+    const c = root.querySelector('[data-lc]'); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(linkMsg(l, name, lab)); toast('Message copied') } catch (e) { toast('Select the message and copy it') } };
+    const q = root.querySelector('[data-lq]'); if (q) q.onclick = () => printQR(l, name, lab);
+  }
+  function printQR(l, name, lab) {
+    const w = window.open('', '_blank', 'width=420,height=560'); if (!w) { toast('Allow pop-ups to print the QR'); return }
+    w.document.write(`<!doctype html><title>Report link</title><style>body{margin:0;font:14px system-ui;text-align:center;padding:18px}h1{font-size:18px;margin:0 0 2px}p{margin:6px 0;color:#333}img{width:60mm;height:60mm;margin:8px auto;display:block}small{color:#555}</style><h1>${E(lab)}</h1><p>${E(name || '')}</p><img src="/api/partner/lab/links/${E(l.id)}/qr.svg" onload="setTimeout(()=>print(),200)"><p><b>Scan to open your report on your phone</b></p><small>${l.phone ? 'Enter the last 4 digits of your mobile number. ' : ''}Works for 7 days.</small>`);
+    w.document.close();
+  }
+  VIEWS.lsent = async () => {
+    shell(`${ME.store.name} · last 30 days`, 'Sent reports', `<button class="dk-b p" id="lsup">Send a signed PDF</button>`, `<div class="dk-k" id="lsk"><div class="dk-c dk-sk" style="height:96px"></div><div class="dk-c dk-sk" style="height:96px"></div><div class="dk-c dk-sk" style="height:96px"></div></div><div class="dk-c" style="margin-top:14px;padding:8px 20px 14px" id="lst"><div class="dk-sk" style="height:220px;border-radius:18px;margin-top:10px"></div></div>`);
+    $('#lsup').onclick = sendPdf;
+    let d; try { d = await api('/lab/sent') } catch (e) { $('#lst').innerHTML = `<div style="padding:26px 0;color:#515154">${E(e.message)}</div>`; return }
+    const k = d.week, K = (n, t, s) => `<div class="dk-c" style="padding:18px 22px"><div style="font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1">${n}</div><div style="font-size:15px;font-weight:600;margin-top:4px">${t}</div><div style="font-size:13px;color:#6E6E73">${s}</div></div>`;
+    $('#lsk').innerHTML = K(k.sent, 'Reports sent', 'this week') + K(k.opened, 'Opened by the patient', k.sent ? Math.round(k.opened * 100 / k.sent) + '% of those sent' : 'this week') + K(k.saved, 'Saved to their family app', 'they will see their next report from you there');
+    const lab = ME.store.name, when = t => t ? new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' · ' + new Date(t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
+    $('#lst').innerHTML = d.rows.length ? `<div class="dk-tw"><table class="dk-t" style="min-width:720px"><thead><tr><th>Patient</th><th>Tests</th><th>Signed</th><th>Patient link</th><th></th></tr></thead><tbody>${d.rows.map((x, i) => { const st = x.app && !(x.link && x.link.openedAt) ? ['g', 'In their app'] : linkState(x.link), l = x.link;
+      return `<tr><td><b>${E(x.name)}</b><div style="font-size:13px;color:#6E6E73">${E(x.phone || 'No mobile number')}</div></td><td style="white-space:normal">${E(x.tests.join(', '))}</td><td>${E(when(x.signedAt))}</td><td><span class="dk-pl ${st[0]}">${st[1]}</span>${l && l.opens > 1 ? `<div style="font-size:12.5px;color:#6E6E73;margin-top:3px">Opened ${l.opens} times</div>` : ''}</td>
+        <td style="text-align:right;white-space:nowrap">${l && l.live ? `<button class="dk-b sm" data-cp="${i}">Copy message</button> <button class="dk-b sm" data-qr="${i}">Print QR</button>` : x.visit ? `<button class="dk-b sm" data-nl="${i}">New link</button>` : ''}</td></tr>` }).join('')}</tbody></table></div>`
+      : `<div style="padding:44px 10px;text-align:center;color:#515154;font-size:15px"><b style="display:block;font-size:17px;color:#1D1D1F;margin-bottom:4px">No reports sent yet</b>When you sign a report, the patient’s link appears here. If you use other lab software, send its signed PDF with the button above.</div>`;
+    const R = d.rows;
+    $('#lst').querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const x = R[b.dataset.cp]; try { await navigator.clipboard.writeText(linkMsg(x.link, x.name, lab)); toast('Message copied') } catch (e) { toast('Copy is not available in this browser') } });
+    $('#lst').querySelectorAll('[data-qr]').forEach(b => b.onclick = () => { const x = R[b.dataset.qr]; printQR(x.link, x.name, lab) });
+    $('#lst').querySelectorAll('[data-nl]').forEach(b => b.onclick = async () => { b.disabled = true; try { await api(`/lab/visits/${R[b.dataset.nl].visit}/link`, { method: 'POST' }); toast('New link ready'); VIEWS.lsent() } catch (e) { toast(e.message); b.disabled = false } });
+  };
+  function sendPdf() {
+    const d = sheet(`<h2>Send a signed PDF</h2><p style="margin:0 0 14px;color:#515154;font-size:14.5px">For reports made in your own lab software. The patient gets a private link to this PDF.</p><div style="display:flex;flex-direction:column;gap:12px">
+      <div><label class="dk-lb" for="spn">Patient’s name</label><input class="dk-in" id="spn" autocomplete="off" placeholder="As printed on the report"></div>
+      <div><label class="dk-lb" for="spp">Mobile number</label><input class="dk-in" id="spp" inputmode="numeric" autocomplete="off" placeholder="10 digits"></div>
+      <div><span class="dk-lb">Sex</span><div class="dk-seg" role="tablist" aria-label="Sex">${[['M', 'Male'], ['F', 'Female'], ['O', 'Other']].map(([k, n]) => `<button role="tab" aria-selected="false" data-sx="${k}">${n}</button>`).join('')}</div></div>
+      <div><span class="dk-lb">Signed report</span><label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#F2F2EF;cursor:pointer"><input type="file" id="spf" accept="application/pdf" style="position:absolute;opacity:0;width:1px;height:1px"><span class="dk-b sm" style="pointer-events:none">Choose PDF</span><span id="spfn" style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:14.5px;color:#515154">No file chosen</span></label></div>
+      <div id="spo"></div></div><div style="display:flex;gap:10px;margin-top:16px"><button class="dk-b w" data-x>Close</button><button class="dk-b p w" data-ok>Make the link</button></div>`);
+    let sex = '';
+    d.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sex = b.dataset.sx; d.querySelectorAll('[data-sx]').forEach(x => x.setAttribute('aria-selected', x === b)) });
+    const f = d.querySelector('#spf'); f.onchange = () => { d.querySelector('#spfn').textContent = f.files[0] ? f.files[0].name : 'No file chosen' };
+    d.querySelector('[data-x]').onclick = () => { d.remove(); if (view === 'lsent') VIEWS.lsent() };
+    const ok = d.querySelector('[data-ok]');
+    ok.onclick = async () => {
+      const name = d.querySelector('#spn').value.trim(), phone = d.querySelector('#spp').value.replace(/\D/g, '');
+      if (name.length < 2) { toast('Add the patient’s name'); return } if (phone.length !== 10) { toast('Enter the 10-digit mobile number'); return } if (!f.files[0]) { toast('Choose the signed PDF'); return }
+      const fd = new FormData(); fd.append('file', f.files[0]); fd.append('name', name); fd.append('phone', phone); fd.append('sex', sex);
+      ok.disabled = true;
+      try { const r = await api('/lab/links/upload', { method: 'POST', raw: true, body: fd }); const o = d.querySelector('#spo'); o.innerHTML = linkCard(r.link, name, ME.store.name); wireLink(o, r.link, name, ME.store.name); ok.style.display = 'none'; o.scrollIntoView({ block: 'nearest' }) } catch (e) { toast(e.message); ok.disabled = false }
+    };
   }
 
   // ---- Quality and machines

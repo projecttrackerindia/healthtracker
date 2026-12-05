@@ -364,7 +364,7 @@ def morning_people(db, now_dt: datetime) -> int:
         ppl += [p for p in (db.get(Person, g) for g in db.scalars(select(Guardian.person_id).where(Guardian.user_id == u.id))) if p and not p.removed]
         parts = []
         for p in ppl:
-            doses, fu = 0, None
+            doses, fu, rc = 0, None, None
             for x in db.scalars(select(HealthRecord).where(HealthRecord.person_id == p.id, HealthRecord.kind.in_(("med", "visitnote")))):
                 d = _safe(x) or {}
                 if x.kind == "med" and d.get("active") is not False and not (d.get("until") and str(d["until"]) < day):
@@ -372,12 +372,16 @@ def morning_people(db, now_dt: datetime) -> int:
                         doses += len(d.get("times") or [])
                 elif x.kind == "visitnote" and d.get("follow") == day:
                     fu = d.get("doctor") or d.get("place") or "the doctor"
+                    if d.get("recheck"):   # a test the family chose a date to repeat
+                        fu, rc = "", str(d["recheck"].get("test") or "a test")[:40]
             who = "You" if p.owner_user == u.id else (p.name or "").split(" ")[0]
             bit = []
             if doses:
                 bit.append(f"{doses} dose{'s' if doses != 1 else ''}")
             if fu:
                 bit.append(f"follow-up with {fu}")
+            if rc:
+                bit.append(f"recheck {rc} today")
             if bit:
                 parts.append(f"{who}: " + ", ".join(bit))
         db.add(ReminderSent(key=key))
@@ -465,6 +469,12 @@ def daily_people(db, now_dt: datetime) -> int:
         who = n.get("doctor") or n.get("place") or "the doctor"
         to = [p.owner_user] if p.owner_user else list(db.scalars(select(Guardian.user_id).where(Guardian.person_id == p.id)))
         for uid in to:
+            if n.get("recheck"):   # a date the family chose to repeat a test
+                rc = str(n["recheck"].get("test") or "your test")[:40]
+                notify(db, p.household_id, "lab", f"Recheck {rc} tomorrow" if p.owner_user == uid else f"{first}'s {rc} recheck is tomorrow",
+                       "You asked to be reminded. Take your last report along so the lab or doctor can compare.", {"person": p.id}, member_id=p.id, url="/app/records", to_user=uid)
+                done += 1
+                continue
             notify(db, p.household_id, "visits", f"Follow-up tomorrow with {who}" if p.owner_user == uid else f"{first}'s follow-up tomorrow with {who}",
                    "Book a time or call the OP desk.", {"person": p.id}, member_id=p.id, url="/app/visits", to_user=uid)
             done += 1

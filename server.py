@@ -211,6 +211,10 @@ app.include_router(medid_api.r)
 from api import uplink as uplink_api  # noqa: E402
 app.include_router(uplink_api.r)
 app.include_router(uplink_api.pub)
+from api import replink as replink_api  # noqa: E402
+app.include_router(replink_api.r)
+app.include_router(replink_api.lab)
+app.include_router(replink_api.pub)
 from api import compliance as compliance_api  # noqa: E402
 app.include_router(compliance_api.ar)
 app.include_router(compliance_api.pub)

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F5F5F7">
+<title>Your lab report</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;background:#F5F5F7;color:#1D1D1F;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
+main{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.av{width:46px;height:46px;border-radius:15px;background:#0071E3;color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.top b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.top small{display:block;color:#6E6E73;font-size:13px}
+h1{font-size:30px;letter-spacing:-.025em;line-height:1.12;margin:0 0 8px}
+.lead{color:#55555B;margin:0 0 18px;font-size:16px}
+.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:12px}
+.gate{max-width:440px;margin:6vh auto 0}
+.digits{display:flex;gap:10px;justify-content:center;margin:18px 0 6px}
+.digits input{width:58px;height:66px;border-radius:18px;border:2px solid transparent;background:#F2F2F7;text-align:center;font-family:inherit;font-weight:600;font-size:28px;line-height:1;color:#1D1D1F;outline:0;padding:0}
+.digits input:focus{border-color:#0071E3;background:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:27px;border:0;background:#0071E3;color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;cursor:pointer;padding:12px 20px;text-align:center;text-decoration:none}
+.btn.sec{background:#E8E8ED;color:#1D1D1F}
+.btn:disabled{opacity:.55}
+.msg{min-height:22px;margin:8px 2px 0;font-size:14px;color:#6E6E73;text-align:center}
+.msg.bad{color:#C4291C}
+.note{font-size:13px;color:#6E6E73;text-align:center;margin:14px 6px 0}
+.grid{display:grid;gap:12px}
+.fig{position:relative;border-radius:24px;background:radial-gradient(120% 90% at 50% 20%,#fff 0,#EEF1F6 100%);overflow:hidden;aspect-ratio:617/760;max-height:560px;margin:0 auto;width:100%;max-width:455px}
+.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.dot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;color:#9A5B00;font-weight:700;font-size:14px;line-height:30px;text-align:center;box-shadow:0 0 0 3px #F5A623,0 0 0 11px rgba(245,166,35,.22),0 2px 8px rgba(0,0,0,.18)}
+.dot.lo{color:#0A5BB5;box-shadow:0 0 0 3px #3B8FE8,0 0 0 11px rgba(59,143,232,.2),0 2px 8px rgba(0,0,0,.18)}
+.sum{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0 0 4px}
+.sub{color:#6E6E73;font-size:14px;margin:0}
+.hd{font-size:12px;font-weight:700;letter-spacing:.06em;color:#6E6E73;margin:18px 4px 8px;text-transform:uppercase}
+.row{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:.5px solid rgba(60,60,67,.16)}
+.row:last-child{border-bottom:0;padding-bottom:2px}.row:first-child{padding-top:2px}
+.n{width:26px;height:26px;border-radius:50%;background:#FFF3DC;color:#9A5B00;font-weight:700;font-size:13px;line-height:26px;text-align:center;flex:none;margin-top:1px}
+.n.lo{background:#E5F0FE;color:#0A5BB5}.n.ok{background:#E6F6EA;color:#1A7F37}
+.rt{flex:1;min-width:0}.rt b{display:block;font-size:16px;overflow-wrap:anywhere}.rt small{display:block;color:#6E6E73;font-size:13px;overflow-wrap:anywhere}
+.rv{text-align:right;flex:none;max-width:46%}.rv b{display:block;font-size:17px;overflow-wrap:anywhere}.rv b em{font-style:normal;font-weight:500;font-size:13px;color:#6E6E73}
+.pill{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF3DC;color:#9A5B00;white-space:nowrap}
+.pill.lo{background:#E5F0FE;color:#0A5BB5}.pill.ok{background:#E6F6EA;color:#1A7F37}
+.nd{display:flex;gap:10px;align-items:flex-start;background:#F2F2F7;border-radius:18px;padding:13px 14px;font-size:14px;color:#3A3A3C;margin-top:12px}
+.nd svg{flex:none;margin-top:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(245,245,247,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:.5px solid rgba(60,60,67,.16);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);z-index:5}
+.bar>div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}.bar .btn{padding:10px 12px;font-size:16px}
+.why{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.why li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.why i{width:22px;height:22px;border-radius:50%;background:#E6F6EA;flex:none;display:grid;place-items:center;margin-top:1px}
+.foot{text-align:center;color:#8E8E93;font-size:12px;margin:16px 8px 0}
+.foot a{color:#6E6E73}
+[hidden]{display:none!important}
+@media (min-width:900px){
+ main{padding-top:36px;padding-bottom:60px}
+ .grid{grid-template-columns:minmax(0,455px) minmax(0,1fr);gap:20px;align-items:start}
+ .left{position:sticky;top:24px}
+ h1{font-size:38px}
+ .bar{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;padding:4px 0 0}
+ .bar>div{max-width:none;grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span class="av" id="av">+</span><span><b id="lab">Your lab</b><small id="labs">Report shared by your lab</small></span></div>
+
+ <section id="gate" class="gate" hidden>
+  <div class="card" style="padding:24px 20px">
+   <h1 style="font-size:26px">Open your report</h1>
+   <p class="lead" style="margin-bottom:0">Enter the last 4 digits of the mobile number you gave at the lab. This keeps your report private.</p>
+   <form id="f" autocomplete="off">
+    <div class="digits" id="dg">
+     <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 1">
+     <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2">
+     <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3">
+     <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4">
+    </div>
+    <p class="msg" id="gm" role="status"></p>
+    <button class="btn" id="go" type="submit">Open report</button>
+   </form>
+  </div>
+  <p class="note">This link works for 7 days. After that, ask the lab to send it again.</p>
+ </section>
+
+ <section id="end" class="gate" hidden>
+  <div class="card" style="padding:26px 20px;text-align:center">
+   <h1 style="font-size:24px" id="et">This link has ended</h1>
+   <p class="lead" style="margin:0" id="em">Please ask the lab to send it again.</p>
+  </div>
+ </section>
+
+ <section id="rep" hidden>
+  <div class="grid">
+   <div class="left" id="left">
+    <div class="fig" id="fig"><img id="bimg" alt=""></div>
+   </div>
+   <div>
+    <div class="card">
+     <p class="sum" id="sum"></p>
+     <p class="sub" id="sub"></p>
+     <div class="nd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.1"/></svg><span><b>Not a diagnosis.</b> These are your lab's own values, ranges and marks, shown as printed on the report. Please talk to your doctor about what they mean for you.</span></div>
+    </div>
+    <div id="lists"></div>
+    <div class="card" id="save">
+     <p class="sum" style="font-size:18px">Keep this report safe</p>
+     <ul class="why">
+      <li><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A7F37" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>All your family's reports in one place, free</span></li>
+      <li><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A7F37" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>See how each value changes from one test to the next</span></li>
+      <li><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A7F37" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Show it to any doctor from your phone</span></li>
+     </ul>
+    </div>
+    <div class="bar"><div>
+     <button class="btn" id="sv" type="button">Save to my family</button>
+     <button class="btn sec" id="dl" type="button">Download PDF</button>
+    </div></div>
+    <p class="msg" id="rm" role="status"></p>
+    <p class="foot">Shared by your lab through Urban Health · <a href="/privacy">Privacy</a></p>
+   </div>
+  </div>
+ </section>
+</main>
+<script>
+(function(){
+const code=(location.pathname.split('/')[2]||'').replace(/[^A-Za-z0-9_-]/g,'');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORG={vitd:'bones',ca:'bones',b12:'blood',crp:'blood',esr:'blood',psa:'prostate',tc:'heart',ldl:'heart',hdl:'heart',tg:'heart',glu_f:'pancreas',glu_pp:'pancreas',glu_r:'pancreas',hba1c:'pancreas',alt:'liver',ast:'liver',alp:'liver',bili:'liver',alb:'liver',creat:'kidney',urea:'kidney',uric:'kidney',egfr:'kidney',na:'kidney',k:'kidney',tsh:'thyroid',t3:'thyroid',t4:'thyroid',hb:'blood',wbc:'blood',plt:'blood',rbc:'blood',mcv:'blood',pcv:'blood',ferr:'blood'};
+const NAME={bones:'Bones',blood:'Blood',thyroid:'Thyroid',heart:'Heart',liver:'Liver',pancreas:'Sugar',kidney:'Kidneys',prostate:'Prostate'};
+const ANCH={m:{thyroid:[.502,.3],heart:[.522,.507],liver:[.47,.62],pancreas:[.575,.645],kidney:[.615,.665],prostate:[.487,.945]},
+            f:{thyroid:[.5,.285],heart:[.55,.476],liver:[.47,.566],pancreas:[.567,.62],kidney:[.624,.585]}};
+let D=null;
+const post=(p,b)=>fetch('/api/pub/r/'+code+p,{method:'POST',headers:{'content-type':'application/json','x-tht':'1'},body:JSON.stringify(b||{}),cache:'no-store',credentials:'omit'});
+function head(lab,area){$('lab').textContent=lab||'Your lab';$('av').textContent=(lab||'+').trim().charAt(0).toUpperCase();$('labs').textContent=area?area+' · report shared with you':'Report shared with you';document.title='Your report from '+(lab||'your lab')}
+function ended(t,m){$('gate').hidden=true;$('rep').hidden=true;$('end').hidden=false;if(t)$('et').textContent=t;if(m)$('em').textContent=m}
+const mark=f=>f==='high'?['High','']:f==='low'?['Low','lo']:f==='normal'?['In range','ok']:null;
+function draw(){
+ const d=D,rows=d.rows||[],fl=rows.filter(r=>r.flag==='high'||r.flag==='low'),ok=rows.filter(r=>!(r.flag==='high'||r.flag==='low'));
+ head(d.lab,d.area);
+ const who=d.patient&&d.patient.name?d.patient.name.split(' ')[0]:'';
+ const day=(()=>{try{return new Date(d.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d.date}})();
+ if(!rows.length){
+  $('left').hidden=true;document.querySelector('.grid').style.gridTemplateColumns='minmax(0,640px)';document.querySelector('.grid').style.justifyContent='center';
+  $('sum').textContent=(who?who+', your':'Your')+' report is ready';$('sub').textContent=d.lab+' · '+day+' · signed PDF';
+ }else{
+  $('sum').textContent=fl.length?(who?who+', the':'The')+' lab marked '+fl.length+' of '+rows.length+' result'+(rows.length===1?'':'s'):(who?who+', all':'All')+' '+rows.length+' result'+(rows.length===1?' is':'s are')+' inside the lab’s ranges';
+  $('sub').textContent=d.lab+' · '+day;
+  const fem=/^f/i.test((d.patient&&d.patient.sex)||''),A=ANCH[fem?'f':'m'];
+  $('bimg').src=fem?'/a/gb-body-f.ec2efda4.webp':'/a/gb-body-m.009bc972.webp';
+  const seen={};let dots='';
+  fl.forEach((r,i)=>{r._n=i+1;const o=ORG[r.code],a=o&&A[o];if(a&&!seen[o]){seen[o]=1;dots+='<span class="dot'+(r.flag==='low'?' lo':'')+'" style="left:'+(a[0]*100)+'%;top:'+(a[1]*100)+'%" aria-hidden="true">'+(i+1)+'</span>'}});
+  $('fig').insertAdjacentHTML('beforeend',dots);
+  const line=(r,num)=>{const m=mark(r.flag),o=NAME[ORG[r.code]];return '<div class="row">'+(num?'<span class="n'+(r.flag==='low'?' lo':'')+'">'+r._n+'</span>':'<span class="n ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>')+'<span class="rt"><b>'+esc(r.test)+'</b><small>'+(o?esc(o)+' · ':'')+(r.ref?'Lab range '+esc(r.ref):'No range printed')+'</small></span><span class="rv"><b>'+esc(r.value)+' <em>'+esc(r.unit||'')+'</em></b>'+(m&&num?'<span class="pill '+m[1]+'">'+m[0]+'</span>':'')+'</span></div>'};
+  $('lists').innerHTML=(fl.length?'<p class="hd">Marked by the lab</p><div class="card">'+fl.map(r=>line(r,1)).join('')+'</div>':'')+(ok.length?'<p class="hd">'+(fl.length?'Inside the lab’s range':'Your results')+'</p><div class="card">'+ok.map(r=>line(r,0)).join('')+'</div>':'');
+ }
+ if(d.saved){$('sv').textContent='Open in Urban Health'}
+ $('gate').hidden=true;$('rep').hidden=false;window.scrollTo(0,0);
+}
+async function open4(v){
+ $('go').disabled=true;$('gm').className='msg';$('gm').textContent='Opening…';
+ try{const r=await post('/open',{last4:v}),j=await r.json().catch(()=>({}));
+  if(r.status===404||r.status===423){ended(r.status===423?'This link is locked':'',j.detail);return}
+  if(!r.ok){$('gm').className='msg bad';$('gm').textContent=typeof j.detail==='string'?j.detail:'Please try again in a little while.';ins.forEach(i=>i.value='');ins[0]&&ins[0].focus();return}
+  D=j;draw()}
+ catch(e){$('gm').className='msg bad';$('gm').textContent='No connection. Please try again.'}
+ finally{$('go').disabled=false}
+}
+const ins=[...document.querySelectorAll('#dg input')];
+ins.forEach((el,i)=>{
+ el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&ins[i+1])ins[i+1].focus();if(ins.every(x=>x.value))open4(ins.map(x=>x.value).join(''))});
+ el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1]){ins[i-1].focus();ins[i-1].value=''}});
+ el.addEventListener('paste',e=>{const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(-4);if(t.length===4){e.preventDefault();ins.forEach((x,k)=>x.value=t[k]);open4(t)}});
+});
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=ins.map(x=>x.value).join('');if(v.length<4){$('gm').className='msg bad';$('gm').textContent='Enter all 4 digits.';return}open4(v)});
+$('dl').addEventListener('click',async()=>{
+ const b=$('dl');b.disabled=true;$('rm').className='msg';$('rm').textContent='Preparing your PDF…';
+ try{const r=await post('/pdf',{key:D.key});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(typeof j.detail==='string'?j.detail:'The PDF is not available right now.')}
+  const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=(D.lab||'Lab')+' report.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);$('rm').textContent='Saved to your downloads.'}
+ catch(e){$('rm').className='msg bad';$('rm').textContent=e.message}
+ finally{b.disabled=false}
+});
+$('sv').addEventListener('click',()=>{
+ try{localStorage.setItem('uh-claim',JSON.stringify({code:code,key:D.key,lab:D.lab,name:(D.patient&&D.patient.name)||'',sex:(D.patient&&D.patient.sex)||'',n:(D.rows||[]).length,t:Date.now()}))}catch(e){}
+ location.href='/app';
+});
+(async()=>{
+ if(!code){ended();return}
+ try{const r=await fetch('/api/pub/r/'+code+'/meta',{cache:'no-store',credentials:'omit'}),j=await r.json().catch(()=>({}));
+  if(!r.ok){ended(r.status===423?'This link is locked':'',typeof j.detail==='string'?j.detail:'');return}
+  head(j.lab,'');
+  if(j.needDigits){$('gate').hidden=false;ins[0].focus()}else open4('')}
+ catch(e){$('gate').hidden=false}
+})();
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ import time
 import types
 from datetime import date, datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -549,7 +549,7 @@ def _pdf(s: Store, v: LabVisit, rows: list[dict], signer: str) -> bytes:
 
 
 @r.post("/visits/{vid}/sign")
-def sign(vid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+def sign(vid: str, request: Request, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     s = _lab(db, u)
     if u.role not in SIGNERS:
         raise HTTPException(403, "The pathologist or the owner signs reports.")
@@ -578,7 +578,11 @@ def sign(vid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUs
     critical_to_doctor(db, s, v, j["critical"], u)
     from .activity import act
     act(db, u, "lab", f"Signed report {v.no} · {(v.patient or {}).get('name', '')}" + (f" · {len(j['critical'])} critical" if j["critical"] else ""), v.id)
-    return {"visit": visit_json(db, v, rg, st), "sent": sent}
+    # a link the lab can send with its PDF, so a patient without the app can still open the report
+    from .replink import link_json, make
+    lk = make(db, s, v, j["rows"], signer)
+    db.commit()
+    return {"visit": visit_json(db, v, rg, st), "sent": sent, "link": link_json(lk, request)}
 
 
 def _deliver(db: Session, s: Store, v: LabVisit, data: bytes, u: PartnerUser, j: dict) -> bool:
