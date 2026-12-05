@@ -196,7 +196,8 @@ body.preg #herobg::after{content:'';position:absolute;left:14%;top:10%;width:46%
 .jtq{flex:1;min-width:0;height:44px;border:0;background:none;font:inherit;font-size:15.5px;color:#8A8A8F;text-align:left;padding:0 12px;cursor:text;white-space:nowrap;overflow:hidden}
 .jtb{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none;cursor:pointer;padding:0}.jtb.jtm{background:var(--blue)}
 body.fold .jt{display:none}
-@media (max-width:979px){.dock .jt{position:fixed;left:12px;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 76px)}}
+/* phone: a bar above the tabs would cover the Take button on the first screen, so the way in is one mic button in the top bar; the sheet it opens has typing and files */
+@media (max-width:979px){.dock .jt{display:none}body #aitop.jtop{display:grid!important;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blue)!important;border:0!important;box-shadow:0 4px 12px rgba(47,91,255,.32)!important;padding:0}}
 /* laptop: the bar sits in the top bar's centre, so it never covers the body or the cards and the dock stays as it was */
 @media (min-width:980px){.dock .jt{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 560px));height:50px;border-radius:25px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)}}
 .jts{padding:6px 20px 22px}.jth{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.25}.jtp{font-size:14.5px;color:#6E6E73;line-height:1.4;margin:3px 0 0}
@@ -208,10 +209,22 @@ body.fold .jt{display:none}
 .jbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:26px;border:0;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;padding:8px 16px;text-align:center}.jbtn.pri{background:var(--blue);color:#fff}.jbtn:disabled{opacity:.45}
 .jt2{display:flex;gap:10px}.jt2>*{flex:1}
 .jtag{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;background:#EAF0FF;color:var(--blue)}.jtag i{width:7px;height:7px;border-radius:50%;background:var(--blue)}.jtag.am{background:#FFF3DC;color:#8A5200}
-.jvt{font-size:22px;font-weight:600;letter-spacing:-.015em;line-height:1.3;margin:16px 0 14px;min-height:86px;color:#111;overflow-wrap:anywhere}.jvd{color:#A0A0A5}.jvt>.jvd:only-child{font-size:16px;font-weight:500}
 .jvw{display:flex;align-items:center;gap:4px;height:36px;margin-bottom:14px}.jvw i{width:3px;height:100%;border-radius:2px;background:var(--blue);transform-origin:center;animation:jvw 1s ease-in-out infinite}@keyframes jvw{0%,100%{transform:scaleY(.18)}50%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.jvw i{animation:none;transform:scaleY(.4)}}
-.jvl{margin-bottom:16px}.jvl button{min-height:38px;font-size:14px;padding:0 13px}
+.sheetx .sh:has(.jo){max-height:calc(88vh/var(--uz,1))}
+@media (min-width:980px){.sheetx:has(.jo){align-items:flex-start!important;padding-top:72px}.sheetx .sh:has(.jo){border-radius:24px;max-height:calc((100vh - 110px)/var(--uz,1));width:560px;max-width:560px}}
+.jo{display:flex;flex-direction:column;min-height:0;flex:1;padding-bottom:6px}.josc{overflow-y:auto;min-height:0;flex:1;padding-bottom:6px;overscroll-behavior:contain}
+.jochat:empty{display:none}.jochat{margin-top:6px}.jochat .aitext{font-size:16px;line-height:1.5;margin:12px 2px}
+.josug{display:grid;gap:8px;margin-top:14px}.josug button{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:0;border-radius:18px;background:#fff;font:inherit;font-size:15px;font-weight:600;color:#111;text-align:left;cursor:pointer}.josug button svg{flex:none;margin-top:2px}
+.jol{padding:10px 0 2px;flex:none}.jol[hidden]{display:none}.jolr{display:flex;align-items:center;gap:12px}.jol .jvw{flex:1;margin:0;height:28px}.jolt{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:8px 2px 2px;color:#111;overflow-wrap:anywhere}.jolt:empty{display:none}
+.jof{display:flex;align-items:center;gap:4px;height:56px;border-radius:28px;background:#fff;padding:0 6px;margin-top:8px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.05)}.jof input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;font-size:16px;color:#111;padding:0 6px;box-shadow:none}
+.jof .jtb[hidden]{display:none}.jof .jtm.on{background:#D7263D}.josd{background:#111}.josd:disabled{opacity:.4}
+.jolg{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin-top:10px;flex:none;overflow-x:auto;scrollbar-width:none}.jolg::-webkit-scrollbar{display:none}.jolg .jtc{flex-wrap:nowrap}.jolg .jtc button{white-space:nowrap}.jolg>span{font-size:13px;color:#6E6E73;flex:none}@media (max-width:430px){.jolg>span{display:none}.jolg .jtc{flex:1;justify-content:space-between}}.jolg .jtc{gap:6px}.jolg .jtc button{min-height:36px;padding:0 12px;font-size:14px}
+.josug .josm{display:block;min-height:44px;padding:10px 14px;border-radius:18px;border:1.5px solid #D9D9D6;background:none;font:inherit;font-size:14.5px;font-weight:600;color:#3A3A3C;cursor:pointer;text-align:left}.josug .josm.on{background:#5E5CE6;border-color:#5E5CE6;color:#fff}.josug .jtn{margin:2px 2px 0}
+.jocard{background:#fff;border-radius:20px;padding:14px;margin-top:10px}.jocard .jkv{background:#F5F5F2;margin-top:8px}.jocard .jbtn{background:#F1F1EE}.jocard .jbtn.pri{background:var(--blue)}.jocard .jtc button{background:#F1F1EE}.jocard .jtc button.on{background:#111}.jocard .jur .jbtn{background:#B3261E}.jocard .jur .jbtn.ghost{background:#fff}
+.joh{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.jodone{display:flex;align-items:flex-start;gap:10px;font-size:15px}.jodone svg{flex:none;margin-top:2px}.jodone b{display:block;font-weight:700}.jodone small{display:block;color:#6E6E73;font-size:13.5px;margin-top:1px}
+.jon{display:flex;align-items:flex-start;gap:10px;background:#FFF3DC;border-radius:16px;padding:12px 14px;margin-top:10px;font-size:15px;color:#3A2A00}.jon svg{flex:none;margin-top:1px}.jon b{display:block;font-weight:700}.jon small{display:block;font-size:13.5px;margin-top:2px;line-height:1.4}
 .jkv{margin-top:8px}.jkv{background:#fff;border-radius:18px;padding:2px 14px}.jkv>div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #EEEEEB;font-size:15.5px}.jkv>div:last-child{border-bottom:0}.jkv span{color:#6E6E73;flex:none}.jkv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .jck{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#8A5200;background:#FFF3DC;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .jur{background:#FDECEA;border-radius:22px;padding:16px;display:grid;gap:10px}.jur b{font-size:20px;letter-spacing:-.02em;color:#8C1D18}.jur p{margin:0;font-size:15px;line-height:1.4;color:#3A1512}.jur .jbtn{background:#B3261E;color:#fff}.jur .jbtn svg{stroke:#fff}.jur .jbtn.ghost{background:#fff;color:#B3261E}
@@ -2140,8 +2153,8 @@ function renderTop(){const p=P(),pg=preg(p),locked=!can(p,'summary'),fs=findings
   else if(bad.length)line=`<b>${bad.length} result${bad.length>1?'s':''} worth discussing</b>: ${bad.slice(0,2).map(f=>esc(f.test)+(/reactive|positive|detected/i.test(f.value||'')?' is positive':f.flag==='high'?' is high':' is low')).join(', ')}.`;
   else if(fs.length)line=`<b>All ${fs.length} results in range.</b>${fs.some(f=>f.org)?' Shown on the body in green.':''}`;else line=writer(p)?'Add a report and it will appear on the body.':'No reports shared yet.'}
  $('#top').innerHTML=`<div class="ttl"><p class="eyebrow" style="color:${pg||(S.tab==='summary'&&can(p,'summary')&&womStage(p)==='after')?'var(--rose)':firstRun(p)?'var(--blue)':'var(--tint,#30D158)'}">${(S.tab==='summary'&&pg&&!locked?'PREGNANCY · '+esc((firstName(p)||nameOf(p)).toUpperCase()):S.tab==='summary'&&!locked&&womStage(p)==='after'?'AFTER BIRTH · '+esc((firstName(p)||nameOf(p)).toUpperCase()):(p.self||S.tab==='family'||isKid(p)&&S.tab==='summary'?eyebrowOf(p):eyebrowOf(p)+' · '+esc((firstName(p)||nameOf(p)).toUpperCase())))}</p><h1 class="big">${firstRun(p)?'Get started':S.tab==='summary'&&pg&&!locked?'Week '+(S.week||pg.week):S.tab==='summary'&&!locked&&womStage(p)==='after'?(()=>{const b=p.pregnancy&&p.pregnancy.born,k=b&&ME.people.find(q=>q.dependent&&(q.profile||{}).dob===b);return k?'Baby '+firstName(k):'After birth'})():T[S.tab]}</h1>${S.tab==='summary'&&locked&&line?`<p class="line">${line}</p>`:''}</div>
- <button class="round aiorb" id="aitop" aria-label="Ask Urban Health"><span>${ic(I.spark,'#5E5CE6',19)}</span></button><button class="round glass" id="bell" aria-label="Notifications" style="position:relative">${ic(I.bell,'#1D1D1F',22)}<span id="bellc" style="position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#FF3B30;color:#fff;font-size:11px;font-weight:700;display:${BOX.unread?'flex':'none'};align-items:center;justify-content:center;border:2px solid #fff">${BOX.unread>9?'9+':BOX.unread}</span></button><button class="round glass" id="who" aria-label="Family, profile and settings"><span class="av" style="background:${p.color};position:relative">${esc((firstName(p)||p.name||'?')[0])}<i class="wdot" style="background:${whoDot(p)}"></i></span></button>${famChips()}`;
- requestAnimationFrame(measureTop);{const c=document.querySelector('.fch .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}$('#who').onclick=ddFamily;$('#aitop').onclick=ddAsk;$('#bell').onclick=ddBell;gbTop()}
+ <button class="round jtop" id="aitop" aria-label="Speak or ask">${ic(I.mic,'#fff',22)}</button><button class="round glass" id="bell" aria-label="Notifications" style="position:relative">${ic(I.bell,'#1D1D1F',22)}<span id="bellc" style="position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#FF3B30;color:#fff;font-size:11px;font-weight:700;display:${BOX.unread?'flex':'none'};align-items:center;justify-content:center;border:2px solid #fff">${BOX.unread>9?'9+':BOX.unread}</span></button><button class="round glass" id="who" aria-label="Family, profile and settings"><span class="av" style="background:${p.color};position:relative">${esc((firstName(p)||p.name||'?')[0])}<i class="wdot" style="background:${whoDot(p)}"></i></span></button>${famChips()}`;
+ requestAnimationFrame(measureTop);{const c=document.querySelector('.fch .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}$('#who').onclick=ddFamily;$('#aitop').onclick=()=>jtOpen({mic:1});$('#bell').onclick=ddBell;gbTop()}
 
 /* Home headline (Getting Better theme): one plain sentence from the person's own results, with the blue pill */
 const GBW={heart:['heart',0],pancreas:['sugar',0],kidney:['kidneys',1],liver:['liver',0],thyroid:['thyroid',0],lung:['lungs',1],bones:['bones',1],blood:['blood',0],eye:['eyes',1],teeth:['teeth',1],skin:['skin',0],stomach:['stomach',0]};
@@ -4981,13 +4994,7 @@ function openVital(){const p=P();if(!writer(p))return toast('Only '+nameOf(p)+' 
   for(const k of ['hr','rr','spo2']){const v=+f.get(k);if(v){data[k]=v;any=1}}const bp=(f.get('bp')||'').trim();if(bp){if(!/^\d{2,3}\/\d{2,3}$/.test(bp))return toast('Blood pressure looks like 120/80');data.bp=bp;any=1}
   if(!any)return toast('Enter at least one reading');
   try{await API(`/api/v2/people/${p.id}/records`,{json:{kind:'vital',data,day:today()}});await loadRecords(p.id);closeL();toast('Saved');openBody('vitals')}catch(err){toast(err.message)}}}
-function openAI(){const p=P(),fs=findings(p.id),pg=preg(p);
- const sug=!can(p,'summary')?[]:pg?[`Is week ${pg.week} going well?`,'What should I avoid eating?','What tests are due this trimester?']:fs.length?[`What does ${fs[0].test} ${fs[0].value} mean?`,'What should we ask the doctor?','What can we do at home?']:['How do I add a report?','What should a yearly check-up include?'];
- const W=innerWidth>=980,LG=[['ta','தமிழ்'],['en','English'],['hi','हिन्दी'],['te','తెలుగు']],cur=AILANG||(window.UHL?UHL.get():'en');
- layer(`<div class="modal glass${W?' aiw':''}">${W?`<div class="aih"><button class="rsb" onclick="closeL()" aria-label="Close">${ic('<path d="M15 6l-6 6 6 6"/>','#fff',20)}</button><b>Ask Urban Health</b></div><div class="ail">${LG.map(([k,t])=>`<button class="${cur===k?'on':''}" lang="${k}" onclick="AILANG='${k}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${t}</button>`).join('')}</div>`:''}<div class="row aio"><div class="orb" style="width:40px;height:40px;background:none;border:0;box-shadow:none"><i style="inset:4px"></i><b style="inset:7px"></b></div><div style="font-weight:600;font-size:17px">Ask about ${esc(p.self?'your health':p.name)}</div><button class="x" onclick="closeL()" aria-label="Close">${ic(I.x,'#3A3A3C',16)}</button></div>
- <div id="chat" style="margin-top:12px"></div><div class="chips" style="margin-top:12px">${sug.map(s=>`<button class="chip" onclick="ask(this.textContent)">${esc(s)}</button>`).join('')}</div>
- <button type="button" class="chip aisimp${AIS?' on':''}" style="margin-top:12px" onclick="AIS=!AIS;this.classList.toggle('on',AIS)">For my parents · simple and spoken</button>${W?`<div class="aimc"><button type="button" class="aibig aimic" aria-label="Ask by voice" onclick="aiMic(this)">${ic(I.mic,'#fff',30)}</button><small>Tap and speak, in any of these languages</small></div>`:''}<form id="askf" class="glass row" style="margin-top:14px;height:52px;border-radius:26px;padding:0 6px 0 18px"><input name="q" placeholder="Ask anything" style="flex:1;border:0;background:none;outline:0;font-size:16px" autocomplete="off"><button type="button" class="round aimic" style="width:40px;height:40px;margin-right:6px" aria-label="Ask by voice" onclick="aiMic(this)">${ic(I.mic,'#5E5CE6',18)}</button><button class="round" style="width:40px;height:40px;background:#5E5CE6" aria-label="Send">${ic('<path d="M5 12h14M13 6l6 6-6 6"/>','#fff',18)}</button></form><p class="cap">Answers use only what you can see here. Not a diagnosis.</p></div>`);
- $('#askf').onsubmit=e=>{e.preventDefault();const q=e.target.q.value.trim();if(q){ask(q);e.target.q.value=''}}}
+function openAI(){jtOpen()}
 /* Ask: about whoever is named ("is Amma's sugar better?") when you can see their health; spoken questions in the app's
    language; a simpler, spoken mode for parents; and every answer shows the records it used, tappable. */
 let AIS=false;
@@ -5014,8 +5021,6 @@ const askOrg=t=>{t=String(t||'');for(const [r,o] of ASKORG)if(r.test(t))return o
 function askBodyGo(o){try{BODYF.el.firstChild.contentWindow.postMessage({type:'uh-body-go',o},location.origin)}catch(_){}}
 const aiLang=()=>({ta:'ta-IN',te:'te-IN',hi:'hi-IN'})[AILANG||(window.UHL?UHL.get():'en')]||'en-IN';
 function aiSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=aiLang();u.rate=.92;const v=speechSynthesis.getVoices().find(v=>v.lang===u.lang);if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){toast('Reading aloud is not available on this phone')}}
-function aiMic(btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Voice is not available in this browser. Try Chrome.');const r=new SR();r.lang=aiLang();r.interimResults=true;btn.classList.add('on');
- const inp=$('#askf').q;r.onresult=e=>{inp.value=[...e.results].map(x=>x[0].transcript).join('');if(e.results[e.results.length-1].isFinal){btn.classList.remove('on');const q=inp.value.trim();if(q){ask(q);inp.value=''}}};r.onerror=()=>{btn.classList.remove('on');toast('Did not catch that. Try again.')};r.onend=()=>btn.classList.remove('on');try{r.start()}catch(_){btn.classList.remove('on')}}
 /* Medicine: the week at a glance, someone else in the family today, and the safety check (approved mockup 2). */
 function medDays(pid,day){const st=m=>m.start||(m.created?new Date(+m.created*(+m.created<1e12?1000:1)).toISOString().slice(0,10):''),meds=(REC[pid]||[]).filter(r=>r.kind==='med'&&r.active!==false&&!r.sos&&(!st(r)||st(r)<=day)&&!(r.until&&r.until<day)),exp=meds.reduce((n,m)=>n+((m.times&&m.times.length)?m.times.length:1),0),got=(REC[pid]||[]).filter(r=>r.kind==='dose'&&r.day===day).length;return[Math.min(got,exp),exp]}
 function medWeek(p){const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-k);return d.toISOString().slice(0,10)});let g=0,e=0,miss='';
@@ -5248,7 +5253,7 @@ function famTodayPanel(){const L=needsList(),h12=t=>{const[a,b]=t.split(':');ret
  const ppl=[...(ME.people||[])].sort((a,b)=>(b.self?1:0)-(a.self?1:0));
  return`<div class="nyp ftp"><div class="nyh"><b>Family today</b></div><h2 class="gbt">Everyone, in <span class="gbp">one</span> glance</h2>${ppl.map(card).join('')}
  <button class="rcard ftx" onclick="openSharing()">${ic(I.lock,'#2F5BFF',18)}<span><b>What I share with family</b><small>Choose what each person can see</small></span>${ic(I.chev,'#C7C7CC',16)}</button><button class="ftadd" onclick="openAddFamily()">${ic(I.plus,'#2F5BFF',16)} Add a parent to look after</button></div>`}
-function ddAsk(){const p=P();if(!p)return;const fs=findings(p.id),pg=preg(p),meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false),T={summary:'Home',records:'Lab',meds:'Medicine',cover:'Insurance',visits:'Appointments',food:'Food',family:'Your family'};
+function ddAskSug(){const p=P();if(!p)return;const fs=findings(p.id),pg=preg(p),meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false),T={summary:'Home',records:'Lab',meds:'Medicine',cover:'Insurance',visits:'Appointments',food:'Food',family:'Your family'};
  const Q=!can(p,'summary')?['What is on their Medical ID?','Who should I call in an emergency?']:pg?[`Is week ${pg.week} going well?`,'What should I avoid eating?','Which tests are due this trimester?']:({
   summary:fs.length?[`What does ${fs.find(f=>f.flag&&f.flag!=='normal')?.test||fs[0].test} mean for me?`,'What has changed since my last report?','What should I ask the doctor?']:['How do I add a report?','What should a yearly check-up include?'],
   records:['Explain my latest report simply','Which tests are due?','Book a home test for Saturday'],
@@ -5256,10 +5261,9 @@ function ddAsk(){const p=P();if(!p)return;const fs=findings(p.id),pg=preg(p),med
   cover:['Is my next visit covered?','How much cover is left?','Help me start a claim'],
   visits:(APPTS||[]).some(a=>['confirmed','requested'].includes(a.status)&&(vWhen(a)[0]||'')>=today())?['What should I ask the doctor?','Move my visit to another day','How do I reach the hospital?']:['Which doctor should I see?','Book a check-up this week','What should I ask the doctor?'],
   family:['Who missed a dose today?','Set up simple mode for a parent']})[S.tab]||['What can you help me with?'];
- dd('#aitop',`<div class="ddask"><div class="ctx"><span>${T[S.tab]||'Home'}${p.self?'':' · '+esc(nameOf(p))}</span><span>I can see this screen</span></div><b style="font-size:24px;letter-spacing:-.02em;display:block;margin-bottom:12px">How can I help?</b><div id="chat"></div><div id="ddq">${Q.map((q,k)=>`<button class="q" style="animation-delay:${k*60}ms" onclick="ddAskQ(this.textContent)">${ic(I.spark,'#5E5CE6',18)}<span>${esc(q)}</span></button>`).join('')}</div>
- <form id="askf"><input name="q" placeholder="Ask, or hold to speak…" autocomplete="off" aria-label="Ask Urban Health"><button class="send" aria-label="Send"><div class="wave">${[0,1,2,3].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</div></button></form><p class="cap" style="margin:10px 4px 0">Answers use only what you can see here. Not a diagnosis.</p></div>`,'70% 0%',true);
- $('#askf').onsubmit=e=>{e.preventDefault();const q=e.target.q.value.trim();if(q){e.target.q.value='';jtRoute(q,true)}}}
-function ddAskQ(q){const z=$('#ddq');if(z)z.remove();ask(q)}
+ return Q}
+function ddAsk(){jtOpen()}
+function ddAskQ(q){jtOpen({say:q})}
 /* ---------------- SOS ---------------- */
 /* SOS, as approved: one look says the family is alerted; two big actions (call, I'm safe); everything else under Details.
    Location: the GPS is watched continuously and sent at least every 10 s (sooner after a 50 m move) while the alert is on;
@@ -5498,15 +5502,16 @@ async function pkOffer(){try{if(sessionStorage.getItem('uh-pkoffer')!=='1')retur
  <div class="pkl">${tk('Faster','One look and you are in')}${tk('Safer','Cannot be phished or forwarded')}${tk('Synced',and?'Works on your other Google devices':'Works on your other Apple or Google devices')}</div>
  <button class="btn pri" style="width:100%;margin-top:16px" id="pky">Turn on passkey</button><button class="lnkb" style="margin:8px auto 0" id="pkn">Not now</button></div>`);
  sx.el.querySelector('#pky').onclick=async()=>{sx.close();try{await addPasskey()}catch(_){}};sx.el.querySelector('#pkn').onclick=sx.close}
-/* ===== Just tell us (Dec 2026): one bar for voice, camera, files and questions =====
-   A sentence becomes a card to confirm; nothing is saved without a tap. The usual sentence is read by word rules on the server
-   (no AI); questions go to the health assistant as before. Voice uses the phone's own speech recognition: no audio is sent to us. */
-const JTI={clip:'<path d="M20.5 11.5l-8.300 8.300a5 5 0 0 1-7.100-7.100l8.500-8.500a3.400 3.400 0 0 1 4.800 4.800l-8.400 8.400a1.800 1.800 0 0 1-2.600-2.600l7.600-7.600"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 13h6M9 16.5h6"/>',kb:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7.5 14h9"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>',chev:'<path d="M9 6l6 6-6 6"/>',phone:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'};
-function jtBar(p){if(!p||!can(p,'summary'))return'';return`<div class="jt" id="jt" role="search"><button class="jtq" onclick="jtType()">Ask or add anything</button><button class="jtb" aria-label="Add a file" onclick="jtAttach()">${ic(JTI.clip,'#3A3A3C',22)}</button><button class="jtb" aria-label="Take a photo" onclick="jtPick('camera')">${ic(I.cam,'#3A3A3C',22)}</button><button class="jtb jtm" aria-label="Speak" onclick="jtVoice()">${ic(I.mic,'#fff',22)}</button></div>`}
+/* ===== Just tell us (Dec 2026): one bar and ONE sheet for voice, typing, questions and adding =====
+   Speaking, typing, the answer and the card to confirm all happen in the same sheet, so nothing jumps to another place.
+   A sentence becomes a card; nothing is saved without a tap. The usual sentence is read by word rules on the server (no AI);
+   questions go to the health assistant. Voice uses the phone's own speech recognition: no audio is sent to us. */
+const JTI={clip:'<path d="M20.5 11.5l-8.300 8.300a5 5 0 0 1-7.100-7.100l8.500-8.500a3.400 3.400 0 0 1 4.800 4.800l-8.400 8.400a1.800 1.800 0 0 1-2.600-2.600l7.600-7.600"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 13h6M9 16.5h6"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>',chev:'<path d="M9 6l6 6-6 6"/>',phone:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',send:'<path d="M5 12h14M13 6l6 6-6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',ok:'<path d="M5 12.5l4.500 4.500L19 7.5"/>'};
+function jtBar(p){if(!p||!can(p,'summary'))return'';return`<div class="jt" id="jt" role="search"><button class="jtq" onclick="jtOpen({focus:1})">Ask or add anything</button><button class="jtb" aria-label="Add a file" onclick="jtAttach()">${ic(JTI.clip,'#3A3A3C',22)}</button><button class="jtb" aria-label="Take a photo" onclick="jtPick('camera')">${ic(I.cam,'#3A3A3C',22)}</button><button class="jtb jtm" aria-label="Speak" onclick="jtOpen({mic:1})">${ic(I.mic,'#fff',22)}</button></div>`}
 const jtPeople=()=>(ME.people||[]).filter(p=>p.id===ME.me||['owner','guardian'].includes(p.access));
 const jtT=t=>{const[a,b]=String(t).split(':');return`${(+a%12)||12}:${b} ${+a<12?'am':'pm'}`};
 const jtRow=(icon,t,sub,attr)=>`<button class="jtr" ${attr}><span class="jti">${ic(icon,'#1D1D1F',22)}</span><span class="jtx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${ic(JTI.chev,'#B0B0B5',18)}</button>`;
-function jtType(){ddAsk();setTimeout(()=>{const i=$('#askf')&&$('#askf').q;if(i)i.focus()},380)}
+const jtWho=pid=>pid===ME.me?'you':(firstName(P(pid))||nameOf(P(pid)));
 /* files: three plain rows; the picked files go through the same reading as before (pages of one report, or one file) */
 function jtPick(mode){const p=P();if(!p||!writer(p))return toast('Only they can add to these records');const f=document.createElement('input');f.type='file';f.hidden=true;f.accept=mode==='file'?'application/pdf,image/*':'image/*';if(mode==='camera')f.setAttribute('capture','environment');else f.multiple=true;
  f.onchange=()=>{const a=[...f.files];f.remove();if(a.length>10)return toast('Up to 10 files at a time');if(a.length>1)pagesSheet(a,'file');else if(a[0])uploadReport(a[0])};document.body.appendChild(f);f.click()}
@@ -5518,64 +5523,77 @@ function jtAttach(){const p0=P();if(!p0||!writer(p0))return toast('Only they can
  <p class="jtn">PDF, JPG or PNG · up to 15 MB each · up to 10 at once</p></div>`);
  const seg=id=>{const g=sx.el.querySelector(id);if(g)g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.k)kind=b.dataset.k;if(b.dataset.p&&b.dataset.p!==S.person){S.person=b.dataset.p;loadRecords(S.person).then(renderAll).catch(()=>{})}})};seg('#jtk');seg('#jtw');
  sx.el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;sx.close();PICK=kind;jtPick(m)})}
-/* voice: a small sheet; words appear as they are spoken; Done or a pause sends them on */
-function jtVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Voice is not available in this browser. You can type instead.');return jtType()}
- let fin='',live='',over=false,rec=null,quiet=0,t0=Date.now(),tick=0,lang=aiLang();const LG=[['en-IN','English'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['hi-IN','हिन्दी']];
- const sx=sheetX('',`<div class="jts jv"><div class="jvh"><span class="jtag" id="jvs"><i></i>Listening · <span id="jvc">0:00</span></span></div>
- <p class="jvt" id="jvt" aria-live="polite"><span class="jvd">Speak now. For example: “Amma takes Telma 40 every morning”.</span></p>
- <div class="jvw" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="animation-delay:${(i%7)*.11}s;animation-duration:${.8+(i%5)*.13}s"></i>`).join('')}</div>
- <div class="jtc jvl" id="jvl">${LG.map(([k,t])=>`<button class="${k===lang?'on':''}" data-l="${k}" lang="${k.slice(0,2)}">${t}</button>`).join('')}</div>
- <div class="jt2"><button class="jbtn" id="jvx">Cancel</button><button class="jbtn pri" id="jvd">Done</button></div>
- <p class="jtn">Listening stops by itself when you pause.</p></div>`);
- const el=sx.el,T=el.querySelector('#jvt'),show=()=>{const a=(fin+' '+live).trim();if(a)T.innerHTML=esc(fin)+(live?` <span class="jvd">${esc(live)}</span>`:'')};
- const stop=()=>{over=true;clearTimeout(quiet);clearInterval(tick);try{rec&&rec.abort()}catch(_){}};
- const done=()=>{const q=(fin+' '+live).replace(/\s+/g,' ').trim();stop();sx.close();if(q)jtRoute(q);else jtHear('')};
- const fail=why=>{stop();sx.close();if(why==='blocked')jtMicOff();else jtHear((fin+' '+live).trim())};
- const start=()=>{try{rec=new SR()}catch(_){return fail('')}rec.lang=lang;rec.interimResults=true;rec.continuous=true;
-  rec.onresult=e=>{let f='',l='';for(const r of e.results){if(r.isFinal)f+=r[0].transcript+' ';else l+=r[0].transcript}fin=f.trim();live=l.trim();show();clearTimeout(quiet);if(fin||live)quiet=setTimeout(()=>{if(!over)done()},2400)};
-  rec.onerror=e=>{if(over)return;if(['not-allowed','service-not-allowed'].includes(e.error))fail('blocked');else if(e.error!=='no-speech'&&e.error!=='aborted')fail('')};
-  rec.onend=()=>{if(over)return;if(fin||live)done();else if(Date.now()-t0<9000){try{rec.start()}catch(_){fail('')}}else fail('')};
-  try{rec.start()}catch(_){fail('')}};
- tick=setInterval(()=>{const c=el.querySelector('#jvc');if(!c||!document.body.contains(el))return stop();const n=(Date.now()-t0)/1000|0;c.textContent=(n/60|0)+':'+String(n%60).padStart(2,'0');if(n>45&&!over)done()},500);
- el.querySelector('#jvx').onclick=()=>{stop();sx.close()};{const hx=el.querySelector('.hd [data-x]');if(hx)hx.addEventListener('click',stop)}el.querySelector('#jvd').onclick=done;el.addEventListener('click',e=>{if(e.target===el)stop()});
- el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;AILANG=lang.slice(0,2);el.querySelectorAll('[data-l]').forEach(x=>x.classList.toggle('on',x===b));const was=over;over=true;try{rec&&rec.abort()}catch(_){}over=was;fin=live='';t0=Date.now();setTimeout(()=>{if(!over)start()},200)});
- if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}start()}
-function jtHear(part){const sx=sheetX('',`<div class="jts"><span class="jtag am">${ic(JTI.alert,'#8A5200',16)}Not clear enough</span><b class="jth" style="margin-top:12px">I could not hear that clearly</b><p class="jtp">${part?'I heard “'+esc(part.slice(0,80))+'”. ':''}Nothing has been saved.</p>
- <div class="jtrs">${jtRow(I.mic,'Say it again','Hold the phone a little closer','data-a="v"')}${jtRow(I.cam,'Photo of the strip or paper','The name is read from the pack','data-a="c"')}${jtRow(JTI.kb,'Type it','','data-a="t"')}</div></div>`);
- sx.el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;sx.close();if(a==='v')jtVoice();else if(a==='c'){PICK='prescription';jtPick('camera')}else jtType()})}
-function jtMicOff(){const sx=sheetX('',`<div class="jts"><span class="jti" style="width:52px;height:52px;border-radius:16px">${ic(I.mic,'#1D1D1F',26)}</span><b class="jth" style="margin-top:14px">Allow the microphone to speak</b><p class="jtp">Urban Health listens only while this sheet is open. Your voice is turned into words by your phone; we do not keep a recording.</p>
- <p class="jtp" style="margin-top:8px">The microphone is blocked for this site. Allow it in your browser’s site settings, then try again.</p><button class="jbtn pri" id="jmt" style="margin-top:16px">Try again</button><button class="jbtn" id="jmk" style="margin-top:10px">Type instead</button></div>`);
- sx.el.querySelector('#jmt').onclick=()=>{sx.close();jtVoice()};sx.el.querySelector('#jmk').onclick=()=>{sx.close();jtType()}}
-/* what the sentence asks for: a medicine card, a dose to tick, an urgent call, or a question for the assistant */
-async function jtRoute(q,fromChat){q=String(q||'').replace(/\s+/g,' ').trim();if(!q)return;let r=null;
- try{r=await API('/api/v1/ai/intent',{json:{text:q.slice(0,580),people:jtPeople().map(p=>({id:p.id,name:p.name||'',self:p.id===ME.me,rel:p.relation||p.rel||''})),person:S.person,lang:(AILANG||(window.UHL?UHL.get():'en'))},key:true})}catch(_){}
- if(r&&r.intent==='urgent'){if(fromChat)closeL();return jtUrgent(r)}
- if(r&&r.intent==='add_medicine'&&r.med&&r.med.name){if(fromChat)closeL();return jtMedCard(q,r)}
- if(r&&r.intent==='taken'){if(fromChat)closeL();return jtTaken(q,r)}
- if(fromChat)return ddAskQ(q);ddAsk();setTimeout(()=>ddAskQ(q),380)}
-function jtUrgent(r){const sx=sheetX('',`<div class="jts"><div class="jur"><b>${r.self_harm?'You are not alone':'This may be an emergency'}</b><p>${esc(r.message||'Please call for help now.')}</p>${r.self_harm?`<a class="jbtn" href="tel:14416">${ic(JTI.phone,'#B3261E',19)} Call Tele-MANAS 14416</a>`:`<a class="jbtn" href="tel:108">${ic(JTI.phone,'#B3261E',19)} Call ambulance 108</a>`}<a class="jbtn ghost" href="tel:112">Call 112</a></div>
- <p class="jtp" style="margin-top:14px">${r.self_harm?'Someone is there to talk, free, at any hour.':'Do not wait for an answer here. The SOS button also tells your family where you are.'}</p><button class="jbtn" id="juc" style="margin-top:12px">Close</button></div>`);sx.el.querySelector('#juc').onclick=sx.close}
-function jtTaken(q,r){const pid=P(r.person)?r.person:S.person,p=P(pid),d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),plan=can(p,'all')?dosePlan(pid):[],nx=plan.find(x=>!x.done&&x.t<=hm)||plan.find(x=>!x.done);
- if(!nx){toast(plan.length?'All of today’s doses are already ticked':'No medicines are set up yet');return}
- const sx=sheetX('',`<div class="jts"><div class="jtl">You said</div><p class="jtp" style="color:#3A3A3C">“${esc(q.slice(0,160))}”</p><b class="jth" style="margin-top:14px">Mark this dose as taken?</b><div class="jkv"><div><span>For</span><b>${esc(p.id===ME.me?'You':nameOf(p))}</b></div><div><span>Medicine</span><b>${esc(nx.m.name)}</b></div><div><span>Dose</span><b>${jtT(nx.t)} · today</b></div></div>
- <button class="jbtn pri" id="jtk1" style="margin-top:16px">Yes, taken</button><button class="jbtn" id="jtk0" style="margin-top:10px">Cancel</button></div>`);
- sx.el.querySelector('#jtk0').onclick=sx.close;sx.el.querySelector('#jtk1').onclick=async()=>{sx.close();await toggleDose(pid,nx.m.id,nx.t,null);try{await loadRecords(pid)}catch(_){}renderAll()}}
-function jtMedCard(q,r){const pool=jtPeople(),un=new Set(r.unsure||[]),m=r.med;let pid=pool.some(p=>p.id===r.person)?r.person:(pool.some(p=>p.id===S.person)?S.person:'');if(un.has('person')&&pool.length>1)pid='';
- const tag=k=>un.has(k)?'<em class="jck">Please check</em>':'';
- const sx=sheetX('',`<div class="jts"><div class="jtl">You said</div><p class="jtp" style="color:#3A3A3C">“${esc(q.slice(0,200))}”</p><b class="jth" style="margin-top:14px">Add this medicine?</b>
- <div class="jkv"><div><span>Medicine</span><b>${esc(m.name)}${tag('name')}${tag('strength')}</b></div><div><span>When</span><b>Every day · ${m.times.map(jtT).join(', ')}${tag('when')}</b></div>${m.food?`<div><span>With food</span><b>${esc(m.food)}</b></div>`:''}</div>
- ${pool.length>1?`<div class="jtl" style="margin-top:14px">For${pid?'':' — choose who'}</div><div class="jtc" id="jmw">${pool.map(p=>`<button class="${p.id===pid?'on':''}" data-p="${p.id}">${esc(p.id===ME.me?'Me':firstName(p)||nameOf(p))}</button>`).join('')}</div>`:''}
- <p class="jtp" style="margin-top:12px">Please check the name and strength against the strip or the prescription.</p>
- <button class="jbtn pri" id="jma" style="margin-top:14px"${pid?'':' disabled'}>Add medicine</button><div class="jt2" style="margin-top:10px"><button class="jbtn" id="jme">Change details</button><button class="jbtn" id="jmx">Cancel</button></div></div>`);
- const el=sx.el,add=el.querySelector('#jma'),dose=m.food?m.food.toLowerCase():'',tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata'}catch(_){return'Asia/Kolkata'}})();
- el.querySelectorAll('#jmw [data-p]').forEach(b=>b.onclick=()=>{pid=b.dataset.p;el.querySelectorAll('#jmw button').forEach(x=>x.classList.toggle('on',x===b));add.disabled=false});
- el.querySelector('#jmx').onclick=sx.close;
- el.querySelector('#jme').onclick=async()=>{if(!pid)return toast('Choose who it is for');sx.close();if(S.person!==pid){S.person=pid;try{await loadRecords(pid)}catch(_){}}S.tab='meds';renderAll();openMed(null,{name:m.name,times:m.times,dose})};
+/* the one sheet: what you say or type, and what comes of it, stay together */
+let JTO=null;
+function jtOpen(o){o=o||{};if(JTO&&document.body.contains(JTO.el)){if(o.say)JTO.submit(o.say);else if(o.mic)JTO.listen();else if(o.focus)JTO.inp.focus();return}
+ const p=P();if(!p)return;
+ const LG=[['en','English'],['ta','தமிழ்'],['te','తెలుగు'],['hi','हिन्दी']],SR=window.SpeechRecognition||window.webkitSpeechRecognition;let cur=AILANG||(window.UHL?UHL.get():'en');if(!LG.some(l=>l[0]===cur))cur='en';
+ let sug=[];try{sug=(o.say?[]:ddAskSug()||[]).slice(0,3)}catch(_){}
+ const sx=sheetX('',`<div class="jts jo"><div class="josc" id="josc"><b class="jth joint">Ask or add anything</b><p class="jtp joint">About ${esc(p.id===ME.me?'your':(firstName(p)||nameOf(p))+'’s')} records. Or say a new medicine, like “Amma takes Telma 40 every morning”.</p>
+ <div id="chat" class="jochat" aria-live="polite"></div>
+ <div class="josug" id="josug">${sug.map(q=>`<button type="button">${ic(I.spark,'#5E5CE6',16)}<span>${esc(q)}</span></button>`).join('')}<button type="button" class="josm${AIS?' on':''}" id="josm" aria-pressed="${AIS}">For my parents: simple answers, read aloud</button><p class="jtn">Uses only this family’s records. Not a diagnosis; nothing is saved without your tap.</p></div></div>
+ <div class="jol" id="jol" hidden><div class="jolr"><span class="jtag"><i></i>Listening</span><span class="jvw" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="animation-delay:${(i%6)*.12}s;animation-duration:${.8+(i%5)*.13}s"></i>`).join('')}</span></div><p class="jolt" id="jolt" aria-live="polite"></p></div>
+ <form class="jof" id="jof" autocomplete="off"><button type="button" class="jtb" id="joc" aria-label="Add a file">${ic(JTI.clip,'#3A3A3C',22)}</button><input name="q" id="joq" placeholder="Type, or tap the mic" aria-label="Ask or add anything" enterkeyhint="send"><button type="button" class="jtb jtm" id="jom" aria-label="Speak"${SR?'':' hidden'}>${ic(I.mic,'#fff',22)}</button><button class="jtb josd" id="jos" aria-label="Send">${ic(JTI.send,'#fff',20)}</button></form>
+ <div class="jolg"><span>Language</span><div class="jtc" id="jolg">${LG.map(([k,t])=>`<button type="button" class="${k===cur?'on':''}" data-l="${k}" lang="${k}">${t}</button>`).join('')}</div></div></div>`);
+ const el=sx.el,chat=el.querySelector('#chat'),sc=el.querySelector('#josc'),inp=el.querySelector('#joq'),mic=el.querySelector('#jom'),jol=el.querySelector('#jol'),jolt=el.querySelector('#jolt'),snd=el.querySelector('#jos');{const hx=el.querySelector('.hd [data-x]');if(hx)hx.textContent='Close'}
+ let gen=0,rec=null,on=false;const end=()=>{const last=chat.lastElementChild;if(!last)return;const top=last.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8;sc.scrollTop=Math.min(sc.scrollHeight,last.offsetHeight>sc.clientHeight-16?top:sc.scrollHeight)};
+ const note=(t,sub)=>{chat.insertAdjacentHTML('beforeend',`<div class="jon">${ic(JTI.alert,'#8A5200',18)}<span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></div>`);end()};
+ const setOn=v=>{on=v;jol.hidden=!v;if(!v)jolt.textContent='';mic.classList.toggle('on',v);mic.innerHTML=ic(v?JTI.stop:I.mic,'#fff',22);mic.setAttribute('aria-label',v?'Stop listening':'Speak');inp.placeholder=v?'Listening…':'Type, or tap the mic'};
+ const hush=()=>{const old=rec;gen++;rec=null;setOn(false);if(old){old.onresult=old.onerror=old.onend=null;try{old.abort()}catch(_){}}return old};
+ const lgDraw=()=>el.querySelectorAll('#jolg [data-l]').forEach(x=>x.classList.toggle('on',x.dataset.l===cur));
+ const listen=()=>{if(!SR)return note('Voice is not available in this browser','Please type here instead.');if(on)return;const g=++gen;let r,txt='',err='';try{r=new SR()}catch(_){return note('Voice could not start','Please type here instead.')}
+  rec=r;r.lang=({ta:'ta-IN',te:'te-IN',hi:'hi-IN'})[cur]||'en-IN';r.interimResults=true;r.continuous=false;inp.value='';inp.blur();
+  r.onresult=e=>{if(g!==gen)return;txt=[...e.results].map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();jolt.textContent=txt};
+  r.onerror=e=>{if(g===gen)err=e.error||'error'};
+  r.onend=()=>{if(g!==gen)return;rec=null;setOn(false);if(txt)return submit(txt);
+   if(err==='not-allowed'||err==='service-not-allowed')note('The microphone is blocked for this site','Allow it in your browser’s site settings, then tap the mic again. You can type here meanwhile.');
+   else if(err==='language-not-supported'){note('This phone cannot listen in '+(LG.find(l=>l[0]===cur)||['','that language'])[1],'Listening is back to English. Answers can still be in your language.');cur='en';AILANG='en';lgDraw()}
+   else if(err==='network')note('Voice needs an internet connection','Please check the connection, or type here.');
+   else if(err==='audio-capture')note('No microphone was found','Please type here instead.');
+   else note('I did not hear anything','Tap the mic and speak, or type here.')};
+  try{r.start();setOn(true);if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}}catch(_){rec=null;note('Voice could not start','Please type here instead.')}};
+ /* changing language while listening: stop the old listener fully, then start one new one (never two at once) */
+ el.querySelectorAll('#jolg [data-l]').forEach(b=>b.onclick=()=>{if(cur===b.dataset.l)return;cur=b.dataset.l;AILANG=cur;lgDraw();if(on){const old=hush();let go=false;const again=()=>{if(go||!document.body.contains(el))return;go=true;listen()};if(old)old.onend=again;setTimeout(again,700)}});
+ el.querySelector('#josm').onclick=e=>{AIS=!AIS;e.currentTarget.classList.toggle('on',AIS);e.currentTarget.setAttribute('aria-pressed',AIS)};
+ const you=q=>{const z=el.querySelector('#josug');if(z)z.remove();el.querySelectorAll('.joint').forEach(x=>x.remove());chat.insertAdjacentHTML('beforeend',`<div class="bubble" style="margin-top:10px">${esc(q)}</div>`);end()};
+ const block=h=>{const d=document.createElement('div');d.className='jocard';d.innerHTML=h;chat.appendChild(d);end();return d};
+ const submit=async q=>{q=String(q||'').replace(/\s+/g,' ').trim();if(!q)return;if(on)hush();inp.value='';snd.disabled=true;let r=null;
+  try{r=await API('/api/v1/ai/intent',{json:{text:q.slice(0,580),people:jtPeople().map(x=>({id:x.id,name:x.name||'',self:x.id===ME.me,rel:x.relation||x.rel||''})),person:S.person,lang:cur},key:true})}catch(_){}
+  snd.disabled=false;if(!document.body.contains(el))return;
+  if(r&&r.intent==='urgent'){you(q);return jtUrgent(block,r)}
+  if(r&&r.intent==='add_medicine'&&r.med&&r.med.name){you(q);return jtMed(block,q,r,sx)}
+  if(r&&r.intent==='taken'){you(q);return jtTaken(block,r)}
+  const z=el.querySelector('#josug');if(z)z.remove();el.querySelectorAll('.joint').forEach(x=>x.remove());await ask(q);end()};
+ el.querySelectorAll('#josug button:not(.josm)').forEach(b=>b.onclick=()=>submit(b.textContent));
+ el.querySelector('#jof').onsubmit=e=>{e.preventDefault();submit(inp.value)};inp.addEventListener('focus',()=>{if(on)hush()});
+ mic.onclick=()=>{if(on){const r=rec;if(r)try{r.stop()}catch(_){hush()}else setOn(false)}else listen()};
+ el.querySelector('#joc').onclick=()=>{JTO&&JTO.close();jtAttach()};
+ new MutationObserver(()=>end()).observe(chat,{childList:true,subtree:true});
+ const shut=()=>{hush();try{speechSynthesis.cancel()}catch(_){}if(JTO&&JTO.el===el)JTO=null};el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hd [data-x]'))shut()},true);
+ JTO={el,inp,submit,listen,close:()=>{shut();sx.close()}};
+ if(o.say)submit(o.say);else if(o.mic)listen();else if(o.focus&&innerWidth>=980)inp.focus()}
+function jtUrgent(block,r){block(`<div class="jur"><b>${r.self_harm?'You are not alone':'This may be an emergency'}</b><p>${esc(r.message||'Please call for help now.')}</p>${r.self_harm?`<a class="jbtn" href="tel:14416">${ic(JTI.phone,'#fff',19)} Call Tele-MANAS 14416</a>`:`<a class="jbtn" href="tel:108">${ic(JTI.phone,'#fff',19)} Call ambulance 108</a>`}<a class="jbtn ghost" href="tel:112">Call 112</a></div><p class="jtp" style="margin-top:10px">${r.self_harm?'Someone is there to talk, free, at any hour.':'Do not wait for an answer here. The SOS button also tells your family where you are.'}</p>`)}
+function jtTaken(block,r){const pid=P(r.person)?r.person:S.person,p=P(pid),d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),plan=can(p,'all')?dosePlan(pid):[],nx=plan.find(x=>!x.done&&x.t<=hm)||plan.find(x=>!x.done);
+ if(!nx)return block(`<div class="jodone">${ic(JTI.ok,'#1A7F37',18)}<span>${plan.length?'All of today’s doses are already ticked.':'No medicines are set up yet. Say one, or add it from Medicine.'}</span></div>`);
+ const b=block(`<b class="joh">Mark this dose as taken?</b><div class="jkv"><div><span>For</span><b>${esc(p.id===ME.me?'You':nameOf(p))}</b></div><div><span>Medicine</span><b>${esc(nx.m.name)}</b></div><div><span>Dose</span><b>${jtT(nx.t)} · today</b></div></div><div class="jt2" style="margin-top:10px"><button class="jbtn" data-n>No</button><button class="jbtn pri" data-y>Yes, taken</button></div>`);
+ b.querySelector('[data-n]').onclick=()=>{b.innerHTML=`<div class="jodone"><span>Nothing was changed.</span></div>`};
+ b.querySelector('[data-y]').onclick=async e=>{const t=e.currentTarget;t.disabled=true;try{await toggleDose(pid,nx.m.id,nx.t,null);try{await loadRecords(pid)}catch(_){}renderAll();b.innerHTML=`<div class="jodone">${ic(JTI.ok,'#1A7F37',18)}<span>Ticked: ${esc(nx.m.name)} · ${jtT(nx.t)}</span></div>`}catch(x){t.disabled=false;toast(x.message||'Could not save just now')}}}
+function jtMed(block,q,r,sx){const pool=jtPeople(),un=new Set(r.unsure||[]),m=r.med;let pid=pool.some(p=>p.id===r.person)?r.person:(pool.some(p=>p.id===S.person)?S.person:'');if(un.has('person')&&pool.length>1)pid='';
+ const tag=k=>un.has(k)?'<em class="jck">Please check</em>':'',dose=m.food?m.food.toLowerCase():'',tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata'}catch(_){return'Asia/Kolkata'}})();
+ const b=block(`<b class="joh">Add this medicine?</b><div class="jkv"><div><span>Medicine</span><b>${esc(m.name)}${tag('name')}${tag('strength')}</b></div><div><span>When</span><b>Every day · ${m.times.map(jtT).join(', ')}${tag('when')}</b></div>${m.food?`<div><span>With food</span><b>${esc(m.food)}</b></div>`:''}</div>
+ ${pool.length>1?`<div class="jtl" style="margin-top:12px">For${pid?'':' — choose who'}</div><div class="jtc" data-w>${pool.map(p=>`<button class="${p.id===pid?'on':''}" data-p="${p.id}">${esc(p.id===ME.me?'Me':firstName(p)||nameOf(p))}</button>`).join('')}</div>`:''}
+ <p class="jtp" style="margin-top:10px">Please check the name and strength against the strip or the prescription.</p>
+ <button class="jbtn pri" data-a style="margin-top:12px"${pid?'':' disabled'}>Add medicine</button><div class="jt2" style="margin-top:8px"><button class="jbtn" data-e>Change details</button><button class="jbtn" data-x>Not now</button></div>`);
+ const add=b.querySelector('[data-a]');b.querySelectorAll('[data-w] [data-p]').forEach(x=>x.onclick=()=>{pid=x.dataset.p;b.querySelectorAll('[data-w] button').forEach(y=>y.classList.toggle('on',y===x));add.disabled=false});
+ b.querySelector('[data-x]').onclick=()=>{b.innerHTML=`<div class="jodone"><span>Not added.</span></div>`};
+ b.querySelector('[data-e]').onclick=async()=>{if(!pid)return toast('Choose who it is for');if(JTO)JTO.close();else sx.close();if(S.person!==pid){S.person=pid;try{await loadRecords(pid)}catch(_){}}S.tab='meds';renderAll();openMed(null,{name:m.name,times:m.times,dose})};
  add.onclick=async()=>{if(!pid)return;add.disabled=true;add.textContent='Adding…';
-  try{await API(`/api/v2/people/${pid}/records`,{json:{kind:'med',data:{name:m.name,dose,note:'',stock:0,stockDay:'',times:m.times,tz,refill:false,active:true,start:today(),said:q.slice(0,200)}}});await loadRecords(pid);sx.close();renderAll();toast('Added for '+(pid===ME.me?'you':firstName(P(pid))||nameOf(P(pid)))+' · reminders are on')}
+  try{await API(`/api/v2/people/${pid}/records`,{json:{kind:'med',data:{name:m.name,dose,note:'',stock:0,stockDay:'',times:m.times,tz,refill:false,active:true,start:today(),said:q.slice(0,200)}}});await loadRecords(pid);renderAll();
+   b.innerHTML=`<div class="jodone">${ic(JTI.ok,'#1A7F37',18)}<span><b>Added for ${esc(jtWho(pid))}</b><small>${esc(m.name)} · ${m.times.map(jtT).join(', ')} · reminders are on</small></span></div><button class="jbtn" data-g style="margin-top:8px">See ${esc(pid===ME.me?'my':jtWho(pid)+'’s')} medicines</button>`;
+   b.querySelector('[data-g]').onclick=async()=>{if(JTO)JTO.close();if(S.person!==pid){S.person=pid;try{await loadRecords(pid)}catch(_){}}S.tab='meds';S.sub=0;try{history.replaceState(null,'','/app/meds')}catch(_){}renderAll()}}
   catch(e){add.disabled=false;add.textContent='Add medicine';toast(e.message||'Could not add it just now')}}}
 /* Home: "Explain simply" on the next-step card, and a medicine that is about to run out */
-function jtExplain(pid,rid,code){const f=findings(pid).find(x=>x.rid===rid&&(x.code||'')===code)||findings(pid).find(x=>x.rid===rid);if(!f)return;ddAsk();setTimeout(()=>ddAskQ(`Explain my ${String(f.test).replace(/\s*\(.*\)/,'')} result (${f.value} ${f.unit||''}${f.ref?', lab range '+f.ref:''}) simply: what this test measures, what the lab's mark means, how it compares with my earlier results, and two questions to ask my doctor.`),380)}
+function jtExplain(pid,rid,code){const f=findings(pid).find(x=>x.rid===rid&&(x.code||'')===code)||findings(pid).find(x=>x.rid===rid);if(!f)return;jtOpen({say:`Explain my ${String(f.test).replace(/\s*\(.*\)/,'')} result (${f.value} ${f.unit||''}${f.ref?', lab range '+f.ref:''}) simply: what this test measures, what the lab's mark means, how it compares with my earlier results, and two questions to ask my doctor.`})}
 function gbLow(p){try{if(!can(p,'all')||!writer(p))return'';const low=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false).map(m=>({m,d:medLeft(m)})).filter(x=>x.d!=null&&x.d<=5).sort((a,b)=>a.d-b.d)[0];if(!low)return'';
  return`<div class="gbnx gblo"><span class="gbni" aria-hidden="true">${ic(I.pill,'#8A5200',20)}</span><div class="gbnt2"><small>RUNNING LOW</small><b>${esc(String(low.m.name))}</b><span>${low.d<1?'Runs out today':low.d+' day'+(low.d===1?'':'s')+' left'}</span></div><div class="gbna"><button onclick="openMed('${low.m.id}')">I bought it · update count</button></div></div>`}catch(_){return''}}
 /* Recheck reminder: the family picks the date their doctor gave. The app suggests no interval of its own. */
@@ -5790,7 +5808,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck(
 setInterval(idleCheck,5000);
 /* A home-screen app can stay open for days. When it comes back to the front and a newer version is live, reload
    quietly if nothing is open; otherwise offer it. APPV matches the service-worker version. */
-const APPV='dk-r182';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
+const APPV='dk-r183';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
  if(!$('#layer .page')&&!document.querySelector('.sheetx,.idlew')&&!document.body.classList.contains('sosopen')&&!BODYF)location.reload();else toast('A new version is ready. It will load next time you open the app.')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60000);
 const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
