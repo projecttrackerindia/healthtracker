@@ -896,6 +896,51 @@ def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="f
     return out
 
 
+class IntentIn(BaseModel):
+    text: str = Field("", max_length=600)
+    people: list[dict] = Field(default_factory=list, max_length=16)
+    person: str = Field("", max_length=40)
+    lang: str = Field("", max_length=8)
+
+
+@r.post("/ai/intent")
+def ai_intent(body: IntentIn, request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
+    """"Just tell us": what one spoken or typed sentence asks the app to do. It only ever returns a draft for a card; nothing is
+    saved here. Urgent words are answered at once. The usual sentence is read by word rules (no AI, no consent needed); the
+    assistant is used only when those cannot read it, the family has allowed AI, and the budget allows."""
+    from . import agent
+    from .auth import limit as _limit
+    _limit(request, "ai-intent", 90, 600)
+    text = re.sub(r"\s+", " ", body.text).strip()
+    if len(text) < 2:
+        raise HTTPException(400, "Say or type what you need.")
+    people = [{"id": str(p.get("id") or "")[:40], "name": str(p.get("name") or "")[:60], "rel": str(p.get("rel") or "")[:24], "self": bool(p.get("self"))} for p in body.people if isinstance(p, dict) and p.get("id")]
+    if agent.RED.search(text) or agent.SELF_HARM.search(text):
+        return {"intent": "urgent", "heard": text, "message": agent.HELPLINE if agent.SELF_HARM.search(text) else agent.EMERGENCY, "self_harm": bool(agent.SELF_HARM.search(text))}
+    out = agent.parse_local(text, people, body.person)
+    if out["intent"] == "ask" and agent.enabled() and len(text.split()) >= 3:
+        h = household(db, x_dokko_key)
+        try:
+            from .auth import current_user as _cu
+            from .people import ai_gate
+            u0 = _cu(request, db)
+            ai_gate(db, u0.id if u0 else None)
+            if h:
+                ai_budget(db, h)
+                t0 = time.time()
+                out = agent.intent_ai(text, people, body.person)
+                db.add(_job(h, "intent", "claude", ms=int((time.time() - t0) * 1000)))
+        except HTTPException:
+            pass          # no consent or no budget: the sentence simply goes to the usual question flow
+        except Exception as e:
+            AI._fail("intent", e)
+            if h:
+                db.add(_job(h, "intent", "error", ok=False))
+            out = {"intent": "ask"}
+    out["heard"] = text
+    return out
+
+
 @r.post("/ai/insight")
 def ai_insight(body: AskIn, request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
     """Daily insight for one person; cached by day and by the records it was made from."""
