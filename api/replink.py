@@ -187,6 +187,7 @@ def pdf(code: str, body: KeyIn, request: Request, db: Session = Depends(get_db, 
 class ClaimIn(BaseModel):
     key: str = Field("", max_length=64)
     person: str = Field("", max_length=40)
+    mark: bool = False   # an uploaded PDF goes through the app's own "add a report" reading; this only records that it was saved
 
 
 @r.post("/report-links/{code}/claim")
@@ -204,6 +205,11 @@ def claim(code: str, body: ClaimIn, request: Request, u: User = Depends(need_use
     if not a.writer:
         raise HTTPException(403, "You can only add reports for people you manage.")
     snap = decrypt(x.blob)
+    if body.mark and x.file_id:
+        if not x.saved_at:
+            x.saved_at, x.saved_household = now(), p.household_id
+            db.commit()
+        return {"ok": True, "person": p.id, "record": ""}
     sha = hashlib.sha256((x.id + "|" + p.id).encode()).hexdigest()
     for old in db.scalars(select(HealthRecord).where(HealthRecord.person_id == p.id, HealthRecord.kind == "report")).all():
         try:
@@ -256,7 +262,29 @@ def sent(request: Request, db: Session = Depends(get_db, scope="function"), u: P
     rows.sort(key=lambda z: -(z["signedAt"] or 0))
     wk = now() - 7 * 86400
     L = [z["link"] for z in rows if z["link"] and (z["signedAt"] or 0) >= wk]
-    return {"rows": rows, "week": {"sent": len(L), "opened": sum(1 for z in L if z["openedAt"]), "saved": sum(1 for z in L if z["savedAt"])}}
+    td = time.strftime("%Y-%m-%d")
+    rc = len(db.scalars(select(ReportLink.id).where(ReportLink.store_id == s.id, ReportLink.recheck_day >= td)).all())
+    return {"rows": rows, "week": {"sent": len(L), "opened": sum(1 for z in L if z["openedAt"]), "saved": sum(1 for z in L if z["savedAt"])}, "recheck": rc}
+
+
+def note_recheck(db: Session, person_id: str, data: dict, clear: bool = False) -> None:
+    """A family set (or removed) a recheck date for a test. If that report came from a lab's link, keep the date on the
+    link so the lab can see how many of its patients plan to come back. The lab is shown a count, never who or when."""
+    from .models import HealthRecord
+    rc = (data or {}).get("recheck") or {}
+    rid = str(rc.get("rid") or "")
+    if not rid:
+        return
+    rep = db.get(HealthRecord, rid)
+    if not rep or rep.person_id != person_id or rep.kind != "report":
+        return
+    try:
+        lid = ((decrypt(rep.blob) or {}).get("fromLab") or {}).get("link") or ""
+    except Exception:
+        return
+    x = db.get(ReportLink, lid) if lid else None
+    if x:
+        x.recheck_day = "" if clear else str(data.get("follow") or "")[:10]
 
 
 @lab.get("/visits/{vid}/link")

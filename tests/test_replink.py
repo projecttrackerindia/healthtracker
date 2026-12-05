@@ -154,3 +154,46 @@ def test_a_lab_with_its_own_software_uploads_a_signed_pdf():
     assert rows[0]["tests"] == ["Uploaded PDF"] and rows[0]["name"] == "Lakshmi"
     f = family("Lakshmi")
     assert f.post(f"/api/v2/report-links/{code}/claim", json={"key": j["key"], "person": f.pid}).status_code == 200
+
+
+def test_recheck_reminder_reaches_the_family_and_the_lab_sees_only_a_count():
+    from datetime import datetime, timedelta
+
+    from api import reminders
+    from api.models import Notice
+    c = lab()
+    vid, link = signed(c, "9444055555")
+    code = link["url"].rsplit("/", 1)[1]
+    key = TestClient(server.app).post(f"/api/pub/r/{code}/open", json={"last4": "5555"}, headers=H).json()["key"]
+    f = family()
+    rid = f.post(f"/api/v2/report-links/{code}/claim", json={"key": key, "person": f.pid}).json()["record"]
+    now_dt = datetime.now(reminders.IST).replace(hour=9, minute=5)
+    tmr = (now_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    r = f.post(f"/api/v2/people/{f.pid}/records", json={"kind": "visitnote", "day": now_dt.strftime("%Y-%m-%d"),
+                                                          "data": {"doctor": "Recheck HbA1c", "place": "Lab test", "follow": tmr, "note": "Recheck HbA1c",
+                                                                   "recheck": {"code": "hba1c", "test": "HbA1c", "rid": rid}}})
+    assert r.status_code == 200, r.text
+    s = c.get("/api/partner/lab/sent").json()
+    assert s["recheck"] == 1 and tmr not in str(s)   # a count for the lab; never the date or who
+    with session() as db:
+        reminders.daily_people(db, now_dt)
+        db.commit()
+        titles = [n.title for n in db.query(Notice).all()]
+    assert any(t == "Recheck HbA1c tomorrow" for t in titles), titles
+    assert not any("Follow-up tomorrow with Recheck" in t for t in titles)
+    # removing the reminder clears the lab's count
+    assert f.delete(f"/api/v2/records/{r.json()['id']}").status_code == 200
+    assert c.get("/api/partner/lab/sent").json()["recheck"] == 0
+
+
+def test_an_uploaded_pdf_is_marked_saved_without_filing_an_empty_record():
+    c = lab()
+    pdf = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
+    code = c.post("/api/partner/lab/links/upload", files={"file": ("r.pdf", pdf, "application/pdf")}, data={"name": "Lakshmi", "phone": "9444066666"}).json()["link"]["url"].rsplit("/", 1)[1]
+    key = TestClient(server.app).post(f"/api/pub/r/{code}/open", json={"last4": "6666"}, headers=H).json()["key"]
+    f = family("Lakshmi")
+    r = f.post(f"/api/v2/report-links/{code}/claim", json={"key": key, "person": f.pid, "mark": True})
+    assert r.status_code == 200 and r.json()["record"] == ""
+    j = f.get(f"/api/v2/people/{f.pid}/records").json()
+    assert not [x for x in (j["records"] if isinstance(j, dict) else j) if x["kind"] == "report"]
+    assert c.get("/api/partner/lab/sent").json()["week"]["saved"] == 1

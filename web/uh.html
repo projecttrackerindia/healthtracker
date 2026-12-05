@@ -5503,10 +5503,16 @@ async function claimPending(){const c=claimGet();if(!c||!ME||!ME.people||!ME.peo
  sx.el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{sx.close();claimDo(c,b.dataset.p)});
  sx.el.querySelector('#clnew').onclick=()=>{sx.close();toast('Add them to your family first. The report will be waiting.');openAddFamily()};
  sx.el.querySelector('#cllater').onclick=sx.close}
-async function claimDo(c,pid){let r;try{r=await API('/api/v2/report-links/'+encodeURIComponent(c.code)+'/claim',{json:{key:c.key,person:pid}})}catch(e){const st=e&&e.status;if(st===404||st===423||st===403){localStorage.removeItem('uh-claim');toast(st===403?'Please open the lab’s link again to save this report.':'That report link has ended. Please ask the lab to send it again.')}else toast('Could not save the report just now. We will try again when you open the app.');return}
+async function claimDo(c,pid){if(!c.n)return claimPdf(c,pid);let r;try{r=await API('/api/v2/report-links/'+encodeURIComponent(c.code)+'/claim',{json:{key:c.key,person:pid}})}catch(e){const st=e&&e.status;if(st===404||st===423||st===403){localStorage.removeItem('uh-claim');toast(st===403?'Please open the lab’s link again to save this report.':'That report link has ended. Please ask the lab to send it again.')}else toast('Could not save the report just now. We will try again when you open the app.');return}
  localStorage.removeItem('uh-claim');try{await loadRecords(pid)}catch(_){}
  try{if(P(pid)&&S.person!==pid){S.person=pid}S.tab='summary';renderAll()}catch(_){}
  claimNext(c,pid,r)}
+/* A link that carries only the lab's PDF: it goes through the same "add a report" reading as a file the family picks, with the same consent. */
+async function claimPdf(c,pid){try{const res=await fetch('/api/pub/r/'+encodeURIComponent(c.code)+'/pdf',{method:'POST',headers:{'content-type':'application/json','x-tht':'1'},body:JSON.stringify({key:c.key}),cache:'no-store'});if(!res.ok){if([403,404,423].includes(res.status)){localStorage.removeItem('uh-claim');toast('That report link has ended. Please ask the lab to send it again.')}else toast('Could not get the report just now. We will try again when you open the app.');return}
+  const f=new File([await res.blob()],(c.lab||'Lab')+' report.pdf',{type:'application/pdf'});localStorage.removeItem('uh-claim');
+  if(P(pid)&&S.person!==pid){S.person=pid;try{await loadRecords(pid)}catch(_){}}S.tab='records';renderAll();PICK='report';
+  API('/api/v2/report-links/'+encodeURIComponent(c.code)+'/claim',{json:{key:c.key,person:pid,mark:true}}).catch(()=>{});
+  uploadReport(f)}catch(_){toast('Could not get the report just now. We will try again when you open the app.')}}
 function claimNext(c,pid,r){const p=P(pid)||{},meds=(REC[pid]||[]).filter(x=>x.kind==='med').length,solo=ME.people.length<2,canPush=('Notification' in window)&&Notification.permission==='default';
  const row=(id,bg,fg,path,t,d)=>`<button class="clp big" id="${id}"><span class="cla" style="background:${bg}">${ic(path,fg,20)}</span><span class="cln"><b>${t}</b><small>${d}</small></span>${ic('<path d="M9 6l6 6-6 6"/>','#AEAEB2',16)}</button>`;
  const rows=(meds?'':row('clmed','#EAF2FF','#2F5BFF','<path d="M10.5 20.5a5 5 0 0 1-7-7l6-6a5 5 0 0 1 7 7zM7 10l7 7"/>',`Does ${p.id===ME.me?'anyone at home':esc(String(p.name||'').split(' ')[0]||'anyone')} take a medicine every day?`,'Add it once. We remind at the right time, every day.'))

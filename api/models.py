@@ -1724,6 +1724,7 @@ class ReportLink(Base):
     opened_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     saved_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     saved_household: Mapped[str] = mapped_column(String(32), default="")
+    recheck_day: Mapped[str] = mapped_column(String(10), default="")   # the date the family chose to repeat a test from this report; the lab sees a count only
     expires: Mapped[int] = mapped_column(Integer)
     revoked: Mapped[int] = mapped_column(Integer, default=0)
     created: Mapped[int] = mapped_column(Integer, default=now, index=True)

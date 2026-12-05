@@ -804,6 +804,9 @@ def add_record(pid: str, body: RecordIn, request: Request, u: User = Depends(nee
     db.add(x)
     db.flush()
     index_record(db, x, body.data)
+    if body.kind == "visitnote" and body.data.get("recheck"):
+        from .replink import note_recheck
+        note_recheck(db, p.id, body.data)
     db.commit()
     return rec_json(x)
 
@@ -937,6 +940,12 @@ def delete_record(rid: str, u: User = Depends(need_user), db: Session = Depends(
         except Exception:
             pass
     db.execute(delete(SearchToken).where(SearchToken.record_id == x.id))
+    if x.kind == "visitnote":
+        try:
+            from .replink import note_recheck
+            note_recheck(db, p.id, decrypt(x.blob) or {}, clear=True)
+        except Exception:
+            pass
     db.delete(x)
     db.commit()
     return {"ok": True}
