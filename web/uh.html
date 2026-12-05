@@ -1376,6 +1376,12 @@ body.flat #kdhud,body.mini #kdhud{opacity:0}body.flat #kdhud *,body.mini #kdhud 
 body.kidst .sheet .gbnx,body.kidst .sheet .kds{margin-bottom:10px}
 @media (max-width:979px){body.kidst{--hv:calc(var(--ht,150px) + 302px)}body.kidst .gbt{font-size:27px}body.kidst #gl{transform:translate(58px,calc(var(--hy,0px) * -1))}}
 @media (min-width:980px){#kdhud{left:24px;right:424px;top:132px;bottom:104px;height:auto;transform:none}#kdhud .kdk{left:22px;top:22px;width:176px;gap:12px}#kdhud .kdr{right:22px;top:22px}.kdc{min-height:64px;border-radius:20px;padding:12px 14px}.kdc small{font-size:12px}.kdc b{font-size:19px}.kdc em{font-size:12px}}
+.gbnw{display:flex;flex-direction:column;gap:12px;min-width:0}
+.gbtd{background:#fff;border-radius:26px;padding:10px 12px 10px 10px;box-shadow:var(--card-sh);display:flex;align-items:center;gap:10px;min-width:0}
+.gbtd.due{box-shadow:0 0 0 2px #2F5BFF,var(--card-sh)}
+.gbtg{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:48px}
+.gbtg .g{display:grid;min-width:0}.gbtg small{font-size:11px;font-weight:700;letter-spacing:.05em;color:#1E3FCC}.gbtg b{font-size:16.5px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.gbtg .g>span{font-size:13px;color:#5C5E66}
+.gbtk{flex:none;height:46px;padding:0 22px;border:0;border-radius:23px;background:#2F5BFF;color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
 .gbnx{background:#fff;border-radius:26px;padding:14px 16px;box-shadow:var(--card-sh);display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
 .gbni{width:40px;height:40px;border-radius:50%;background:#FFF1D6;display:flex;align-items:center;justify-content:center}
 .gbnt2 small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#8A5200}.gbnt2 b{display:block;font-size:15.500px;font-weight:700;line-height:1.25;margin-top:1px}.gbnt2 span{display:block;font-size:13px;line-height:1.4;color:var(--ink3)}
@@ -1512,8 +1518,8 @@ body.gbalt .fch{display:none!important}
  body.gbhome #gbx .gbsk{left:22px;top:76px;width:176px;gap:12px}
  body.gbhome #gbx .gbsc{border-radius:20px;padding:12px 14px}body.gbhome #gbx .gbsc .k i{display:inline}
  body.gbhome #gbx .gbsc .k,body.gbhome #gbx .gbsc .s,body.gbhome #gbx .gbsc em{font-size:12.500px}body.gbhome #gbx .gbsc b{font-size:24px}
- body.gbhome #gbx .gbnx{grid-column:1;grid-row:1}
- body.gbhome #gbx:has(.gbnx) .gb2{grid-row:2}body.gbhome #gbx:has(.gbnx) .gbcp{grid-row:3}
+ body.gbhome #gbx .gbnw,body.gbhome #gbx>.gbnx{grid-column:1;grid-row:1}
+ body.gbhome #gbx:has(.gbnw) .gb2,body.gbhome #gbx:has(>.gbnx) .gb2{grid-row:2}body.gbhome #gbx:has(.gbnw) .gbcp,body.gbhome #gbx:has(>.gbnx) .gbcp{grid-row:3}
  body.gbhome #top .gbt{max-width:44%}
  body #b5 .t5.on{background:var(--blue);border-radius:22px}
  body #b5 .t5.on span,body #b5 .t5.on{color:#fff!important}
@@ -2119,7 +2125,9 @@ function gbHead(p){try{if(!p||!can(p,'summary')||preg(p)||firstRun(p)||isKid(p))
  const bad=fs.filter(f=>f.flag&&f.flag!=='normal');if(!bad.length)return`<h2 class="gbt">${who} results ${pill('ok')}<br>are all in range</h2>`;
  const f=bad[0],w=GBW[f.org],subj=w?who+' '+w[0]:esc(f.test),pl=w&&w[1];let better=false;
  try{const pts=trendPts(p.id,f.test);if(pts.length>1){const a=pts[pts.length-2].v,b=pts[pts.length-1].v;better=f.flag==='high'?b<a:f.flag==='low'?b>a:false}}catch(_){}
- if(better)return`<h2 class="gbt">${subj} ${pill('up')}<br>${(pl?'are':'is')+' getting better'}</h2>`;const urgent=bad.some(x=>statusOf(x).k==='urgent');return`<h2 class="gbt"><span class="gbp tx">${bad.length}</span> result${bad.length>1?'s':''}<br>the lab marked</h2>`}
+ if(better)return`<h2 class="gbt">${subj} ${pill('up')}<br>${(pl?'are':'is')+' getting better'}</h2>`;const due=(()=>{try{if(!can(p,'all'))return 0;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return dosePlan(p.id).filter(x=>!x.done&&x.t<=hm).length}catch(_){return 0}})();
+ if(due)return`<h2 class="gbt"><span class="gbp tx">${due}</span> medicine${due>1?'s':''} due now,<br>${bad.length} result${bad.length>1?'s':''} the lab marked</h2>`;
+ return`<h2 class="gbt"><span class="gbp tx">${bad.length}</span> result${bad.length>1?'s':''}<br>the lab marked</h2>`}
 /* the same headline on the other tabs, each from that tab's own data */
 function gbTab(p){const t=S.tab,pill=k=>`<span class="gbp" aria-hidden="true">${GBI[k]}</span>`,num=x=>`<span class="gbp tx">${x}</span>`,H=(a,b)=>`<h2 class="gbt">${a} <br>${b}</h2>`;
  try{if(!p||firstRun(p))return'';const own=p.self?'Your':esc(firstName(p)||nameOf(p))+'’s';
@@ -2219,12 +2227,21 @@ function gbStageLines(){const st=$('#gbst'),im=$('#gbsi'),g=$('#gbgl');if(!st||!
 /* one next step, taken from what the results say: the value that needs a look, with the way to recheck it */
 function gbNext(p){if(!can(p,'summary'))return'';const f=findings(p.id).filter(f=>!f.baby).find(f=>f.flag&&f.flag!=='normal');if(!f)return'';
  const tr=(()=>{try{return trendPts(p.id,f.test).length>1}catch(_){return false}})(),nm=esc(String(f.test).replace(/\s*\(.*\)/,''));
- return`<div class="gbnx"><span class="gbni" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8A5200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><div class="gbnt2"><small>NEXT STEP</small><b>Recheck ${gbShort(f.test)==='fasting'?'fasting sugar':esc(gbShort(f.test))}</b><span>${(()=>{const t=(LAB.all||[]).find(x=>x.code===PKG[f.code]);return t?'Home collection · ₹'+Number(t.typical).toLocaleString('en-IN')+' · report in '+t.tat+' h':esc(f.value)+' '+esc(f.unit||'')+(f.date?' on '+esc(dShort(f.date)):'')+' · a test at home shows where it is now'})()}</span></div>
-  <div class="gbna"><button class="pri" onclick="gbBookTest()">Book a home test</button>${tr?`<button onclick="openTrend('${p.id}','${String(f.test).replace(/'/g,"\\'")}')">See trend</button>`:`<button onclick="openReport('${f.rid}')">See report</button>`}</div></div>`}
+ return`<div class="gbnx"><span class="gbni" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8A5200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><div class="gbnt2"><small>NEXT STEP</small><b>Recheck ${gbShort(f.test)==='fasting'?'fasting sugar':esc(gbShort(f.test))}</b><span>${(()=>{const t=svcOn('lab')&&(LAB.all||[]).find(x=>x.code===PKG[f.code]);return t?'Home collection · ₹'+Number(t.typical).toLocaleString('en-IN')+' · report in '+t.tat+' h':esc(f.value)+' '+esc(f.unit||'')+(f.date?' on '+esc(dShort(f.date)):'')+(svcOn('lab')?' · a test at home shows where it is now':' · ask your doctor when to repeat it')})()}</span></div>
+  <div class="gbna">${svcOn('lab')?'<button class="pri" onclick="gbBookTest()">Book a home test</button>':''}${tr?`<button onclick="openTrend('${p.id}','${String(f.test).replace(/'/g,"\\'")}')">See trend</button>`:`<button onclick="openReport('${f.rid}')">See report</button>`}</div></div>`}
 /* Lab's "Book a test" tab is the embedded lab list ('bk'); sub 1 is a Medicine tab, not a Lab one */
+/* Today on Home: the next dose with one button. Medicines are the daily reason to open the app, so they sit right under the body. */
+function gbToday(p){try{if(!can(p,'all'))return'';const plan=dosePlan(p.id);if(!plan.length)return'';
+ const N=plan.length,n=plan.filter(x=>x.done&&!x.done.skipped).length,d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),nx=plan.find(x=>!x.done&&x.t<=hm)||plan.find(x=>!x.done),C=2*Math.PI*17;
+ const h12=t=>{const[a,b]=t.split(':');return`${(+a%12)||12}:${b} ${+a<12?'AM':'PM'}`},go="S.tab='meds';S.sub=0;try{history.replaceState(null,'','/app/meds')}catch(_){}renderAll()";
+ const ring=`<svg width="46" height="46" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="#E8E8ED" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${nx?'#2F5BFF':'#34C759'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*n/N).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D1D1F">${n}/${N}</text></svg>`;
+ if(!nx)return`<div class="gbtd"><button class="gbtg" onclick="${go}">${ring}<span class="g"><small>TODAY</small><b>${N===1?'Today’s dose is taken':'All '+N+' doses taken'}</b><span>Nicely done</span></span></button></div>`;
+ const left=plan.filter(x=>!x.done).length-1,late=nx.t<=hm;
+ return`<div class="gbtd${late?' due':''}"><button class="gbtg" onclick="${go}" aria-label="Open today’s medicines">${ring}<span class="g"><small>${late?'DUE NOW':'TODAY'} · ${h12(nx.t)}</small><b>${esc(nx.m.name)}</b><span>${left?left+' more today':'Then nothing more today'}</span></span></button>${writer(p)?`<button class="gbtk" onclick="toggleDose('${p.id}','${nx.m.id}','${nx.t}',null)">Take</button>`:''}</div>`}catch(_){return''}}
+function gbNw(p){const a=gbToday(p),b=gbNext(p);return a||b?`<div class="gbnw">${a}${b}</div>`:''}
 function gbBookTest(){S.tab='records';S.sub=0;try{history.replaceState(null,'','/app/records')}catch(_){}renderAll();inTab('bk',openLabs)}
-function gbHome(p){GBSHOWN=new Set();const f=gbFocus(p),st=gbStage(p);if(!LAB.all){API('/api/v1/labs/tests').then(x=>{LAB.all=x.tests;const n=$('#gbx .gbnx');if(n)n.outerHTML=gbNext(p)}).catch(()=>{})}
- return`<div class="gbhh">${(()=>{try{return'<p class="gbg">'+esc(gbLine0(p,''))+'</p>'+gbHead(p)}catch(_){return''}})()}</div>`+(st||gbHero(p,f))+gbNext(p)+gbTiles(p)+gbFam(p)+gbMid(p)}
+function gbHome(p){GBSHOWN=new Set();const f=gbFocus(p),st=gbStage(p);if(!LAB.all){API('/api/v1/labs/tests').then(x=>{LAB.all=x.tests;const n=$('#gbx .gbnw');if(n)n.outerHTML=gbNw(p)}).catch(()=>{})}
+ return`<div class="gbhh">${(()=>{try{return'<p class="gbg">'+esc(gbLine0(p,''))+'</p>'+gbHead(p)}catch(_){return''}})()}</div>`+(st||gbHero(p,f))+gbNw(p)+gbTiles(p)+gbFam(p)+gbMid(p)}
 function gbTiles(p){const fs=findings(p.id).filter(f=>!f.baby&&f.org).slice(0,4);if(fs.length<2)return gbTilesList(p);return`<div class="gbtl">${fs.map(f=>{const st=statusOf(f);return`<button class="card" onclick="openBody('organ:${f.org}')"><small>${GBORGN[f.org]||esc(ORGNM&&ORGNM[f.org]||'')} · ${esc(gbShort(f.test))}</small><b>${esc(f.value)} <i>${esc(f.unit||'')}</i></b>${stPill(st,1)}</button>`}).join('')}</div>`}
 /* results that have no organ to sit on (yes/no screening tests, blood group, ESR and the like) still show on Home as tiles; sensitive screening tests (HIV, hepatitis, VDRL…) are grouped under one neutral tile and never named on Home */
 function gbTilesList(p){const all=findings(p.id).filter(f=>!f.baby);if(!all.length)return'';const sens=all.filter(f=>SENSI.test(f.test||'')),rest=all.filter(f=>!SENSI.test(f.test||''));
@@ -2510,7 +2527,7 @@ const labMine=r=>{const fs0=r.findings||[];return fs0.filter(f=>!isIdTest(f)&&!i
 function labRead(p){if(!can(p,'summary'))return'';const all=(REC[p.id]||[]).filter(r=>r.kind==='report').sort(recSort),withF=all.filter(r=>labMine(r).length);if(!withF.length)return'';
  const your=p.self?'Your':esc(firstName(p)||nameOf(p))+'’s',r=withF[0],bad=labMine(r).filter(f=>f.flag!=='normal'),yr=String(r.day||'').slice(0,4),same=withF.filter(x=>String(x.day||'').slice(0,4)===yr),clean=same.every(x=>labMine(x).every(f=>f.flag==='normal'&&statusOf(f,p).k!=='review')),rv=labMine(r).filter(f=>f.flag==='normal'&&statusOf(f,p).k==='review');
  const d=r.day?esc(dShort(r.day))+' ':'',t=bad.length?`${your} ${d}${labWord(r)} has ${bad.length} result${bad.length>1?'s':''} the lab marked: ${esc(bad.slice(0,2).map(f=>String(f.test).replace(/\s*\(.*\)/,'')).join(' and '))}${bad.length>2?' and more':''}.`:rv.length?`${your} ${d}${labWord(r)} has ${rv.length} result${rv.length>1?'s':''} for the doctor to review. Labs print adult ranges.`:`${your} ${d}${labWord(r)} is in range on the lab’s report${same.length>1&&clean?', like every report this year':''}.`;
- return`<div class="card lbrd"><small>${ic(I.spark,'#4A48C8',13)}READ FOR YOU</small><b>${t}</b><span>Not a diagnosis. ${p.self?'Your':'The'} doctor decides what it means for ${p.self?'you':esc(firstName(p)||'them')}.</span><div>${bad.length&&writer(p)?`<button class="pri" onclick="gbBookTest()">Book a home test</button>`:''}<button onclick="openAI()">Ask about ${p.self?'my':'these'} reports ›</button></div></div>`}
+ return`<div class="card lbrd"><small>${ic(I.spark,'#4A48C8',13)}READ FOR YOU</small><b>${t}</b><span>Not a diagnosis. ${p.self?'Your':'The'} doctor decides what it means for ${p.self?'you':esc(firstName(p)||'them')}.</span><div>${bad.length&&writer(p)&&svcOn('lab')?`<button class="pri" onclick="gbBookTest()">Book a home test</button>`:''}<button onclick="openAI()">Ask about ${p.self?'my':'these'} reports ›</button></div></div>`}
 function labOnBody(p){if(!can(p,'summary'))return'';const fs=findings(p.id).filter(f=>!f.baby);if(!fs.length)return'';const f=fs.find(x=>x.flag&&x.flag!=='normal')||fs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0],st=statusOf(f),fem=(p.sex||(p.medicalId||{}).sex)==='female';
  return`<button class="card lbob" onclick="openBody(${f.org?`'organ:${esc(f.org)}'`:"'self'"})"><img src="/a/${fem?'gb-body-f.ec2efda4.webp':'gb-body-m.009bc972.webp'}" alt="" width="58" height="58" loading="lazy"><span class="g"><small>On ${p.self?'your':'the'} body${f.date?' · from '+esc(dShort(f.date)):''}</small><b>${esc(String(f.test).replace(/\s*\(.*\)/,''))} ${esc(f.value)} <i>${esc(f.unit||'')}</i></b>${stPill(st,1)}</span>${ic(I.chev,'#C7C7CC',18)}</button>`}
 function labOnBodyBig(p){if(!can(p,'summary'))return'';const fs=findings(p.id).filter(f=>!f.baby);if(!fs.length)return'';const f=fs.find(x=>x.flag&&x.flag!=='normal')||fs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0],st=statusOf(f),fem=(p.sex||(p.medicalId||{}).sex)==='female';
@@ -2923,8 +2940,8 @@ function smOn(l){try{localStorage.setItem('uh-simple',l)}catch(_){}closeL();rend
    page (S.sub) or opens its own page. */
 function spills(items,sg){return`<div class="spills${sg?' sg':''}" role="tablist">${items.map(([t,n,on,fn])=>`<button class="${on?'on':''}" role="tab" aria-selected="${!!on}" onclick="${fn}">${t}${n!=null&&n!==''&&n!==0?`<i>${n}</i>`:''}</button>`).join('')}</div>`}
 function sectionPills(p){const t=S.tab,reps=(REC[p.id]||[]).filter(r=>r.kind==='report').length,meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false).length,plan=can(p,'all')?dosePlan(p.id):[];
- if(t==='records')return spills([['My reports','',!S.sub,'S.sub=0;renderSheet()'],['Book a test','',S.sub==='bk',"inTab('bk',openLabs)"],['Bookings','',S.sub==='ord',"inTab('ord',openOrders)"]],1);
- if(t==='meds')return spills([['Today','',!S.sub,'S.sub=0;renderSheet()'],['Mine','',S.sub===1,'S.sub=1;renderSheet()'],['Order','',S.sub==='bk',"inTab('bk',openPharmacy)"],['Orders','',S.sub==='ord',"inTab('ord',openOrders)"]],1);
+ if(t==='records'){if(!svcOn('lab')&&!S.sub)return'';return spills([['My reports','',!S.sub,'S.sub=0;renderSheet()'],['Book a test','',S.sub==='bk',"inTab('bk',openLabs)"],['Bookings','',S.sub==='ord',"inTab('ord',openOrders)"]],1)}
+ if(t==='meds')return spills([['Today','',!S.sub,'S.sub=0;renderSheet()'],['Mine','',S.sub===1,'S.sub=1;renderSheet()'],...(svcOn('medicine')||S.sub==='bk'||S.sub==='ord'?[['Order','',S.sub==='bk',"inTab('bk',openPharmacy)"],['Orders','',S.sub==='ord',"inTab('ord',openOrders)"]]:[])],1);
  if(t==='cover')return spills([['My cover','',(S.cov||'mine')==='mine',"S.cov='mine';renderAll()"],['Buy','',S.cov==='plans',"S.cov='plans';renderAll()"],['Government','',S.cov==='gov',"S.cov='gov';renderAll()"],['Claims','',S.cov==='claims',"S.cov='claims';renderAll()"]],1);
  if(t==='visits'){const up=APPTS.filter(a=>!['cancelled','done','declined'].includes(a.status)).length,past=APPTS.filter(a=>['done','cancelled','declined'].includes(a.status)).length;return spills([['Mine',up,!S.sub,'S.sub=0;renderAll()'],['Book','',S.sub==='bk',"inTab('bk',vzOff()?vzBookNote:openBook)"],['History',past,S.sub===2,'S.sub=2;renderAll()']],1)}
  return''}
@@ -3530,7 +3547,7 @@ function renderSheet(){const p=P(),locked=!can(p,'summary'),pg=preg(p),fs=findin
   else if(firstRun(p))h=getStarted(p);
   else{const st=womStage(p);if(pg)h+=pregHome(p,pg);else if(isKid(p))h+=kidsHome(p);else if(st==='after')h+=afterHome(p);else if(st==='loss')h+=lossHome(p)+bodyList(p);else if(st==='cycle'||st==='trying')h+=cycleHome(p,st==='trying')+bodyList(p)+eyeCard(p)+upNext(p);else h+=(p.dependent&&ageOf(p)==null&&bodyBand(p)!=='adult'?kidCards(p):'')+bodyList(p)+eyeCard(p)+upNext(p)+checksDue(p);
    if(p.self)h=womStage(p)==='loss'?h+readyNudge(p)+weekOne(p)/* after a loss: her care first, quiet below; no family news or feed */:readyNudge(p)+(pg||womStage(p)==='after'?newsCards(p)+foodHome(p)+h:newsCards(p)+weekOne(p)+foodHome(p)+h+famToday(p)+famFeed()+weekNote(p));
-   if(!pg&&!isKid(p))h=womStage(p)==='loss'?h+doseCard(p)+visitCard(p):(gbHead(p)?'':doseCard(p))+visitCard(p)+h;
+   if(!pg&&!isKid(p))h=womStage(p)==='loss'?h+doseCard(p)+visitCard(p):(gbHead(p)||gbToday(p)?'':doseCard(p))+visitCard(p)+h;
    if(!fs.length&&writer(p)&&!pg&&!isKid(p)&&!['loss','after'].includes(womStage(p)))h+=`<button class="card row" style="width:100%;text-align:left" onclick="pickReport()">${ic(I.cam,'#2F5BFF',26)}<div><div style="font-weight:600">Add your first report</div><div class="sub">PDF or photo. It is read for you and shown on the body.</div></div></button>`;
    const lastRep=(REC[p.id]||[]).filter(r=>r.kind==='report'&&r.summary).sort((a,b)=>(b.day||'').localeCompare(a.day||''))[0];
    const lastCmp=(REC[p.id]||[]).filter(r=>r.kind==='report'&&(r.compare||[]).some(c=>c.dir!=='first')).sort((a,b)=>(b.day||'').localeCompare(a.day||''))[0];
@@ -4097,7 +4114,7 @@ function openYou(sec){sec=sec||'you';if(!ME)return;const me=P(ME.me);if(!me)retu
  const u=ME.user||{},pf=me.profile||{},city=pf.city||(ADDR.sel&&ADDR.sel.city)||'',a=ageOf(me),g=yuGroup(me),Ls=yuLists(me),ps=permState();
  const prof=`<button class="yupro" onclick="openProfile()"><span class="av" style="background:${me.color}">${esc((firstName(me)||me.name||'?')[0])}</span><span class="g"><b>${esc(me.name)}</b><small>${esc([a!=null?a:'',g&&g.replace('-','−'),city,'Health profile'].filter(Boolean).join(' · '))}</small></span>${ic(yuIcon('chev'),'#B4B6BC',16)}</button>`;
  const noti=ps.notif?'':`<div class="card snoti"><span><b>Notifications are off.</b> Medicine reminders and report updates can’t reach you.</span><button onclick="enablePush().then(()=>openYou())">Turn on</button></div>`;
- if(!W){page('You',`<div class="yuph">${prof}${noti}${yuFamily()}${yuMid(me)}${yuDonorCard(me,false)}${Ls.preg}${Ls.safety}${Ls.privacy}${Ls.app}${yuFoot()}</div>`);yuAskFill(DON.on&&g);return}
+ if(!W){page('You',`<div class="yuph">${prof}${noti}${yuFamily()}${yuMid(me)}${Ls.safety}${Ls.privacy}${Ls.app}${yuDonorCard(me,false)}${Ls.preg}${yuFoot()}</div>`);yuAskFill(DON.on&&g);return}
  let pane='';const hd=(eb,t,btn)=>`<header class="yuhead"><div><div class="yueb">${eb}</div><h1>${t}</h1></div><div class="yuhb">${btn||''}<button class="yb2 yudone" onclick="closeL()">Done</button></div></header>`;
  if(sec==='donor'){pane=hd(esc(g?'Blood donor · '+g.replace('-','−'):'Blood donor'),'Blood donor')+donorBody(me,true)}
  else if(sec==='family'){pane=hd('Family',`${ME.people.length} ${ME.people.length>1?'people':'person'}`,`<button class="yb1" onclick="openAddFamily()">Add someone</button>`)+`<div class="yug2"><div>${famListHTML()}</div><div>${famTodayPanel()}</div></div>`}
@@ -5544,7 +5561,10 @@ let DEFERRED=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();
 /* ---------------- boot ---------------- */
 /* Services switch on per city as licensed partners are verified (admin → Services by city). Until then: Coming soon. */
 let SVC=null;
-function loadSvc(){const c=(P(ME&&ME.me)||{}).profile||{};API('/api/v2/services'+(c.city?'?city='+encodeURIComponent(c.city):'')).then(x=>SVC=x).catch(()=>{})}
+function loadSvc(){const c=(P(ME&&ME.me)||{}).profile||{};API('/api/v2/services'+(c.city?'?city='+encodeURIComponent(c.city):'')).then(x=>{const was=JSON.stringify(svcNow());SVC=x;try{localStorage.setItem('uh-svc',JSON.stringify(x))}catch(_){}if(JSON.stringify(x)!==was&&typeof renderAll==='function'&&ME)renderAll()}).catch(()=>{})}
+/* what is live for this family: the server's answer, or the last one this phone saw; before either, nothing is promised */
+function svcNow(){if(SVC)return SVC;try{return JSON.parse(localStorage.getItem('uh-svc')||'null')||{}}catch(_){return{}}}
+const svcOn=k=>svcNow()[k]===true;
 const SVCN={medicine:['Medicine orders','licensed pharmacies, with a registered pharmacist checking every prescription'],lab:['Home tests','accredited labs (NABL) with trained technicians'],visits:['Hospital visits','registered hospitals and clinics'],insurance:['Buying insurance','IRDAI-licensed insurance brokers']};
 function soonCard(k){const n=SVCN[k];return`<div class="soon"><div class="soi">${ic(I.spark,'#fff',26)}</div><b>${n[0]}: coming soon in your area</b><p>We’re partnering with ${n[1]}. As soon as they’re verified near you, it switches on here. We’ll let you know.</p></div>`}
 function svcOk(k){if(SVC&&SVC[k]===false&&EMB&&EMB.live&&EMB.key===S.tab+':'+S.sub){EMB.title='-';EMB.html=soonCard(k);renderSheet();return false}if(SVC&&SVC[k]===false){sheetX(SVCN[k][0],`<div class="ulf">${soonCard(k)}</div>`);return false}return true}
@@ -5878,7 +5898,7 @@ function medHero(o){const L=o.live;if(!L||o.kind!=='medicine')return'';
 S.cov=S.cov||'mine';S.covI=S.covI||0;
 const COVMAP=[ // flagged result → what a government scheme can pay for, and the doctor to see. Guidance only; the hospital desk decides.
  {codes:['ldl','chol','tg','trig'],test:/ldl|cholesterol|triglycer/i,title:'Heart care — angiography, stent, bypass',why:'covered as in-patient cardiology under PM-JAY and most state schemes',sp:'Cardiolog'},
- {codes:['hba1c','glucose','fbs','ppbs'],test:/hba1c|glucose|sugar/i,title:'Diabetes complications — hospital admission',why:'admissions are covered; regular OPD visits and medicines usually are not',sp:'Diabetolog,Endocrin'},
+ {codes:['hba1c','glucose','fbs','ppbs'],test:/hba1c|glucose|sugar/i,title:'Sugar-related care — what a policy usually pays for',why:'hospital admissions are usually covered; regular OPD visits and medicines usually are not',sp:'Diabetolog,Endocrin'},
  {codes:['creat','egfr','urea'],test:/creatinine|egfr|urea/i,title:'Kidney care — dialysis',why:'haemodialysis sessions are covered under PM-JAY',sp:'Nephrolog'},
  {codes:['hb','hgb'],test:/haemoglobin|hemoglobin|\bhb\b/i,title:'Severe anaemia — transfusion and admission',why:'covered when admitted; iron tablets are bought separately',sp:'General physician,Physician'},
  {codes:['alt','ast','sgpt','sgot','bili'],test:/alt|ast|sgpt|sgot|bilirubin/i,title:'Liver disease — admission and procedures',why:'in-patient gastro care is covered',sp:'Gastro'}];

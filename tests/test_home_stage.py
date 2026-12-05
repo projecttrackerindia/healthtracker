@@ -36,7 +36,7 @@ def test_the_babys_measurements_never_reach_the_mothers_stage():
 
 def test_home_uses_the_stage_and_one_next_step():
     home = UH[UH.index("function gbHome(p)"):UH.index("function gbLine()")]
-    assert "gbStage(p)" in home and "gbNext(p)" in home
+    assert "gbStage(p)" in home and "gbNw(p)" in home
 
 
 def test_nothing_is_drawn_over_the_body():

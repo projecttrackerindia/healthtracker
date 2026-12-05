@@ -691,7 +691,24 @@ function fdDietOn() {
 function fdTabsGet() { let t = null; try { t = JSON.parse(localStorage.getItem('uh-tabs') || 'null') } catch (_) {} return Array.isArray(t) && t.length === 4 && new Set(t).size === 4 && t.every(x => FDTABS.includes(x)) ? t : null; }
 function fdTabsSet(t) { try { localStorage.setItem('uh-tabs', JSON.stringify(t)) } catch (_) {} }
 /* the four tabs after Home, as they show now */
-function fdTabsEff() {
+/* A new family starts with the tabs that have something in them. Insurance and Appointments join the bar when the
+   family adds a card or a visit, when the service goes live, or when the family chooses its own four in Your tabs.
+   Until then both stay one tap away in the profile menu. The last answer is kept on the phone so the bar does not jump. */
+function fdQuiet() {
+  if (fdTabsGet()) return [];
+  let last = null; try { last = JSON.parse(localStorage.getItem('uh-quiet') || 'null') } catch (_) {}
+  if (!Array.isArray(last)) last = ['cover', 'visits'];
+  if (typeof ME === 'undefined' || !ME || !ME.people || typeof SVC === 'undefined' || !SVC) return last;
+  const recs = ME.people.flatMap(p => (typeof REC !== 'undefined' && REC[p.id]) || []), q = [];
+  const visits = recs.some(r => r.kind === 'visit' || r.kind === 'visitnote') || (typeof APPTS !== 'undefined' && APPTS && APPTS.length);
+  if (SVC.visits !== true && !visits) q.push('visits');
+  const cov = typeof COVC !== 'undefined' ? COVC : null;
+  if (cov ? !cov.length : last.includes('cover')) q.push('cover');
+  try { localStorage.setItem('uh-quiet', JSON.stringify(q)) } catch (_) {}
+  return q;
+}
+function fdTabsEff() { const q = fdQuiet(); return fdTabsBase().filter(k => !q.includes(k)); }
+function fdTabsBase() {
   const t = (fdTabsGet() || FDDEF).slice();
   if (fdDietOn()) { if (!t.includes('food')) { const i = t.indexOf('cover'); t[i >= 0 ? i : 3] = 'food'; } }
   else if (t.includes('food')) t[t.indexOf('food')] = FDDEF.find(k => !t.includes(k));
@@ -727,7 +744,7 @@ async function fdDietSet(on) {
 }
 let FDTSEL = null;
 function openYourTabs() {
-  fdCss(); if (!FDTSEL) FDTSEL = fdTabsEff().slice(); const dOn = fdDietOn();
+  fdCss(); if (!FDTSEL) FDTSEL = fdTabsBase().slice(); const dOn = fdDietOn();
   const N = { records: ['Lab', 'Reports and tests'], meds: ['Medicine', 'Reminders and orders'], food: ['Food', 'Meals, body, workouts'], cover: ['Insurance', 'Cards, claims, schemes'], visits: ['Appointments', 'Doctors and vaccines'] };
   const order = [...FDTSEL, ...FDTABS.filter(k => !FDTSEL.includes(k) && k !== 'food')];
   const rows = order.map((k, i) => { const on = FDTSEL.includes(k), j = FDTSEL.indexOf(k); return `<div class="fd-row"><span class="fd-ord">${on ? `<button aria-label="Move ${N[k][0]} earlier" ${j === 0 ? 'disabled' : ''} onclick="fdTabMove('${k}',-1)">${ic('<path d="M6 15l6-6 6 6"/>', '#3A3C42', 16)}</button><button aria-label="Move ${N[k][0]} later" ${j === 3 ? 'disabled' : ''} onclick="fdTabMove('${k}',1)">${ic('<path d="M6 9l6 6 6-6"/>', '#3A3C42', 16)}</button>` : ''}</span><span class="fdx-tx"><b>${N[k][0]}</b><small>${k === 'food' ? 'On while diet mode is on' : on ? N[k][1] : 'Off · in your profile menu'}</small></span><button role="switch" aria-checked="${on}" aria-label="${N[k][0]} in the tab bar"${k === 'food' ? ' aria-disabled="true"' : ''} onclick="fdTabToggle('${k}')" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#34C759' : '#E5E5EA'};position:relative;display:block;opacity:${k === 'food' ? .55 : 1}"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>`; }).join('');
