@@ -33,7 +33,7 @@ from .db import get_db
 from .family import decrypt, encrypt
 import hashlib
 
-from .models import (SearchToken, ProfileChange, AccessLog, Grant, Guardian, HealthRecord, Household, HouseholdInvite, Notice, NoticeMark, NoticePref, Person, User, new_id, now)
+from .models import (SearchToken, ProfileChange, AccessLog, Grant, Guardian, HealthRecord, Household, HouseholdInvite, LinkCode, Notice, NoticeMark, NoticePref, Person, User, new_id, now)
 
 r = APIRouter(prefix="/api/v2", dependencies=[Depends(csrf)])
 
@@ -1672,6 +1672,65 @@ def join(body: JoinIn, u: User = Depends(need_user), db: Session = Depends(get_d
     return out
 
 
+def _code_hash(c: str) -> str:
+    return hashlib.sha256(("uh-link:" + c).encode()).hexdigest()
+
+
+@r.post("/household/link-code")
+def link_code(request: Request, u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
+    """A family code for someone standing next to you: 6 digits, one use, 60 seconds. Showing a new one ends the old."""
+    limit(request, "linkcode", 90, 3600)
+    h = ensure_household(db, u)
+    for old in db.scalars(select(LinkCode).where(LinkCode.by_user == u.id, LinkCode.used_by.is_(None))).all():
+        db.delete(old)
+    db.query(LinkCode).filter(LinkCode.expires < now() - 86400).delete(synchronize_session=False)
+    c = ""
+    for _ in range(8):
+        c = f"{secrets.randbelow(10 ** 6):06d}"
+        if not db.get(LinkCode, _code_hash(c)):
+            break
+    db.add(LinkCode(code_hash=_code_hash(c), household_id=h.id, by_user=u.id, expires=now() + 60))
+    db.commit()
+    return {"code": c, "ttl": 60}
+
+
+class CodeJoinIn(BaseModel):
+    code: str = Field(..., min_length=6, max_length=9)
+    share: str = "none"          # none | summary | all: what the family may see of the person joining
+
+
+@r.post("/household/link-code/join")
+def link_join(body: CodeJoinIn, request: Request, u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
+    limit(request, "linkjoin", 10, 600)            # 10 tries in 10 minutes; a code lives 60 seconds
+    c = re.sub(r"\D", "", body.code)
+    x = db.get(LinkCode, _code_hash(c)) if len(c) == 6 else None
+    if not x or x.used_by or x.expires < now():
+        raise HTTPException(400, "That code has expired. Ask them to show a new one.")
+    if x.by_user == u.id:
+        raise HTTPException(400, "That is your own code. Enter it on the other phone.")
+    if body.share not in ("none", "summary", "all"):
+        raise HTTPException(400, "Choose what the family may see")
+    by = db.get(User, x.by_user)
+    out = {"ok": True, "by": (by.name if by else "") or "Your family"}
+    if u.household_id == x.household_id:
+        x.used_by = u.id
+        db.commit()
+        return out
+    if u.household_id and db.scalar(select(Guardian.person_id).join(Person, Person.id == Guardian.person_id).where(Guardian.user_id == u.id, Person.household_id == u.household_id)):
+        raise HTTPException(409, "Hand over the people you look after before joining another family.")
+    _move_out(db, u)
+    u.household_id, u.role = x.household_id, "member"
+    mine = my_person(db, u)
+    if mine:
+        mine.household_id = x.household_id
+        if body.share != "none" and by:
+            db.merge(Grant(person_id=mine.id, user_id=by.id, level=body.share, womens=False))
+    x.used_by = u.id
+    _note(db, x.household_id, "family", f"{u.name or 'Someone'} joined the family", "They chose what to share on their own phone. They can change it or leave at any time.", {"user": u.id})
+    db.commit()
+    return out
+
+
 class RelIn(BaseModel):
     relation: str = ""
     related: bool = True
@@ -2086,6 +2145,34 @@ def set_quiet(body: QuietIn, u: User = Depends(need_user), db: Session = Depends
     db.merge(pr)
     db.commit()
     return {"ok": True}
+
+
+class LockIn(BaseModel):
+    details: bool | None = None
+    token: bool | None = None
+    delivery: bool | None = None
+
+
+@r.get("/notify-prefs/lock")
+def get_lock(u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
+    """Lock-screen privacy for this account's phones. Details are hidden unless the person turns them on."""
+    from .inbox import lock_of
+    return lock_of(db, u.id)
+
+
+@r.put("/notify-prefs/lock")
+def set_lock(body: LockIn, u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
+    from .inbox import lock_of
+    cur = lock_of(db, u.id)
+    for k in ("details", "token", "delivery"):
+        v = getattr(body, k)
+        if v is not None:
+            cur[k] = bool(v)
+    pr = db.get(NoticePref, u.id) or NoticePref(user_id=u.id, prefs={})
+    pr.prefs = {**(pr.prefs or {}), "lock": cur}
+    db.merge(pr)
+    db.commit()
+    return cur
 
 
 @r.get("/notify-prefs/quiet")

@@ -181,6 +181,10 @@ def test_v2_reminders_go_to_owner_and_guardians_only(monkeypatch):
     with session() as db:
         db.add(PushSub(user_id=pr.uid, household_id="h", endpoint="https://p/" + pr.uid, sub={"endpoint": "https://p/" + pr.uid}))
         db.add(PushSub(user_id=si.uid, household_id="h", endpoint="https://p/" + si.uid, sub={"endpoint": "https://p/" + si.uid}))
+        # who gets which reminder is read from the medicine names, so both turn lock-screen details on
+        from api.models import NoticePref
+        db.merge(NoticePref(user_id=pr.uid, prefs={"lock": {"details": True}}))
+        db.merge(NoticePref(user_id=si.uid, prefs={"lock": {"details": True}}))
     got = []
     monkeypatch.setattr(PUSH, "send", lambda sub, data, ttl=3600: (got.append((sub["endpoint"], data["body"])) or (True, 201, "")))
     with session() as db:

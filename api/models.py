@@ -1175,6 +1175,17 @@ class HealthRecord(Base):
     updated: Mapped[int] = mapped_column(Integer, default=now, onupdate=now)
 
 
+class LinkCode(Base):
+    """A 6-digit family code shown on the organiser's phone: works once, for 60 seconds. Only its hash is stored."""
+    __tablename__ = "link_codes"
+    code_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    household_id: Mapped[str] = mapped_column(String(32), index=True)
+    by_user: Mapped[str] = mapped_column(String(32), index=True)
+    created: Mapped[int] = mapped_column(Integer, default=now)
+    expires: Mapped[int] = mapped_column(Integer)
+    used_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+
 class HouseholdInvite(Base):
     __tablename__ = "household_invites"
     token: Mapped[str] = mapped_column(String(48), primary_key=True)

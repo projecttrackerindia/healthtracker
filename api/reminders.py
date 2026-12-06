@@ -14,6 +14,11 @@ from datetime import date as _dt_date, datetime, timedelta, timezone
 from sqlalchemy import select
 
 from . import push as PUSH
+
+
+def _send_private(db, s, msg, cat, lang="en"):
+    from .inbox import send_private
+    return send_private(db, s, msg, cat, lang)
 from .db import session
 from .family import decrypt
 from .models import HouseholdState, PushSub, ReminderSent, User
@@ -131,7 +136,7 @@ def tick(now_dt: datetime | None = None) -> int:
                             if owner_ids and not mine:
                                 continue
                             msg = {"title": "Refill soon" if mine else f"{first}: refill soon", "body": refill_text(low), "url": f"/app#refill={low[0]['id']}", "tag": f"refill-{m['id']}"}
-                            ok, status, _ = PUSH.send(s.sub, msg)
+                            ok, status, _ = _send_private(db, s, msg, "meds")
                             if ok:
                                 sent += 1
                             elif status in (404, 410):
@@ -164,7 +169,7 @@ def tick(now_dt: datetime | None = None) -> int:
                                 msg = {"title": f"Still to take: {slot.lower()} medicines", "body": ", ".join(due), "url": "/app", "tag": f"missed-{m['id']}-{slot}"}
                             else:
                                 msg = {"title": f"{first} has not ticked {slot.lower()} medicines", "body": ", ".join(due) + " · an hour past the reminder", "url": "/app", "tag": f"missed-{m['id']}-{slot}"}
-                            ok, status, _ = PUSH.send(s.sub, msg)
+                            ok, status, _ = _send_private(db, s, msg, "meds")
                             if ok:
                                 sent += 1
                             elif status in (404, 410):
@@ -334,7 +339,7 @@ def tick_people(db, now_dt: datetime) -> int:
                     if not wants_push(db, uid, "reminder"):
                         continue
                     for s in subs_by_user.get(uid, []):
-                        ok, status, _ = PUSH.send(s.sub, msg(uid == p.owner_user, lang_of(db, uid)))
+                        ok, status, _ = _send_private(db, s, msg(uid == p.owner_user, lang_of(db, uid)), "meds", lang_of(db, uid))
                         if ok:
                             sent += 1
                         elif status in (404, 410):

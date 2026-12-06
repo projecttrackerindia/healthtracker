@@ -22,6 +22,70 @@ CATEGORY = {"order": "orders", "lab": "orders", "report": "reports", "prescripti
 ALWAYS = {"safety"}       # emergencies are never muted
 
 
+# Lock-screen privacy (DPDP requirements, "notifications hide health detail by default"): anyone near a phone can read
+# its lock screen, so a push carries no medicine, clinic or test names unless the person turns details on. Results and
+# the names of health problems never go on the lock screen. SOS and security alerts are always shown in full.
+LOCK_DEFAULT = {"details": False, "token": True, "delivery": True}
+_LOCK_SAY = {
+    "en": {"meds": ("A reminder is due now", "Unlock to see the details"), "results": ("Something new in your Lab", "Open Urban Health to see it"),
+           "other": ("You have an update", "Open Urban Health to see it")},
+    "ta": {"meds": ("இப்போது ஒரு நினைவூட்டல் உள்ளது", "விவரங்களைப் பார்க்க திறக்கவும்"), "results": ("உங்கள் ஆய்வகப் பகுதியில் புதியது ஒன்று", "பார்க்க Urban Health-ஐத் திறக்கவும்"),
+           "other": ("உங்களுக்கு ஒரு புதுப்பிப்பு உள்ளது", "பார்க்க Urban Health-ஐத் திறக்கவும்")},
+    "te": {"meds": ("ఇప్పుడు ఒక రిమైండర్ ఉంది", "వివరాలు చూడటానికి అన్‌లాక్ చేయండి"), "results": ("మీ ల్యాబ్‌లో కొత్తది ఒకటి వచ్చింది", "చూడటానికి Urban Health తెరవండి"),
+           "other": ("మీకు ఒక అప్‌డేట్ ఉంది", "చూడటానికి Urban Health తెరవండి")},
+    "hi": {"meds": ("अभी एक रिमाइंडर है", "विवरण देखने के लिए अनलॉक करें"), "results": ("आपकी लैब में कुछ नया है", "देखने के लिए Urban Health खोलें"),
+           "other": ("आपके लिए एक अपडेट है", "देखने के लिए Urban Health खोलें")},
+}
+RESULT_KINDS = {"lab_result", "report", "prescription", "consult", "eye"}
+OPEN_KINDS = {"sos", "blood", "security"}
+
+
+def lock_of(db: Session, user_id: str) -> dict:
+    from .models import NoticePref
+    pr = db.get(NoticePref, user_id) if user_id else None
+    got = ((pr.prefs if pr else {}) or {}).get("lock") or {}
+    return {k: bool(got.get(k, v)) for k, v in LOCK_DEFAULT.items()}
+
+
+def lock_cat(kind: str, title: str = "") -> str:
+    if kind in OPEN_KINDS:
+        return "open"
+    if kind in RESULT_KINDS:
+        return "results"
+    if kind in ("reminder", "meds", "refill", "dose"):
+        return "meds"
+    if "token" in (title or "").lower():
+        return "token"
+    if kind in ("order", "lab"):
+        return "delivery"
+    return "other"
+
+
+def for_lock(data: dict, cat: str, lock: dict, lang: str = "en") -> dict:
+    """The payload as it may appear on a locked phone."""
+    if cat == "open":
+        return data
+    say = _LOCK_SAY.get(lang) or _LOCK_SAY["en"]
+    out = dict(data)
+    if cat == "results":
+        out["title"], out["body"] = say["results"]
+        return out
+    if lock.get("details"):
+        return data
+    if cat == "token" and lock.get("token"):
+        out["body"] = ""            # the token number and place in the queue, never the clinic
+        return out
+    if cat == "delivery" and lock.get("delivery"):
+        out["body"] = ""            # minutes away, never the item names
+        return out
+    out["title"], out["body"] = say["meds"] if cat == "meds" else say["other"]
+    return out
+
+
+def send_private(db: Session, s, data: dict, cat: str, lang: str = "en"):
+    return PUSH.send(s.sub, for_lock(data, cat, lock_of(db, s.user_id), lang))
+
+
 def audience(db: Session, household_id: str, member_id: str = "", to_user: str = "") -> set[str] | None:
     """Accounts allowed to hear about this notice. None means the old household-wide behaviour.
     A notice about a per-person member goes only to those who may read that person's reports."""
@@ -94,9 +158,10 @@ def notify(db: Session, household_id: str, kind: str, title: str, body: str = ""
             if s.user_id and not wants_push(db, s.user_id, kind):
                 continue
             try:
-                ok, status, _ = PUSH.send(s.sub, {"title": title[:80], "body": body[:160], "url": url,
-                                                  # one notification per order that updates in place, like delivery apps
-                                                  "tag": ("o-" + str((ref or {}).get("order"))) if (ref or {}).get("order") else kind})
+                ok, status, _ = send_private(db, s, {"title": title[:80], "body": body[:160], "url": url,
+                                                     # one notification per order that updates in place, like delivery apps
+                                                     "tag": ("o-" + str((ref or {}).get("order"))) if (ref or {}).get("order") else kind},
+                                             lock_cat(kind, title))
                 if not ok and status in (404, 410):
                     db.delete(s)
             except Exception:

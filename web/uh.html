@@ -1823,7 +1823,7 @@ body.cfui .gbt.cfgr{font-size:28px!important;line-height:1.15!important;letter-s
 .cfmb{order:-2;position:relative;width:46px;height:46px;border-radius:50%;background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.06);display:grid;place-items:center;border:0;cursor:pointer;flex:none}
 .cfmb .cfdot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#FF3B30;border:2px solid #fff}
 #sos5.cfsos{order:-1;position:relative!important;inset:auto!important;transform:none!important;width:auto!important;min-width:72px;height:46px!important;border-radius:23px!important;padding:0 18px!important;background:#C4291C!important;color:#fff!important;font-weight:700;font-size:15px;border:0;overflow:visible;box-shadow:0 2px 8px rgba(196,41,28,.28)!important;display:grid;place-items:center;flex:none;margin:0 0 0 8px!important;animation:none!important}
-#sos5.cfsos .rg{display:none!important}#sos5.cfsos .cfst{position:relative;z-index:1}
+#sos5.cfsos .rg{display:none!important}#sos5.cfsos .cfsl{position:relative;z-index:1}
 #sos5.cfsos .cfsf{position:absolute;inset:0;border-radius:inherit;background:#8E1B12;transform:scaleX(0);transform-origin:left;transition:transform .15s}
 #sos5.cfsos.pressing .cfsf{transform:scaleX(1);transition:transform 1s linear}
 #sos5.cfsos .tip{position:absolute;top:calc(100% + 8px);right:0;left:auto;white-space:nowrap;background:#111214;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;transform:none}
@@ -1897,6 +1897,64 @@ body.cfui .gbt.cfgr{font-size:28px!important;line-height:1.15!important;letter-s
 .cfin input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:18px;font-weight:600;background:none}.cfin span{color:#6B6B76}
 .cfwas{font-size:12.5px;color:#6B6B76;padding:0 0 10px;margin-top:-4px}
 .cfnm{display:flex;justify-content:space-between;gap:10px;opacity:.7}.cfnm span{font-size:13px;color:#6B6B76}
+/* speaking: the bar becomes the recorder */
+.cfrec{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(245,244,250,.0) 0%,rgba(245,244,250,.92) 30%,#F5F4FA 60%)}
+@media (min-width:980px){.cfrec{left:248px;padding:0 24px 18px;align-items:center}.cfrec>*{width:min(720px,100%)}}
+.cfrt{padding:0 8px 16px}.cfrt small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#6B6B76;text-transform:uppercase}
+.cfrt p{margin:8px 0 6px;font-size:24px;font-weight:600;line-height:1.45;color:#111214;min-height:35px;word-break:break-word}
+.cfrt .cfrh{font-size:13.5px;color:#6B6B76}
+.cfrb{background:#fff;border-radius:30px;box-shadow:0 8px 26px rgba(40,20,120,.14),0 0 0 1px rgba(0,0,0,.04);padding:12px 12px 10px}
+.cfrl{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.cfrl button{height:34px;padding:0 13px;border-radius:17px;border:0;background:#ECEAF3;font:inherit;font-size:14px;font-weight:600;color:#111214;cursor:pointer}
+.cfrl button.on{background:#111214;color:#fff}
+.cfrr{display:flex;align-items:center;gap:10px}
+.cfrx{width:46px;height:46px;border-radius:50%;border:0;background:#ECEAF3;display:grid;place-items:center;cursor:pointer;flex:none}
+.cfrw{flex:1;display:flex;align-items:center;gap:3px;height:34px;min-width:0;overflow:hidden}
+.cfrw i{display:block;width:3px;border-radius:2px;background:var(--blue);height:8px;animation:cfw 1s ease-in-out infinite}
+.cfrw i:nth-child(3n){animation-delay:-.35s}.cfrw i:nth-child(3n+1){animation-delay:-.7s}.cfrw i:nth-child(4n){animation-duration:.8s}.cfrw i:nth-child(5n){animation-duration:1.25s}
+@keyframes cfw{0%,100%{height:6px}50%{height:28px}}
+@media (prefers-reduced-motion:reduce){.cfrw i{animation:none;height:14px}}
+.cfrc{font-variant-numeric:tabular-nums;font-size:15px}
+.cfrs{width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);display:grid;place-items:center;cursor:pointer;flex:none}
+.cfrn{font-size:13px;color:#6B6B76;text-align:center;margin:8px 0 0}
+body.cfrecon .dock{visibility:hidden}
+/* lock screen privacy */
+.cflk .line{margin:4px 0 12px}
+.cflp{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cflp small{display:block;font-size:12.5px;color:#6B6B76}.cflp span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-top:6px}
+.cflp b{display:block;font-size:16.5px;margin-top:2px}.cflp em{display:block;font-style:normal;font-size:14px;color:#6B6B76;margin-top:2px}
+.cflk .cfl>button[disabled]{cursor:default;opacity:1}
+.cfsw{width:50px;height:30px;border-radius:15px;background:#D7D4E3;position:relative;flex:none;transition:background .2s}
+.cfsw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.cfsw.on{background:var(--blue)}.cfsw.on::after{left:23px}
+.cfnv{background:var(--cf-l);border-radius:20px;padding:14px 16px;margin-top:12px}.cfnv b{display:block;font-size:15.5px}.cfnv small{display:block;font-size:13.5px;color:#55555F;margin-top:3px;line-height:1.4}
+.cflkr{width:100%;display:flex;align-items:center;gap:13px;padding:12px 14px;border:0;border-radius:20px;background:#fff;font:inherit;text-align:left;cursor:pointer;margin:4px 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+/* care thread */
+.cfcont{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:14px 16px;border:0;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05);font:inherit;text-align:left;cursor:pointer;margin:0 0 10px}
+.cfcont small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}.cfcont b{display:block;font-size:16.5px;margin-top:4px}
+.cfcont .prog,.cfthp .prog{grid-column:1/-1;display:flex;gap:5px;margin-top:6px}.cfcont .prog i,.cfthp .prog i{flex:1;height:6px;border-radius:3px;background:#E4E2EC}.cfcont .prog i.on,.cfthp .prog i.on{background:var(--blue)}
+.cfthp{background:var(--cf-l);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;align-items:center}.cfthp b{font-size:17px}
+.cfthp .tag{font-size:12.5px;font-weight:700;background:#FBE4E1;color:#B1261A;padding:5px 10px;border-radius:13px;white-space:nowrap}
+.cftl{position:relative;margin:14px 0 4px;padding-left:28px}.cftl::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:#DDD9EE}
+.cfst{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;background:none;font:inherit;text-align:left;color:#111214}
+button.cfst{cursor:pointer}
+.cfst .dot{position:absolute;left:-26px;top:16px;width:12px;height:12px;border-radius:50%;background:#F5F4FA;box-shadow:inset 0 0 0 2px #A9A3C9}
+.cfst.ok .dot,.cfst.cfnx .dot{background:var(--blue);box-shadow:none}
+.cfst:not(.ok):not(.cfnx) b{color:#55555F}
+.cfnc{flex:1;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.cfnc small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}.cfnc b{display:block;font-size:17px;margin-top:3px}.cfnc p{margin:3px 0 0;font-size:14px;color:#6B6B76}
+.cfnc .btn{width:100%;margin-top:12px}
+@media (min-width:980px){body.cfr #layer>.scrim,body.cfr #layer>.pgdim2{left:248px!important}
+ #cfrail #sos5.cfsos{display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;filter:none!important}
+ body.cfr #layer{z-index:35}body.cfr #cfrail{z-index:41}}
+/* family code */
+.cfcc{background:#fff;border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cfcc small{display:block;font-size:13.5px;color:#6B6B76}.cfcc b{display:block;font-size:44px;letter-spacing:.06em;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+.cfcb{height:6px;border-radius:3px;background:#E4E2EC;overflow:hidden;max-width:240px;margin:0 auto 10px}.cfcb i{display:block;height:100%;background:var(--blue);transition:width 1s linear}
+.cfcc span{font-size:13.5px;color:#6B6B76}
+.cfcs{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ECEAF3;font-size:15px}.cfcs:last-child{border-bottom:0}
+.cfcs em{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--cf-l);color:var(--blue);font-weight:700;display:grid;place-items:center;flex:none}
+.cffam{background:var(--cf-l);border-radius:20px;padding:14px 16px;margin:4px 0 12px}.cffam b{display:block;font-size:16px}.cffam small{display:block;font-size:13.5px;color:#55555F;margin-top:2px}
+.cffb{display:flex;gap:8px;margin-top:12px}.cffb .btn{flex:1}
 </style>
 </head>
 <body>
@@ -6885,7 +6943,7 @@ function cfLive(k,p){const o=S.tab,x=s=>String(s||'').replace(/<[^>]*>/g,'');try
 function cfNew(p){try{const sn=seenR();return findings(p.id).filter(f=>f.flag&&f.flag!=='normal'&&f.rid&&!sn.has(f.rid)).length}catch(_){return 0}}
 const cfIcon=([k,n,i])=>i||(k==='meds'?I.pill:CFX.shield);
 /* SOS keeps the one-second hold. The pill fills from left to right while it is held. */
-const cfSos=()=>`<button class="sos5 cfsos" id="sos5" aria-label="SOS. Hold for one second."><span class="cfsf" aria-hidden="true"></span><span class="cfst">SOS</span><svg class="rg" viewBox="0 0 72 72" aria-hidden="true"><circle id="sosarc" cx="36" cy="36" r="33" fill="none" stroke="#D7263D" stroke-width="4" stroke-dasharray="0 208" style="opacity:0"/></svg><span class="tip">Hold for 1 second</span></button>`;
+const cfSos=()=>`<button class="sos5 cfsos" id="sos5" aria-label="SOS. Hold for one second."><span class="cfsf" aria-hidden="true"></span><span class="cfsl">SOS</span><svg class="rg" viewBox="0 0 72 72" aria-hidden="true"><circle id="sosarc" cx="36" cy="36" r="33" fill="none" stroke="#D7263D" stroke-width="4" stroke-dasharray="0 208" style="opacity:0"/></svg><span class="tip">Hold for 1 second</span></button>`;
 function cfGreet(p){if(S.tab!=='summary'||!p||!ME||p.id!==ME.me)return;const d=new Date(),hr=d.getHours(),hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  document.querySelectorAll('#top .gbl,#gbx .gbhh').forEach(g=>{const h=g.querySelector('.gbt'),e=g.querySelector('.gbg');if(!h)return;
   if(e)e.textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});h.classList.add('cfgr');h.innerHTML=`<span>${hi}</span>, ${esc(firstName(p)||nameOf(p))}.`})}
@@ -6897,7 +6955,7 @@ function cfTop(){const p=P(),w=$('#who');if(!p||!w)return;
 const _cfGb=gbTop;gbTop=function(){_cfGb();try{cfGreet(P())}catch(_){}};
 const _cfAll=renderAll;renderAll=function(){const o=_cfAll.apply(this,arguments);try{cfGreet(P())}catch(_){}return o};
 function cfBar(p){if(!p||!can(p,'summary'))return'';const k=tabOf(S.tab);
- return`<div class="cfbar" id="cfbar" role="search"><button class="cfp" aria-label="Add a photo, file or voice note" onclick="cfAdd()">${ic(CFX.plus,'#1D1D1F',22)}</button><button class="cfq" onclick="jtOpen({focus:1})">${CFPH[k]||CFPH.summary}</button><button class="cfm" aria-label="Speak" onclick="jtOpen({mic:1})">${ic(I.mic,'#fff',24)}</button></div>`}
+ return`<div class="cfbar" id="cfbar" role="search"><button class="cfp" aria-label="Add a photo, file or voice note" onclick="cfAdd()">${ic(CFX.plus,'#1D1D1F',22)}</button><button class="cfq" onclick="jtOpen({focus:1})">${CFPH[k]||CFPH.summary}</button><button class="cfm" aria-label="Speak" onclick="cfRec()">${ic(I.mic,'#fff',24)}</button></div>`}
 const _cfDock=renderDock;renderDock=function(){_cfDock();try{cfDock()}catch(e){console.warn('cfDock',e)}};
 function cfDock(){const p=P(),d=$('#dock');if(!d||!p)return;d.querySelectorAll('.sos5,.cfbar').forEach(x=>x.remove());d.insertAdjacentHTML('beforeend',cfBar(p));
  if(!cfDesk()&&!$('#top #sos5'))try{cfTop()}catch(_){}cfRail(p);try{sosHold()}catch(_){}}
@@ -6917,14 +6975,14 @@ function cfRail(p){let r=$('#cfrail');document.body.classList.toggle('cfr',cfDes
  ${cfSos()}`;
  r.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>cfGo(b.dataset.t));r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>cfAct(b.dataset.a));if(!CFFIT){CFFIT=1;try{fit()}catch(_){}}}
 let CFFIT=0;
-function cfAct(a){if(a==='search')openSearch();else if(a==='family')openYou('family');else if(a==='privacy')openPrivacy();else if(a==='bell')openInbox('all');else if(a==='lang')openLanguage();else if(a==='who')openYou()}
+function cfAct(a){if(a==='search')openSearch();else if(a==='family')openYou('family');else if(a==='privacy')openPrivacy();else if(a==='bell')openInbox('all');else if(a==='lang')openLanguage();else if(a==='lock')cfLock();else if(a==='who')openYou()}
 /* phone: the menu (the dots button) */
 function cfMenu(){const p=P();if(!p)return;const nw=cfNew(p),T=TABS(),n=(ME.people||[]).length;
  const tile=x=>`<button class="cft" data-t="${x[0]}"><span class="cfth"><span class="cfi">${ic(cfIcon(x),'var(--blue)',21)}</span>${x[0]==='records'&&nw?`<em>${nw} new</em>`:''}</span><b>${x[1]}</b><small>${cfLive(x[0],p)}</small></button>`;
  const row=(a,i,t,s)=>`<button data-a="${a}"><span class="cfi">${ic(i,'var(--blue)',20)}</span><span class="cfx"><b>${t}</b><small>${s}</small></span>${ic(I.chev,'#B0B0B5',18)}</button>`;
  const sx=sheetX('Menu',`<div class="cfmn"><button class="cfs" data-a="search">${ic(I.search,'#1D1D1F',19)}<span>Search everything</span></button>
  <div class="cfg2">${T.map(tile).join('')}</div>
- <div class="cfl">${row('family',CFX.fam,'Family',n>1?n+' people':'Add your family')}${row('privacy',CFX.lock,'My data and privacy','Your choices, who can see, delete')}${row('bell',CFX.bell,'Notifications',BOX&&BOX.unread?BOX.unread+' new':'All caught up')}${row('lang',CFX.globe,'Language','English · தமிழ் · తెలుగు · हिन्दी')}</div></div>`);
+ <div class="cfl">${row('family',CFX.fam,'Family',n>1?n+' people':'Add your family')}${row('privacy',CFX.lock,'My data and privacy','Your choices, who can see, delete')}${row('lock',CFX.lock,'Lock screen privacy','What a locked phone shows')}${row('bell',CFX.bell,'Notifications',BOX&&BOX.unread?BOX.unread+' new':'All caught up')}${row('lang',CFX.globe,'Language','English · தமிழ் · తెలుగు · हिन्दी')}</div></div>`);
  sx.el.classList.add('cfmenu');
  sx.el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sx.close();cfGo(b.dataset.t)});sx.el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sx.close();cfAct(b.dataset.a)})}
 /* the plus button: add to chat (who it is for, then photo, file or a voice note) */
@@ -6934,7 +6992,7 @@ function cfAdd(){const p0=P();if(!p0||!writer(p0))return toast('Only they can ad
  <div class="cfag">${[['camera',I.cam,'Take a photo'],['photos',JTI.img,'Choose a photo'],['file',JTI.file,'PDF or file'],['voice',I.mic,'Voice note']].map(([m,i,t])=>`<button data-m="${m}"><span>${ic(i,'var(--blue)',24)}</span><b>${t}</b></button>`).join('')}</div>
  <p class="cfan">One page per photo reads best. Reports, prescriptions and insurance papers all work.</p></div>`);
  const seg=id=>{const g=sx.el.querySelector(id);if(g)g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.k)kind=b.dataset.k;if(b.dataset.p&&b.dataset.p!==S.person){S.person=b.dataset.p;loadRecords(S.person).then(renderAll).catch(()=>{})}})};seg('#cfw');seg('#cfk');
- sx.el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;sx.close();if(m==='voice')return jtOpen({mic:1});PICK=kind;jtPick(m)})}
+ sx.el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;sx.close();if(m==='voice')return cfRec();PICK=kind;jtPick(m)})}
 /* the laptop body sits to the right of the rail */
 const _cfFit=fit;fit=function(){_cfFit();try{if(cfDesk()){const l=parseFloat(canvas.style.getPropertyValue('left'))||24,w=parseFloat(canvas.style.width)||0,room=innerWidth-CFR-448;
  if(w>room-24){const nw=Math.max(320,room-24),h=parseFloat(canvas.style.height)||0;R.setSize(nw,h,false);canvas.style.width=nw+'px';cam.aspect=nw/h;cam.updateProjectionMatrix()}
@@ -6965,6 +7023,89 @@ function cfFix(rid,pick){const p=P(),r=(REC[p.id]||[]).find(x=>x.id===rid);if(!r
  sx.el.querySelector('#cfsave').onclick=async e=>{const b=e.currentTarget,body={i:pick,why};if(why==='number'){body.value=(sx.el.querySelector('#cfv')||{}).value||'';if(!String(body.value).trim())return toast('Type the number exactly as printed')}
   if(why==='range'){body.ref=(sx.el.querySelector('#cfr')||{}).value||'';if(mark)body.flag=mark;if(!body.ref.trim()&&!mark)return toast('Type the range, or pick the mark')}
   b.disabled=true;try{await API(`/api/v2/records/${rid}/finding`,{json:body});await loadRecords(p.id);sx.close();toast('Saved. The first reading is kept beside it.');openReport(rid);renderAll()}catch(err){b.disabled=false;toast(err.message)}}}
+/* Speaking (approved mockup "the bar becomes the recorder"): the bar itself listens, with the language chips above it.
+   Switching language keeps what was already heard. Nothing is sent: the words open in the ask sheet to check first.
+   Phones without speech recognition fall back to the ask sheet's own mic. */
+let CFREC=null;
+function cfRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,bar=$('#cfbar');if(!SR||!bar)return jtOpen({mic:1});if(CFREC)return CFREC.stop();
+ const LG=[['ta','தமிழ்'],['te','తెలుగు'],['hi','हिन्दी'],['en','English']];let cur=(typeof AILANG!=='undefined'&&AILANG)||(window.UHL?UHL.get():'en');if(!LG.some(l=>l[0]===cur))cur='en';
+ let kept='',heard='',rec=null,gen=0,t0=Date.now(),tick=0,done=false;
+ const box=document.createElement('div');box.className='cfrec';box.setAttribute('role','dialog');box.setAttribute('aria-label','Listening');
+ box.innerHTML=`<div class="cfrt" aria-live="polite"><small>You are speaking</small><p id="cfrtx" data-noi18n></p><span class="cfrh">Text appears as you speak. Nothing is sent until you check it.</span></div>
+ <div class="cfrb"><div class="cfrl">${LG.map(([k,t])=>`<button class="${k===cur?'on':''}" data-l="${k}" lang="${k}">${t}</button>`).join('')}</div>
+ <div class="cfrr"><button class="cfrx" aria-label="Cancel">${ic(I.x||'<path d="M6 6l12 12M18 6L6 18"/>','#1D1D1F',20)}</button><span class="cfrw" aria-hidden="true">${'<i></i>'.repeat(22)}</span><b class="cfrc">0:00</b><button class="cfrs" aria-label="Stop and check">${ic('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>','#fff',22)}</button></div>
+ <p class="cfrn">The audio is not kept. Your phone turns it into text.</p></div>`;
+ document.body.appendChild(box);document.body.classList.add('cfrecon');
+ const tx=box.querySelector('#cfrtx'),draw=()=>{tx.textContent=(kept+' '+heard).trim()};
+ const start=()=>{const g=++gen;rec=new SR();rec.lang=({ta:'ta-IN',te:'te-IN',hi:'hi-IN'})[cur]||'en-IN';rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{if(g!==gen)return;heard=[...e.results].map(r=>r[0].transcript).join(' ');draw()};
+  rec.onerror=e=>{if(g!==gen)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){finish(false);toast('Allow the microphone to speak, or type instead')}};
+  rec.onend=()=>{if(g!==gen||done)return;kept=(kept+' '+heard).trim();heard='';try{start()}catch(_){}};
+  try{rec.start()}catch(_){}};
+ const halt=()=>{gen++;const r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=null;try{r.stop()}catch(_){}}kept=(kept+' '+heard).trim();heard=''};
+ const finish=send=>{if(done)return;done=true;halt();clearInterval(tick);box.remove();document.body.classList.remove('cfrecon');CFREC=null;const t=kept.trim();
+  if(send&&t){jtOpen({focus:1});setTimeout(()=>{try{if(JTO&&JTO.inp){JTO.inp.value=t;JTO.inp.dispatchEvent(new Event('input',{bubbles:true}));JTO.inp.focus()}}catch(_){}},120)}else if(send)toast('I did not hear anything. Try again, or type.')};
+ box.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===cur)return;halt();cur=b.dataset.l;try{AILANG=cur}catch(_){}box.querySelectorAll('[data-l]').forEach(x=>x.classList.toggle('on',x===b));start()});
+ box.querySelector('.cfrx').onclick=()=>finish(false);box.querySelector('.cfrs').onclick=()=>finish(true);
+ tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);box.querySelector('.cfrc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=120)finish(true)},500);
+ CFREC={stop:()=>finish(true)};start()}
+/* Lock screen privacy (approved mockup): how much a locked phone shows */
+async function cfLock(){let L={details:false,token:true,delivery:true};try{L=await API('/api/v2/notify-prefs/lock')}catch(_){}
+ const draw=()=>{const box=$('#cflk');if(!box)return;box.innerHTML=`<p class="line">Anyone near your phone can read the lock screen. Choose how much it shows.</p>
+  <div class="cfl cfwhy">${[[false,'Hide details','Shows "A reminder is due now". Recommended.'],[true,'Show details','Shows medicine and clinic names']].map(([v,t,s])=>`<button data-d="${v?1:0}" class="${L.details===v?'on':''}"><span class="cfrd"></span><span class="cfx"><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
+  <div class="cflp"><small>Preview</small><span>URBAN HEALTH</span><b>${L.details?'Evening medicines':'A reminder is due now'}</b><em>${L.details?'Thyroid tablet':'Unlock to see the details'}</em></div>
+  <div class="cfl">${[['token','Live token number','Your place in the queue on a visit day'],['delivery','Delivery and collection status','Minutes away, with no item names'],['sos','SOS alerts from family','Always shown, so help is not delayed']].map(([k,t,s])=>`<button data-k="${k}" ${k==='sos'?'disabled':''} role="switch" aria-checked="${k==='sos'?true:!!L[k]}"><span class="cfx"><b>${t}</b><small>${s}</small></span><span class="cfsw${k==='sos'||L[k]?' on':''}"></span></button>`).join('')}</div>
+  <div class="cfnv"><b>Never on the lock screen</b><small>Report results, lab values and the names of health problems stay inside the app, whatever you choose here.</small></div>
+  <p class="cfan">This applies to your phones. Each family member sets their own.</p>`;
+  box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>save({details:b.dataset.d==='1'}));box.querySelectorAll('[data-k]:not([disabled])').forEach(b=>b.onclick=()=>save({[b.dataset.k]:!L[b.dataset.k]}))};
+ const save=async ch=>{const old=L;L={...L,...ch};draw();try{L=await API('/api/v2/notify-prefs/lock',{method:'PUT',json:ch});draw()}catch(e){L=old;draw();toast(e.message)}};
+ page('Lock screen privacy','<div id="cflk" class="cflk"></div>','PRIVACY');draw()}
+const _cfPriv=openPrivacy;openPrivacy=async function(){const o=await _cfPriv.apply(this,arguments);try{const pin=$('#layer .page:last-child .pin');if(pin&&!pin.querySelector('.cflkr'))pin.insertAdjacentHTML('afterbegin',`<button class="cflkr" onclick="cfLock()"><span class="cfi">${ic(CFX.lock,'currentColor',20)}</span><span class="cfx"><b>Lock screen privacy</b><small>What a locked phone shows</small></span>${ic(I.chev,'#B0B0B5',18)}</button>`)}catch(_){}return o};
+/* Care thread (approved mockup "Thyroid follow-up"): one line of steps for the first value the lab marked — report read,
+   doctor booked, the visit, medicines, repeat test. Built only from what is already saved; it never invents a step. */
+function cfTopic(p){try{if(!p||!can(p,'summary'))return null;const f=findings(p.id).filter(f=>!f.baby).find(f=>f.flag&&f.flag!=='normal');if(!f)return null;
+ const w=GBW[f.org],nm=w?w[0]:String(f.test).replace(/\s*\(.*\)/,'');return{f,name:nm.charAt(0).toUpperCase()+nm.slice(1)}}catch(_){return null}}
+function cfSteps(p,T){const f=T.f,d0=f.date||'',td=today(),bad=findings(p.id).filter(x=>x.rid===f.rid&&x.flag&&x.flag!=='normal').length;
+ const ap=APPTS.filter(a=>(!a.member||a.member===p.id)&&!['cancelled','declined'].includes(a.status)&&(vWhen(a)[0]||'')>=d0).sort((a,b)=>(vWhen(a)[0]||'').localeCompare(vWhen(b)[0]||''));
+ const up=ap.find(a=>(vWhen(a)[0]||'')>=td&&a.status!=='done'),past=ap.find(a=>a.status==='done'||(vWhen(a)[0]||'')<td),a=up||past;
+ const meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false&&String(r.day||r.start||r.created_day||'')>=d0);
+ const rc=rcFor(p.id,f),when=x=>{const w=vWhen(x);return(vDay(w[0])||w[0])+(w[1]?', '+vT12(w[1]):'')};
+ return[
+  {t:'Report read',s:(d0?dShort(d0)+' · ':'')+bad+' value'+(bad===1?'':'s')+' marked by your lab',ok:true,go:`openReport('${f.rid}')`},
+  {t:'Doctor booked',s:a?esc(a.doctor||'Doctor')+(a.spec?' · '+esc(a.spec):''):'Book a visit to talk about this result',ok:!!a,act:a?null:(svcOn('visits')?['Book a doctor','closeL();openBook()']:['Show a doctor this report',`closeL();shareDoctor('${f.rid}')`])},
+  {t:up?'Visit on '+when(up):past?'Visit done':'Visit',s:up?esc(up.clinic||up.hospital||up.place||'')+(up.clinic||up.hospital||up.place?' · ':'')+'your token opens that morning':past?'Ask the doctor to write the next step':'After you book',ok:!!past,act:up?['Open the visit',`closeL();cfGo('visits')`]:null},
+  {t:'Medicines',s:meds.length?meds.slice(0,2).map(m=>esc(m.name)).join(', ')+(meds.length>2?' and '+(meds.length-2)+' more':''):'After the doctor writes the prescription',ok:!!meds.length},
+  {t:'Repeat test',s:rc?'Reminder set for '+esc(dShort(rc.follow)):'When the doctor advises it',ok:!!rc&&rc.follow<td,act:!rc&&writer(p)?['Remind me to recheck',`closeL();openRecheck('${p.id}','${f.rid}','${esc(f.code||'')}')`]:null}]}
+function cfThread(){const p=P(),T=cfTopic(p);if(!T)return toast('Nothing to follow up right now');const st=cfSteps(p,T),done=st.filter(x=>x.ok).length,nx=st.findIndex(x=>!x.ok),f=T.f;
+ page(T.name+' follow-up',`<div class="cfth2"><div class="cfthp"><b>Step ${Math.min(done+1,5)} of 5</b><span class="tag">${esc(f.test.replace(/\s*\(.*\)/,''))} ${esc(String(f.value))} · ${f.flag==='high'?'Lab marked high':f.flag==='low'?'Lab marked low':'Lab marked'}</span><div class="prog">${st.map(x=>`<i class="${x.ok?'on':''}"></i>`).join('')}</div></div>
+ <div class="cftl">${st.map((x,i)=>i===nx?`<div class="cfst cfnx"><span class="dot"></span><div class="cfnc"><small>Next</small><b>${x.t}</b><p>${x.s}</p>${x.act?`<button class="btn pri" onclick="${x.act[1]}">${x.act[0]}</button>`:''}</div></div>`
+  :`<${x.go?'button':'div'} class="cfst${x.ok?' ok':''}"${x.go?` onclick="${x.go}"`:''}><span class="dot"></span><span class="cfx"><b>${x.t}</b><small>${x.s}</small></span>${x.go?ic(I.chev,'#B0B0B5',18):''}</${x.go?'button':'div'}>`).join('')}</div>
+ ${writer(p)?`<button class="cffix" onclick="shareDoctor('${f.rid}')">Share this with a doctor</button>`:''}
+ <p class="cfan">Built from your saved reports, visits and medicines. The lab's marks are shown as printed. Not a diagnosis.</p></div>`,'CARE THREAD')}
+function cfCont(){document.querySelectorAll('.cfcont').forEach(x=>x.remove());if(S.tab!=='summary')return;const p=P(),T=cfTopic(p);if(!T)return;const host=$('#gbx .gbnw');if(!host)return;
+ const st=cfSteps(p,T),nx=st.find(x=>!x.ok);
+ host.insertAdjacentHTML('afterbegin',`<button class="cfcont" onclick="cfThread()"><span class="cfx"><small>Continue · ${esc(T.name)} follow-up</small><b>${nx?'Next: '+nx.t.replace(/^Visit$/,'a visit'):'All steps done'}</b></span>${ic(I.chev,'#8B87A3',18)}<span class="prog">${st.map(x=>`<i class="${x.ok?'on':''}"></i>`).join('')}</span></button>`)}
+{const _r=renderAll;renderAll=function(){const o=_r.apply(this,arguments);try{cfCont()}catch(e){console.warn('cfCont',e)}return o}}
+/* the home cards are drawn in more than one pass; keep the Continue card (and the greeting) in place whenever they change */
+{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{const h=$('#gbx .gbnw');if(S.tab==='summary'&&h&&!h.querySelector('.cfcont'))cfCont();const g=$('#gbx .gbhh .gbt,#top .gbl .gbt');if(g&&!g.classList.contains('cfgr'))cfGreet(P())}catch(_){}})});
+ mo.observe(document.body,{childList:true,subtree:true})}
+/* Family code (approved mockup "Add a family member"): for someone standing next to you. The code works once and
+   changes every 60 seconds. The person joining chooses on their own phone what the family may see. */
+async function cfCode(){let c=null,tm=0,left=60;const get=async()=>{try{c=await API('/api/v2/household/link-code',{json:{}});left=c.ttl||60;draw()}catch(e){toast(e.message)}};
+ const draw=()=>{const b=$('#cfcd');if(!b)return;b.innerHTML=`<div class="cfcc"><small>Read out this code</small><b data-noi18n>${c?c.code.slice(0,3)+' '+c.code.slice(3):'······'}</b><div class="cfcb"><i style="width:${Math.max(0,left/60*100)}%"></i></div><span>For safety, this code changes every 60 seconds</span></div>
+  <div class="cfl">${[['1','On their phone: open the menu, then Family, then Enter a code'],['2','They choose what the family may see'],['3','You both get a notice when it is linked']].map(([n,t])=>`<div class="cfcs"><em>${n}</em><span>${t}</span></div>`).join('')}</div>
+  <p class="cfan">Nobody is added without agreeing on their own phone. Someone far away? Send an invite instead.</p>`};
+ page('Add a family member','<div id="cfcd"></div>','FAMILY');draw();await get();
+ tm=setInterval(()=>{if(!$('#cfcd'))return clearInterval(tm);left--;if(left<=0)get();else{const i=$('#cfcd .cfcb i');if(i)i.style.width=(left/60*100)+'%'}},1000)}
+function cfJoin(){let share='none';const sx=sheetX('Enter a code',`<div class="cffx"><p class="cfan" style="text-align:left;margin:0 0 10px">Ask your family member to show the code on their phone.</p>
+ <div class="cfin"><input id="cfjc" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" aria-label="6-digit code"></div>
+ <div class="cfal">What may the family see?</div><div class="cfl cfwhy">${[['none','Medical ID only','Blood group, allergies and emergency contacts. Share more later if you wish'],['summary','My reports','Medical ID, reports and results'],['all','Everything','Reports, medicines and visits']].map(([k,t,s],i)=>`<button data-s="${k}" class="${i?'':'on'}"><span class="cfrd"></span><span class="cfx"><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
+ <div class="cfnv" style="margin-top:10px"><small>In an SOS, the family sees your Medical ID and location. You can change what you share, or leave the family, at any time.</small></div>
+ <button class="btn pri" id="cfjgo" style="width:100%;margin-top:14px">Join the family</button></div>`);
+ sx.el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{share=b.dataset.s;sx.el.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))});
+ sx.el.querySelector('#cfjgo').onclick=async e=>{const code=(sx.el.querySelector('#cfjc').value||'').replace(/\D/g,'');if(code.length!==6)return toast('Type the 6 digits');e.currentTarget.disabled=true;
+  try{const r=await API('/api/v2/household/link-code/join',{json:{code,share}});sx.close();toast('You joined '+(r.by||'the family')+'’s family');setTimeout(()=>location.reload(),900)}catch(err){e.currentTarget.disabled=false;toast(err.message)}}}
+const _cfYou=openYou;openYou=function(sec){const o=_cfYou.apply(this,arguments);try{if(sec==='family')setTimeout(()=>{const pin=$('#layer .page:last-child .pin');if(pin&&!pin.querySelector('.cffam'))pin.insertAdjacentHTML('afterbegin',`<div class="cffam"><b>Someone with you right now?</b><small>Link phones with a code that changes every minute.</small><div class="cffb"><button class="btn pri" onclick="cfCode()">Show my code</button><button class="btn" onclick="cfJoin()">Enter a code</button></div></div>`)},60)}catch(_){}return o};
 </script>
 </body>
 </html>
