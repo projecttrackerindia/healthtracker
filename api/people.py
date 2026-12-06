@@ -1390,6 +1390,9 @@ def flag_from_ref(value, ref: str, old: str) -> str:
 class FindingFix(BaseModel):
     i: int
     value: str | float | None = None   # None = "the value we read is right"
+    why: str | None = None             # "number" | "range" | "notmine": what the person says is wrong ("A value is wrong")
+    ref: str | None = None             # the range exactly as printed, when the range was read wrongly
+    flag: str | None = None            # the lab's printed mark (high | low | normal), when the mark was read wrongly
 
 
 @r.post("/records/{rid}/finding")
@@ -1405,7 +1408,36 @@ def fix_finding(rid: str, body: FindingFix, u: User = Depends(need_user), db: Se
     if not 0 <= body.i < len(fs):
         raise HTTPException(400, "No such value")
     f = fs[body.i]
-    if body.value is not None and str(body.value).strip() != "":
+    why = (body.why or "").strip().lower()
+    if why and why not in ("number", "range", "notmine"):
+        raise HTTPException(400, "Say what is wrong: the number, the range or mark, or not your value")
+    if why and "was" not in f:
+        # the value first read from the report is kept beside the correction, so both stay visible
+        f["was"] = {"value": f.get("value"), "ref": f.get("ref", ""), "flag": f.get("flag", "")}
+    if why:
+        f["fixed"] = {"why": why, "day": _dt.date.today().isoformat()}
+    if why == "number" and (body.value is None or str(body.value).strip() == ""):
+        raise HTTPException(400, "Type the number exactly as printed")
+    if why == "notmine":
+        f["notMine"] = True
+    if why == "range":
+        ref = re.sub(r"\s+", " ", str(body.ref or "")).strip()
+        mark = (body.flag or "").strip().lower()
+        if not ref and mark not in ("high", "low", "normal"):
+            raise HTTPException(400, "Type the range as printed, or pick the mark the lab printed")
+        if len(ref) > 40:
+            raise HTTPException(400, "Keep the range short, as printed, e.g. 30 - 100")
+        if ref:
+            f["ref"] = ref
+            f.pop("lo", None), f.pop("hi", None)
+        if mark in ("high", "low", "normal"):
+            f["flag"] = mark
+        else:
+            from .ranges import judge
+            j = judge(f.get("value"), f.get("ref", ""), profile(p).get("sex", ""), f.get("test", ""))
+            f["flag"] = j[0] if j else flag_from_ref(f.get("value"), f.get("ref", ""), f.get("flag", ""))
+        f["edited"] = True
+    if body.value is not None and str(body.value).strip() != "" and why in ("", "number"):
         raw = str(body.value).strip().replace(",", "")
         if len(raw) > 20 or not re.fullmatch(r"-?\d+(\.\d+)?|[A-Za-z +/-]{1,20}", raw):
             raise HTTPException(400, "Enter the number exactly as printed, e.g. 7.2")

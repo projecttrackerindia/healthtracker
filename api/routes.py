@@ -857,7 +857,7 @@ def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="f
     q = body.question.strip()
     if len(q) < 3:
         raise HTTPException(400, "Ask a question first.")
-    red = bool(agent.RED.search(q) or agent.SELF_HARM.search(q))
+    red = agent.red(q) or agent.self_harm(q)
     blank = {"answer": "", "sources": [], "actions": [], "urgent": False, "focus": [], "commands": []}
     from .auth import current_user as _cu
     from .people import ai_gate
@@ -915,8 +915,8 @@ def ai_intent(body: IntentIn, request: Request, db: Session = Depends(get_db, sc
     if len(text) < 2:
         raise HTTPException(400, "Say or type what you need.")
     people = [{"id": str(p.get("id") or "")[:40], "name": str(p.get("name") or "")[:60], "rel": str(p.get("rel") or "")[:24], "self": bool(p.get("self"))} for p in body.people if isinstance(p, dict) and p.get("id")]
-    if agent.RED.search(text) or agent.SELF_HARM.search(text):
-        return {"intent": "urgent", "heard": text, "message": agent.HELPLINE if agent.SELF_HARM.search(text) else agent.EMERGENCY, "self_harm": bool(agent.SELF_HARM.search(text))}
+    if agent.red(text) or agent.self_harm(text):
+        return {"intent": "urgent", "heard": text, "message": agent.HELPLINE if agent.self_harm(text) else agent.EMERGENCY, "self_harm": agent.self_harm(text)}
     out = agent.parse_local(text, people, body.person)
     if out["intent"] == "ask" and agent.enabled() and len(text.split()) >= 3:
         h = household(db, x_dokko_key)

@@ -60,6 +60,28 @@ RED = re.compile(r"(?i)\b(chest pain|chest tight|heart attack|can'?t breathe|can
                  r"stroke|face droop|slurred|seizure|fits|convulsion|heavy bleeding|bleeding a lot|vomiting blood|blood in vomit|"
                  r"poison|overdose|swallowed|snake ?bite|severe burn|baby not moving|no fetal movement)\b")
 SELF_HARM = re.compile(r"(?i)\b(suicid\w*|kill myself|end my life|self[- ]?harm|want to die|hurt myself)\b")
+# The same urgent words in Tamil, Telugu and Hindi (native script and the common Latin spellings). Native scripts have no
+# word boundaries that \b understands, so these are plain phrase matches.
+_RED_IN = ("நெஞ்சு வலி", "நெஞ்சுவலி", "மார்பு வலி", "மூச்சு விட முடியவில்லை", "மூச்சுத் திணறல்", "மூச்சு திணறல்", "மயக்கம்",
+           "வலிப்பு", "பக்கவாதம்", "விஷம்", "பாம்பு கடி", "அதிக ரத்தப்போக்கு", "இரத்த வாந்தி",
+           "ఛాతీ నొప్పి", "ఛాతి నొప్పి", "గుండె నొప్పి", "గుండెపోటు", "ఊపిరి ఆడటం లేదు", "ఊపిరి ఆడట్లేదు", "శ్వాస ఆడటం లేదు",
+           "స్పృహ తప్పి", "స్పృహ లేదు", "మూర్ఛ", "పక్షవాతం", "విషం", "పాము కాటు", "రక్తం వాంతి", "ఎక్కువ రక్తస్రావం",
+           "सीने में दर्द", "छाती में दर्द", "दिल का दौरा", "सांस नहीं", "साँस नहीं", "सांस लेने में तकलीफ", "बेहोश", "दौरा पड़",
+           "लकवा", "ज़हर", "जहर", "सांप ने काटा", "साँप ने काटा", "खून की उल्टी", "बहुत खून")
+_RED_LATIN = re.compile(r"(?i)\b(seene? me(in)? dard|sine me(in)? dard|chhati me(in)? dard|saa?ns nahi|behosh|dil ka daura|"
+                        r"nenju ?vali|maarbu ?vali|moochu vida mudiyala|mayakkam|chaa?thi noppi|gunde noppi|oopiri aadatledu|spruha thappi)")
+_HARM_IN = ("தற்கொலை", "சாக வேண்டும்", "ఆత్మహత్య", "చచ్చిపోవాలని", "आत्महत्या", "मरना चाहता", "मरना चाहती", "खुद को नुकसान")
+
+
+def red(text: str) -> bool:
+    """Urgent words in any of the four languages."""
+    t = text or ""
+    return bool(RED.search(t) or _RED_LATIN.search(t) or any(w in t for w in _RED_IN))
+
+
+def self_harm(text: str) -> bool:
+    t = text or ""
+    return bool(SELF_HARM.search(t) or any(w in t for w in _HARM_IN))
 DOSE = re.compile(r"(?i)[^.!?\n]*\b(take|give|double|increase|reduce|start)\b[^.!?\n]*\b\d+(\.\d+)?\s?(mg|mcg|ml|units?|iu|tablets?|tabs?|puffs?)\b[^.!?\n]*[.!?]?")
 EMERGENCY = "If this is happening now, call 112 (ambulance 108) or go to the nearest emergency department straight away."
 HELPLINE = "You don't have to go through this alone. Please call Tele-MANAS on 14416 (free, 24×7) or 112 if you are in danger right now."
@@ -70,9 +92,9 @@ def guard(question: str, out: dict) -> dict:
     ans = DOSE.sub(" ", out.get("answer", "")).strip()
     if ans != out.get("answer", "").strip():
         ans = (ans + " For the dose, ask your doctor or pharmacist; the label and your prescription are what count.").strip()
-    if SELF_HARM.search(question):
+    if self_harm(question):
         ans, out["urgent"] = HELPLINE + " " + ans, True
-    elif RED.search(question) and EMERGENCY not in ans:
+    elif red(question) and EMERGENCY not in ans:
         ans, out["urgent"] = EMERGENCY + " " + ans, True
     out["answer"] = ans[:1800]
     return out
