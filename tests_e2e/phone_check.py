@@ -137,16 +137,17 @@ async def walk(p, base: str, engine: str, device: str, dev: str) -> None:
     # Settings through the avatar menu, the way people open it
     await tap(pg, "document.querySelector('#who').click()")
     await pg.wait_for_timeout(700)
-    await check(pg, dev, "01b-family")   # the avatar opens the Family page (design "Family and profile", 25 Nov)
-    await tap(pg, "[...document.querySelectorAll('#layer .page .fmr')].find(b=>b.textContent.includes('Profile')).click()")
-    await check(pg, dev, "02-settings")
-    for name, step in (("Medical ID", "03-medical-id"), ("Emergency contacts", "05-contacts"), ("Language", "07-language")):
-        await tap(pg, ROW % name)
+    # the avatar opens the "You" page (stage 1 chat-first shell, 6 Dec): profile, family, Medical ID and the safety rows
+    await check(pg, dev, "02-you")
+    # "Medical ID" alone also matches "Medical ID on lock screen" (a sheet, not a page), so the Medical ID card is named
+    MEDID = "document.querySelector('#layer .page .yumid').click()"
+    for name, step in ((MEDID, "03-medical-id"), ("Emergency contacts", "05-contacts"), ("Language", "07-language")):
+        await tap(pg, name if name.startswith("document.") else ROW % name)
         await check(pg, dev, step)
         await tap(pg, "document.querySelector('#layer .pback').click()")
-        await check(pg, dev, step[:2] + "b-back-to-settings")
+        await check(pg, dev, step[:2] + "b-back-to-you")
     # going back without the 'still' shortcut: the path that picked up the menu's styles
-    await tap(pg, ROW % "Medical ID")
+    await tap(pg, MEDID)
     await pg.wait_for_timeout(700)
     await tap(pg, "NAVSYS=0;navBack()")
     await check(pg, dev, "09-back-plain")

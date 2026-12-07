@@ -1824,6 +1824,9 @@ body.preg #bg{background:#F2F2EF!important}body.preg.gbalt #top .gbt .gbp{backgr
 :root{--blue:#5B45E0;--cf-l:#EFECFD;--cf-bg:#F5F4FA}
 body.cfui #aitop,body.cfui #bell,body.cfui .dock .jt,body.cfui .dock #rp,body.cfui .dock #b5{display:none!important}
 body.cfui #top .ttl:has(.gbb){display:none!important}
+/* phones: the name, menu and SOS row is the whole header. A new family's Home has no headline yet, so the old title
+   ("WELCOME, PRASANNAKRISHNA") was left squeezed beside SOS and pushed it out of line (7 Dec 2026) */
+@media (max-width:979px){body.cfui #top .ttl{display:none!important}}
 body.cfui #who.cfwho{order:-3;width:auto!important;height:46px!important;border-radius:23px!important;padding:0 16px 0 6px!important;display:inline-flex!important;align-items:center;gap:10px;background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;margin-right:auto!important}
 body.cfui #who.cfwho .av{width:34px;height:34px;font-size:14px}body.cfui #who.cfwho .wdot{display:none}
 body.cfui #who .cfn{font-size:16px;font-weight:600;color:#111214;white-space:nowrap}
