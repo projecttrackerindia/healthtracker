@@ -14,7 +14,15 @@
 {$DOMAINS} {
 	# say nothing about the software behind the site
 	header -Server
-	reverse_proxy 127.0.0.1:8080 {
+	# Releases without downtime (7 Dec 2026): the app is on 8080. During a release the new build first starts on
+	# 8081 (see release.sh), and while 8080 restarts every request goes to the first one that answers. A request
+	# that cannot connect is tried again for up to 15 seconds, whatever its method, so nobody sees an error page.
+	# Between releases nothing listens on 8081 and every request goes to 8080 as before.
+	reverse_proxy 127.0.0.1:8080 127.0.0.1:8081 {
+		lb_policy first
+		lb_try_duration 15s
+		lb_try_interval 250ms
+		fail_duration 3s
 		# The app reads these to know its real address: CANONICAL_HOST drives the www -> apex redirect and
 		# decides which host is allowed into a search index.
 		header_up X-Forwarded-Host {host}

@@ -123,11 +123,14 @@ def test_reminder_tick_sends_and_dedupes(monkeypatch):
     sent = []
     monkeypatch.setattr(PUSH, "send", lambda s, d, ttl=3600: (sent.append(d) or (True, 201, "")))
     at = datetime(2026, 10, 18, 8, 5, tzinfo=reminders.IST)
-    assert reminders.tick(at) >= 1 and sent[-1]["body"] == "Metformin" and sent[-1]["title"] == "Morning medicines"
+    # medicine names stay off the lock screen unless the person turns details on (lock-screen privacy, Nov 2026)
+    assert reminders.tick(at) >= 1 and (sent[-1]["title"], sent[-1]["body"]) == ("A reminder is due now", "Unlock to see the details")
+    assert "Metformin" not in str(sent[-1])
     n = len(sent)
     assert reminders.tick(at) == 0 and len(sent) == n                         # same slot, same day: once
+    assert c.put("/api/v2/notify-prefs/lock", headers=H, json={"details": True}).status_code == 200
     assert reminders.tick(datetime(2026, 10, 18, 9, 10, tzinfo=reminders.IST)) >= 1  # an hour later: missed-dose nudge
-    assert sent[-1]["title"].startswith("Still to take")
+    assert sent[-1]["title"].startswith("Still to take") and "Metformin" in sent[-1]["body"]
 
 
 def test_client_error_dedupes_and_admin_reads():

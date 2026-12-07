@@ -24,6 +24,7 @@ def signup(c):
 
 def test_language_is_saved_and_returned():
     c = TestClient(server.app)
+    c.__enter__()   # start the app (it creates the tables), so this file also runs on its own on a fresh database
     signup(c)
     assert c.get("/api/v2/me", headers=H).json()["user"]["lang"] == "en"
     assert c.put("/api/v2/me/lang", headers=H, json={"lang": "ta"}).status_code == 200

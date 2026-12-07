@@ -26,6 +26,7 @@ A VM is the honest version of what we were already doing, and the domain becomes
 | **`urbanhealth.service`** | The same container image the Cloud Run deploy built. Not a rebuild, not a port — the Dockerfile was already host-agnostic. |
 | **`cloud-sql-proxy.service`** | Puts a unix socket at `/var/run/cloudsql`, mounted into the container at `/cloudsql`. `DATABASE_URL` keeps saying `host=/cloudsql/<conn>` exactly as it did on Cloud Run, so the connection string never changes. |
 | **`urbanhealth-env`** | Rebuilds `/etc/urbanhealth/app.env` from `env.yaml` plus Secret Manager on every start. Rotating a secret is: add a version, restart. |
+| **`urbanhealth-release`** (`release.sh`) | Releases without downtime: the new build starts beside the old one on `127.0.0.1:8081` and must report the new commit; the service then restarts on it while Caddy sends requests to 8081; then the stand-in stops. If the new build does not start, nothing is switched. The GitHub deploy and `vm-ship.sh` both use it, and both bring the `Caddyfile` with them. |
 
 The app binds to `127.0.0.1` only. Nothing but Caddy can reach it, even from inside the VPC.
 

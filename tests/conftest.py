@@ -14,6 +14,7 @@ for _old in _glob.glob("./data/test_*.db*"):  # every run starts from an empty s
         pass
 os.environ.setdefault("APP_ENV", "test")   # demo one-time codes are refused in production
 os.environ.setdefault("STANDBY", "0")      # the task standby is tested directly, not left running behind every test
+os.environ.setdefault("SQLITE_BUSY_MS", "250")   # see api/db.py: a lock that cannot be granted fails in 0.25 s, not 8
 
 import pytest
 
@@ -133,3 +134,53 @@ def _complete_setup_links(monkeypatch):
         return r
 
     monkeypatch.setattr(_TC, "post", post)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# CI runs the suite in parts, side by side (7 Dec 2026): run as one job it had grown to about 55 minutes, past the
+# job's 45-minute limit, so no merge could deploy. TEST_SHARD=k/n runs the k-th of n parts. Whole files stay
+# together (a file's tests share set-up), and files are spread by how long they took last time (durations.json,
+# written by tools/test_durations.py; a file not in it counts as the average one).
+# ---------------------------------------------------------------------------------------------------------------
+def pytest_collection_modifyitems(config, items):
+    spec = os.environ.get("TEST_SHARD", "").strip()
+    if not spec:
+        return
+    k, n = (int(x) for x in spec.split("/"))
+    import json
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "durations.json"), encoding="utf-8") as f:
+            known = json.load(f)
+    except (OSError, ValueError):
+        known = {}
+    root = str(config.rootpath)
+    rel = lambda it: os.path.relpath(str(it.path), root).replace(os.sep, "/")   # noqa: E731
+    files = {}
+    for it in items:
+        files.setdefault(rel(it), []).append(it)
+    avg = sum(known.values()) / len(known) if known else 0.0
+    weight = {f: float(known.get(f, avg)) if known else float(len(ts)) for f, ts in files.items()}
+    loads, part = [0.0] * n, {}
+    for f in sorted(files, key=lambda f: (-weight[f], f)):   # longest first, each onto the lightest part so far
+        i = loads.index(min(loads))
+        part[f] = i
+        loads[i] += weight[f]
+    keep = [it for it in items if part[rel(it)] == k - 1]
+    drop = [it for it in items if part[rel(it)] != k - 1]
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+    items[:] = keep
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _tables_ready():
+    """Whichever file runs first, the tables are there: starting the app once creates them. A few files used the
+    database before starting the app, and passed only because an earlier file had started it."""
+    try:
+        import server
+        from fastapi.testclient import TestClient
+        with TestClient(server.app):
+            pass
+    except Exception:   # noqa: BLE001 - a file that cannot start the app reports that itself
+        pass
+    yield

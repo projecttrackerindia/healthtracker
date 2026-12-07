@@ -224,11 +224,13 @@ def nudges(state: dict, today: date) -> list[dict]:
     return out
 
 
-try:  # the app's vaccine schedule, read from the single-file app so the two never disagree
+try:  # the vaccine schedule these nudges were written for: per-vaccine age windows, in the codes the synced family
+    # record uses. It lives in the classic app's file, which moved to legacy/ on 7 Dec 2026; reading the old path
+    # after the move left no schedule at all, so no "vaccines due" reminder went out (found by the suite).
     import re
     from pathlib import Path
 
-    _src = (Path(__file__).resolve().parents[1] / "web" / "index.html").read_text(encoding="utf-8")
+    _src = (Path(__file__).resolve().parents[1] / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     _m = re.search(r"const VAX=\[(.*?)\];", _src, re.S)
     VAX = json.loads("[" + _m.group(1).replace("'", '"') + "]") if _m else []
     VAX = [v for v in VAX if isinstance(v, list) and len(v) >= 7]

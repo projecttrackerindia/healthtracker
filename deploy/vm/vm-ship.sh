@@ -4,9 +4,10 @@
 #   curl -fsSL https://raw.githubusercontent.com/projecttrackerindia/healthtracker/main/deploy/vm/vm-ship.sh | bash
 #
 # It downloads the latest commit of main from GitHub (the repo is public, so no credentials are needed), builds
-# the image on this machine, points the service at it, restarts and checks /api/health reports the new commit.
+# the image on this machine and hands it to release.sh, which switches over without downtime: the new build starts
+# beside the old one first, Caddy uses it while the service restarts, and /api/health must report the new commit.
 # The settings already on the box (env.yaml and secrets in Secret Manager) are kept; only the version is stamped.
-# If the new build fails to come up, the previous image is put back.
+# If the new build fails to come up, nothing is switched (or the previous image is put back).
 set -euo pipefail
 REPO="projecttrackerindia/healthtracker"
 REF="${1:-main}"
@@ -37,23 +38,9 @@ sudo install -m 0644 "$WORK/deploy/gcp/secrets.txt" "$SRC/secrets.txt" 2>/dev/nu
 sudo install -m 0755 "$WORK/deploy/vm/urbanhealth-env" /usr/local/bin/urbanhealth-env
 sudo install -m 0755 "$WORK/deploy/vm/release.sh" /usr/local/bin/urbanhealth-release
 
-PREV=$(sudo sed -n 's/^IMAGE=//p' /etc/urbanhealth/release.env)
-sudo sed -i "s|^IMAGE=.*|IMAGE=urbanhealth-local:$SHA|" /etc/urbanhealth/release.env
-sudo systemctl restart urbanhealth
-
-for i in $(seq 1 30); do
-  LIVE=$( (curl -fsS --max-time 5 http://127.0.0.1:8080/api/health 2>/dev/null || true) | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
-  if [ "$LIVE" = "$SHA" ]; then
-    echo "== Live and verified: $SHA"
-    sudo docker image prune -f >/dev/null 2>&1 || true
-    exit 0
-  fi
-  echo "  waiting ($i/30)${LIVE:+, serving $LIVE}"
-  sleep 5
-done
-
-echo "FAILED to start $SHA — putting back $PREV"
-sudo journalctl -u urbanhealth -n 30 --no-pager || true
-sudo sed -i "s|^IMAGE=.*|IMAGE=$PREV|" /etc/urbanhealth/release.env
-sudo systemctl restart urbanhealth
+if sudo CADDYFILE="$WORK/deploy/vm/Caddyfile" /usr/local/bin/urbanhealth-release "urbanhealth-local:$SHA" "$SHA"; then
+  echo "== Live and verified: $SHA"
+  exit 0
+fi
+echo "FAILED to release $SHA (see above)"
 exit 1

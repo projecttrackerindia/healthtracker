@@ -132,7 +132,11 @@ def test_first_run_and_ask_panel_on_laptop():
     i = H.index("function firstRunScreen(")
     body = H[i:H.index("async function finishOnboarding(", i)]
     assert "Start with" in body and "Coming soon" in body and "Skip for now" in body
-    assert "modal glass${W?' aiw':''}" in H and "Tap and speak, in any of these languages" in H
+    # Ask is one sheet on every screen (Dec 2026); on a laptop it opens as a centred 560px panel near the top. The language
+    # is heard and replied in automatically, so there is no list of languages to pick from any more.
+    assert "Ask or add anything" in H and "@media (min-width:980px){.sheetx:has(.jo){align-items:flex-start!important;padding-top:72px}" in H
+    assert ".sheetx .sh:has(.jo){border-radius:24px;max-height:calc((100vh - 110px)/var(--uz,1));width:560px;max-width:560px}" in H
+    assert "Tap and speak, in any of these languages" not in H
 
 
 def test_body_viewer_laptop_panel_follows_the_board():

@@ -61,7 +61,11 @@ if IS_SQLITE:
     def _pragmas(dbapi_conn, _):
         cur = dbapi_conn.cursor()
         cur.execute("PRAGMA journal_mode=WAL")
-        cur.execute("PRAGMA busy_timeout=8000")   # wait for a lock instead of failing; the phone check and screenshots sign up while the app polls
+        # wait for a lock instead of failing; the phone check and screenshots sign up while the app polls. The test
+        # suite sets SQLITE_BUSY_MS low: there, the only wait is the rate limiter's own connection queuing behind the
+        # request it is limiting, which can never succeed, and 8 seconds of it on every sign-up step was most of the
+        # suite's hour (7 Dec 2026). Postgres in production is not affected.
+        cur.execute(f"PRAGMA busy_timeout={int(os.getenv('SQLITE_BUSY_MS', '8000'))}")
         cur.execute("PRAGMA foreign_keys=ON")
         cur.close()
 

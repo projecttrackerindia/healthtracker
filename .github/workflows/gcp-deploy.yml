@@ -40,9 +40,18 @@ jobs:
   # Nothing in CI ran the suite before this. The deploy workflow would have shipped a red build without
   # comment, and the only thing standing between a broken main and production was somebody remembering to run
   # pytest locally first.
+  #
+  # Run as one job the suite had grown to about 55 minutes, past the 45-minute limit, so every merge stopped here
+  # and nothing deployed (7 Dec 2026). It now runs as four parts side by side, whole files at a time, balanced by
+  # tests/durations.json (see tests/conftest.py). The deploy waits for all four.
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45                  # the suite takes ~20 minutes; 15 cancelled every run
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false                  # a failure in one part should not hide the results of the others
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: test (part ${{ matrix.shard }} of 4)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,7 +59,9 @@ jobs:
           python-version: "3.12"        # same as the Dockerfile base
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q
+      - run: python -m pytest -q --durations=25
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/4
 
   # The phone check: the real app in Safari's engine (WebKit, iPhone 15) and Chrome (Pixel 7), walking the screens
   # people use and failing on anything squeezed, overflowing, or throwing. The 13 Nov "squeezed Settings" bug
@@ -122,14 +133,15 @@ jobs:
           ( cd deploy/gcp && ./stamp-env.sh "$SHA" )
           # env.yaml and secrets.txt travel with the release so the settings on the box match the commit.
           gcloud compute scp --zone "$ZONE" --quiet \
-            deploy/gcp/env.yaml deploy/gcp/secrets.txt deploy/vm/release.sh deploy/vm/urbanhealth-env "$VM":/tmp/
+            deploy/gcp/env.yaml deploy/gcp/secrets.txt deploy/vm/release.sh deploy/vm/urbanhealth-env deploy/vm/Caddyfile "$VM":/tmp/
           gcloud compute ssh "$VM" --zone "$ZONE" --quiet --command "
             set -e
             sudo install -d -m 0755 /opt/urbanhealth/repo/deploy/gcp
             sudo install -m 0644 /tmp/env.yaml /tmp/secrets.txt /opt/urbanhealth/repo/deploy/gcp/
             sudo install -m 0755 /tmp/release.sh /usr/local/bin/urbanhealth-release
             sudo install -m 0755 /tmp/urbanhealth-env /usr/local/bin/urbanhealth-env
-            sudo urbanhealth-release '${IMAGE%:*}:${GITHUB_SHA}' '$SHA'
+            # no downtime: the new build starts beside the old one and Caddy uses it while the service restarts
+            sudo CADDYFILE=/tmp/Caddyfile urbanhealth-release '${IMAGE%:*}:${GITHUB_SHA}' '$SHA'
           "
           # Verify from the outside, on the real domain: green only if urbanhealth.in reports this exact commit.
           for i in $(seq 1 30); do

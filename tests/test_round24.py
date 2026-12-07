@@ -48,6 +48,8 @@ def test_tick_sends_one_refill_push_per_day(monkeypatch):
         _refill_flow(sent, hid, SessionLocal)
     finally:   # the engine is shared by every test module, so leave nothing behind for the other reminder tests
         with SessionLocal() as db:
+            from api.models import NoticePref
+            db.query(NoticePref).filter(NoticePref.user_id == "u_none").delete()
             db.query(PushSub).filter(PushSub.household_id == hid).delete()
             db.query(HouseholdState).filter(HouseholdState.household_id == hid).delete()
             db.query(ReminderSent).filter(ReminderSent.key.like(f"{hid}:%")).delete()
@@ -59,12 +61,22 @@ def _refill_flow(sent, hid, SessionLocal):
     n = reminders.tick(at)
     refills = [m for m in sent if m["tag"] == "refill-d3"]
     assert n >= 1 and len(refills) == 1, sent
-    assert refills[0]["title"] == "Kamala: refill soon" and "Metformin 500 mg — about 2 days left" in refills[0]["body"] and refills[0]["url"] == "/app#refill=md1"
+    # names stay off the lock screen by default (lock-screen privacy, Nov 2026); the tap still opens the refill
+    assert (refills[0]["title"], refills[0]["body"]) == ("A reminder is due now", "Unlock to see the details") and refills[0]["url"] == "/app#refill=md1"
+    assert "Metformin" not in str(refills[0]) and "Kamala" not in str(refills[0])
     sent.clear()
     reminders.tick(datetime(2026, 10, 21, 9, 20, tzinfo=reminders.IST))
     assert not [m for m in sent if m["tag"] == "refill-d3"]          # same day: no repeat
     reminders.tick(datetime(2026, 10, 21, 15, 0, tzinfo=reminders.IST))
     assert not [m for m in sent if m["tag"] == "refill-d3"]          # outside the window
+    # with details turned on, the next day's push names the medicine and the person
+    from api.models import NoticePref
+    with SessionLocal() as db:
+        db.merge(NoticePref(user_id="u_none", prefs={"lock": {"details": True, "token": True, "delivery": True}}))
+        db.commit()
+    reminders.tick(datetime(2026, 10, 22, 9, 5, tzinfo=reminders.IST))
+    refills = [m for m in sent if m["tag"] == "refill-d3"]
+    assert len(refills) == 1 and refills[0]["title"] == "Kamala: refill soon" and "Metformin 500 mg" in refills[0]["body"]
 
 
 def test_page_carries_layer_24():
