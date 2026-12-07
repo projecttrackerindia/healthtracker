@@ -2999,7 +2999,7 @@ function openVisit(id,fresh){const a=APPTS.find(x=>x.id===id);if(!a)return;setTi
  ${live?`<div class="mkc mkhint" style="margin-top:12px"><div class="mkrow">${vzIc('bell','#5E5CE6',20)}<div style="font-size:14px;line-height:1.38">${a.status==='confirmed'?'We remind you the evening before and about an hour before.':'We tell you the moment the hospital confirms.'}${a.kind!=='video'?' On the day, tap <b>I’m here</b> at the desk to get your token.':''}</div></div></div>`:''}
  ${missed?`<div class="mkrow" style="gap:10px;margin-top:16px">${s.phone?`<a class="mksec" href="tel:${esc(s.phone)}" style="text-decoration:none">Call OP desk</a>`:''}<button class="mkpri" style="height:50px" onclick="bookDoctor('${s.id}')">Book again</button></div>`:''}
  ${live?`<button class="mksec" style="margin-top:14px;background:#fff;color:#FF3B30" onclick="visitCancel('${a.id}')">Cancel visit</button>`:''}</div>`,'CARE')}
-/* Video visit (moved from the old app at /classic, 7 Dec 2026). The server only relays the WebRTC signalling over one
+/* Video visit (moved here from the old app, 7 Dec 2026). The server only relays the WebRTC signalling over one
    WebSocket room per appointment; audio and video go phone to doctor directly. Captions are made on this phone and
    shared live; at the end the family chooses whether the transcript is kept for the visit summary. */
 let VC=null;
