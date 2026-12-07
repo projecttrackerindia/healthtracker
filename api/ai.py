@@ -150,6 +150,85 @@ def create(**kw):
     raise last if last else RuntimeError("AI unavailable")
 
 
+def create_stream(meter: dict | None = None, **kw):
+    """Like create(), but yields the reply text as it is written, so an answer can appear word by word. The other provider
+    is tried only when the first fails before any text arrived. Token counts land in `meter` (in, out) at the end: a
+    generator is resumed from different threads, so the per-request usage counter cannot be relied on here."""
+    order = provider_order()
+    if not order:
+        raise RuntimeError("No AI key configured (GEMINI_API_KEY or ANTHROPIC_API_KEY).")
+    meter = meter if meter is not None else {}
+    last = None
+    for p in order:
+        started = False
+        try:
+            for t in (_gemini_stream(meter, **kw) if p == "gemini" else _anthropic_stream(meter, **kw)):
+                started = True
+                yield t
+            _WORKING["provider"] = p
+            return
+        except Exception as e:  # noqa: BLE001
+            if started:
+                raise
+            last = e
+            print(f"[ai] {p} stream failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
+    raise last if last else RuntimeError("AI unavailable")
+
+
+def _gemini_stream(meter: dict, max_tokens: int = 2000, system: str = "", messages: list | None = None, **_):
+    import httpx
+
+    key = os.getenv("GEMINI_API_KEY", "")
+    body = {"contents": [{"role": "model" if m["role"] == "assistant" else "user", "parts": _gemini_parts(m["content"])} for m in (messages or [])],
+            "generationConfig": {"maxOutputTokens": int(max_tokens), "temperature": 0.2}}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    last = None
+    for m in dict.fromkeys([_WORKING.get("gemini") or GEMINI_MODEL] + GEMINI_FALLBACK):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:streamGenerateContent"
+        with httpx.Client(timeout=120) as c, c.stream("POST", url, params={"key": key, "alt": "sse"}, json=body) as r:
+            if r.status_code == 404:
+                last = RuntimeError(f"model {m} not found")
+                continue
+            if r.status_code >= 400:
+                r.read()
+                raise RuntimeError(f"gemini {r.status_code}: {r.text[:200]}")
+            for line in r.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                try:
+                    j = json.loads(line[5:].strip())
+                except Exception:
+                    continue
+                cands = j.get("candidates") or []
+                for part in (cands[0].get("content", {}).get("parts", []) if cands else []):
+                    if part.get("text"):
+                        yield part["text"]
+                u = j.get("usageMetadata") or {}
+                if u:
+                    meter["in"], meter["out"] = int(u.get("promptTokenCount", 0) or 0), int(u.get("candidatesTokenCount", 0) or 0)
+        if _WORKING.get("gemini") != m:
+            _WORKING["gemini"] = m
+        return
+    raise RuntimeError(f"No usable Gemini model: {last}")
+
+
+def _anthropic_stream(meter: dict, **kw):
+    import anthropic
+    from anthropic import DefaultHttpxClient
+
+    client = anthropic.Anthropic(timeout=AI_TIMEOUT, max_retries=1,
+                                 http_client=DefaultHttpxClient(headers={"Accept-Encoding": "gzip, identity"}))
+    with client.messages.stream(model=_WORKING["model"] or FALLBACK_MODELS[0], **kw) as s:
+        for t in s.text_stream:
+            yield t
+        try:
+            fm = s.get_final_message()
+            meter["in"], meter["out"] = int(fm.usage.input_tokens or 0), int(fm.usage.output_tokens or 0)
+        except Exception:
+            pass
+
+
 def _anthropic_create(**kw):
     """messages.create with model fallback: a 404 'model not found' moves to the next candidate instead of failing the user."""
     import anthropic

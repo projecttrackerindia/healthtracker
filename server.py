@@ -47,8 +47,10 @@ app = FastAPI(title="Urban Health", version=VERSION, lifespan=_lifespan, docs_ur
 # Nothing compressed API responses before this: the phrase table, places and store lists all went out raw.
 # GZipMiddleware skips anything that already carries Content-Encoding, so the pre-built .br variants below
 # are untouched - this only catches what they miss, including /app for a client that does not accept brotli.
+# Streamed answers (/ai/ask/stream) are left alone: gzip holds small writes back until it has a block to send, which
+# would make an answer written word by word arrive all at once at the end (7 Dec 2026).
 from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
-app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.add_middleware(GZipMiddleware, minimum_size=1024, exclude_content_types=("text/event-stream", "application/x-ndjson"))
 
 # --------------------------------------------------------------------------------------------------
 # Pre-compressed copies are only served when they match their source byte for byte. An index.html edited

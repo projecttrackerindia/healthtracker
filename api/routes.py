@@ -1,6 +1,7 @@
 """Public API (/api/v1). The app sends its anonymous household key in X-DoKKo-Key; no login yet."""
 from __future__ import annotations
 
+import json
 import re
 import math
 import os
@@ -864,9 +865,9 @@ def _reply_lang(q: str, hint: str = "") -> str:
     return f"\n\n(Reply in {tongue}, in simple everyday words.)" if tongue else ""
 
 
-@r.post("/ai/ask")
-def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
-    """A question about the family's own records. The app sends structured context, never documents."""
+def _ask_gate(body, request: Request, db: Session, x_dokko_key):
+    """Everything /ai/ask checks before the assistant is called. Returns (household, question, used, cap, early): early is
+    an answer to send straight back (an emergency line when the assistant cannot be used), else None."""
     from . import agent
     h = household(db, x_dokko_key)
     if not h:
@@ -883,33 +884,96 @@ def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="f
         ai_gate(db, u0.id if u0 else None)
     except HTTPException:
         if red:   # the emergency line needs no AI and no consent
-            return agent.guard(q, blank)
+            return h, q, 0, 0, agent.guard(q, blank)
         raise
     if not agent.enabled():
         if red:   # an emergency never waits on the assistant being switched on
-            return agent.guard(q, blank)
+            return h, q, 0, 0, agent.guard(q, blank)
         raise HTTPException(503, "The health assistant is not available right now.")
     try:
         ai_budget(db, h)
     except HTTPException:
         if red:
-            return agent.guard(q, blank)
+            return h, q, 0, 0, agent.guard(q, blank)
         raise
     used, cap = _ai_quota(db, h, "ask", agent.ASK_CAP)
     if used >= cap and red:
-        return agent.guard(q, blank)
+        return h, q, used, cap, agent.guard(q, blank)
     if used >= cap:
         raise HTTPException(429, f"You have used this month's {cap} questions. They reset on the 1st." if free_now() else f"You have used this month's {cap} questions on the {h.plan} plan. Upgrade in Family & Privacy → Plan for more.")
+    return h, q, used, cap, None
+
+
+@r.post("/ai/ask")
+def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
+    """A question about the family's own records. The app sends structured context, never documents."""
+    from . import agent
+    h, q, used, cap, early = _ask_gate(body, request, db, x_dokko_key)
+    if early is not None:
+        return early
+    return _ask_answer(db, h, q, used, cap, body)
+
+
+def _ask_answer(db: Session, h, q: str, used: int, cap: int, body) -> dict:
+    """The answer in one piece (/ai/ask, and urgent questions on /ai/ask/stream), logged against the month's questions.
+    An urgent question still gets the emergency line when the assistant fails (7 Dec 2026); before, it got an error."""
+    from . import agent
     t0 = time.time()
     try:
         out = agent.ask(q + _reply_lang(q, body.lang), body.context)
     except Exception as e:
         AI._fail("health assistant", e)
         db.add(_job(h, "ask", "error", ok=False))
+        if agent.red(q) or agent.self_harm(q):
+            return agent.guard(q, {"answer": "", "sources": [], "actions": [], "urgent": False, "focus": [], "commands": []})
         raise HTTPException(502, "The health assistant could not answer right now. Please try again in a minute.")
     db.add(_job(h, "ask", "claude", ms=int((time.time() - t0) * 1000)))
     out["quota"] = {"used": used + 1, "cap": cap, "plan": h.plan}
     return out
+
+
+@r.post("/ai/ask/stream")
+def ai_ask_stream(body: AskIn, request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
+    """/ai/ask, sent while it is written (7 Dec 2026), so the answer appears word by word instead of after a long wait.
+    One JSON object per line: {"t":"delta","answer": the answer so far} ..., then {"t":"done", ...the /ai/ask reply} or
+    {"t":"error","detail":...}. Every check /ai/ask makes happens first and fails as a normal HTTP error. Emergency and
+    self-harm questions are answered in one piece, with the emergency line first."""
+    from fastapi.responses import StreamingResponse
+    from . import agent
+    from .db import session as _session
+    h, q, used, cap, early = _ask_gate(body, request, db, x_dokko_key)
+    line = lambda d: (json.dumps(d, ensure_ascii=False) + "\n").encode()   # noqa: E731
+    hdr = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+    if early is None and (agent.red(q) or agent.self_harm(q)):
+        early = _ask_answer(db, h, q, used, cap, body)
+    if early is not None:
+        return StreamingResponse(iter([line({"t": "done", **early})]), media_type="application/x-ndjson", headers=hdr)
+    hid, plan, prompt, ctx = h.id, h.plan, q + _reply_lang(q, body.lang), body.context
+
+    def gen():
+        meter, t0, ok = {}, time.time(), False
+        try:
+            for kind, val in agent.ask_stream(prompt, ctx, meter):
+                if kind == "delta":
+                    yield line({"t": "delta", "answer": val})
+                else:
+                    ok = True
+                    yield line({"t": "done", **val, "quota": {"used": used + 1, "cap": cap, "plan": plan}})
+        except Exception as e:  # noqa: BLE001
+            AI._fail("health assistant", e)
+            yield line({"t": "error", "detail": "The health assistant could not answer right now. Please try again in a minute."})
+        finally:
+            try:
+                with _session() as s:
+                    s.add(AiJob(household_id=hid, kind="ask", engine="claude" if ok else "error", ms=int((time.time() - t0) * 1000), ok=ok,
+                                findings=0, tin=int(meter.get("in", 0)), tout=int(meter.get("out", 0))))
+            except Exception as e:  # noqa: BLE001
+                print(f"[ask/stream] could not log the job: {e}", flush=True)
+
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers=hdr)
+
+
+_QUESTION = re.compile(r"(?i)(\?\s*$|^\s*(what|why|how|when|which|who|where|whose|is|are|was|were|can|could|should|shall|will|would|do|does|did|has|have|may|might|explain|tell me|meaning)\b|என்ன|ஏன்|எப்படி|எப்போது|எந்த|யார்|ఏమి|ఏం|ఎందుకు|ఎలా|ఎప్పుడు|ఏ |ఎవరు|क्या|क्यों|कैसे|कैसा|कैसी|कब|कौन|कहाँ|कितना|कितनी)")
 
 
 class IntentIn(BaseModel):
@@ -934,7 +998,9 @@ def ai_intent(body: IntentIn, request: Request, db: Session = Depends(get_db, sc
     if agent.red(text) or agent.self_harm(text):
         return {"intent": "urgent", "heard": text, "message": agent.HELPLINE if agent.self_harm(text) else agent.EMERGENCY, "self_harm": agent.self_harm(text)}
     out = agent.parse_local(text, people, body.person)
-    if out["intent"] == "ask" and agent.enabled() and len(text.split()) >= 3:
+    # a plain question goes straight to the answer: asking the assistant what kind of message it is first added about
+    # three seconds before every answer (7 Dec 2026). Commands phrased in unusual words still get the assistant's help.
+    if out["intent"] == "ask" and agent.enabled() and len(text.split()) >= 3 and not _QUESTION.search(text):
         h = household(db, x_dokko_key)
         try:
             from .auth import current_user as _cu

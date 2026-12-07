@@ -214,7 +214,7 @@ body.fold .jt{display:none}
 .sheetx .sh:has(.jo){max-height:calc(92vh/var(--uz,1));max-height:calc((100dvh - env(safe-area-inset-top,0px) - 10px)/var(--uz,1));transition:height .34s cubic-bezier(.32,.72,0,1)}
 @media (prefers-reduced-motion:reduce){.sheetx .sh:has(.jo){transition:none}}
 .josc.scd{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 20px);mask-image:linear-gradient(to bottom,transparent 0,#000 20px)}
-.aiwait{color:#6E6E73}.aiwr{display:flex;align-items:center;gap:10px}.aisk{display:grid;gap:10px;margin-top:14px}.aisk i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#E6E6E1 25%,#F4F4F1 45%,#E6E6E1 65%);background-size:300% 100%;animation:aisk 1.6s linear infinite}.aisk i:nth-child(2){width:92%}.aisk i:nth-child(3){width:97%}.aisk i:nth-child(4){width:84%}.aisk i:nth-child(5){width:58%}
+.aiwait{color:#6E6E73}.aistream{line-height:1.5}.aicaret{display:inline-block;width:7px;height:1.05em;margin-left:2px;vertical-align:-2px;border-radius:2px;background:#5E5CE6;animation:aicar .9s steps(1) infinite}@keyframes aicar{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.aicaret{animation:none}}.aiwr{display:flex;align-items:center;gap:10px}.aisk{display:grid;gap:10px;margin-top:14px}.aisk i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#E6E6E1 25%,#F4F4F1 45%,#E6E6E1 65%);background-size:300% 100%;animation:aisk 1.6s linear infinite}.aisk i:nth-child(2){width:92%}.aisk i:nth-child(3){width:97%}.aisk i:nth-child(4){width:84%}.aisk i:nth-child(5){width:58%}
 @keyframes aisk{0%{background-position:100% 0}100%{background-position:0 0}}@media (prefers-reduced-motion:reduce){.aisk i{animation:none}}
 .jochat .aiwait{display:block}.aidots{display:inline-flex;gap:5px;flex:none}.aidots i{width:7px;height:7px;border-radius:50%;background:#5E5CE6;animation:aidot 1.2s ease-in-out infinite}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
 @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.aidots i{animation:none;opacity:.6}}
@@ -2199,6 +2199,16 @@ async function API(path,o={}){if(!o.json&&!o.method&&!o.body&&!o.key&&window.__p
  const r=await fetch(path,{method:o.method||(o.json||o.body?'POST':'GET'),headers:h,body:o.json?JSON.stringify(o.json):o.body,credentials:'same-origin'});
  let d=null;try{d=await r.json()}catch(_){}
  if(!r.ok){let m=d&&d.detail;if(m&&typeof m==='object')m=m.message||m.msg||(Array.isArray(m)&&m[0]&&m[0].msg)||JSON.stringify(m);let code='';if(typeof m==='string'&&/^UNDER18:/.test(m)){code='under18';m=m.slice(8)}const e=new Error(m||'Something went wrong. Try again.');e.status=r.status;e.code=code;throw e}return d}
+/* A streamed reply (one JSON object per line). onPart gets each {t:'delta'} line; the {t:'done'} line is returned. Errors
+   before the stream starts behave exactly like API(); a server without the stream answers 404 and the caller falls back. */
+async function APIStream(path,json,onPart){const h={'x-tht':'1','content-type':'application/json'};if(ME&&ME.hkey)h['X-DoKKo-Key']=ME.hkey;
+ const r=await fetch(path,{method:'POST',headers:h,body:JSON.stringify(json),credentials:'same-origin'});
+ if(!r.ok||!r.body){let d=null;try{d=await r.json()}catch(_){}let m=d&&d.detail;if(m&&typeof m==='object')m=m.message||JSON.stringify(m);const e=new Error(m||'Something went wrong. Try again.');e.status=r.status;throw e}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='',done=null;
+ for(;;){const {value,done:end}=await rd.read();if(value)buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln)continue;let m;try{m=JSON.parse(ln)}catch(_){continue}
+   if(m.t==='delta')onPart&&onPart(m);else if(m.t==='done')done=m;else if(m.t==='error'){const e=new Error(m.detail||'The health assistant could not answer right now.');e.status=502;throw e}}
+  if(end)break}
+ if(!done){const e=new Error('The answer was cut off. Please try again.');e.status=502;throw e}return done}
 function ageOf(dob){if(!dob)return 99;const d=new Date(String(dob).slice(0,10)+'T00:00');if(isNaN(d))return 99;const t=new Date();let a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a}
 function under18Card(msg){const host=document.querySelector('#ob .obc, #ob')||document.body;const box=document.createElement('div');box.className='u18';box.setAttribute('role','alertdialog');box.innerHTML=`<div class="u18c"><div class="u18i"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><h2>Ask a parent or guardian</h2><p>${esc(msg)}</p><div class="u18b"><button class="btn pri" type="button" data-a="ok">Change the date of birth</button><button class="btn" type="button" data-a="out">Sign out</button></div></div>`;document.body.appendChild(box);box.querySelector('[data-a=ok]').onclick=()=>box.remove();box.querySelector('[data-a=out]').onclick=async()=>{try{await API('/api/v1/auth/logout',{method:'POST'})}catch(_){}location.href='/signin'};box.querySelector('[data-a=ok]').focus()}
 function LOC(){try{return({ta:'ta-IN',te:'te-IN',hi:'hi-IN'})[window.UHL&&UHL.get()]||'en-IN'}catch(_){return'en-IN'}}   // dates follow the app language
@@ -5256,6 +5266,9 @@ function openAI(){jtOpen()}
 let AIS=false;
 function askWho(q){const cur=P(),t=String(q).toLowerCase();const m=(ME.people||[]).filter(x=>x.id!==cur.id&&can(x,'summary')).find(x=>{const n=[firstName(x),x.relation,...(x.self?[]:[])].filter(Boolean).map(v=>String(v).toLowerCase());return n.some(v=>v.length>2&&new RegExp('(^|[^a-z])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\'s|s)?([^a-z]|$)').test(t))||(/\b(amma|mom|mother)\b/.test(t)&&x.relation==='Mother')||(/\b(nanna|dad|father|appa)\b/.test(t)&&x.relation==='Father')});return m||cur}
 /* answers arrive as plain text with "- " items: show them as a short list, **bold** as bold */
+/* an answer still being written: no half-open bold marker and no bullet that has not got its words yet, so nothing
+   shows for a moment and then changes into something else */
+function aiPart(s){s=String(s||'');if((s.match(/\*\*/g)||[]).length%2)s=s.replace(/\*\*(?![\s\S]*\*\*)/,'');return s.replace(/\n\s*(?:[-–•*]|\d+[.)])?\s*$/,'')}
 function aiFmt(t){const b=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');let L=String(t||'').replace(/\r/g,'').replace(/([:.;)])\s+[-–•]\s+(?=[A-Z0-9])/g,'$1\n- ').split('\n').map(x=>x.trim()).filter(Boolean),h='',li=[];
  const fl=()=>{if(li.length){h+='<ul class="ail">'+li.map(x=>'<li>'+b(x)+'</li>').join('')+'</ul>';li=[]}};
  L.forEach(x=>{const m=x.match(/^(?:[-–•*]|\d+[.)])\s+(.*)/);if(m)li.push(m[1]);else{fl();h+='<p>'+b(x)+'</p>'}});fl();return h}
@@ -5270,7 +5283,11 @@ async function ask(q,o){o=o||{};const p=askWho(q),ch=$('#chat'),simple=AIS||!!sm
  const fs=findings(p.id).slice(0,30),meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false);
  const ctx={person:{name:p.name,age:p.age,sex:p.sex,medicalId:p.medicalId},results:fs,medicines:meds.map(m=>m.name),pregnancy:preg(p)||null};
  const question=simple?q+'\n\n(Answer for an elderly parent: 3 or 4 very short, simple sentences, no medical words, warm tone.)':q;
- try{const ql=qLang(question),go=()=>API('/api/v1/ai/ask',{json:{question,context:ctx,member:p.id,...(ql?{lang:ql}:{})},key:true});let r;try{r=await go()}catch(e){if(e.status===428&&await aiReady())r=await go();else throw e}
+ try{const ql=qLang(question),payload={question,context:ctx,member:p.id,...(ql?{lang:ql}:{})};
+  /* the answer appears as it is written; the old one-piece answer is the fallback */
+  const part=m=>{const w=$('#pending');if(!w||!m.answer)return;let t=w.querySelector('.aistream');if(!t){w.classList.remove('aiwait');w.innerHTML='<div class="aistream"></div>';t=w.firstChild}t.innerHTML=aiFmt(aiPart(m.answer));let e=t.lastElementChild;if(e&&e.tagName==='UL')e=e.lastElementChild;(e||t).insertAdjacentHTML('beforeend','<span class="aicaret" aria-hidden="true"></span>');clearTimeout(slow)};
+  const go=async()=>{try{return await APIStream('/api/v1/ai/ask/stream',payload,part)}catch(e){if(e.status===404||e.status===405)return API('/api/v1/ai/ask',{json:payload,key:true});throw e}};
+  let r;try{r=await go()}catch(e){if(e.status===428&&await aiReady())r=await go();else throw e}
   const ans=String(r.answer||r.text||''),low=ans.toLowerCase(),used=[...fs.filter(f=>low.includes(String(f.test||'').toLowerCase().split(/[ (,]/)[0])||low.includes(plainTest(f.test).toLowerCase().split(' ')[0])),...meds.filter(m=>low.includes(String(m.name||'').toLowerCase().split(' ')[0]))].slice(0,4);
   const fromS=(r.sources||[]).map(t=>{const l=String(t).toLowerCase();return fs.find(f=>l.includes(String(f.test||'').toLowerCase().split(/[ (,]/)[0]))||meds.find(m=>l.includes(String(m.name||'').toLowerCase().split(' ')[0]))||{name:String(t),txt:1}});const src=(fromS.length?fromS:used.length?used:fs.slice(0,2)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,5);
   $('#pending').outerHTML=`<div class="aitext${simple?' big':''}"${r.urgent?' style="color:#B42318;font-weight:600"':''}>${aiFmt(ans)}</div>${src.length?`<div class="aiu"><small>Based on</small>${src.map(x=>x.rid?`<button onclick="JTO&&JTO.close();closeL();selectPerson('${p.id}').then(()=>openReport('${x.rid}'))">${esc(plainTest(x.test))} ${esc(x.value||'')}</button>`:(x.txt?`<span class="aiut">${esc(x.name)}</span>`:`<button onclick="JTO&&JTO.close();closeL();S.tab='meds';selectPerson('${p.id}')">${esc(x.name)}</button>`)).join('')}</div>`:''}<div class="row" style="gap:8px;margin-top:4px"><p class="cap" style="margin:0;flex:1">Health assistant · not a diagnosis. Your doctor decides.</p><button class="aisay" aria-label="Read this answer aloud" onclick="aiSayHere(this)">${ic('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>','#5E5CE6',16)}</button></div>`;
@@ -5810,7 +5827,7 @@ function jtOpen(o){o=o||{};if(JTO&&document.body.contains(JTO.el)){if(o.say)JTO.
  const el=sx.el,chat=el.querySelector('#chat'),sc=el.querySelector('#josc'),inp=el.querySelector('#joq'),mic=el.querySelector('#jom'),jol=el.querySelector('#jol'),jolt=el.querySelector('#jolt'),snd=el.querySelector('#jos');{const hx=el.querySelector('.hd [data-x]');if(hx)hx.textContent='Close'}
  const sh=el.querySelector('.sh');
  /* the latest question stays at the top of the conversation with its answer under it; a short exchange rests at the bottom */
- let gen=0,rec=null,on=false;const end=()=>{const last=chat.lastElementChild;if(!last)return;const bs=chat.querySelectorAll('.bubble'),q=bs[bs.length-1]||last,top=q.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8;sc.scrollTop=Math.max(0,Math.min(top,sc.scrollHeight-sc.clientHeight))};
+ let gen=0,rec=null,on=false;const end=()=>{const last=chat.lastElementChild;if(!last)return;const bs=chat.querySelectorAll('.bubble'),q=bs[bs.length-1]||last,top=q.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-10;sc.scrollTop=Math.max(0,Math.min(top,sc.scrollHeight-sc.clientHeight))};
  /* once a conversation starts the sheet never shrinks; it grows in one smooth step when an answer needs the room, and on a
     phone its top edge never stops across the name and SOS buttons (7 Dec 2026) */
  const fit=()=>{if(!document.body.contains(el))return;const cur=sh.offsetHeight,mx=parseFloat(getComputedStyle(sh).maxHeight)||cur;let h=Math.max(cur,Math.min(mx,cur-sc.clientHeight+sc.scrollHeight));
@@ -5849,7 +5866,9 @@ function jtOpen(o){o=o||{};if(JTO&&document.body.contains(JTO.el)){if(o.say)JTO.
  el.querySelector('#jof').onsubmit=e=>{e.preventDefault();submit(inp.value)};inp.addEventListener('focus',()=>{if(on)hush()});
  mic.onclick=()=>{if(on){const r=rec;if(r)try{r.stop()}catch(_){hush()}else setOn(false)}else listen()};
  el.querySelector('#joc').onclick=()=>{JTO&&JTO.close();jtAttach()};
- new MutationObserver(()=>{if(sh.style.height)fit();end()}).observe(chat,{childList:true,subtree:true});
+ // an answer being written opens the sheet fully once, as it starts, so the words then land in place and nothing moves under the reader
+ const full=()=>{const mx=parseFloat(getComputedStyle(sh).maxHeight);if(mx&&sh.offsetHeight<mx-1)sh.style.height=Math.round(mx)+'px'};
+ new MutationObserver(()=>{if(chat.querySelector('#pending .aistream'))full();else if(sh.style.height)fit();end()}).observe(chat,{childList:true,subtree:true});
  const shut=()=>{hush();try{speechSynthesis.cancel()}catch(_){}if(JTO&&JTO.el===el)JTO=null};el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hd [data-x]'))shut()},true);
  JTO={el,inp,submit,listen,close:()=>{shut();sx.close()}};
  if(o.say)submit(o.say);else if(o.mic)listen();else if(o.focus&&innerWidth>=980)inp.focus()}
