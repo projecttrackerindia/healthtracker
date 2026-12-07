@@ -27,3 +27,31 @@ def test_ask_sheet_has_no_language_row_until_listening():
     assert "<span>Language</span>" not in UH
     assert "...(ql?{lang:ql}:{})" in UH                    # the question's own script, not the chip
     assert re.search(r"const qLang=t=>", UH)
+
+
+FOOD = Path(__file__).resolve().parents[1].joinpath("web", "food.js").read_text(encoding="utf-8")
+
+
+def test_no_questions_the_app_can_answer_itself():
+    # Ask follows Simple mode instead of its own "For my parents" switch
+    assert "For my parents: simple answers" not in UH
+    assert "simple=AIS||!!smLang()" in UH
+    # the speaker reads its own answer
+    assert 'onclick="aiSayHere(this)"' in UH
+    # neither add-a-file sheet asks "report or prescription"
+    assert "Report or other paper</button>" not in UH and "['report','Report or other paper']" not in UH
+    assert UH.count("kind='auto'") == 2
+    assert "r.doc==='prescription'" in UH
+    # no tab bar since the stage 1 shell: no "Your tabs" or "Not in your tab bar" rows
+    rows = FOOD[FOOD.index("function foodYouRows()"):]
+    rows = rows[:rows.index("\n}\n")]
+    assert "Your tabs" not in rows and "tab bar'" not in rows and "Diet mode" in rows
+    assert "openYourTabs()'" not in FOOD.replace("function openYourTabs()", "")   # nothing opens the old page
+
+
+def test_auto_type_from_the_paper(tmp_path):
+    from api import ai
+    rx = ai.analyze("auto", None, "text/plain", "Rx\nTab Amlodipine 5 mg 1-0-0 x 30 days\nTab Metformin 500 mg 1-0-1", {}, force_local=True)
+    assert rx["medicines"] and not rx["findings"]
+    lab = ai.analyze("auto", None, "text/plain", "Haemoglobin 10.2 g/dL 12.0 - 15.5\nFasting glucose 131 mg/dL 70 - 100", {}, force_local=True)
+    assert lab["findings"]

@@ -576,7 +576,9 @@ def claude_analyze(kind: str, data: bytes | None, mime: str, text: str, ctx: dic
             content.append({"type": "image", "source": {"type": "base64", "media_type": mime, "data": base64.b64encode(data).decode()}})
     if text:
         content.append({"type": "text", "text": "Document text:\n" + text[:12000]})
-    content.append({"type": "text", "text": f"Document kind: {kind}. Patient context (from the app, may be incomplete): {json.dumps(ctx)[:1500]}. Return the JSON now."})
+    kind_line = ("Document kind: not told. Work out from the paper itself whether it is a lab report or a prescription, and fill "
+                 "findings or medicines to match." if kind == "auto" else f"Document kind: {kind}.")
+    content.append({"type": "text", "text": f"{kind_line} Patient context (from the app, may be incomplete): {json.dumps(ctx)[:1500]}. Return the JSON now."})
     try:
         r = create(max_tokens=8000, system=CLAUDE_SYSTEM, messages=[{"role": "user", "content": content}])
     except Exception as e:
@@ -693,7 +695,14 @@ def analyze(kind: str, data: bytes | None, mime: str, text: str, ctx: dict, forc
             out = {"summary": "This photo could not be read clearly. A sharper photo in good light, flat and straight on, usually works; or type the values.",
                    "findings": [], "medicines": [], "tests_needed": [], "followups": [], "questions_for_doctor": [], "warnings": []}
         else:
-            out = local_prescription(txt, ctx) if kind == "prescription" else local_report(txt, ctx)
+            if kind == "auto":   # no type given: a paper with lab values is a report; one with only medicines is a prescription
+                out = local_report(txt, ctx)
+                if not out.get("findings"):
+                    rx = local_prescription(txt, ctx)
+                    if rx.get("medicines"):
+                        out = rx
+            else:
+                out = local_prescription(txt, ctx) if kind == "prescription" else local_report(txt, ctx)
             if scanned:
                 out["scanned"] = True
                 out["warnings"] = list(out.get("warnings", [])) + ["Read from a photo. Please check each value against the paper report."]

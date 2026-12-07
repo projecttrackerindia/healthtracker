@@ -762,9 +762,8 @@ function openYourTabs() {
 }
 function fdTabToggle(k) { if (k === 'food') { toast(fdDietOn() ? 'Food stays while diet mode is on' : 'Turn on diet mode to add Food'); return; } if (FDTSEL.includes(k)) FDTSEL = FDTSEL.filter(x => x !== k); else if (FDTSEL.length < 4) FDTSEL.push(k); else { toast('Switch one off first'); return; } hap(8); openYourTabs(); }
 function fdTabMove(k, d) { const i = FDTSEL.indexOf(k), j = i + d; if (i < 0 || j < 0 || j > 3) return; [FDTSEL[i], FDTSEL[j]] = [FDTSEL[j], FDTSEL[i]]; openYourTabs(); }
-/* the rows the app shows in its own settings and profile menu */
+/* the rows the app shows in its own settings and profile menu. Since the stage 1 shell (6 Dec) there is no tab bar on any
+   screen and every place opens from the Menu, so "Your tabs" and the "Not in your tab bar" rows are gone (7 Dec 2026). */
 function foodYouRows() {
-  const hidden = FDTABS.filter(k => k !== 'food' && !fdTabsHas(k)), N = { records: ['Lab', '#2F5BFF'], meds: ['Medicine', '#34C759'], food: ['Food', '#1A7F37'], cover: ['Insurance', '#1F7A4D'], visits: ['Appointments', '#FF9500'] };
-  return yuRow(FDI.fork, '#1A7F37', 'Diet mode', fdDietOn() ? 'On' : 'Off', 'openDietMode()') + yuRow('<rect x="3" y="15" width="18" height="5" rx="2.5"/><path d="M7 11h10"/>', '#8E8E93', 'Your tabs', 'Choose four', 'openYourTabs()') +
-    hidden.map(k => yuRow(k === 'food' ? FDI.fork : k === 'cover' ? '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>' : FDI.chev, N[k][1], N[k][0], 'Not in your tab bar', `closeL();S.tab='${k}';S.sub=0;history.replaceState(null,'','/app/${k}');renderAll()`)).join('');
+  return yuRow(FDI.fork, '#1A7F37', 'Diet mode', fdDietOn() ? 'On' : 'Off', 'openDietMode()');
 }

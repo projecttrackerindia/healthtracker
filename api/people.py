@@ -1244,9 +1244,12 @@ async def upload_report(pid: str, request: Request, file: UploadFile = File(...)
             from . import ai
             pr = profile(p)
             preg = active_pregnancy(db, p.id)
-            reading = ai.analyze("prescription" if doc == "prescription" else "report", data, mime, "", {"age": age(pr.get("dob", "")), "sex": pr.get("sex", ""), "allergies": pr.get("allergies", ""), "pregnant": bool(preg and preg.get("stage") == "pregnant")})
+            reading = ai.analyze("prescription" if doc == "prescription" else "auto" if doc == "auto" else "report", data, mime, "", {"age": age(pr.get("dob", "")), "sex": pr.get("sex", ""), "allergies": pr.get("allergies", ""), "pregnant": bool(preg and preg.get("stage") == "pregnant")})
         except Exception as e:                            # the file is safe in storage; the person can enter values by hand
             reading = {"engine": "none", "warnings": ["The report was saved but could not be read automatically. Add the values yourself."], "error": type(e).__name__}
+    if doc == "auto":   # the person was not asked what the paper is (7 Dec 2026): it is a prescription when it lists
+        # medicines and no lab values, otherwise a report
+        doc = "prescription" if reading.get("medicines") and not reading.get("findings") else "report"
     if reading.get("not_medical") and not reading.get("findings") and not reading.get("medicines"):
         from .models import StoredFile
         f0 = db.get(StoredFile, (p.id, fid))
