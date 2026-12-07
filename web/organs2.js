@@ -588,7 +588,7 @@ if(typeof xrOk==='function')xrOk().then(ok=>{if(ok&&!O2EX.some(x=>x[0]==='ar'))O
 
 /* ===================== Science panel (23 Nov 2026): cells and markers from the HuBMAP Human Reference Atlas ASCT+B tables
    (v2.0, CC BY 4.0), with authors, version and DOI; per structure on tap. tools/make_asctb.py ===================== */
-let O2CT=null;const o2Cells=()=>O2CT||(O2CT=fetch('/a/asctb.f43c2901.json').then(r=>r.json()).catch(()=>null));
+let O2CT=null,O2CTD=null;const o2Cells=()=>O2CT||(O2CT=fetch('/a/asctb.f43c2901.json').then(r=>r.json()).then(d=>(O2CTD=d)).catch(()=>null));
 const O2CTK={kidney:'kidney',liver:'liver',lung:'lung',pancreas:'pancreas',brain:'brain',lnode:'lnode',prostate:'prostate',skinl:'skinl'};
 function o2CtKey(o){if(o==='deeper')return o2SubOf('deeper')==='nephron'?'kidney':'lung';if(o==='lining')return o2SubOf('lining')==='pleura'?'lung':'brain';if(o==='bones')return O2.bone==='knee'?'knee':null;return O2CTK[o]||null}
 const o2W=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/\b(left|right|the|of|and|reconstructed|surface)\b/g,' ').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w.length>2);
@@ -599,8 +599,10 @@ async function o2CellsPanel(o){const k=o2CtKey(o),D=await o2Cells();if(!D||!k||!
  sheet(`<div class="row" style="justify-content:space-between"><button class="lk" onclick="vshow(VIEW,true)">‹ ${esc((ORGI[o]||[o,o])[1])}</button><button class="x" onclick="vshow(VIEW,true)" aria-label="Close">✕</button></div>
  <div class="cn" style="font-size:22px;margin-top:4px">Cells and markers</div><p class="cd">${T.structures.length} structures and the cell types found in each, with the genes or proteins that identify them.</p>
  <div class="o2cs">${T.structures.map(s=>`<details><summary><b>${esc(s.as.replace(/^./,x=>x.toUpperCase()))}</b><span>${s.cells.length} cell type${s.cells.length>1?'s':''} · ${esc(s.id)}</span></summary>${o2CellList(s.cells,40)}</details>`).join('')}</div>${o2Cite(T)}`)}
-const _o2SheetC=o2Sheet;o2Sheet=function(o){_o2SheetC(o);const k=o2CtKey(o);if(!k)return;o2Cells().then(D=>{if(!D||!D.organs[k]||!OG||OG.o!==o)return;const card=$('#card');if(!card||card.querySelector('.o2cbtn'))return;const T=D.organs[k],n=T.structures.reduce((a,s)=>a+s.cells.length,0);
- card.insertAdjacentHTML('beforeend',`<button class="btn sec o2cbtn" style="width:100%;margin-top:10px" onclick="o2CellsPanel('${o}')">Cells and markers · ${n} entries</button>`)})};
+/* the cells button goes in with the sheet when the table is already here (it is fetched as the organ opens), so the sheet
+   does not grow a moment later and push the names strip onto the model */
+const _o2SheetC=o2Sheet;o2Sheet=function(o){_o2SheetC(o);const k=o2CtKey(o);if(!k)return;const add=D=>{if(!D||!D.organs[k]||!OG||OG.o!==o)return;const card=$('#card');if(!card||card.querySelector('.o2cbtn'))return;const T=D.organs[k],n=T.structures.reduce((a,s)=>a+s.cells.length,0);
+ card.insertAdjacentHTML('beforeend',`<button class="btn sec o2cbtn" style="width:100%;margin-top:10px" onclick="o2CellsPanel('${o}')">Cells and markers · ${n} entries</button>`)};if(O2CTD)add(O2CTD);else o2Cells().then(add)};
 const _ogPickC=ogPick;ogPick=function(n){_ogPickC(n);if(!OG||!n)return;const k=o2CtKey(OG.o);if(!k)return;o2Cells().then(D=>{if(!D||!D.organs[k]||!OG||OG.sel!==n)return;const u=n.userData||{},lab=(OG.labels.find(l=>l.n===n)||{}).lab;const s=o2Match(D.organs[k],lab||u.display_name)||o2Match(D.organs[k],u.display_name);if(!s)return;
  const card=$('#card');if(!card||card.querySelector('.o2cbox'))return;card.insertAdjacentHTML('beforeend',`<div class="o2box o2cbox"><div class="ove" style="color:var(--ink3)">CELLS HERE · ${esc(s.as.toUpperCase())}</div>${o2CellList(s.cells,5)}${o2Cite(D.organs[k])}</div>`)})};
 (()=>{const st=document.createElement('style');st.textContent=`.o2cl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.o2cl li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.o2cl b{font-size:14px;font-weight:600}.o2id{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3)}.o2mk{display:flex;flex-wrap:wrap;gap:4px;width:100%}.o2mk i{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;padding:2px 8px;border-radius:10px;background:rgba(94,92,230,.14);color:#BFBDFF}.o2src{font-size:12px;line-height:16px;color:var(--ink3);margin:10px 0 0}.o2src a{color:#64D2FF}.o2cs{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:calc(52vh/var(--uz,1));overflow-y:auto}.o2cs details{border-radius:14px;background:rgba(255,255,255,.06);padding:10px 12px}.o2cs summary{display:flex;flex-direction:column;gap:2px;cursor:pointer;list-style:none}.o2cs summary span{font-size:12px;color:var(--ink3)}`;document.head.appendChild(st)})();
@@ -674,3 +676,39 @@ const _o2NoLabIn=o2NoLab;o2NoLab=function(o){return O2INF[o]?[ORGI[o][1],ORGI[o]
 const _ogTapIn=ogTap;ogTap=function(x,y){if(!OG||!O2INF[OG.o])return _ogTapIn(x,y);const ch=[];OG.root.traverse(m=>{if(m.isMesh&&m.material&&!m.material.isMeshBasicMaterial&&m.material.side!==THREE.DoubleSide){ch.push([m.material,m.material.side]);m.material.side=THREE.DoubleSide}});try{return _ogTapIn(x,y)}finally{ch.forEach(([mt,s])=>mt.side=s)}};
 /* the inside files name every part already: the mesh nodes under a named part are not parts of their own */
 const _ogGetIn=ogGet;ogGet=async function(o){const g=await _ogGetIn(o);if(g&&O2INF[o]&&!g.userData.o2inn){g.userData.o2inn=1;g.scene.traverse(n=>{if(!n.userData||!n.userData.display_name||n.userData.source)return;let q=n.parent;while(q){if(q.userData&&q.userData.source){delete n.userData.display_name;delete n.userData.anatomy_kind;break}q=q.parent}})}return g};
+/* Every organ is framed in the room it really has on a phone (7 Dec 2026): under the top controls, over the names strip,
+   the caption and the sheet. Before, only the newer standalone models were framed, so the lungs sat under the controls,
+   and a sheet that grew after framing pushed the names strip onto the model. The sheet's resting height is used (not
+   where it is mid-slide), and if the sheet or the controls change size later the camera follows smoothly. */
+const O2FITSKIP=new Set(['urine','bloodtour','nerves','lymph']);
+function o2PhoneFit(snap){if(!VIEW||VIEW.k!=='organ'||O2FITSKIP.has(VIEW.o)||innerWidth>=900||o2Side()||PM)return;
+ body.updateMatrixWorld(true);const b=new THREE.Box3(),one=new THREE.Box3();
+ const add=m=>{if(!m.isMesh)return;let e=m;while(e){if(e.visible===false)return;e=e.parent}const mt=m.material,op=mt&&mt.transparent?mt.opacity:1;if(op<.3)return;one.setFromObject(m);if(!one.isEmpty()&&isFinite(one.min.x))b.union(one)};
+ if(OG&&OG.root)OG.root.traverse(add);else if(PV&&PV.length)PV.forEach(m=>m.traverse(add));if(!b.isEmpty())o2FitBox(b,snap)}
+function o2FitBox(b,snap){const H=innerHeight,cd=$('#card'),top=o2Band().top+2,rest=cd&&cd.classList.contains('on')&&cd.offsetHeight>40?H-8-cd.offsetHeight:H-16;
+ const cap=$('#o2cap'),capH=cap&&!cap.hidden&&cap.textContent.trim()?(cap.offsetHeight||30)+10:0,bot=rest-8-capH-(O2.cs==='num'?52:0)-4;if(bot-top<80)return;
+ const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),fill=(bot-top)/H*.9,ndc=1-(top+bot)/H;
+ const d=Math.max(sz.y/2/(t*fill),sz.x/2/(t*cam.aspect*.86))+sz.z/2,z=d+c.z,y=c.y-ndc*d*t;
+ if(!snap&&Math.abs(z-goalZ)/goalZ<.03&&Math.abs(y-goalY)/(2*d*t)*H<5&&Math.abs(c.x)/(2*d*t)*H<5)return;
+ body.position.x-=c.x;CAM(z,y,0);if(snap){camZ=goalZ;camY=goalY}if(OG&&OG.labels)OG.labels.forEach(l=>l.av=undefined);
+ if(window.ResizeObserver){if(!O2.ro){let tm=0;O2.ro=new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>o2PhoneFit(false),90)})}O2.ro.disconnect();['card','o2bar','o2cap'].forEach(id=>{const e=$('#'+id);if(e)O2.ro.observe(e)})}}
+const _vOrganF=vOrgan;vOrgan=async function(o){if(o2CtKey(o))o2Cells();await _vOrganF(o);if(VIEW&&VIEW.k==='organ'&&VIEW.o===o)o2PhoneFit(true)};
+addEventListener('resize',()=>setTimeout(()=>o2PhoneFit(false),80));
+/* the nervous system's "Whole body" is the whole body, head to feet, in the room above the sheet: the brain's pin was under
+   the controls and the arm and leg nerves were off the screen while the names strip still listed them */
+const _o2NervModeF=o2NervMode;o2NervMode=function(k){_o2NervModeF(k);if(k||innerWidth>=900||o2Side()||!LAY[5])return;body.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(LAY[5]);if(!b.isEmpty()&&isFinite(b.min.y))o2FitBox(b,true)};
+/* tabs and joint chips that do not fit a narrow phone scroll sideways and fade at the edge, like the names strip, instead of
+   cutting a word in half; the chosen tab is brought into view. Narrow phones also get slightly tighter tabs (7 Dec 2026). */
+function o2Fade(e){const m=e.scrollWidth-e.clientWidth;e.classList.toggle('fr',m>2&&e.scrollLeft<m-2);e.classList.toggle('fl',m>2&&e.scrollLeft>2)}
+function o2Fades(){document.querySelectorAll('#o2bar .o2seg,#o2bar .o2chips').forEach(e=>{const on=e.querySelector('.on');if(on&&e.scrollWidth>e.clientWidth+2){const er=e.getBoundingClientRect(),or=on.getBoundingClientRect(),l=or.left-er.left+e.scrollLeft;if(l<e.scrollLeft||l+or.width>e.scrollLeft+e.clientWidth)e.scrollLeft=Math.max(0,l-(e.clientWidth-or.width)/2)}o2Fade(e)})}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains('o2seg')||t.classList.contains('o2chips')))o2Fade(t)},true);
+addEventListener('resize',()=>setTimeout(o2Fades,90));
+const _o2BarFd=o2Bar;o2Bar=function(o){const r=_o2BarFd(o);requestAnimationFrame(o2Fades);return r};
+const _o2NervModeFd=o2NervMode;o2NervMode=function(k){const r=_o2NervModeFd(k);requestAnimationFrame(o2Fades);return r};
+(()=>{const st=document.createElement('style');st.textContent=`
+#o2bar .o2seg.fr,#o2bar .o2chips.fr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+#o2bar .o2seg.fl,#o2bar .o2chips.fl{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
+#o2bar .o2seg.fl.fr,#o2bar .o2chips.fl.fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+@media (max-width:380px){#o2bar .o2seg button,#sub .h3seg button{padding:0 8px;font-size:13.5px}}
+/* short phones: the heart's big title repeats the line above it, and its room goes to the heart */
+@media (max-height:760px) and (max-width:699px){body.h3 #ttl{display:none}}`;document.head.appendChild(st)})();

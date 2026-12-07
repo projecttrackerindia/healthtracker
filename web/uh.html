@@ -1941,6 +1941,7 @@ body.cfui .gbt.cfgr{font-size:28px!important;line-height:1.15!important;letter-s
 body.cfrecon .dock{visibility:hidden}
 /* lock screen privacy */
 .cflk .line{margin:4px 0 12px}
+.lkq{padding:4px 18px 22px}.lkq .line{max-width:none}.lkq h3{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:4px 0 0}.lkq .cfan{font-size:13px;color:#6B6B76;margin:12px 2px 0;line-height:1.4}
 .cflp{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .cflp small{display:block;font-size:12.5px;color:#6B6B76}.cflp span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin-top:6px}
 .cflp b{display:block;font-size:16.5px;margin-top:2px}.cflp em{display:block;font-style:normal;font-size:14px;color:#6B6B76;margin-top:2px}
@@ -4220,7 +4221,7 @@ function openMed(mid,pre){const p=P(),m=mid?(REC[p.id]||[]).find(x=>x.id===mid):
  const save=async(ex={})=>{const st=String(f.stock.value||'').replace(/\D/g,''),d=[amt,food?food.toLowerCase():''].filter(Boolean).join(' · ');
   const data={name:f.name.value.trim(),dose:d,note:f.note.value.trim(),...(st?{stock:+st,stockDay:today()}:{stock:0,stockDay:''}),times,tz,refill:$('#refill').classList.contains('on'),active:m.active!==false,look,shape,...(dur==='keep'?{until:m.until,from:m.from}:dur?{from:today(),until:dayAdd(today(),+dur-1)}:{until:'',from:''}),...ex};
   if(data.name.length<2)return toast('Enter the medicine name');if(!data.times.length)return toast('Pick at least one time');
-  try{if(mid)await API('/api/v2/records/'+mid,{method:'PUT',json:{kind:'med',data}});else await API(`/api/v2/people/${p.id}/records`,{json:{kind:'med',data}});await loadRecords(p.id);closeL();renderAll();toast(mid?'Saved':'Added · reminders on '+tzLabel(tz));if(!mid&&typeof Notification!=='undefined'&&Notification.permission==='default')setTimeout(async ()=>{if(await uhConfirm('Get a reminder on this phone at each dose time?'))enablePush()},400)}catch(e){toast(e.message)}};
+  try{if(mid)await API('/api/v2/records/'+mid,{method:'PUT',json:{kind:'med',data}});else await API(`/api/v2/people/${p.id}/records`,{json:{kind:'med',data}});await loadRecords(p.id);closeL();renderAll();toast(mid?'Saved':'Added · reminders on '+tzLabel(tz));if(!mid&&typeof Notification!=='undefined'&&Notification.permission==='default')setTimeout(async ()=>{if(await uhConfirm('Get a reminder on this phone at each dose time?'))enablePush()},400);else if(!mid&&typeof Notification!=='undefined'&&Notification.permission==='granted')setTimeout(lockAsk,400)}catch(e){toast(e.message)}};
  f.onsubmit=e=>{e.preventDefault();save()};const sp=$('#stopm');if(sp)sp.onclick=()=>save({active:m.active===false})}
 /* ---------------- people / family ---------------- */
 function openPeople(){layer(`<div class="pop glass">${ME.people.map(p=>`<button class="li" onclick="selectPerson('${p.id}')"><span class="av" style="background:${p.color}">${esc((firstName(p)||p.name)[0])}</span><div style="flex:1"><div style="font-weight:600">${esc(p.name)}${p.self?' (you)':''}</div><div class="sub">${p.self?'Your health':p.access==='guardian'?'You look after them':p.access==='medid'?'Medical ID only':'Shared with you'}</div></div>${p.access==='medid'?ic(I.lock,'#8E8E93',18):S.person===p.id?ic(I.check,'#5B45E0',20):''}</button>`).join('')}
@@ -4621,7 +4622,7 @@ async function enablePush(){const ios=/iphone|ipad/i.test(navigator.userAgent),s
  try{const k=await API('/api/v1/push/key');if(!k.enabled)return toast('Reminders are not switched on for this server yet.');
   const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Allow notifications in your browser settings to get reminders.');
   const reg=await navigator.serviceWorker.ready;const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k.key)});
-  await API('/api/v1/push/subscribe',{json:{subscription:sub.toJSON()}});await API('/api/v1/push/test',{method:'POST'});toast('Notifications are on. A test is on its way.');if($('.page'))openNotifSettings()}catch(e){toast(e.message)}}
+  await API('/api/v1/push/subscribe',{json:{subscription:sub.toJSON()}});await lockAsk();await API('/api/v1/push/test',{method:'POST'});toast('Notifications are on. A test is on its way.');if($('.page'))openNotifSettings()}catch(e){toast(e.message)}}
 /* ---------------- labs: book, track ---------------- */
 const PKG={tc:'lipid',ldl:'lipid',hdl:'lipid',tg:'lipid',glu_f:'hba1c',glu_pp:'hba1c',glu_r:'hba1c',hba1c:'hba1c',alt:'lft',ast:'lft',alp:'lft',bili:'lft',alb:'lft',creat:'kft',urea:'kft',uric:'kft',egfr:'kft',na:'kft',k:'kft',tsh:'thy',t3:'thy',t4:'thy',hb:'cbc',wbc:'cbc',plt:'cbc',rbc:'cbc',mcv:'cbc',pcv:'cbc',vitd:'vitd',b12:'b12',ferr:'iron'};
 let LAB={codes:new Set(),all:null,quote:null,lab:null,slot:'',loc:null};
@@ -7206,6 +7207,17 @@ function cfRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecogniti
  box.querySelector('.cfrx').onclick=()=>finish(false);box.querySelector('.cfrs').onclick=()=>finish(true);
  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);box.querySelector('.cfrc').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=120)finish(true)},500);
  CFREC={stop:()=>finish(true)};start()}
+/* Reminders set up for the first time (7 Dec 2026): ask once whether medicine names may show on the lock screen, with the
+   same choices and preview as Lock screen privacy. Closing it keeps names hidden; the answer is that same setting. */
+async function lockAsk(){const seen=()=>{try{localStorage.setItem('uh-lockask','1')}catch(_){}};try{if(localStorage.getItem('uh-lockask'))return}catch(_){}
+ let L;try{L=await API('/api/v2/notify-prefs/lock')}catch(_){return}if(L.chosen)return seen();let v=!!L.details,done=false;
+ return new Promise(res=>{const sx=sheetX('Lock screen',`<div class="cflk lkq"><h3>Show medicine names on your lock screen?</h3><p class="line">Anyone near your phone can read the lock screen.</p>
+  <div class="cfl cfwhy" role="radiogroup">${[[false,'Hide names','Shows “A reminder is due now”. Recommended.'],[true,'Show names','Shows the medicine, like “Thyroid tablet”.']].map(([d,t,s])=>`<button data-d="${d?1:0}" role="radio"><span class="cfrd"></span><span class="cfx"><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
+  <div class="cflp"><small>Preview</small><span>URBAN HEALTH</span><b></b><em></em></div><p class="cfan">You can change this later in You → My data and rights → Lock screen privacy.</p></div>`,
+  async()=>{done=true;seen();try{await API('/api/v2/notify-prefs/lock',{method:'PUT',json:{details:v}})}catch(e){toast(e.message)}res()});
+  const el=sx.el,draw=()=>{el.querySelectorAll('[data-d]').forEach(b=>{const on=(b.dataset.d==='1')===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});const p=el.querySelector('.cflp');p.querySelector('b').textContent=v?'Evening medicines':'A reminder is due now';p.querySelector('em').textContent=v?'Thyroid tablet':'Unlock to see the details'};
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{v=b.dataset.d==='1';draw()});draw();
+  new MutationObserver((m,o)=>{if(!document.body.contains(el)){o.disconnect();if(!done){seen();res()}}}).observe(document.body,{childList:true})})}
 /* Lock screen privacy (approved mockup): how much a locked phone shows */
 async function cfLock(){let L={details:false,token:true,delivery:true};try{L=await API('/api/v2/notify-prefs/lock')}catch(_){}
  const draw=()=>{const box=$('#cflk');if(!box)return;box.innerHTML=`<p class="line">Anyone near your phone can read the lock screen. Choose how much it shows.</p>

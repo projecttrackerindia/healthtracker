@@ -57,6 +57,7 @@ def test_lock_prefs_api():
     u = uuid.uuid4().hex[:8]
     r = c.post("/api/v1/auth/signup/start", json={"name": "Lakshmi R", "email": f"{u}@example.com", "phone": "9" + str(uuid.uuid4().int)[-9:].zfill(9), "password": "Zq!8vB#2mLp@9xT", "terms": True})
     assert c.post("/api/v1/auth/signup/verify", json={"flow": r.json()["flow"], "code": r.json()["demo"]}).status_code == 200
-    assert c.get("/api/v2/notify-prefs/lock").json() == {"details": False, "token": True, "delivery": True}
+    assert c.get("/api/v2/notify-prefs/lock").json() == {"details": False, "token": True, "delivery": True, "chosen": False}
     assert c.put("/api/v2/notify-prefs/lock", json={"details": True}).json()["details"] is True
-    assert c.get("/api/v2/notify-prefs/lock").json()["details"] is True
+    got = c.get("/api/v2/notify-prefs/lock").json()
+    assert got["details"] is True and got["chosen"] is True     # asked once, when reminders are first set up

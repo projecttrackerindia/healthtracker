@@ -2158,9 +2158,11 @@ class LockIn(BaseModel):
 
 @r.get("/notify-prefs/lock")
 def get_lock(u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
-    """Lock-screen privacy for this account's phones. Details are hidden unless the person turns them on."""
+    """Lock-screen privacy for this account's phones. Details are hidden unless the person turns them on. `chosen` says
+    whether they have picked yet: the app asks once, when reminders are first set up (7 Dec 2026)."""
     from .inbox import lock_of
-    return lock_of(db, u.id)
+    pr = db.get(NoticePref, u.id)
+    return {**lock_of(db, u.id), "chosen": bool(((pr.prefs if pr else {}) or {}).get("lock"))}
 
 
 @r.put("/notify-prefs/lock")
@@ -2175,7 +2177,7 @@ def set_lock(body: LockIn, u: User = Depends(need_user), db: Session = Depends(g
     pr.prefs = {**(pr.prefs or {}), "lock": cur}
     db.merge(pr)
     db.commit()
-    return cur
+    return {**cur, "chosen": True}
 
 
 @r.get("/notify-prefs/quiet")
