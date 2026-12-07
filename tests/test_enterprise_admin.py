@@ -23,12 +23,12 @@ def admin(email, role="owner", pw="Chennai#Rain2026!x"):
     from api.db import SessionLocal
     from api.models import Admin
     from api.security import hash_pw
+    c = TestClient(server.app)
+    c.__enter__()   # starting the app creates the tables, so this file also runs on its own on a fresh database
     with SessionLocal() as db:
         if not db.query(Admin).filter(Admin.email == email).first():
             db.add(Admin(email=email, pw_hash=hash_pw(pw), role=role))
             db.commit()
-    c = TestClient(server.app)
-    c.__enter__()
     c.headers.update(H)
     r = c.post("/api/admin/login", json={"email": email, "password": pw})
     assert r.status_code == 428 and r.json()["detail"]["enrolTotp"], r.text

@@ -1082,6 +1082,20 @@ def user_action(uid: str, body: dict, a: Admin = Depends(me), db: Session = Depe
         u.disabled = False
     elif act == "signout":
         db.query(AuthSession).filter(AuthSession.user_id == u.id).delete()
+    elif act == "set_email":
+        # Support adds an email to an account made with only a mobile number, after checking it is the person: sign-in codes
+        # go only by email now (7 Dec 2026). It stays unverified until a code sent to it is entered, and like any new
+        # contact it cannot reset the password for 24 hours.
+        import re
+        em = str(body.get("email") or "").strip().lower()
+        if len(em) > 200 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", em):
+            raise HTTPException(400, "Enter a valid email address.")
+        if u.email and u.email_verified:
+            raise HTTPException(409, "This account already has a verified email.")
+        if db.scalar(select(User).where(func.lower(User.email) == em, User.id != u.id)):
+            raise HTTPException(409, "Another account already uses this email.")
+        u.email, u.email_verified = em, False
+        u.contact_changed, u.contact_changed_kind = now(), "email"
     else:
         raise HTTPException(400, "unknown action")
     log(db, a.email, f"user.{act} {u.email or u.phone}")
