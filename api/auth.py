@@ -469,7 +469,8 @@ def masked(kind: str, v: str) -> str:
 @r.get("/config")
 def config(request: Request):
     host, origin = rp(request)
-    return {"passkeys": True, "email": messaging.email_ready(), "sms": messaging.sms_ready(), "demo": messaging.demo(), "rpId": host,
+    return {"passkeys": True, "email": messaging.email_ready(), "sms": messaging.sms_ready() or (messaging.demo() and messaging.phone_codes()),
+            "phoneCodes": messaging.phone_codes(), "demo": messaging.demo(), "rpId": host,
             "policy": {"min": 12, "max": 128}, "rsms": rsms_ready(), "firebase": messaging.firebase_web_config(), "google": os.getenv("GOOGLE_CLIENT_ID", "") or None}
 
 
@@ -676,14 +677,25 @@ def otp_start(body: OtpStart, request: Request, db: Session = Depends(get_db, sc
     if u and purpose == "reset" and u.contact_changed_kind == kind and now() - (u.contact_changed or 0) < 86400:
         until = time.strftime("%d %b, %I:%M %p", time.localtime((u.contact_changed or 0) + 86400))
         raise HTTPException(423, f"This {'email' if kind == 'email' else 'mobile number'} was added to the account less than 24 hours ago, so it cannot reset the password until {until}. Use your other email or mobile.")
+    if kind == "phone" and not messaging.phone_codes():
+        # no SMS route (7 Dec 2026): the code goes to the email on the account. Every answer is the same whether or not the
+        # number has an account, or that account has an email, so a number cannot be tested for an account here.
+        mail = (u.email or "") if u and not u.disabled else ""
+        f = new_flow(db, "otp", 10, user_id=u.id if u and mail else "", data={"kind": "email", "target": mail, "purpose": purpose, "via": "phone"})
+        out = send_code(request, db, mail, "email", purpose) if mail else {}
+        return {"flow": f.id, "sentTo": "the email on this account", "channel": "email", "viaEmail": True, **out}   # out carries a code only in local demo mode
     f = new_flow(db, "otp", 10, user_id=u.id if u else "", data={"kind": kind, "target": target, "purpose": purpose})
     out = {}
     if kind == "phone" and body.method == "rsms" and rsms_ready():
         out = {"rsms": True}   # same answer whether or not the account exists
     elif u and not u.disabled:
         out = send_code(request, db, target, kind, purpose)
-    elif not u and kind == "phone" and purpose == "signin" and (messaging.sms_ready() or messaging.demo()):
+    elif not u and kind == "phone" and purpose == "signin" and messaging.phone_codes() and (messaging.sms_ready() or messaging.demo()):
         # Board "Welcome": the same mobile number creates the account. The code proves the number; the name comes next.
+        f.data = {**f.data, "new": True}
+        out = send_code(request, db, target, kind, "signup")
+    elif not u and kind == "email" and purpose == "signin" and (messaging.email_ready() or messaging.demo()):
+        # an email creates the account the same way while there are no mobile codes (7 Dec 2026)
         f.data = {**f.data, "new": True}
         out = send_code(request, db, target, kind, "signup")
     elif not (messaging.email_ready() if kind == "email" else messaging.sms_ready()) and not messaging.demo():
@@ -704,7 +716,7 @@ def otp_verify(body: FlowCode, request: Request, response: Response, db: Session
         if find_user(db, d["target"]):
             raise HTTPException(409, "This number now has an account. Sign in instead.")
         f.kind, f.expires = "newacct", now() + 900
-        return {"newAccount": f.id, "phone": masked("phone", d["target"])}
+        return {"newAccount": f.id, "channel": d["kind"], d["kind"]: masked(d["kind"], d["target"])}
     if not f.user_id:
         if body.rsms:
             verify_code(db, f.data["target"], f.data["purpose"], body)
@@ -740,9 +752,35 @@ def otp_create(body: NewAcct, request: Request, response: Response, db: Session 
         raise HTTPException(400, "Please enter your name")
     if not body.terms:
         raise HTTPException(400, "Please accept the terms and privacy policy")
-    phone = f.data["target"]
-    if find_user(db, phone):
-        raise HTTPException(409, "This number already has an account. Sign in instead.")
+    first = f.data["target"]
+    if find_user(db, first):
+        raise HTTPException(409, ("This email" if f.data.get("kind") == "email" else "This number") + " already has an account. Sign in instead.")
+    if f.data.get("kind") == "email":
+        # an email-first account (7 Dec 2026): the mobile number is asked on the same page and saved as given. It is used for
+        # SOS and family invites, and is verified by code once mobile codes are back.
+        mob = body.backup.strip()
+        try:
+            mk, mv = norm_id(mob) if mob else ("", "")
+        except HTTPException:
+            raise HTTPException(400, "Enter a valid mobile number")
+        if mk != "phone":
+            raise HTTPException(400, "Please enter your mobile number")
+        if db.scalar(select(User.id).where((User.phone == mv) | (User.recovery_phone == mv))):
+            raise HTTPException(409, "This mobile number is linked to another account.")
+        u = User(name=name, email=first, email_verified=True, phone=mv, phone_verified=False, pw_hash="", two_step=False)
+        db.add(u)
+        db.delete(f)
+        db.flush()
+        record_consent(db, request, u, "otp")
+        out = start_session(request, response, db, u, "otp")
+        if messaging.phone_codes():
+            try:
+                cf = new_flow(db, "contact", 10, user_id=u.id, data={"kind": "phone", "target": mv})
+                out["verifyNext"] = {"flow": cf.id, "channel": "phone", "sentTo": masked("phone", mv), **send_code(request, db, mv, "phone", "contact")}
+            except HTTPException:
+                pass
+        return out
+    phone = first
     u = User(name=name, phone=phone, phone_verified=True, pw_hash="", two_step=False)
     db.add(u)
     db.delete(f)
@@ -1053,6 +1091,8 @@ def backup_start(body: ContactStart, request: Request, db: Session = Depends(get
     """A second mobile for getting back in (board: account recovery). Proved by a code like any other number."""
     limit(request, "contact", 8, 600)
     kind, target = norm_id(body.value)
+    if kind == "phone" and not messaging.phone_codes():
+        raise HTTPException(400, "Mobile numbers can't get codes just now, so this one can't be verified yet. Codes come to your email.")
     if kind != "phone" or not target:
         raise HTTPException(400, "Enter a 10-digit mobile number")
     if target == u.phone:
@@ -1073,6 +1113,8 @@ def backup_remove(u: User = Depends(need_user)):
 def contact_start(body: ContactStart, request: Request, db: Session = Depends(get_db, scope="function"), u: User = Depends(need_user)):
     limit(request, "contact", 8, 600)
     kind, target = norm_id(body.value)
+    if kind == "phone" and not messaging.phone_codes():
+        raise HTTPException(400, "Mobile numbers can't get codes just now, so this one can't be verified yet. Codes come to your email.")
     if (kind == "email" and u.email == target and u.email_verified) or (kind == "phone" and u.phone == target and u.phone_verified):
         raise HTTPException(400, "This is already verified on your account.")
     other = db.scalar(select(User.id).where((User.email if kind == "email" else User.phone) == target, User.id != u.id))
@@ -1320,6 +1362,8 @@ def rsms_number() -> str:
 
 
 def rsms_ready() -> bool:
+    if not messaging.phone_codes():
+        return False
     if os.getenv("REVERSE_SMS_SOURCE", "provider") == "forwarder" and os.getenv("APP_ENV", "production") == "production":
         return False
     return bool(rsms_number() and os.getenv("REVERSE_SMS_SECRET", ""))
@@ -1452,7 +1496,11 @@ def code_send(body: CodeSend, request: Request, db: Session = Depends(get_db, sc
     pf = get_flow(db, body.flow, _PARENT[body.kind][0])
     d = pf.data or {}
     purpose = d.get("purpose") or _PARENT[body.kind][1]
-    if body.kind == "otp" and not pf.user_id:
+    if body.kind == "otp" and d.get("via") == "phone":   # a mobile number whose code goes to the account's email
+        if pf.user_id and d.get("target"):
+            send_code(request, db, d["target"], "email", purpose)
+        return {"sentTo": "the email on this account", "channel": "email", "viaEmail": True}
+    if body.kind == "otp" and not pf.user_id and not d.get("new"):
         return {"sentTo": masked(d["kind"], d["target"]), "channel": d["kind"]}   # same answer whether or not the account exists
     out = send_code(request, db, d["target"], d["kind"], purpose)
     return {"sentTo": masked(d["kind"], d["target"]), "channel": d["kind"], **out}

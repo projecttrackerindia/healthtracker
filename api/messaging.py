@@ -36,9 +36,21 @@ def _use_resend() -> bool:
     return bool(os.getenv("RESEND_API_KEY"))
 
 
+def phone_codes() -> bool:
+    """Whether one-time codes may go to a mobile number at all. Off on the live server since 7 Dec 2026: Urban Health has no
+    working SMS route yet, so every code goes by email (a mobile number signs in with a code sent to the account's email).
+    PHONE_CODES=1 turns SMS back on. Local development and the tests keep their mobile flows unless PHONE_CODES=0 is set."""
+    v = os.getenv("PHONE_CODES")
+    if v is not None:
+        return v.strip() == "1"
+    return demo()
+
+
 def sms_mode() -> str:
     """Who delivers mobile codes: msg91 / twilio send our own 6-digit code; firebase = Firebase Phone Authentication sends and
     checks the SMS itself (Google handles the Indian DLT registration) and the browser hands us an ID token to verify."""
+    if not phone_codes():
+        return ""
     if os.getenv("MSG91_AUTH_KEY") and os.getenv("MSG91_TEMPLATE_ID"):
         return "msg91"
     if os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_AUTH_TOKEN"):

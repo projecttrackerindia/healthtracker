@@ -25,6 +25,7 @@ def firebase_env(monkeypatch):
     monkeypatch.setenv("FIREBASE_WEB_API_KEY", "test-key")
     monkeypatch.setenv("FIREBASE_PROJECT_ID", "central-weft-511003-c1")
     monkeypatch.setenv("FIREBASE_APP_ID", "1:1:web:1")
+    monkeypatch.setenv("PHONE_CODES", "1")   # mobile codes are off on the live server since 7 Dec 2026; these tests cover them on
 
 ROOT = Path(__file__).resolve().parents[1]
 H = {"x-tht": "1"}
