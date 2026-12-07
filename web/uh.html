@@ -211,7 +211,13 @@ body.fold .jt{display:none}
 .jtag{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;background:#EAF0FF;color:var(--blue)}.jtag i{width:7px;height:7px;border-radius:50%;background:var(--blue)}.jtag.am{background:#FFF3DC;color:#8A5200}
 .jvw{display:flex;align-items:center;gap:4px;height:36px;margin-bottom:14px}.jvw i{width:3px;height:100%;border-radius:2px;background:var(--blue);transform-origin:center;animation:jvw 1s ease-in-out infinite}@keyframes jvw{0%,100%{transform:scaleY(.18)}50%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.jvw i{animation:none;transform:scaleY(.4)}}
-.sheetx .sh:has(.jo){max-height:calc(88vh/var(--uz,1))}
+.sheetx .sh:has(.jo){max-height:calc(92vh/var(--uz,1));max-height:calc((100dvh - env(safe-area-inset-top,0px) - 10px)/var(--uz,1));transition:height .34s cubic-bezier(.32,.72,0,1)}
+@media (prefers-reduced-motion:reduce){.sheetx .sh:has(.jo){transition:none}}
+.josc.scd{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 20px);mask-image:linear-gradient(to bottom,transparent 0,#000 20px)}
+.aiwait{color:#6E6E73}.aiwr{display:flex;align-items:center;gap:10px}.aisk{display:grid;gap:10px;margin-top:14px}.aisk i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#E6E6E1 25%,#F4F4F1 45%,#E6E6E1 65%);background-size:300% 100%;animation:aisk 1.6s linear infinite}.aisk i:nth-child(2){width:92%}.aisk i:nth-child(3){width:97%}.aisk i:nth-child(4){width:84%}.aisk i:nth-child(5){width:58%}
+@keyframes aisk{0%{background-position:100% 0}100%{background-position:0 0}}@media (prefers-reduced-motion:reduce){.aisk i{animation:none}}
+.jochat .aiwait{display:block}.aidots{display:inline-flex;gap:5px;flex:none}.aidots i{width:7px;height:7px;border-radius:50%;background:#5E5CE6;animation:aidot 1.2s ease-in-out infinite}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
+@keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.aidots i{animation:none;opacity:.6}}
 @media (min-width:980px){.sheetx:has(.jo){align-items:flex-start!important;padding-top:72px}.sheetx .sh:has(.jo){border-radius:24px;max-height:calc((100vh - 110px)/var(--uz,1));width:560px;max-width:560px}}
 .jo{display:flex;flex-direction:column;min-height:0;flex:1;padding-bottom:6px}.josc{overflow-y:auto;min-height:0;flex:1;padding-bottom:6px;overscroll-behavior:contain}
 .jochat:empty{display:none}.jochat{margin-top:6px}.jochat .aitext{font-size:16px;line-height:1.5;margin:12px 2px}
@@ -219,7 +225,7 @@ body.fold .jt{display:none}
 .jol{padding:10px 0 2px;flex:none}.jol[hidden]{display:none}.jolr{display:flex;align-items:center;gap:12px}.jol .jvw{flex:1;margin:0;height:28px}.jolt{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:8px 2px 2px;color:#111;overflow-wrap:anywhere}.jolt:empty{display:none}
 .jof{display:flex;align-items:center;gap:4px;height:56px;border-radius:28px;background:#fff;padding:0 6px;margin-top:8px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.05)}.jof input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;font-size:16px;color:#111;padding:0 6px;box-shadow:none}
 .jof .jtb[hidden]{display:none}.jof .jtm.on{background:#D7263D}.josd{background:#111}.josd:disabled{opacity:.4}
-.jolg{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin-top:10px;flex:none;overflow-x:auto;scrollbar-width:none}.jolg::-webkit-scrollbar{display:none}.jolg .jtc{flex-wrap:nowrap}.jolg .jtc button{white-space:nowrap}.jolg>span{font-size:13px;color:#6E6E73;flex:none}@media (max-width:430px){.jolg>span{display:none}.jolg .jtc{flex:1;justify-content:space-between}}.jolg .jtc{gap:6px}.jolg .jtc button{min-height:36px;padding:0 12px;font-size:14px}
+.jolg{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin-top:10px;flex:none;overflow-x:auto;scrollbar-width:none}.jolg::-webkit-scrollbar{display:none}.jolg .jtc{flex-wrap:nowrap}.jolg .jtc button{white-space:nowrap}.jolg>span{font-size:13px;color:#6E6E73;flex:none}@media (max-width:430px){.jolg>span{display:none}.jolg .jtc{flex:1}.jolg .jtc button{flex:1 1 0;justify-content:center;text-align:center}}.jolg .jtc{gap:6px}.jolg .jtc button{min-height:36px;padding:0 12px;font-size:14px}
 .josug .josm{display:block;min-height:44px;padding:10px 14px;border-radius:18px;border:1.5px solid #D9D9D6;background:none;font:inherit;font-size:14.5px;font-weight:600;color:#3A3A3C;cursor:pointer;text-align:left}.josug .josm.on{background:#5E5CE6;border-color:#5E5CE6;color:#fff}.josug .jtn{margin:2px 2px 0}
 .jocard{background:#fff;border-radius:20px;padding:14px;margin-top:10px}.jocard .jkv{background:#F5F5F2;margin-top:8px}.jocard .jbtn{background:#F1F1EE}.jocard .jbtn.pri{background:var(--blue)}.jocard .jtc button{background:#F1F1EE}.jocard .jtc button.on{background:#111}.jocard .jur .jbtn{background:#B3261E}.jocard .jur .jbtn.ghost{background:#fff}
 .joh{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
@@ -682,7 +688,9 @@ body.flat .spacer{height:96px}body.flat #gl,body.flat #labels,body.flat #lines{o
 .st.done{color:#1D1D1F}.st.done .dot{background:#34C759;border-color:#34C759}@keyframes spin{to{transform:rotate(360deg)}}
 /* until the first full render the app keeps its panels hidden, so nothing appears in a placeholder spot and then jumps */
 /* the big headline fades as the content slides up over it, so text never sits on text mid-scroll */
-@media (max-width:979px){#top .gbl{opacity:var(--hf,1);transition:opacity .12s linear}}
+/* the greeting leaves with the page instead of fading in place, and follows the pull when the page is dragged past its top,
+   so no gap opens between it and the card under it (7 Dec 2026) */
+@media (max-width:979px){#top .gbl{opacity:var(--hf,1);transform:translateY(max(calc(var(--hy,0px) * -1),calc(var(--hy,0px) * -.45)));will-change:transform,opacity}}
 body.in:not(.rdy) #scroll,body:not(.rdy) #gl,body:not(.rdy) #herobg{visibility:hidden}
 .sheetx{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.28);animation:fade .2s ease both}
 .sheetx .sh{width:100%;max-width:520px;background:#F2F2EF;border-radius:22px 22px 0 0;padding:8px 0 max(18px,env(safe-area-inset-bottom));animation:up var(--dur) var(--ease) both;max-height:calc(78vh/var(--uz,1));display:flex;flex-direction:column}
@@ -1008,7 +1016,7 @@ html.dark img,html.dark video,html.dark canvas,html.dark iframe,html.dark #gl,ht
 .cmph{display:grid;grid-template-columns:1fr 70px 70px 58px;gap:6px;padding:12px 16px 6px;font-size:12px;color:var(--ink2);text-align:right}.cmpr{display:grid!important;grid-template-columns:1fr 70px 70px 58px;gap:6px;align-items:center}.cmpr .cn{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}.cmpr .cn small{display:block;color:var(--ink3);font-weight:400;font-size:12px}.cmpr .cv,.cmpr .cd{text-align:right;font-size:15px}.cmpr .cv.bad{color:#C4291C}.cmpr .cv.warn{color:#B35C00}.cmpr .cd{font-size:13px;font-weight:600}
 .clu{display:flex;gap:14px;overflow-x:auto;margin-top:12px}.clu>div{display:flex;flex-direction:column;align-items:center;min-width:72px;text-align:center}.clu b{font-size:14px;margin-top:4px}.clu small{color:var(--ink2);font-size:12px}
 .totq{display:grid;place-items:center;background:#fff;border-radius:16px;padding:14px}.totq svg{width:190px;height:190px}
-.aiu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.aiu small{color:var(--ink3);font-size:12px;margin-right:2px}.aiu button{background:#EEEEFF;color:#4B49C8;border-radius:12px;padding:5px 10px;font-size:13px;font-weight:600}
+.aiu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.aiu small{color:var(--ink3);font-size:12px;flex:0 0 100%;margin:0 2px}.aiu button{background:#EEEEFF;color:#4B49C8;border-radius:12px;padding:5px 10px;font-size:13px;font-weight:600}
 .aiut{background:#F2F2EF;border-radius:12px;padding:5px 10px;font-size:13px;color:#3A3A3C}
 .aitext.big{font-size:20px;line-height:1.5}.aisay{width:32px;height:32px;border-radius:16px;background:#EEEEFF;display:grid;place-items:center;flex:none}.aimic{background:#EEEEFF!important}.aimic.on{background:#FF3B30!important;animation:skm 1s infinite}.aimic.on svg *{stroke:#fff}
 .vwait{text-align:center;background:linear-gradient(160deg,#EEF4FF,#fff)}.vwait.live{background:linear-gradient(160deg,#E8F8EE,#fff)}.vwd{display:flex;gap:6px;justify-content:center}.vwd i{width:9px;height:9px;border-radius:5px;background:#5B45E0;opacity:.3;animation:vwd 1.2s infinite}.vwd i:nth-child(2){animation-delay:.2s}.vwd i:nth-child(3){animation-delay:.4s}@keyframes vwd{50%{opacity:1}}
@@ -1838,21 +1846,32 @@ body.cfui .gbt.cfgr{font-size:28px!important;line-height:1.15!important;letter-s
 @media (max-width:979px){
  body.cfui .dock{left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto!important;width:auto!important;height:auto!important;padding:0!important;display:block!important;transform:none!important}
  body.cfui .dock>.cfbar{width:100%}
+ /* Android "Get the app" bar (site/authfx.js): in the app it rests just above the ask bar, never over the name, menu and SOS
+    buttons, and it steps aside while a sheet, page or the 3D body is open (7 Dec 2026) */
+ body.cfui .ufx-bar{top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;z-index:40!important;animation:ufxRise .45s cubic-bezier(.2,.8,.2,1) both!important;transition:opacity .2s,transform .25s}
+ body.cfui:has(.sheetx,#layer .page,#bodyf,.cfrec) .ufx-bar{opacity:0;transform:translateY(16px);pointer-events:none}
+ @keyframes ufxRise{from{transform:translateY(24px);opacity:0}}
+ /* cards fade out before they reach the bar and nothing shows under it (7 Dec 2026) */
+ body.cfui .dock::before{content:'';position:absolute;z-index:-1;left:-12px;right:-12px;top:-26px;bottom:calc(-12px - env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(242,242,239,0),var(--dockfade,var(--bg)) 30px);pointer-events:none}
  body.cfui #top{column-gap:0}
 }
 /* phone menu */
 .sheetx.cfmenu .sh,.sheetx .sh:has(.cfadd),.sheetx .sh:has(.cffx){background:var(--cf-bg);max-height:calc(92vh/var(--uz,1));overflow-y:auto;-webkit-overflow-scrolling:touch}
-.cfmn{padding:4px 16px 18px}
-.cfmn .cfs{width:100%;height:52px;border-radius:26px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #DCDAE5;display:flex;align-items:center;gap:10px;padding:0 16px;font:inherit;font-size:16px;color:#6E6E78;cursor:pointer}
+/* the menu fits one phone screen; on a short phone it scrolls to the sheet's own bottom edge and fades under its title (7 Dec 2026) */
+.sheetx.cfmenu .sh{max-height:calc((100dvh - env(safe-area-inset-top,0px) - 10px)/var(--uz,1));padding-bottom:0;overflow:hidden}
+@media (max-width:699px){.sheetx.cfmenu .sh{height:calc(92vh/var(--uz,1));height:calc((100dvh - env(safe-area-inset-top,0px) - 10px)/var(--uz,1))}}
+.cfmn{padding:4px 16px max(14px,env(safe-area-inset-bottom))}
+.cfmn.scd{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 20px);mask-image:linear-gradient(to bottom,transparent 0,#000 20px)}
+.cfmn .cfs{width:100%;height:48px;border-radius:24px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #DCDAE5;display:flex;align-items:center;gap:10px;padding:0 16px;font:inherit;font-size:16px;color:#6E6E78;cursor:pointer}
 .cfg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .cfg2 .cft:last-child:nth-child(odd){grid-column:1/-1}
-.cft{border:0;background:#fff;border-radius:20px;padding:13px 14px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;flex-direction:column;align-items:stretch;min-height:118px}
+.cft{border:0;background:#fff;border-radius:20px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;flex-direction:column;align-items:stretch;min-height:118px}
 .cft .cfth{display:flex;align-items:center;justify-content:space-between}
 .cft em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--cf-l);padding:4px 10px;border-radius:13px}
 .cft b{display:block;font-size:16px;margin-top:10px;color:#111214}.cft small{display:block;font-size:13px;color:#6B6B76;margin-top:2px;line-height:1.32}
 .cfi{width:42px;height:42px;border-radius:14px;background:var(--cf-l);display:grid;place-items:center;flex:none}
 .cfl{background:#fff;border-radius:20px;padding:2px 14px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.cfl>button{width:100%;display:flex;align-items:center;gap:13px;padding:12px 0;border:0;border-bottom:1px solid #ECEAF3;background:none;font:inherit;text-align:left;cursor:pointer;color:#111214}
+.cfl>button{width:100%;display:flex;align-items:center;gap:13px;padding:10px 0;border:0;border-bottom:1px solid #ECEAF3;background:none;font:inherit;text-align:left;cursor:pointer;color:#111214}
 .cfl>button:last-child{border-bottom:0}
 .cfx{flex:1;min-width:0}.cfx b{display:block;font-size:15.5px;font-weight:600}.cfx small{display:block;font-size:13px;color:#6B6B76;margin-top:2px;line-height:1.35}
 /* add to chat */
@@ -5148,7 +5167,12 @@ function askWho(q){const cur=P(),t=String(q).toLowerCase();const m=(ME.people||[
 function aiFmt(t){const b=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');let L=String(t||'').replace(/\r/g,'').replace(/([:.;)])\s+[-–•]\s+(?=[A-Z0-9])/g,'$1\n- ').split('\n').map(x=>x.trim()).filter(Boolean),h='',li=[];
  const fl=()=>{if(li.length){h+='<ul class="ail">'+li.map(x=>'<li>'+b(x)+'</li>').join('')+'</ul>';li=[]}};
  L.forEach(x=>{const m=x.match(/^(?:[-–•*]|\d+[.)])\s+(.*)/);if(m)li.push(m[1]);else{fl();h+='<p>'+b(x)+'</p>'}});fl();return h}
-async function ask(q){const p=askWho(q),ch=$('#chat'),simple=AIS;ch.insertAdjacentHTML('beforeend',`<div class="bubble" style="margin-top:10px">${esc(q)}</div>${p.id!==S.person?`<p class="cap" style="margin:6px 4px 0">About ${esc(firstName(p))}</p>`:''}<p class="aitext" id="pending">Thinking…</p>`);
+/* while an answer is on its way: moving dots, a line that says what is happening, and soft placeholder lines where the answer will land */
+const aiWait=()=>`<div class="aitext aiwait" id="pending" role="status"><div class="aiwr"><span class="aidots" aria-hidden="true"><i></i><i></i><i></i></span><span class="aiwt">Thinking…</span></div><div class="aisk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`;
+const aiSlow=()=>setTimeout(()=>{const w=document.querySelector('#pending .aiwt');if(w)w.textContent='Checking your records…'},4000);
+async function ask(q,o){o=o||{};const p=askWho(q),ch=$('#chat'),simple=AIS;{const old=$('#pending'),cap=p.id!==S.person?`<p class="cap" style="margin:6px 4px 0">About ${esc(firstName(p))}</p>`:'';
+  if(o.shown&&old){if(cap)old.insertAdjacentHTML('beforebegin',cap)}else{if(old)old.remove();ch.insertAdjacentHTML('beforeend',`<div class="bubble" style="margin-top:10px">${esc(q)}</div>${cap}${aiWait()}`)}}
+ const slow=o.shown?0:aiSlow();
  if(!REC[p.id])try{await loadRecords(p.id)}catch(_){}
  const fs=findings(p.id).slice(0,30),meds=(REC[p.id]||[]).filter(r=>r.kind==='med'&&r.active!==false);
  const ctx={person:{name:p.name,age:p.age,sex:p.sex,medicalId:p.medicalId},results:fs,medicines:meds.map(m=>m.name),pregnancy:preg(p)||null};
@@ -5156,9 +5180,9 @@ async function ask(q){const p=askWho(q),ch=$('#chat'),simple=AIS;ch.insertAdjace
  try{const go=()=>API('/api/v1/ai/ask',{json:{question,context:ctx,member:p.id,...(AILANG||window.UHL?{lang:AILANG||UHL.get()}:{})},key:true});let r;try{r=await go()}catch(e){if(e.status===428&&await aiReady())r=await go();else throw e}
   const ans=String(r.answer||r.text||''),low=ans.toLowerCase(),used=[...fs.filter(f=>low.includes(String(f.test||'').toLowerCase().split(/[ (,]/)[0])||low.includes(plainTest(f.test).toLowerCase().split(' ')[0])),...meds.filter(m=>low.includes(String(m.name||'').toLowerCase().split(' ')[0]))].slice(0,4);
   const fromS=(r.sources||[]).map(t=>{const l=String(t).toLowerCase();return fs.find(f=>l.includes(String(f.test||'').toLowerCase().split(/[ (,]/)[0]))||meds.find(m=>l.includes(String(m.name||'').toLowerCase().split(' ')[0]))||{name:String(t),txt:1}});const src=(fromS.length?fromS:used.length?used:fs.slice(0,2)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,5);
-  $('#pending').outerHTML=`<div class="aitext${simple?' big':''}"${r.urgent?' style="color:#B42318;font-weight:600"':''}>${aiFmt(ans)}</div>${src.length?`<div class="aiu"><small>Based on</small>${src.map(x=>x.rid?`<button onclick="closeL();selectPerson('${p.id}').then(()=>openReport('${x.rid}'))">${esc(plainTest(x.test))} ${esc(x.value||'')}</button>`:(x.txt?`<span class="aiut">${esc(x.name)}</span>`:`<button onclick="closeL();S.tab='meds';selectPerson('${p.id}')">${esc(x.name)}</button>`)).join('')}</div>`:''}<div class="row" style="gap:8px;margin-top:4px"><p class="cap" style="margin:0;flex:1">Health assistant · not a diagnosis. Your doctor decides.</p><button class="aisay" aria-label="Read aloud" onclick="aiSay(this.closest('#chat').querySelectorAll('.aitext')[this.closest('#chat').querySelectorAll('.aitext').length-1].textContent)">${ic('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>','#5E5CE6',16)}</button></div>`;
-  {const o=askOrg(q)||askOrg(ans);if(o&&can(p,'summary')){const ch2=$('#chat');if(BODYF&&p.id===S.person)askBodyGo(o);else if(ch2)ch2.insertAdjacentHTML('beforeend',`<button class="chip aiorg" onclick="closeL();selectPerson('${p.id}').then(()=>openBody('organ:${o}'))">See ${esc((GBORGN[o]||ORG_NAME[o]||o).toLowerCase())} on the body ›</button>`)}}
-  if(simple)aiSay(ans)}catch(e){$('#pending').outerHTML=`<p class="aitext" style="color:#B42318">${esc(e.message)}</p>`}}
+  $('#pending').outerHTML=`<div class="aitext${simple?' big':''}"${r.urgent?' style="color:#B42318;font-weight:600"':''}>${aiFmt(ans)}</div>${src.length?`<div class="aiu"><small>Based on</small>${src.map(x=>x.rid?`<button onclick="JTO&&JTO.close();closeL();selectPerson('${p.id}').then(()=>openReport('${x.rid}'))">${esc(plainTest(x.test))} ${esc(x.value||'')}</button>`:(x.txt?`<span class="aiut">${esc(x.name)}</span>`:`<button onclick="JTO&&JTO.close();closeL();S.tab='meds';selectPerson('${p.id}')">${esc(x.name)}</button>`)).join('')}</div>`:''}<div class="row" style="gap:8px;margin-top:4px"><p class="cap" style="margin:0;flex:1">Health assistant · not a diagnosis. Your doctor decides.</p><button class="aisay" aria-label="Read aloud" onclick="aiSay(this.closest('#chat').querySelectorAll('.aitext')[this.closest('#chat').querySelectorAll('.aitext').length-1].textContent)">${ic('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>','#5E5CE6',16)}</button></div>`;
+  {const so=[...new Set(src.filter(x=>x&&x.test).map(x=>{try{return orgOf(x)||''}catch(_){return''}}))],o=askOrg(q)||(so.length===1&&so[0]&&(GBORGN[so[0]]||ORG_NAME[so[0]])?so[0]:null);if(o&&can(p,'summary')){const ch2=$('#chat');if(BODYF&&p.id===S.person)askBodyGo(o);else if(ch2)ch2.insertAdjacentHTML('beforeend',`<button class="chip aiorg" onclick="JTO&&JTO.close();closeL();selectPerson('${p.id}').then(()=>openBody('organ:${o}'))">See ${esc((GBORGN[o]||ORG_NAME[o]||o).toLowerCase())} on the body ›</button>`)}}
+  if(simple)aiSay(ans)}catch(e){const w=$('#pending');if(w)w.outerHTML=`<p class="aitext" style="color:#B42318">${esc(e.message)}</p>`}finally{clearTimeout(slow)}}
 /* Ask in any language lights the organ asked about (Nov 2026): English, Tamil, Hindi and Telugu words for the main organs */
 const ASKORG=[[/liver|கல்லீரல்|लिवर|यकृत|కాలేయ/i,'liver'],[/heart|இதய|दिल|हृदय|గుండె/i,'heart'],[/kidney|சிறுநீரக|किडनी|गुर्द|కిడ్నీ|మూత్రపిండ/i,'kidney'],[/sugar|diabet|hba1c|சர்க்கரை|நீரிழிவு|शुगर|मधुमेह|షుగర్|మధుమేహ/i,'pancreas'],
  [/thyroid|தைராய்டு|थायराइड|థైరాయిడ్/i,'thyroid'],[/lung|breath|நுரையீரல்|फेफड़|ఊపిరితిత్తు/i,'lung'],[/blood|haemoglobin|hemoglobin|platelet|இரத்த|ரத்த|खून|रक्त|రక్త/i,'blood'],[/bone|vitamin d|எலும்பு|हड्डी|ఎముక/i,'bones'],[/\beyes?\b|vision|கண்|आँख|కన్ను|కళ్ళ/i,'eye']];
@@ -5681,7 +5705,15 @@ function jtOpen(o){o=o||{};if(JTO&&document.body.contains(JTO.el)){if(o.say)JTO.
  <form class="jof" id="jof" autocomplete="off"><button type="button" class="jtb" id="joc" aria-label="Add a file">${ic(JTI.clip,'#3A3A3C',22)}</button><input name="q" id="joq" placeholder="Type, or tap the mic" aria-label="Ask or add anything" enterkeyhint="send"><button type="button" class="jtb jtm" id="jom" aria-label="Speak"${SR?'':' hidden'}>${ic(I.mic,'#fff',22)}</button><button class="jtb josd" id="jos" aria-label="Send">${ic(JTI.send,'#fff',20)}</button></form>
  <div class="jolg"><span>Language</span><div class="jtc" id="jolg">${LG.map(([k,t])=>`<button type="button" class="${k===cur?'on':''}" data-l="${k}" lang="${k}">${t}</button>`).join('')}</div></div></div>`);
  const el=sx.el,chat=el.querySelector('#chat'),sc=el.querySelector('#josc'),inp=el.querySelector('#joq'),mic=el.querySelector('#jom'),jol=el.querySelector('#jol'),jolt=el.querySelector('#jolt'),snd=el.querySelector('#jos');{const hx=el.querySelector('.hd [data-x]');if(hx)hx.textContent='Close'}
- let gen=0,rec=null,on=false;const end=()=>{const last=chat.lastElementChild;if(!last)return;const top=last.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8;sc.scrollTop=Math.min(sc.scrollHeight,last.offsetHeight>sc.clientHeight-16?top:sc.scrollHeight)};
+ const sh=el.querySelector('.sh');
+ /* the latest question stays at the top of the conversation with its answer under it; a short exchange rests at the bottom */
+ let gen=0,rec=null,on=false;const end=()=>{const last=chat.lastElementChild;if(!last)return;const bs=chat.querySelectorAll('.bubble'),q=bs[bs.length-1]||last,top=q.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8;sc.scrollTop=Math.max(0,Math.min(top,sc.scrollHeight-sc.clientHeight))};
+ /* once a conversation starts the sheet never shrinks; it grows in one smooth step when an answer needs the room, and on a
+    phone its top edge never stops across the name and SOS buttons (7 Dec 2026) */
+ const fit=()=>{if(!document.body.contains(el))return;const cur=sh.offsetHeight,mx=parseFloat(getComputedStyle(sh).maxHeight)||cur;let h=Math.max(cur,Math.min(mx,cur-sc.clientHeight+sc.scrollHeight));
+  if(innerWidth<980&&h<mx){const w=document.querySelector('#who'),k=sh.getBoundingClientRect().height/(cur||1);if(w&&innerHeight-h*k<w.getBoundingClientRect().bottom+12)h=mx}
+  sh.style.height=Math.round(h)+'px'};
+ sh.addEventListener('transitionend',e=>{if(e.target===sh&&e.propertyName==='height')end()});sc.addEventListener('scroll',()=>sc.classList.toggle('scd',sc.scrollTop>2),{passive:true});
  const note=(t,sub)=>{chat.insertAdjacentHTML('beforeend',`<div class="jon">${ic(JTI.alert,'#8A5200',18)}<span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></div>`);end()};
  const setOn=v=>{on=v;jol.hidden=!v;if(!v)jolt.textContent='';mic.classList.toggle('on',v);mic.innerHTML=ic(v?JTI.stop:I.mic,'#fff',22);mic.setAttribute('aria-label',v?'Stop listening':'Speak');inp.placeholder=v?'Listening…':'Type, or tap the mic'};
  const hush=()=>{const old=rec;gen++;rec=null;setOn(false);if(old){old.onresult=old.onerror=old.onend=null;try{old.abort()}catch(_){}}return old};
@@ -5702,18 +5734,19 @@ function jtOpen(o){o=o||{};if(JTO&&document.body.contains(JTO.el)){if(o.say)JTO.
  el.querySelector('#josm').onclick=e=>{AIS=!AIS;e.currentTarget.classList.toggle('on',AIS);e.currentTarget.setAttribute('aria-pressed',AIS)};
  const you=q=>{const z=el.querySelector('#josug');if(z)z.remove();el.querySelectorAll('.joint').forEach(x=>x.remove());chat.insertAdjacentHTML('beforeend',`<div class="bubble" style="margin-top:10px">${esc(q)}</div>`);end()};
  const block=h=>{const d=document.createElement('div');d.className='jocard';d.innerHTML=h;chat.appendChild(d);end();return d};
- const submit=async q=>{q=String(q||'').replace(/\s+/g,' ').trim();if(!q)return;if(on)hush();inp.value='';snd.disabled=true;let r=null;
+ const submit=async q=>{q=String(q||'').replace(/\s+/g,' ').trim();if(!q||snd.disabled)return;if(on)hush();inp.value='';snd.disabled=true;let r=null;fit();you(q);chat.insertAdjacentHTML('beforeend',aiWait());end();
+  const slow=aiSlow(),waitOff=()=>{clearTimeout(slow);const w=chat.querySelector('#pending');if(w)w.remove()};
   try{r=await API('/api/v1/ai/intent',{json:{text:q.slice(0,580),people:jtPeople().map(x=>({id:x.id,name:x.name||'',self:x.id===ME.me,rel:x.relation||x.rel||''})),person:S.person,lang:cur},key:true})}catch(_){}
-  snd.disabled=false;if(!document.body.contains(el))return;
-  if(r&&r.intent==='urgent'){you(q);return jtUrgent(block,r)}
-  if(r&&r.intent==='add_medicine'&&r.med&&r.med.name){you(q);return jtMed(block,q,r,sx)}
-  if(r&&r.intent==='taken'){you(q);return jtTaken(block,r)}
-  const z=el.querySelector('#josug');if(z)z.remove();el.querySelectorAll('.joint').forEach(x=>x.remove());await ask(q);end()};
+  if(!document.body.contains(el))return;
+  if(r&&r.intent==='urgent'){snd.disabled=false;waitOff();return jtUrgent(block,r)}
+  if(r&&r.intent==='add_medicine'&&r.med&&r.med.name){snd.disabled=false;waitOff();return jtMed(block,q,r,sx)}
+  if(r&&r.intent==='taken'){snd.disabled=false;waitOff();return jtTaken(block,r)}
+  try{await ask(q,{shown:1})}finally{snd.disabled=false;clearTimeout(slow)}fit();end()};
  el.querySelectorAll('#josug button:not(.josm)').forEach(b=>b.onclick=()=>submit(b.textContent));
  el.querySelector('#jof').onsubmit=e=>{e.preventDefault();submit(inp.value)};inp.addEventListener('focus',()=>{if(on)hush()});
  mic.onclick=()=>{if(on){const r=rec;if(r)try{r.stop()}catch(_){hush()}else setOn(false)}else listen()};
  el.querySelector('#joc').onclick=()=>{JTO&&JTO.close();jtAttach()};
- new MutationObserver(()=>end()).observe(chat,{childList:true,subtree:true});
+ new MutationObserver(()=>{if(sh.style.height)fit();end()}).observe(chat,{childList:true,subtree:true});
  const shut=()=>{hush();try{speechSynthesis.cancel()}catch(_){}if(JTO&&JTO.el===el)JTO=null};el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hd [data-x]'))shut()},true);
  JTO={el,inp,submit,listen,close:()=>{shut();sx.close()}};
  if(o.say)submit(o.say);else if(o.mic)listen();else if(o.focus&&innerWidth>=980)inp.focus()}
@@ -5953,7 +5986,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck(
 setInterval(idleCheck,5000);
 /* A home-screen app can stay open for days. When it comes back to the front and a newer version is live, reload
    quietly if nothing is open; otherwise offer it. APPV matches the service-worker version. */
-const APPV='dk-r184';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
+const APPV='dk-r185';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
  if(!$('#layer .page')&&!document.querySelector('.sheetx,.idlew')&&!document.body.classList.contains('sosopen')&&!BODYF)location.reload();else toast('A new version is ready. It will load next time you open the app.')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60000);
 const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
@@ -6061,7 +6094,7 @@ function page(title,body,eyebrow,tint,backL){if(!(innerWidth>=980&&PGSIDE)&&EMB&
  seen(title);const cpg=$('#layer .page'),pop=NAVPENDING;let push=false;if(NAVCTX){const top=NAV[NAV.length-1];if(NAVPENDING||(top&&top.title===title)){if(top){top.title=title}NAVPENDING=false}else{if(top&&cpg)top.y=cpg.scrollTop;push=!!cpg;NAV.push({title,fn:NAVCTX.fn,args:NAVCTX.args});if(!IOSW)try{history.pushState({uh:NAV.length},'')}catch(_){}}}
  const PREV=NAV.length>1?NAV[NAV.length-2]:null,EB=String(eyebrow||'').replace(/<[^>]*>/g,'').trim().split(' · ')[0],EBT=EB?EB.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()):'',BACKL0=PREV?PREV.title:(backL||(S.tab==='summary'?'Home':EBT||'Back')),BACKL=BACKL0.length>16?BACKL0.slice(0,15)+'…':BACKL0,SAMEB=!!(EB&&!backL&&(PREV?EB.toLowerCase()===PREV.title.toLowerCase():S.tab!=='summary'));const same=$('#layer .page')&&$('#layer .page').dataset.t===title;const y=same?$('#layer .page').scrollTop:0;const SIDE=innerWidth>=980&&PGSIDE,SIDEH=typeof PGSIDE==='string'?PGSIDE:'';PGSIDE=0;if(SIDE&&SIDEH)body=`<div class="rsh rsh2"><button class="rsb" onclick="navBackAnim()" aria-label="Back">${ic('<path d="M15 6l-6 6 6 6"/>','#111214',20)}</button><b>${SIDEH}</b></div>`+body;layer(`<div class="page${SIDE?' psd':''}${innerWidth>=980&&PFRAME.includes(title)?' pfr':''}${innerWidth>=980&&PDARK.includes(title)?' pdk':''}${same||(pop&&Date.now()-NAVSYS<1500)?' still':pop?' pgpop':push?' push':''}" data-t="${esc(title)}"><div class="pbar pbx">${PREV?`<button class="pback pchev" onclick="navBackAnim()" aria-label="Back to ${esc(BACKL0)}">${ic('<path d="M15 6l-6 6 6 6"/>','#111214',22)}</button>`:''}<h1 class="ptl">${title}</h1><button class="${PREV?'pdone':'pback pdone'}" onclick="${PREV?'closeL()':'navBackAnim()'}">Done</button></div><div class="pin">${body}</div></div>`);{const pg=$('#layer .page');if(pg){if(same)pg.scrollTop=y;else if(pop){const t=NAV[NAV.length-1];if(t&&t.y){pg.scrollTop=t.y;requestAnimationFrame(()=>{if(pg.isConnected&&pg.scrollTop<t.y)pg.scrollTop=t.y})}}navSave(pg)}}}
 function measureTop(){if(innerWidth>=980||S.mini)return;const t=$('#top');if(!t)return;const b=Math.round(t.getBoundingClientRect().bottom),o=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ht'))||0;if(Math.abs(b-o)>1){document.documentElement.style.setProperty('--ht',b+'px');try{fit()}catch(_){}}}
-let LY=0;$('#scroll').addEventListener('scroll',e=>{const y=e.target.scrollTop;document.documentElement.style.setProperty('--hy',Math.min(y,900)+'px');document.documentElement.style.setProperty('--hf',Math.max(0,1-y/28).toFixed(2));{const m=y>60;if(m!==S.mini){S.mini=m;document.body.classList.toggle('mini',m)}if(y>80&&y>LY+4)fold(true);else if(y<LY-8||y<40)fold(false);LY=y}},{passive:true});
+let LY=0;$('#scroll').addEventListener('scroll',e=>{const y=e.target.scrollTop;document.documentElement.style.setProperty('--hy',Math.min(y,900)+'px');document.documentElement.style.setProperty('--hf',Math.max(0,Math.min(1,1-y/44)).toFixed(2));{const m=y>60;if(m!==S.mini){S.mini=m;document.body.classList.toggle('mini',m)}if(y>80&&y>LY+4)fold(true);else if(y<LY-8||y<40)fold(false);LY=y}},{passive:true});
 setInterval(()=>{if(ME&&document.visibilityState==='visible')refreshMe().catch(e=>{if(e.status===401)authPage()})},5*60*1000);
 setInterval(()=>{if(ME&&document.visibilityState==='visible'){pollInbox();loadVisits().then(()=>{if(!$('#layer .page'))renderAll()})}},60*1000);document.addEventListener('visibilitychange',()=>{if(ME&&document.visibilityState==='visible')pollInbox()});
 /* Pull down to refresh (iOS style), and a quiet refresh when the app comes back to the front after a minute away. */
@@ -6939,7 +6972,10 @@ const cfDesk=()=>innerWidth>=980;
 document.body.classList.add('cfui');
 function cfGo(k){try{if(document.body.classList.contains('fold'))fold(false)}catch(_){}const t=tabOf(S.tab);if($('#layer .page')){closeL();if(k===t)return renderAll()}if(k===t)return;
  S.tab=k;S.sub=0;EMB=null;history.replaceState(null,'','/app/'+k);renderAll();const sc=$('#scroll');if(sc)sc.scrollTop=0}
-function cfLive(k,p){const o=S.tab,x=s=>String(s||'').replace(/<[^>]*>/g,'');try{S.tab=k;const L=liveFor(p);return L?(x(L.t)+(L.s?' · '+x(L.s):'')).replace(/[\s·]+$/,''):''}catch(_){return''}finally{S.tab=o}}
+/* a menu tile's line: a full phrase ("2 results the lab marked", not "2 the lab marked"), and short enough to stay on two lines so the
+   whole menu fits one phone screen; the second part is left out when the two together would run long (7 Dec 2026) */
+function cfLive(k,p){const o=S.tab,x=s=>String(s||'').replace(/<[^>]*>/g,''),en=!window.UHL||UHL.get()==='en',w=s=>en?s.replace(/(^|[^\w])(\d+) the lab marked/g,(m,a,n)=>a+n+' result'+(n==='1'?'':'s')+' the lab marked'):s;
+ try{S.tab=k;const L=liveFor(p);if(!L)return'';const t=w(x(L.t)).replace(/[\s·]+$/,''),s=w(x(L.s||'')).replace(/[\s·]+$/,'');return s&&(t+s).length<=44?t+' · '+s:t||s}catch(_){return''}finally{S.tab=o}}
 function cfNew(p){try{const sn=seenR();return findings(p.id).filter(f=>f.flag&&f.flag!=='normal'&&f.rid&&!sn.has(f.rid)).length}catch(_){return 0}}
 const cfIcon=([k,n,i])=>i||(k==='meds'?I.pill:CFX.shield);
 /* SOS keeps the one-second hold. The pill fills from left to right while it is held. */
@@ -6983,7 +7019,7 @@ function cfMenu(){const p=P();if(!p)return;const nw=cfNew(p),T=TABS(),n=(ME.peop
  const sx=sheetX('Menu',`<div class="cfmn"><button class="cfs" data-a="search">${ic(I.search,'#1D1D1F',19)}<span>Search everything</span></button>
  <div class="cfg2">${T.map(tile).join('')}</div>
  <div class="cfl">${row('family',CFX.fam,'Family',n>1?n+' people':'Add your family')}${row('privacy',CFX.lock,'My data and privacy','Your choices, who can see, delete')}${row('lock',CFX.lock,'Lock screen privacy','What a locked phone shows')}${row('bell',CFX.bell,'Notifications',BOX&&BOX.unread?BOX.unread+' new':'All caught up')}${row('lang',CFX.globe,'Language','English · தமிழ் · తెలుగు · हिन्दी')}</div></div>`);
- sx.el.classList.add('cfmenu');
+ sx.el.classList.add('cfmenu');{const sc=sx.el.querySelector('.cfmn');sc.addEventListener('scroll',()=>sc.classList.toggle('scd',sc.scrollTop>2),{passive:true})}
  sx.el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sx.close();cfGo(b.dataset.t)});sx.el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sx.close();cfAct(b.dataset.a)})}
 /* the plus button: add to chat (who it is for, then photo, file or a voice note) */
 function cfAdd(){const p0=P();if(!p0||!writer(p0))return toast('Only they can add to these records');const pool=jtPeople();let kind='report';
