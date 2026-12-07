@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_interactions_layer():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p27*/" in html and "SX.medInteract=" in html and "SX.medPairs=" in html
     assert "SX.medInteract(m,o.n,id)" in html         # hand-typed medicines are checked at save
     if not shutil.which("node"):
@@ -34,5 +34,5 @@ const mw=SX.medWarn({id:'d2'},{n:'Ibuprofen',gen:'ibuprofen'});if(mw[0].t!=='bas
 S.meds.d2=[{id:'n',n:'Sorbitrate',gen:'isosorbide'}];if(SX.medInteract({id:'d2'},'Sildenafil 50')[0].lv!=='stop')throw new Error('nitrate');
 console.log('ok');
 """
-    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "web" / "index.html")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "legacy" / "classic-app.html")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "ok" in r.stdout, r.stdout + r.stderr

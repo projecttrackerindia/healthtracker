@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_page_carries_layer_23_and_demo_fixes():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p23*/" in html and "SX.act.labtrend=" in html and "lv23-grid" in html
     # the demo banner no longer shares its class with <body>
     assert "b.className='lv16-demobar'" in html and ".lv16-demobar{" in html and "b.className='lv16-demo'" not in html
@@ -39,5 +39,5 @@ if(!/>2025<\/text>/.test(c)||!/>2026<\/text>/.test(c))throw new Error('year tick
 if(!/>176<\/text>/.test(c)||!/>158<\/text>/.test(c))throw new Error('value labels');
 console.log('ok');
 """
-    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "web" / "index.html")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "legacy" / "classic-app.html")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "ok" in r.stdout, r.stdout + r.stderr

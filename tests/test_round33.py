@@ -74,10 +74,12 @@ def test_every_compressible_file_has_both_variants():
 
 
 def test_app_shell_gzip_is_much_smaller():
-    raw = (ROOT / "web" / "index.html").stat().st_size
-    gz = (ROOT / "web" / "index.html.gz").stat().st_size
-    assert gz < raw * 0.45, f"{gz} is not meaningfully smaller than {raw}"
-    assert gzip.decompress((ROOT / "web" / "index.html.gz").read_bytes()) == (ROOT / "web" / "index.html").read_bytes()
+    # the app shell is web/uh.html since the old web/index.html stopped being served (7 Dec 2026)
+    c = client()
+    raw = len(c.get("/app", headers={"accept-encoding": "identity"}).content)
+    r = c.get("/app", headers={"accept-encoding": "gzip"})
+    assert r.status_code == 200 and raw > 100_000
+    assert r.headers.get("content-encoding") == "gzip" and int(r.headers.get("content-length") or len(gzip.compress(r.content))) < raw * 0.45
 
 
 def test_api_responses_are_compressed():
@@ -150,3 +152,21 @@ def test_rate_limiter_does_not_sleep_holding_the_lock():
     assert sleep > lock
     body = blk[lock:sleep]
     assert body.count("\n    if wait > 0:") == 1 or "\n    if wait" in blk[lock:sleep], "sleep is still inside the lock"
+
+
+def test_old_app_is_not_served():
+    c = client()
+    r = c.get("/classic", follow_redirects=False)
+    assert r.status_code == 308 and r.headers["location"] == "/app"
+    assert c.get("/index.html").status_code == 404
+    assert not (ROOT / "web" / "index.html").exists()
+
+
+def test_video_visit_lives_in_the_app():
+    uh = (ROOT / "web" / "uh.html").read_text(encoding="utf-8")
+    assert "/classic" not in uh
+    assert "async function openCall(aid)" in uh and "bj.onclick=()=>openCall(id)" in uh
+    assert "/ws/call/${encodeURIComponent(aid)}?key=" in uh                      # same signalling room as the doctor's side
+    assert "location.hash.match(/call=([\\w-]+)/)" in uh                         # push links: /app#call=<id>
+    assert "x.kind==='consult'&&r.join&&r.appointment" in uh                     # the inbox notice joins too
+    assert "classList.contains('callopen'))return" in uh                         # never signed out mid-call

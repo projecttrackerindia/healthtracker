@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+APP = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
 LAYER = (ROOT / "tools" / "live" / "p35.py").read_text(encoding="utf-8")
 
 

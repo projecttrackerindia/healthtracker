@@ -113,7 +113,7 @@ def test_no_plan_lapses_or_renews_while_nothing_is_sold(monkeypatch):
 
 
 def test_the_page_and_the_site_say_it_in_plain_words():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p30*/" in html and "lv30-free" in html
     assert "Everything is free until" in html and "A small share from the labs and pharmacies you order through" in html
     assert "Paid plans add AI analysis" not in html        # the old plan-page subtitle is gone

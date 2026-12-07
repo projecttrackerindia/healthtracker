@@ -79,14 +79,14 @@ def test_legal_pages_filled():
 
 
 def test_stale_compressed_copy_is_never_served(tmp_path):
-    src = server.WEB / "index.html"
-    alt = server.WEB / "index.html.br"
+    src = server.WEB / "icon.svg"     # the old app (web/index.html) is no longer served; any pre-compressed file will do
+    alt = server.WEB / "icon.svg.br"
     import brotli
     keep = alt.read_bytes()
     try:
         alt.write_bytes(brotli.compress(b"OLD BUILD"))
         server.VARIANTS = server._verified_variants()
-        r = client().get("/classic", headers={"accept-encoding": "br"})   # the previous app; /app is now uh.html
+        r = client().get("/icon.svg", headers={"accept-encoding": "br"})
         assert b"OLD BUILD" not in r.content and r.content.startswith(src.read_bytes()[:50])
     finally:
         alt.write_bytes(keep)
@@ -94,7 +94,7 @@ def test_stale_compressed_copy_is_never_served(tmp_path):
 
 
 def test_app_has_no_sample_people():
-    html = (server.WEB / "index.html").read_text(encoding="utf-8")
+    html = (server.ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     six = html[html.index('<script id="six-js">'):]
     for n in ("name:'Prasanna'", "Demo checkout", "fictional sample data for this demo", "Math.random()*9);tip()"):
         assert n not in six

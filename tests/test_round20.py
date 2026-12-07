@@ -112,7 +112,7 @@ def test_lookup_failure_is_a_wrong_code_not_a_crash(monkeypatch):
 
 
 def test_page_and_site_carry_the_phone_step():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p20*/" in html and html.count("SX.fbBody(flow,code)") == 4 and html.count("SX.fbArm(") == 4
     assert "{step:flow,code}" not in html            # the two-step verify now sends `flow`
     site = (ROOT / "site" / "index.html").read_text(encoding="utf-8")

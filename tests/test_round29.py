@@ -210,7 +210,7 @@ def test_sos_fan_out_adds_whatsapp_when_that_channel_is_live(monkeypatch):
 
 # ---------------------------------------------------------------- the page the phone loads
 def test_page_carries_layer_29_with_every_fix_from_the_phone():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p29*/" in html
     # a mobile app does not pinch-zoom
     assert "maximum-scale=1, user-scalable=no" in html

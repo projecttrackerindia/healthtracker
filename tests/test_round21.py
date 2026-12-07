@@ -97,7 +97,7 @@ def test_only_the_owner_household_can_touch_an_alert_and_demo_keys_cannot_press(
 
 
 def test_page_carries_layer_21():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p21*/" in html and 'name="em" type="email"' in html and "cs.push({id:uid('c'),n,rel,ph,em,notify:true})" in html
     assert "lv21-ring" in html and "/sos/start" in html and "wa.me/" in html
     assert "Counts down from 3, then calls" in html

@@ -9,7 +9,7 @@ os.environ.setdefault("PWNED_CHECK", "0")
 os.environ["DATABASE_URL"] = "sqlite:///./data/test_famtrack.db"
 
 ROOT = Path(__file__).resolve().parents[1]
-WEB = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+WEB = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
 LAYER = WEB[WEB.index("/*live-p36*/"):]
 
 

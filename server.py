@@ -700,10 +700,8 @@ def shared_doc(token: str, request: Request, raw: str = ""):
 @app.api_route("/app/", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/app/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def app_shell(request: Request, rest: str = ""):
-    """The Phase 0 app (per-person records, /api/v2). Deep links (/app/records, /app/join/<token>) share one shell.
-    APP_SHELL=classic serves the previous household-blob app instead, as an instant rollback."""
-    shell = "index.html" if os.getenv("APP_SHELL", "") == "classic" else "uh.html"
-    return _send(WEB / shell, request, "no-cache")
+    """The app (per-person records, /api/v2). Deep links (/app/records, /app/join/<token>) share one shell."""
+    return _send(WEB / "uh.html", request, "no-cache")
 
 
 @app.api_route("/baby", methods=["GET", "HEAD"], include_in_schema=False)
@@ -748,8 +746,9 @@ def tour_page():
 @app.api_route("/classic", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/classic/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def classic_shell(request: Request, rest: str = ""):
-    """The previous app, kept reachable while families move their data across."""
-    return _send(WEB / "index.html", request, "no-cache")
+    """The previous app is gone (7 Dec 2026): the live app started fresh and the video visit moved into it. Old bookmarks
+    land in the app; the browser keeps any #call=<id> on the way."""
+    return RedirectResponse("/app", status_code=308)
 
 
 @app.api_route("/s/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)

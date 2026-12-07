@@ -140,6 +140,6 @@ def test_a_registration_number_needs_digits():
 
 def test_the_layer_is_in_the_page():
     from pathlib import Path
-    page = Path("web/index.html").read_text(encoding="utf-8")
+    page = Path("legacy/classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p38*/" in page and "lv38" in page
     assert "dk-r" in Path("web/sw.js").read_text(encoding="utf-8")   # bumped by each later layer

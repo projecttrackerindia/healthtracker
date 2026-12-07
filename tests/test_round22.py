@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_page_carries_layer_22_light_first():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p22*/" in html and 'id="live22-css"' in html
     # Round 35 changed this deliberately. It used to force data-theme="light" whenever the saved value was
     # not exactly "dark", and because the dark rules are guarded by :root:not([data-theme="light"]) that
@@ -49,5 +49,5 @@ const w=SX.lv22.week(S.members[0]);if(!/1 of 7 days with readings/.test(w))throw
 if(!/<svg/.test(SX.ico('home')))throw new Error('icon');
 console.log('ok');
 """
-    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "web" / "index.html")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "legacy" / "classic-app.html")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "ok" in r.stdout, r.stdout + r.stderr

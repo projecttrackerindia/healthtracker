@@ -104,7 +104,7 @@ def test_demo_key_cannot_link():
 
 # ---------------------------------------------------------------- the page and the Bluetooth bridge
 def test_page_carries_layer_19_and_sw_bumped():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p19*/" in html and "SX.bleShim=makeBluetooth" in html
     assert "withings:'Withings',oura:'Oura'" in html
     assert "SX.act.bledev=(...a)=>(navigator.bluetooth&&navigator.bluetooth.requestDevice)?ble0(...a):SX.act.hcsync()" in html

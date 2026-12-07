@@ -2999,12 +2999,96 @@ function openVisit(id,fresh){const a=APPTS.find(x=>x.id===id);if(!a)return;setTi
  ${live?`<div class="mkc mkhint" style="margin-top:12px"><div class="mkrow">${vzIc('bell','#5E5CE6',20)}<div style="font-size:14px;line-height:1.38">${a.status==='confirmed'?'We remind you the evening before and about an hour before.':'We tell you the moment the hospital confirms.'}${a.kind!=='video'?' On the day, tap <b>I’m here</b> at the desk to get your token.':''}</div></div></div>`:''}
  ${missed?`<div class="mkrow" style="gap:10px;margin-top:16px">${s.phone?`<a class="mksec" href="tel:${esc(s.phone)}" style="text-decoration:none">Call OP desk</a>`:''}<button class="mkpri" style="height:50px" onclick="bookDoctor('${s.id}')">Book again</button></div>`:''}
  ${live?`<button class="mksec" style="margin-top:14px;background:#fff;color:#FF3B30" onclick="visitCancel('${a.id}')">Cancel visit</button>`:''}</div>`,'CARE')}
+/* Video visit (moved from the old app at /classic, 7 Dec 2026). The server only relays the WebRTC signalling over one
+   WebSocket room per appointment; audio and video go phone to doctor directly. Captions are made on this phone and
+   shared live; at the end the family chooses whether the transcript is kept for the visit summary. */
+let VC=null;
+function vcIc(k){const P={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',micx:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>',cam:'<rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/>',camx:'<rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 11l5-3v8l-5-3M3 4l17 17"/>',flip:'<path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/>',cc:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>',end:'<path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3.5-2v-2.5c-2-.7-4-.7-6 0V15.5l-3.5 2z"/>'};return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`}
+function vcCss(){if(document.getElementById('vccss'))return;const st=document.createElement('style');st.id='vccss';st.textContent=`
+.vc{position:fixed;inset:0;z-index:2147482000;background:#0B0C10;color:#fff;display:flex;flex-direction:column;overscroll-behavior:none;touch-action:manipulation}
+.vc video{background:#15171D}.vc .vr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vc .vl{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 64px);width:min(28vw,132px);aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:2;transform:scaleX(-1)}
+.vc .vl.env{transform:none}.vc .vl.off{opacity:0}
+.vc .vt{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0}
+.vc .vp{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 14px;border-radius:999px;background:rgba(20,22,28,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:600 15px/1.25 -apple-system,system-ui,sans-serif}
+.vc .vp i{width:8px;height:8px;border-radius:50%;background:#FF9F0A;flex:none}.vc.on .vp i{background:#34C759}
+.vc .vp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vc .vp b{font-variant-numeric:tabular-nums;font-weight:600;opacity:.85}
+.vc .vw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 32px;z-index:1}
+.vc.on .vw{display:none}.vc .vw .vd{display:flex;gap:7px}.vc .vw .vd i{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.3;animation:aidot 1.2s ease-in-out infinite}.vc .vw .vd i:nth-child(2){animation-delay:.15s}.vc .vw .vd i:nth-child(3){animation-delay:.3s}
+.vc .vw p{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;opacity:.86;max-width:320px}
+.vc .vcap{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.vc .vcap p{margin:0;align-self:flex-start;max-width:100%;padding:8px 12px;border-radius:14px;background:rgba(20,22,28,.66);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:15px/1.38 -apple-system,system-ui,sans-serif}
+.vc .vcap p b{font-weight:600;opacity:.7;margin-right:6px}.vc .vcap[hidden]{display:none}
+.vc .vb{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;gap:14px;padding:18px 12px calc(env(safe-area-inset-bottom,0px) + 22px);background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0))}
+.vc .vb button{width:58px;height:58px;border-radius:50%;border:0;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;flex:none}
+.vc .vb button.off{background:#fff;color:#111214}.vc .vb button.end{background:#FF3B30}.vc .vb button:active{transform:scale(.94)}
+.vc .vn{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:3;font:13px/1.35 -apple-system,system-ui,sans-serif;opacity:.7;text-align:center}
+@media (max-width:360px){.vc .vb{gap:10px}.vc .vb button{width:52px;height:52px}}
+@media (min-width:980px){.vc .vl{width:200px;right:24px}}`;document.head.appendChild(st)}
+async function openCall(aid){if(VC&&!VC.ended&&VC.id===aid)return;if(VC&&!VC.ended)await vcHang(true);
+ let info;try{info=await API('/api/v1/consults/'+aid,{key:true})}catch(e){return toast(e.message)}
+ if(info.callEnded)return openAfterVisit(aid);
+ vcCss();const el=document.createElement('div');el.className='vc';el.setAttribute('role','dialog');el.setAttribute('aria-label','Video visit');
+ const doc=info.doctor?('Dr '+String(info.doctor).replace(/^dr\.?\s*/i,'')):'your doctor';
+ el.innerHTML=`<video class="vr" autoplay playsinline></video><video class="vl" autoplay playsinline muted></video>
+  <div class="vt"><div class="vp" aria-live="polite"><i></i><span class="vs">Waiting for ${esc(doc)}</span><b class="vtm" hidden>00:00</b></div></div>
+  <div class="vw"><div class="vd" aria-hidden="true"><i></i><i></i><i></i></div><p class="vwm">${esc(doc)} will join in a moment. Keep this screen open.</p></div>
+  <div class="vcap" aria-live="polite"></div>
+  <div class="vb"><button type="button" data-k="mic" aria-label="Mute">${vcIc('mic')}</button><button type="button" data-k="cam" aria-label="Turn camera off">${vcIc('cam')}</button><button type="button" data-k="flip" aria-label="Switch camera">${vcIc('flip')}</button><button type="button" data-k="cc" aria-label="Captions off">${vcIc('cc')}</button><button type="button" class="end" data-k="end" aria-label="End the visit">${vcIc('end')}</button></div>`;
+ document.body.appendChild(el);document.body.classList.add('callopen');
+ const c=VC={id:aid,el,doctor:doc,lines:[],captions:true,muted:false,camOff:false,facing:'user',pending:[],ended:false};
+ try{if(navigator.wakeLock)c.wake=await navigator.wakeLock.request('screen')}catch(_){}
+ el.querySelector('.vb').onclick=e=>{const b=e.target.closest('button');if(!b)return;({mic:vcMute,cam:vcCam,flip:vcFlip,cc:vcCaps,end:()=>vcHang()})[b.dataset.k]()};
+ try{c.local=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(_){try{c.local=await navigator.mediaDevices.getUserMedia({audio:true});c.camOff=true;toast('Camera not available. Joining with sound only.')}catch(__){toast('Allow the camera and microphone to join the visit');return vcHang(true)}}
+ el.querySelector('.vl').srcObject=c.local;vcPaint();
+ const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/call/${encodeURIComponent(aid)}?key=${encodeURIComponent((ME&&ME.hkey)||'')}`);c.ws=ws;
+ ws.onmessage=async ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}if(VC!==c||c.ws!==ws)return;
+  if(m.type==='hello'){c.ice=m.ice;c.peer=m.peerPresent;vcPC();vcPaint();return}
+  if(m.type==='peer'){c.peer=m.present;if(!m.present&&c.connected){c.connected=false;toast('The doctor left the call')}vcPaint();return}
+  if(m.type==='offer'){vcPC();try{await c.pc.setRemoteDescription({type:'offer',sdp:m.sdp});for(const x of c.pending)await c.pc.addIceCandidate(x);c.pending=[];const a=await c.pc.createAnswer();await c.pc.setLocalDescription(a);ws.send(JSON.stringify({type:'answer',sdp:a.sdp}))}catch(_){}return}
+  if(m.type==='ice'&&m.candidate){try{if(c.pc&&c.pc.remoteDescription)await c.pc.addIceCandidate(m.candidate);else c.pending.push(m.candidate)}catch(_){}return}
+  if(m.type==='caption'){c.lines.push({who:'doctor',t:m.t||Date.now(),text:String(m.text||'').slice(0,400)});vcCapPaint();return}
+  if(m.type==='hangup'){toast('The doctor ended the visit');vcHang()}};
+ ws.onclose=()=>{if(VC===c&&!c.ended){c.peer=false;c.connected=false;vcPaint()}};
+ c.ping=setInterval(()=>{try{if(ws.readyState===1)ws.send('{"type":"ping"}')}catch(_){}},20000);
+ vcCapStart()}
+function vcPC(){const c=VC;if(!c||c.pc)return;const ice=Array.isArray(c.ice)?c.ice:(c.ice&&c.ice.ice)||[{urls:['stun:stun.l.google.com:19302']}];
+ const pc=new RTCPeerConnection({iceServers:ice});c.pc=pc;c.remote=new MediaStream();(c.local?c.local.getTracks():[]).forEach(t=>pc.addTrack(t,c.local));
+ pc.ontrack=e=>{(e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>c.remote.addTrack(t));const rv=c.el.querySelector('.vr');if(rv.srcObject!==c.remote)rv.srcObject=c.remote};
+ pc.onicecandidate=e=>{if(e.candidate&&c.ws&&c.ws.readyState===1)c.ws.send(JSON.stringify({type:'ice',candidate:e.candidate}))};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){if(!c.connected){c.connected=true;c.t0=c.t0||Date.now();vcTick()}}else if(s==='failed'){c.connected=false;toast('Connection lost. Trying again…');try{pc.restartIce()}catch(_){}}else if(s==='disconnected')c.connected=false;vcPaint()}}
+function vcPaint(){const c=VC;if(!c)return;const el=c.el;el.classList.toggle('on',!!c.connected);
+ el.querySelector('.vs').textContent=c.connected?c.doctor:c.peer?'Connecting…':'Waiting for '+c.doctor;el.querySelector('.vtm').hidden=!c.connected;
+ el.querySelector('.vwm').textContent=c.peer?'Connecting to '+c.doctor+'…':c.doctor+' will join in a moment. Keep this screen open.';
+ const set=(k,on,ico,lab)=>{const b=el.querySelector(`[data-k="${k}"]`);b.classList.toggle('off',on);b.innerHTML=vcIc(ico);b.setAttribute('aria-label',lab)};
+ set('mic',c.muted,c.muted?'micx':'mic',c.muted?'Unmute':'Mute');set('cam',c.camOff,c.camOff?'camx':'cam',c.camOff?'Turn camera on':'Turn camera off');set('cc',!c.captions,'cc',c.captions?'Captions off':'Captions on');
+ const lv=el.querySelector('.vl');lv.classList.toggle('off',!!c.camOff);lv.classList.toggle('env',c.facing==='environment');vcCapPaint()}
+function vcTick(){const c=VC;if(!c||c.ended||!c.t0)return;const s=Math.floor((Date.now()-c.t0)/1000),t=c.el.querySelector('.vtm');if(t)t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');setTimeout(vcTick,1000)}
+function vcCapPaint(){const c=VC;if(!c)return;const box=c.el.querySelector('.vcap');box.hidden=!c.captions||!c.lines.length;box.innerHTML=c.lines.slice(-2).map(l=>`<p><b>${l.who==='doctor'?'Doctor':'You'}</b>${esc(l.text)}</p>`).join('')}
+function vcCapStart(){const c=VC,SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||!c)return;try{const r=new SR();r.lang=({ta:'ta-IN',te:'te-IN',hi:'hi-IN'})[window.UHL?UHL.get():'en']||'en-IN';r.continuous=true;r.interimResults=false;
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(!x.isFinal)continue;const text=x[0].transcript.trim();if(!text)continue;const line={who:'family',t:Date.now(),text};c.lines.push(line);vcCapPaint();if(c.ws&&c.ws.readyState===1&&c.captions)c.ws.send(JSON.stringify({type:'caption',text,t:line.t}))}};
+ r.onend=()=>{if(VC===c&&!c.ended&&c.captions){try{r.start()}catch(_){}}};r.onerror=()=>{};c.sr=r;r.start()}catch(_){}}
+function vcMute(){const c=VC;if(!c||!c.local)return;c.muted=!c.muted;c.local.getAudioTracks().forEach(t=>t.enabled=!c.muted);try{if(c.ws.readyState===1)c.ws.send(JSON.stringify({type:'mute',audio:c.muted}))}catch(_){}vcPaint()}
+function vcCam(){const c=VC;if(!c||!c.local)return;if(!c.local.getVideoTracks().length)return toast('Camera not available on this call');c.camOff=!c.camOff;c.local.getVideoTracks().forEach(t=>t.enabled=!c.camOff);vcPaint()}
+async function vcFlip(){const c=VC;if(!c||!c.local)return;const want=c.facing==='user'?'environment':'user';try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:want},audio:false}),nt=s.getVideoTracks()[0],ot=c.local.getVideoTracks()[0],snd=c.pc&&c.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(snd)await snd.replaceTrack(nt);if(ot){c.local.removeTrack(ot);ot.stop()}c.local.addTrack(nt);c.facing=want;c.el.querySelector('.vl').srcObject=c.local;vcPaint()}catch(_){toast('Could not switch the camera')}}
+function vcCaps(){const c=VC;if(!c)return;c.captions=!c.captions;if(c.captions)vcCapStart();else if(c.sr){try{c.sr.stop()}catch(_){}}vcPaint()}
+async function vcHang(silent){const c=VC;if(!c||c.ended)return;
+ if(silent!==true&&c.connected&&!await uhDlg('End the video visit?',{ok:'End visit',danger:true}))return;
+ c.ended=true;try{if(c.ws&&c.ws.readyState===1)c.ws.send('{"type":"hangup"}')}catch(_){}
+ clearInterval(c.ping);for(const f of [()=>c.sr&&c.sr.stop(),()=>c.pc&&c.pc.close(),()=>c.local&&c.local.getTracks().forEach(t=>t.stop()),()=>c.ws&&c.ws.close(),()=>c.wake&&c.wake.release()])try{f()}catch(_){}
+ c.el.remove();document.body.classList.remove('callopen');VC=null;if(silent===true)return;
+ const keep=c.lines.length?await uhDlg(`Keep the captions from this visit (${c.lines.length} ${c.lines.length===1?'line':'lines'})? They help write a plain-words summary of what the doctor said, and stay in your family’s encrypted records.`,{ok:'Keep',no:'Discard'}):false;
+ toast(keep?'Writing the visit summary…':'Visit ended');
+ try{await API(`/api/v1/consults/${c.id}/end`,{json:{transcript:keep?c.lines:[],keep},key:true})}catch(e){toast(e.message)}
+ try{await loadVisits()}catch(_){}openAfterVisit(c.id)}
+addEventListener('popstate',()=>{if(VC&&!VC.ended)setTimeout(()=>vcHang(),0)});
 /* Video waiting room: the doctor's live queue and the moment the call starts. */
 function vWaitRun(){const el=document.getElementById('vwait');if(!el)return;const id=el.dataset.a,a=APPTS.find(x=>x.id===id);if(!a)return;let rang=false;
  const tick=async()=>{if(!document.body.contains(el))return clearInterval(t);let c=null,q=null;try{c=await API('/api/v1/consults/'+id,{key:true})}catch(_){}
   try{const D=await API('/api/v1/doctors?store='+encodeURIComponent(a.store.id)),n=(a.doctor||'').toLowerCase().replace(/^dr\.?\s*/,'');q=((D.doctors||[]).find(x=>(x.name||'').toLowerCase().replace(/^dr\.?\s*/,'')===n)||{}).queue}catch(_){}
   const tx=el.querySelector('#vwt'),bj=el.querySelector('#vwj');
-  if(c&&c.live){tx.innerHTML='<b style="color:#1E7B3C">The doctor is ready for you.</b>';bj.disabled=false;bj.textContent='Join the video call';bj.onclick=()=>location.href='/classic#call='+id;el.classList.add('live');if(!rang){rang=true;hap([60,80,60,80,120]);try{new Notification('Your doctor is ready',{body:'Tap to join the video visit'})}catch(_){}}}
+  if(c&&c.live){tx.innerHTML='<b style="color:#1E7B3C">The doctor is ready for you.</b>';bj.disabled=false;bj.textContent='Join the video call';bj.onclick=()=>openCall(id);el.classList.add('live');if(!rang){rang=true;hap([60,80,60,80,120]);try{new Notification('Your doctor is ready',{body:'Tap to join the video visit'})}catch(_){}}}
   else if(c&&c.callEnded){tx.textContent='This visit has ended.';bj.textContent='See the summary';bj.disabled=false;bj.onclick=()=>{closeL();S.sub=2;renderSheet()};clearInterval(t)}
   else tx.textContent=q&&q.waiting!=null?(q.waiting?`${q.waiting} ${q.waiting===1?'person':'people'} before you${q.waitMin?' · about '+q.waitMin+' min':''}`:'You’re next. The doctor will start the call.'):'The doctor will start the call at your time.'};
  tick();const t=setInterval(tick,15000)}
@@ -4674,7 +4758,11 @@ async function cancelOrder(id){if(!await uhConfirm('Cancel this booking?'))retur
 /* ---------------- notifications: bell, inbox, settings ---------------- */
 let BOX={items:[],unread:0};
 const CATICON={meds:['pill','#30D158'],orders:['rec','#30B0C7'],reports:['rec','#5B45E0'],family:['fam','#FF9F0A'],insights:['spark','#5E5CE6'],safety:['phone','#FF3B30'],other:['bell','#8E8E93']};
-async function pollInbox(){try{BOX=await API('/api/v2/inbox');{const seen=new Set();BOX.items=(BOX.items||[]).filter(x=>{const k=(x.kind||'')+'|'+(x.title||'')+'|'+(x.body||'');if(seen.has(k)){if(!x.read&&BOX.unread)BOX.unread--;return false}seen.add(k);return true})}const b=$('#bellc');if(b){b.textContent=BOX.unread>9?'9+':BOX.unread;b.style.display=BOX.unread?'flex':'none'}if('setAppBadge' in navigator){BOX.unread?navigator.setAppBadge(BOX.unread).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(_){}}
+async function pollInbox(){try{BOX=await API('/api/v2/inbox');{const seen=new Set();BOX.items=(BOX.items||[]).filter(x=>{const k=(x.kind||'')+'|'+(x.title||'')+'|'+(x.body||'');if(seen.has(k)){if(!x.read&&BOX.unread)BOX.unread--;return false}seen.add(k);return true})}const b=$('#bellc');if(b){b.textContent=BOX.unread>9?'9+':BOX.unread;b.style.display=BOX.unread?'flex':'none'}if('setAppBadge' in navigator){BOX.unread?navigator.setAppBadge(BOX.unread).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}
+ /* the doctor pressed Start: ask once, wherever the person is in the app */
+ const j=BOX.items.find(x=>x.kind==='consult'&&!x.read&&x.ref&&x.ref.join&&x.ref.appointment&&!JOINSEEN.has(x.id)&&Date.now()/1000-(x.t||0)<1800);
+ if(j&&!VC){JOINSEEN.add(j.id);hap([60,80,60]);setTimeout(async()=>{if(VC)return;if(await uhDlg((j.title||'Your doctor is ready')+'. Join the video visit now?',{ok:'Join',no:'Not now'})){API('/api/v2/inbox/read',{json:{ids:[j.id]}}).catch(()=>{});openCall(j.ref.appointment)}},400)}}catch(_){}}
+const JOINSEEN=new Set();
 const ago=t=>{const s=Math.max(1,Math.floor(Date.now()/1000-t));return s<60?'now':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':new Date(t*1000).toLocaleDateString(LOC(),{day:'numeric',month:'short'})};
 let BOXF='all';
 async function openInbox(f){if(f)BOXF=f;await pollInbox();const cats=[...new Set(BOX.items.map(x=>x.cat))];
@@ -4687,6 +4775,7 @@ async function openInbox(f){if(f)BOXF=f;await pollInbox();const cats=[...new Set
  ${wide&&!ps0.notif?`<div class="card snoti swn"><span>${ic(I.bell,'#9A5B00',17)}<span><b>Notifications are off.</b> Medicine reminders and order updates can’t reach you.</span></span><button onclick="enablePush().then(()=>openInbox())">Turn on</button></div>`:''}<button class="btn ghost" style="width:100%;margin-top:8px;color:var(--blue)" onclick="openNotifSettings()">Notification settings</button>${wide?`</div><div>${needsPanel()}</div></div>`:''}`)}
 async function openNotice(id){const x=BOX.items.find(n=>n.id===id);if(!x)return;API('/api/v2/inbox/read',{json:{ids:[id]}}).then(pollInbox).catch(()=>{});const r=x.ref||{};
  if(r.surprise){closeL();return openSurprise(r.surprise)}
+ if(x.kind==='consult'&&r.join&&r.appointment){closeL();return openCall(r.appointment)}
  if(x.kind==='blood'||r.camp||r.request){closeL();return openDonor()}
  if(r.testsDue){closeL();return rxBook(r.testsDue,x.person||r.member)}
  if(x.kind==='prescription'&&(r.token||r.appointment)){closeL();return r.token?openRxRead('visit',r.token):openAfterVisit(r.appointment)}
@@ -5973,7 +6062,7 @@ async function boot(){const m=location.pathname.match(/\/app\/join\/([\w-]+)/);i
  {let la=0;try{la=+localStorage.getItem('uh-act')||0}catch(_){}if(la&&Date.now()-la>=IDLE_MS)return idleOut();IDLET=0;idleMark()}
  closeL();document.body.classList.add('in');setTimeout(()=>document.body.classList.add('rdy'),2500);rcDone();let shopOrders=[];if(!ME.me||!ME.onboarded){try{shopOrders=((await API('/api/v1/orders',{key:true})).orders||[]).filter(o=>o.kind==='shop')}catch(_){}}if(window.UHL){UHL.adopt(ME.user.lang);if(!UHL.chosen()&&!shopOrders.length)await UHL.picker(saveLang)}await loadPerms();if(!shopOrders.length)locWarm();if(!ME.me||!ME.onboarded)return shopOrders.length?shopFirst(shopOrders):onboard();
  let t=location.pathname.split('/')[2];{const AL={home:'summary',lab:'records',labs:'records',reports:'records',medicine:'meds',medicines:'meds',insurance:'cover',appointments:'visits',diet:'food',move:'food'};if(AL[t]){t=AL[t];try{history.replaceState(null,'','/app/'+t+location.hash)}catch(_){}}}if(['summary','records','meds','cover','family','visits','food'].includes(t))S.tab=t;S.person=S.person&&P(S.person)?S.person:ME.me;
- await Promise.all([...ME.people.map(p=>loadRecords(p.id)),loadVisits(),loadNews(),Promise.race([fdLoad(ME.me),new Promise(r=>setTimeout(r,1800))])]);await pollInbox();renderAll();requestAnimationFrame(()=>document.body.classList.add('rdy'));{const sm=location.hash.match(/surprise=([\w-]+)/);if(sm){history.replaceState(null,'',location.pathname);setTimeout(()=>openSurprise(sm[1]),400)}}{if(/page=mid/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>openDonor(),400)}}{if(/^#security$/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>openSecurity(),400)}}{const em=location.hash.match(/eye=([\w-]+)/);if(em&&P(em[1])){history.replaceState(null,'',location.pathname);setTimeout(()=>selectPerson(em[1]).then(()=>openEye(em[1])),400)}}setTimeout(deepOpen,450);setTimeout(offSave,1500);setTimeout(pushSync,2500);if(PERMS&&!PERMS.asked)setTimeout(()=>permsGate(0,addrGate),900);else addrGate();if(claimGet())setTimeout(claimPending,1100);else setTimeout(pkOffer,1600)}
+ await Promise.all([...ME.people.map(p=>loadRecords(p.id)),loadVisits(),loadNews(),Promise.race([fdLoad(ME.me),new Promise(r=>setTimeout(r,1800))])]);await pollInbox();renderAll();requestAnimationFrame(()=>document.body.classList.add('rdy'));{const sm=location.hash.match(/surprise=([\w-]+)/);if(sm){history.replaceState(null,'',location.pathname);setTimeout(()=>openSurprise(sm[1]),400)}}{if(/page=mid/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>openDonor(),400)}}{if(/^#security$/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>openSecurity(),400)}}{const cm=location.hash.match(/call=([\w-]+)/);if(cm){history.replaceState(null,'',location.pathname);setTimeout(()=>openCall(cm[1]),500)}}{const em=location.hash.match(/eye=([\w-]+)/);if(em&&P(em[1])){history.replaceState(null,'',location.pathname);setTimeout(()=>selectPerson(em[1]).then(()=>openEye(em[1])),400)}}setTimeout(deepOpen,450);setTimeout(offSave,1500);setTimeout(pushSync,2500);if(PERMS&&!PERMS.asked)setTimeout(()=>permsGate(0,addrGate),900);else addrGate();if(claimGet())setTimeout(claimPending,1100);else setTimeout(pkOffer,1600)}
 /* Sign out after 10 minutes without activity. Activity = any touch, scroll, typing, or touching the 3D body (it posts 'uh-active').
    Time keeps counting while the app is in the background, so coming back after 10+ minutes asks for sign-in again.
    A 60-second warning comes first; any touch keeps you signed in. Never signs out while SOS is on. Shared across tabs. */
@@ -5986,7 +6075,7 @@ function idleWarn(){const d=document.createElement('div');d.className='idlew';d.
  d.innerHTML=`<div class="iw"><b>Still there?</b><p>For your privacy, you'll be signed out in <span>60</span> seconds.</p><button class="btn" style="width:100%">Stay signed in</button></div>`;
  document.body.appendChild(d);IDLEW=d;d.querySelector('button').onclick=()=>{IDLET=0;idleMark()};
  d._t=setInterval(()=>{const left=Math.max(0,Math.ceil((IDLE_MS-(Date.now()-idleLast()))/1000));const sp=d.querySelector('span');if(sp)sp.textContent=left},500)}
-function idleCheck(){if(!ME||document.body.classList.contains('sosopen'))return;const gone=Date.now()-idleLast();
+function idleCheck(){if(!ME||document.body.classList.contains('sosopen')||document.body.classList.contains('callopen'))return;   /* never during SOS or a video visit */const gone=Date.now()-idleLast();
  if(gone>=IDLE_MS)return idleOut();if(gone>=IDLE_MS-IDLE_WARN&&!IDLEW&&!document.hidden)idleWarn();else if(gone<IDLE_MS-IDLE_WARN&&IDLEW)idleWarnOff()}
 ['pointerdown','keydown','wheel','input','touchstart'].forEach(k=>addEventListener(k,idleMark,{capture:true,passive:true}));
 addEventListener('scroll',idleMark,{capture:true,passive:true});

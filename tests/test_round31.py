@@ -79,7 +79,7 @@ def test_the_eleventh_document_falls_back_to_the_basic_reader_with_a_plain_messa
 
 # ---------------------------------------------------------------- the shop in front
 def test_the_page_puts_the_shop_first_and_wires_the_three_engines():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p31*/" in html
     # the tab order
     assert "rec.tabs=['labshop','tests','vault','insights']" in html
@@ -96,7 +96,7 @@ def test_the_page_puts_the_shop_first_and_wires_the_three_engines():
 
 
 def test_signing_out_lands_on_the_sign_in_screen_not_the_marketing_page():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "SX.act.signout=async()=>{try{await loadAuthJs();await THT.api('/logout',{})}catch(e){}location.href='/signin'};" in html
     assert "location.href='/'}" not in html          # nothing in the app drops a signed-out family on the website
     # /signin is served by the site and opens the sign-in sheet, which carries "Create an account"

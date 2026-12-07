@@ -92,6 +92,6 @@ def test_patterns_count_days_not_readings():
 
 
 def test_page_carries_layer_25():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p25*/" in html and "if(SX.__summaryGrab){SX.__summaryGrab(html);return}" in html and "SX.act.sumshare=" in html
     assert "🖨️ ${P('Doctor summary')}" not in html      # the old card is gone

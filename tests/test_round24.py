@@ -68,7 +68,7 @@ def _refill_flow(sent, hid, SessionLocal):
 
 
 def test_page_carries_layer_24():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / "legacy" / "classic-app.html").read_text(encoding="utf-8")
     assert "/*live-p24*/" in html and "SX.medDaysLeft=" in html and "#refill=" in html and "lv24-low" in html
     if not shutil.which("node"):
         return
@@ -84,5 +84,5 @@ if(SX.lv24.when(0.5)!=='runs out today'||SX.lv24.when(1.5)!=='1 day left'||SX.lv
 if(SX.medDaysLeft({when:['Morning'],left:undefined})!==null)throw new Error('uncounted');
 console.log('ok');
 """
-    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "web" / "index.html")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(["node", "-e", js, "--", str(ROOT / "legacy" / "classic-app.html")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "ok" in r.stdout, r.stdout + r.stderr
