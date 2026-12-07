@@ -40,8 +40,11 @@ def ensure(db: Session) -> None:
 
 
 def _ensure(db: Session) -> None:
-    if not db.scalar(select(func.count(CatalogMed.sku))):
-        for m in CATALOG:
+    # Seed when none of the built-in medicines is there yet, not only when the table is empty: one medicine added
+    # by hand before the first seed used to stop the whole built-in list from ever loading (7 Dec 2026).
+    if not db.scalar(select(func.count(CatalogMed.sku)).where(CatalogMed.sku.in_([m["id"] for m in CATALOG]))):
+        have = set(db.scalars(select(CatalogMed.sku)).all())
+        for m in (m for m in CATALOG if m["id"] not in have):
             strength = re.match(r"([\d.,/ ]+\s*(?:mg|mcg|g|iu|ml|%)[^·]*)", m.get("form", ""), re.I)
             db.add(CatalogMed(sku=m["id"], name=m["name"], form=m.get("form", ""), cat=m.get("cat", ""), mrp=m.get("mrp", 0), rx=bool(m.get("rx")),
                               schedule="H" if m.get("rx") else "", salt=m["name"], storage="Below 25 °C, dry place",

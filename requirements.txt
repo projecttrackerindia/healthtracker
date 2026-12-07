@@ -17,3 +17,4 @@ google-auth>=2.29
 requests>=2.31
 httpx==0.28.1          # Gemini calls (api/ai.py) and ABDM
 defusedxml==0.7.1
+reportlab==5.0.1      # the signed lab report PDF (api/labdesk.py); missing here, signing failed in the image
