@@ -773,7 +773,7 @@ class AskIn(BaseModel):
     question: str = ""
     context: dict = {}
     member: str = ""
-    lang: str = ""      # the app's language: the answer comes back in it (Tamil, Telugu)
+    lang: str = ""      # the question's language as the app read it from the script (ta, te, hi, ...); empty for Latin letters
 
 
 class Beacon(BaseModel):
@@ -847,6 +847,23 @@ def _ai_quota(db, h, kind: str, caps: dict) -> tuple[int, int]:
     return used, cap
 
 
+_TONGUE = {"ta": "Tamil", "te": "Telugu", "hi": "Hindi", "kn": "Kannada", "ml": "Malayalam", "bn": "Bengali",
+           "gu": "Gujarati", "pa": "Punjabi", "or": "Odia", "mr": "Marathi"}
+_SCRIPTS = (("ta", 0x0B80, 0x0BFF), ("te", 0x0C00, 0x0C7F), ("hi", 0x0900, 0x097F), ("kn", 0x0C80, 0x0CFF),
+            ("ml", 0x0D00, 0x0D7F), ("bn", 0x0980, 0x09FF), ("gu", 0x0A80, 0x0AFF), ("pa", 0x0A00, 0x0A7F), ("or", 0x0B00, 0x0B7F))
+
+
+def _reply_lang(q: str, hint: str = "") -> str:
+    """The answer comes back in the language the question was asked in. An Indian script in the question decides it
+    (Devanagari is read as Hindi, but the model is told to match the question, so Marathi stays Marathi); a question in
+    Latin letters gets no instruction and the model answers in kind. Hindi was left out before 7 Dec 2026."""
+    code = next((k for k, lo, hi in _SCRIPTS if any(lo <= ord(ch) <= hi for ch in q)), "")
+    if code:
+        return f"\n\n(Reply in the same language as this question ({_TONGUE[code]}), in simple everyday words.)"
+    tongue = _TONGUE.get((hint or "").strip().lower())   # an app from before 7 Dec still sends its own language
+    return f"\n\n(Reply in {tongue}, in simple everyday words.)" if tongue else ""
+
+
 @r.post("/ai/ask")
 def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
     """A question about the family's own records. The app sends structured context, never documents."""
@@ -885,8 +902,7 @@ def ai_ask(body: AskIn, request: Request, db: Session = Depends(get_db, scope="f
         raise HTTPException(429, f"You have used this month's {cap} questions. They reset on the 1st." if free_now() else f"You have used this month's {cap} questions on the {h.plan} plan. Upgrade in Family & Privacy → Plan for more.")
     t0 = time.time()
     try:
-        tongue = {"ta": "Tamil", "te": "Telugu"}.get(body.lang)
-        out = agent.ask(q + (f"\n\n(Reply in {tongue}, in simple everyday words.)" if tongue else ""), body.context)
+        out = agent.ask(q + _reply_lang(q, body.lang), body.context)
     except Exception as e:
         AI._fail("health assistant", e)
         db.add(_job(h, "ask", "error", ok=False))
