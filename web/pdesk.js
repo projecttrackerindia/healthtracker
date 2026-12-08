@@ -816,7 +816,8 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
         <div class="dk-c" style="padding:22px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0;font-size:19px">Next video visit</h2>${t.video ? `<span class="dk-pl t">${E(t12(t.video.time))}</span>` : ''}</div>
           ${t.video ? `<div style="font-size:15px;margin-top:10px"><b>${E(t.video.name)}</b>${t.video.why ? ' · ' + E(t.video.why) : ''}</div><button class="dk-b p w" id="cfvid" style="margin-top:14px">Start video${t.video.doctor ? ' with ' + E(t.video.doctor) : ''}</button>` : '<p style="color:#515154;margin:10px 0 0">None left today.</p>'}</div>
         <div class="dk-c" style="padding:22px" id="cfcl"></div></div></div>`);
-    drawClaims(t.claims);
+    /* cashless papers are the front desk's work: a doctor's Today keeps to patients */
+    if (ME.user.role === 'doctor') { const x = $('#cfcl'); if (x) x.remove() } else drawClaims(t.claims);
     al.filter(a => !a.seen).forEach(a => api(`/clinic/alerts/${a.id}/seen`, { method: 'POST' }).catch(() => {}));
     document.querySelectorAll('[data-arx]').forEach(b => b.onclick = () => openVisit(b.dataset.arx));
     document.querySelectorAll('[data-acl]').forEach(b => b.onclick = async () => { if (!await uhConfirm('Mark this critical result handled? It leaves Today.')) return; try { await api(`/clinic/alerts/${b.dataset.acl}/close`, { method: 'POST' }); dkClinicToday() } catch (e) { toast(e.message) } });

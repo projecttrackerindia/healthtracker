@@ -828,7 +828,7 @@ function sbPin(o){const re=SBPIN[o];if(!re||!SB)return null;if(SBPC[o]!==undefin
  if(!best)use.forEach(p=>p.pts.forEach(q=>{const d=q.distanceToSquared(c);if(d<bd){bd=d;best=q}}));
  SBPC[o]=best.clone();return best.clone()}
 function partCenter(o){if(KID&&KTHY&&o==='thyroid'){const A=KTHY.userData.A;return new THREE.Vector3(A.x,A.y-2.05*A.r,A.z+1.35*A.r)}if(SBON&&SB&&SB.visible){const A=SB.userData.thyroid;if(o==='thyroid'&&A)return new THREE.Vector3(A.x,A.y-2.05*A.r,A.z+1.35*A.r);const c=sbPin(o);if(c)return c}if(o==='blood'){const v=!KID&&centerOfAll(/arch of aorta|ascending aorta/i);if(v)return v;const h=centerOf(ORGRE.heart);if(h){h.y+=boxH(ORGRE.heart)*.45;return h}return null}
- if(o==='bones'&&!KID){const v=centerOfAll(/^body of sternum$|^sternum$|manubrium/i);if(v)return v}
+ if(o==='bones'&&!KID){if(SBON){const v=hipTop();if(v)return v}const v=centerOfAll(/^body of sternum$|^sternum$|manubrium/i);if(v)return v}
  const c=(ORGRE[o]&&centerOf(ORGRE[o]))||(!KID&&PARTS[o]&&centerOfAll(pinFor(o)));if(c)return c;const f=FALLC[o];if(f){const v=centerOf(ORGRE[f[0]]);if(v){v.y+=boxH(ORGRE[f[0]])*f[1];return v}}
  if(KID){const k=KIDF[o],br=boxOf(ORGRE.brain);if(k&&br){const c2=br.getCenter(new THREE.Vector3()),z=br.getSize(new THREE.Vector3());return new THREE.Vector3(c2.x+z.x*k[0],c2.y+z.y*k[1],c2.z+z.z*k[2])}
 }
@@ -1249,13 +1249,24 @@ async function sbFill(R,W,skin,org,sex,L,env){/* R is not in the scene yet, so w
  fill.scene.traverse(m=>{if(!m.isMesh)return;const n=nmOf(m),g=sbFloat(m.geometry).applyMatrix4(m.matrixWorld),mesh=new THREE.Mesh(g,m.material),P=new THREE.Group();P.add(mesh);
   if(/Pituitary/.test(n))return;else if(/Adrenal.*Left/.test(n)&&!KL.isEmpty())mapInto(P,bx(SBINFO.kidL),KL);else if(/Adrenal.*Right/.test(n)&&!KR.isEmpty())mapInto(P,bx(SBINFO.kidR),KR);else return;P.name=n;add(P)});
 }
+/* Dec 2026: a pin must land on the organ it names. The kidneys and pancreas sit behind the intestines and stomach, so on the
+   body view those front organs turn see-through while one of them carries a result; a bone result (vitamin D, calcium) shows
+   the hip bone itself, because the website body draws no skeleton, and the pin goes on its upper rim. */
+let SBREV=null;const SBFRONT=/Intestine|Colon|Caecum|Cecum|Rectum|Sigmoid|Jejun|Ileum|Duoden|Stomach|Mesenter|Omentum|Appendix/i;
+function hipTop(){if(!SET)return null;let b=null;SET.meta.parts.forEach((p,k)=>{if(/^right hip bone$/i.test(SET.names[k])){const q=p.b;b=b||new THREE.Box3();b.expandByPoint(new THREE.Vector3(q[0],q[1],q[2]));b.expandByPoint(new THREE.Vector3(q[3],q[4],q[5]))}});
+ if(!b)return null;const c=b.getCenter(new THREE.Vector3());c.y=b.max.y-(b.max.y-b.min.y)*.18;c.z=b.max.z-(b.max.z-b.min.z)*.25;return c}
+function sbReveal(W){if(!W||!W.userData||!W.userData.org)return;const want=SBON&&VIEW&&VIEW.k==='body'&&SBREV?SBREV:[],see=want.some(o=>/^(kidney|pancreas|adrenal|spleen)$/.test(o));
+ W.userData.org.forEach(m=>{if(!m.userData.mat0)m.userData.mat0=m.material;const front=see&&SBFRONT.test(nmOf(m));
+  if(front){if(m.material===m.userData.mat0){m.material=m.userData.mat0.clone()}m.material.transparent=true;m.material.opacity=.32;m.material.depthWrite=false;m.material.needsUpdate=true}
+  else if(m.material!==m.userData.mat0){m.material.dispose();m.material=m.userData.mat0}});
+ if(want.includes('bones')&&!KID&&LAY[2]){const g=glow(/^(left|right) hip bone$|^sacrum$/i,0xD8CCA8,2,1);if(g){g.userData.org='bones';const mm=g.children[0].material;mm.emissiveIntensity=.05;mm.roughness=.6}}}
 function sbRepin(){let n=0;document.querySelectorAll('.tag').forEach(t=>{if(!t._po)return;const c=partCenter(t._po);if(c){t._c=c;n++}});if(n&&typeof placeTags==='function')placeTags()}
 function sbHide(on){const L=[LAY[0],LAY[2],LAY[3],LAY[0]&&LAY[0].userData.pre,typeof L3RIB!=='undefined'?L3RIB:null,...GLOWS.flatMap(g=>{const a=[];g.traverse(x=>x.isMesh&&a.push(x));return a})];L.forEach(m=>{if(m)m.layers.set(on?1:0)})}
 function sbLook(on){on=!!on&&sbOk();SBON=on;if(!on){sbHide(false);if(SB)SB.visible=false;return}
  sbLoad().then(W=>{if(!W||!SBON||!sbOk())return;const fr=!(DATA&&DATA.look==='dark')&&stageOf()==='light',so=fr?.26:.16;
   W.userData.skin.forEach(m=>{m.material.color.set(fr?0xEEF2F8:0xA9C2E2)});W.visible=true;
   const t0=performance.now(),first=!W.userData.shown;W.userData.shown=1;
-  const step=()=>{if(!SBON)return;const k=first&&!U.still?Math.min(1,(performance.now()-t0)/450):1;W.userData.skin.forEach(m=>m.material.opacity=so*k);W.userData.org.forEach(m=>m.material.opacity=k);if(k>=1){sbHide(true);W.userData.org.forEach(m=>{m.material.transparent=false;m.material.needsUpdate=true});sbRepin()}else requestAnimationFrame(step)};step()})}
+  const step=()=>{if(!SBON)return;const k=first&&!U.still?Math.min(1,(performance.now()-t0)/450):1;W.userData.skin.forEach(m=>m.material.opacity=so*k);W.userData.org.forEach(m=>m.material.opacity=k);if(k>=1){sbHide(true);W.userData.org.forEach(m=>{m.material.transparent=false;m.material.needsUpdate=true});sbReveal(W);sbRepin()}else requestAnimationFrame(step)};step()})}
 function xbody(orgs){setLayer('organs');for(const l in LAY){const m=LAY[l];if(+l===3){m.visible=true;m.material.transparent=false;m.material.opacity=1;m.material.depthWrite=true;m.material.needsUpdate=true}else if(+l===2){m.visible=!(!(DATA&&DATA.look==='dark')&&stageOf()==='light');m.material.transparent=true;m.material.opacity=.18;m.material.depthWrite=false}else if(+l===0){m.visible=true}else m.visible=false}
  clearGlows();orgs.forEach(o=>{if(!ORGRE[o]||!onBody(o))return;const g=glow(ORGRE[o],(KID&&KIDNAT[o])||NATC[o]||0xC05050,3,1);if(g){g.userData.org=o;const mm=g.children[0].material;mm.emissiveIntensity=.08;if(KID){mm.roughness=.66;if('clearcoat' in mm)mm.clearcoat=0}}})}
 function vback(){const m=$('#modes');if(m)m.style.display=VSTACK.length?'none':'';/* the back chip takes the row; the Baby chip returns on the results screen */$('#sub').innerHTML=VSTACK.length?`<button class="chip vbk" onclick="vpop()">‹ ${esc(VSTACK[VSTACK.length-1].label)}</button>`:''}
@@ -1279,6 +1290,7 @@ function vBody(){shape();head(who()+' · BODY',bodyTitle(),(()=>{const L=latest(
  if(LAY[3]){body.position.x=0;requestAnimationFrame(()=>{if(!VIEW||VIEW.k!=='body')return;pregResults();homeFit(innerWidth>=980?.84:.9)})}else body.position.x=0;
  const SENSI=/\bhiv\b|hbsag|hepatitis|\bhcv\b|anti.?hcv|vdrl|\brpr\b|syphilis|tpha|chlamydia|gonorr|herpes|\bhsv\b|\bhpv\b|\bsti\b/i,byP=orgsWith(L.filter(f=>!SENSI.test(f.test||'')));/* infection screens stay off the headline pins */
  const pins=Object.entries(byP).filter(([o])=>onBody(o)&&o!=='testis')/* testes: listed, never pinned (below the frame, private) */.sort((a,b)=>fRank(b[1])-fRank(a[1])).slice(0,innerWidth<700?(document.body.classList.contains('tz')||KID?2:4):6);/* a child's body is narrow: the two that matter most, so the tags stay off it *//* larger text on a phone: the two that matter most, so the tags stay off the body */let side=1;
+ SBREV=pins.map(([o])=>o);
  tags(pins.map(([o,f])=>{const tr=trend(f);const lip=/ldl|hdl|chol|trigly/i.test(f.test||''),t={org:(lip?'Heart & arteries':ORGN(o))+' · '+f.test.split('(')[0].trim(),val:f.value,unit:f.unit||'',trend:tr&&tr.dir!=='same'?(parseFloat(f.value)<parseFloat(tr.p.value)?'↓':'↑')+' from '+tr.p.value:'',flag:tr&&tr.dir!=='same'?(parseFloat(f.value)<parseFloat(tr.p.value)?'↓':'↑')+' from '+tr.p.value:T(f.flag),cls:FCLS[f.flag]||'info',re:ORGRE[o]||pinFor(o),all:!ORGRE[o],pt:partCenter(o),po:o,side,dy:0,col:FCOL(f),k:STK(f),kw:STW(f),mid:1,onTap:()=>vgo({k:o==='heart'?'heart':'organ',o})};side=-side;return t}));
  const flagged=Object.entries(by).filter(([,f])=>fRank(f)>=2).sort((a,b)=>fRank(b[1])-fRank(a[1])),ok=L.filter(f=>f.flag==='normal').length;
  if(!L.length)return sheet(`<p class="cd" style="margin-top:0">${T('noresults')}</p><button class="btn pri" style="width:100%;margin-top:12px" onclick="send('addReport')">Add a report</button>`);
