@@ -51,3 +51,33 @@ def test_3d_screens_say_outside_lab_range():
     for s in ("' the lab marked'", "more the lab marked", "fl+' the lab marked'", "'The lab marked this value."):
         assert s not in BODY, s
     assert "(nb>1?' values':' value')+' outside lab range'" in BODY
+
+
+def test_every_condition_model_exists_and_is_credited():
+    m = re.search(r"const O2CF=/\*CF\*/(\{.*?\})/\*CF\*/", O2, re.S)
+    assert m, "condition model map"
+    files = re.findall(r"'/a/([^']+\.glb)'", m.group(1))
+    assert len(files) >= 14
+    for f in files:
+        assert (WEB / "a" / f).exists(), f
+    for who in ("e.siawosh", "Visible Heart Laboratories", "neorenal", "Ritasodontology", "University of Dundee"):
+        assert who in BODY, who
+
+
+def test_conditions_for_doctors_and_own_results_only():
+    assert "Object.prototype.hasOwnProperty.call(DATA,'specialty')" in O2, "doctors are recognised by the visit screen's specialty"
+    assert "fRank(f)>=2" in O2, "families see a condition only from their own flagged results"
+
+
+def test_children_under_7_see_milk_teeth():
+    m = re.search(r"return '/a/(teeth-milk\.[0-9a-f]{8}\.glb)'", O2)
+    assert m and (WEB / "a" / m.group(1)).exists()
+    assert "DATA.person.age<7" in O2
+
+
+def test_early_pregnancy_weeks_use_embryo_shapes():
+    baby = (WEB / "baby.html").read_text(encoding="utf-8")
+    for w in ("06", "07", "08", "09", "10"):
+        m = re.search(rf"(pb-w{w}e\.[0-9a-f]{{8}}\.glb)", baby)
+        assert m and (WEB / "a" / m.group(1)).exists(), w
+    assert "Carnegie" in baby

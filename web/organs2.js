@@ -50,7 +50,7 @@ const O2D={'Right lung':'Has three lobes. Air reaches it through the right main 
 Object.assign(OGL,{
  lung:[[/^Trachea/,'Windpipe'],[/^Right upper lobe/,'Right lung'],[/^Left upper lobe$/,'Left lung'],[/^Left main bronchus$/,'Bronchus']],
  eye:[[/^Right iris$/,'Iris'],[/^Right lacrimal gland$/,'Tear gland'],[/^Right optic nerve$/,'Optic nerve'],[/^Right lateral rectus$/,'Eye muscle']],
- teeth:[[/^Right tooth \(upper central secondary incisor\)$/,'Front tooth'],[/^Left tooth \(upper first secondary molar\)$/,'Molar'],[/^Gingiva \(gums\) \(upper jaw\)$/,'Gums'],[/^Tongue$/,'Tongue']],
+ teeth:[[/^Right tooth \(upper central secondary incisor\)$|^Right upper central incisor \(milk\)$/,'Front tooth'],[/^Left tooth \(upper first secondary molar\)$|^Left upper first molar \(milk\)$/,'Molar'],[/^Left lower canine \(milk\)$/,'Canine'],[/^Gingiva \(gums\) \(upper jaw\)$/,'Gums'],[/^Tongue$/,'Tongue']],
  prostate:[[/^Prostate gland$/,'Prostate'],[/^Urinary bladder$/,'Bladder'],[/^Left seminal vesicle/,'Seminal vesicle']],
  urine:[[/^Right kidney$/,'Right kidney'],[/^Right ureter$/,'Ureter'],[/^Urinary bladder$/,'Bladder'],[/^Urine drop$/,'Urine drop']],
  bloodtour:[[/^Red blood cell$/,'Red blood cell'],[/^Right atrium/,'Right atrium'],[/^Left ventricle/,'Left ventricle'],[/^Arch of the aorta/,'Aorta']]});
@@ -428,14 +428,14 @@ const _o2Bar=o2Bar;o2Bar=function(o){_o2Bar(o);const b=$('#o2bar');if(!b||!OG)re
    this organ; picking one shows that condition's model in place of the healthy organ, with a short plain-words card. Doctors (the visit
    screen sends their specialty) see every condition; a family sees one only when a result on their own report points to it.
    Models: CC BY / public-domain specimens and scans, credited on "About the 3D model". */
-const O2CF=/*CF*/{wristfx:'/a/cond-wristfx.3c67cc21.glb',charcot:'/a/cond-charcot.853a0177.glb'}/*CF*/;
+const O2CF=/*CF*/{wristfx:'/a/cond-wristfx.3c67cc21.glb',charcot:'/a/cond-charcot.853a0177.glb',aneurysm:'/a/cond-aneurysm.b5fed5d2.glb',cad:'/a/cond-cad.72a39017.glb',caries:'/a/cond-caries.c78f1a9b.glb',cirrhosis:'/a/cond-cirrhosisC.543f5717.glb',fattyliver:'/a/cond-fattyliver.0cc9b51a.glb',fibroids:'/a/cond-fibroids.3ab40c3e.glb',ktumour:'/a/cond-ktumour.28da0b51.glb',lungca:'/a/cond-lungca.647243f9.glb',pkd:'/a/cond-pkd.9c831c0e.glb',pneumonia:'/a/cond-pneumonia.5d71e2f6.glb',prostate:'/a/cond-prostate.b3faa834.glb',stent:'/a/cond-stent.b5fe2183.glb',tb:'/a/cond-tb.099d5c46.glb'}/*CF*/;
 const O2COND={
  lung:[{k:'copd',n:'COPD',t:'COPD',d:'Long-term damage to the airways and air sacs, most often from smoking or smoke from cooking fires. Breathing out gets harder over the years; inhalers and avoiding smoke help.',re:/copd|emphysema|chronic obstructive|bronchitis/i},
-  {k:'tb',n:'TB',t:'Tuberculosis (TB)',d:'A germ that slowly destroys lung tissue and leaves holes (cavities). Six months of daily medicines usually cure it; drug-resistant TB, as in this lung, needs longer treatment.',re:/tubercul|\btb\b|cbnaat|gene ?xpert|truenat|\bafb\b/i},
+  {k:'tb',n:'TB',t:'Tuberculosis (TB)',d:'A germ that slowly destroys lung tissue and leaves holes (cavities). Six months of daily medicines usually cure it; drug-resistant TB, as in this lung, needs longer treatment.',re:/tubercul|\btb\b|cbnaat|gene ?xpert|truenat|\bafb\b/i,tint:0xB0675E},
   {k:'pneumonia',n:'Pneumonia',t:'Pneumonia',d:'An infection that fills part of the lung with fluid and pus. Here it is the lower right lobe, after food or drink went down the wrong way.',re:/pneumonia|consolidation/i},
   {k:'lungca',n:'Cancer',t:'Lung cancer',d:'A tumour growing in the lung. Found early on a scan, it can often be removed.',re:/lung.*(cancer|carcinoma|malignan)|(cancer|carcinoma).*lung/i}],
- liver:[{k:'fattyliver',n:'Fatty liver',t:'Fatty liver',d:'Fat builds up inside the liver cells, often with weight gain, diabetes or alcohol. Caught early, it can reverse with weight loss and daily activity.',re:/fatty liver|steato/i},
-  {k:'cirrhosis',n:'Cirrhosis',t:'Cirrhosis',d:'Years of damage from alcohol, hepatitis B or C, or fatty liver replace liver tissue with scar and lumps. The liver turns hard and works less well.',re:/cirrho/i}],
+ liver:[{k:'fattyliver',n:'Fatty liver',t:'Fatty liver',d:'Fat builds up inside the liver cells, often with weight gain, diabetes or alcohol. Caught early, it can reverse with weight loss and daily activity.',re:/fatty liver|steato/i,tint:0xC79C5A},
+  {k:'cirrhosis',n:'Cirrhosis',t:'Cirrhosis',d:'Years of damage from alcohol, hepatitis B or C, or fatty liver replace liver tissue with scar and lumps. This is a cut slice of a real cirrhotic liver: the lumps are the nodules.',re:/cirrho/i}],
  kidney:[{k:'kstones',n:'Stones',t:'Kidney stones',d:'Hard deposits that form from minerals in urine. Small ones pass on their own; larger ones may need treatment. Drinking enough water helps prevent them.',re:/calcul|stone|nephrolith/i},
   {k:'pkd',n:'Cysts',t:'Polycystic kidney disease',d:'An inherited condition in which many fluid-filled cysts grow and slowly enlarge both kidneys.',re:/polycystic|cyst/i},
   {k:'ktumour',n:'Tumour',t:'Kidney tumour',d:'A growth in the kidney, often found by chance on an ultrasound or CT. This kidney also has a simple cyst, which is usually harmless.',re:/renal (mass|cell)|kidney (mass|tumou?r)|\brcc\b/i}],
@@ -444,38 +444,46 @@ const O2COND={
  brain:[{k:'aneurysm',n:'Aneurysm',t:'Brain aneurysm',d:'A weak spot in a brain artery that bulges like a balloon. Most never burst; a doctor decides whether to treat it or watch it.',re:/aneurysm/i}],
  prostate:[{k:'prostate',n:'Enlarged',t:'Enlarged prostate',d:'The prostate grows with age and can squeeze the urine tube, causing a weak stream or waking at night to pass urine. This one weighs about 107 g; a typical adult prostate is 20 to 25 g.',re:/\bbph\b|prostatomegaly|enlarged prostate|prostate.*(enlarg|volume)/i}],
  uterus:[{k:'fibroids',n:'Fibroids',t:'Uterine fibroids',d:'Lumps of muscle in the womb that are not cancer. They are common, can cause heavy periods or pain, and many need no treatment.',re:/fibroid|leiomyoma|myoma/i}],
- bones:[{k:'wristfx',n:'Wrist fracture',t:'Wrist fracture',d:'A break at the end of the forearm bone, common after a fall when bones are thinned by osteoporosis.',re:/fracture|osteopor/i,tint:0xE8DCC6},
-  {k:'charcot',n:'Charcot foot',t:'Charcot foot',d:'In long-standing diabetes with nerve damage, the foot bones weaken and collapse without pain, and the arch drops (a rocker-bottom foot).',re:/charcot/i,tint:0xE8DCC6}],
- teeth:[{k:'caries',n:'Decay',t:'Tooth decay',d:'Bacteria make acid that dissolves the tooth and leave a cavity. A filling stops it; left alone, it reaches the nerve.',re:/caries|cavit|decay/i}]};
+ bones:[{k:'wristfx',n:'Wrist fracture',t:'Wrist fracture',d:'A break at the end of the forearm bone, common after a fall when bones are thinned by osteoporosis.',re:/fracture|osteopor/i,tint:0xCBBB9B},
+  {k:'charcot',n:'Charcot foot',t:'Charcot foot',d:'In long-standing diabetes with nerve damage, the foot bones weaken and collapse without pain, and the arch drops (a rocker-bottom foot).',re:/charcot/i,tint:0xCBBB9B}],
+ teeth:[{k:'caries',n:'Decay',t:'Tooth decay',d:'Bacteria make acid that dissolves the tooth and leave a cavity. A filling stops it; left alone, it reaches the nerve.',re:/caries|cavit|decay/i,tint:0xD6CCB6}]};
 const o2IsDoc=()=>!!DATA&&Object.prototype.hasOwnProperty.call(DATA,'specialty');
 function o2CondList(o){const L=(O2COND[o]||[]).filter(c=>O2CF[c.k]);if(!L.length||o2IsDoc())return L;
  const t=latest().filter(f=>f.org===o&&fRank(f)>=2).map(f=>[f.test,f.value,f.rep||'',f.raw||''].join(' ')).join(' ');return L.filter(c=>c.re.test(t))}
 O2.cond={};O2.condOpen=false;
 function o2CondRow(o){const L=o2CondList(o),cur=O2.cond[o]||'';return`<div class="o2crow" role="tablist" aria-label="Conditions">${[{k:'',n:'Healthy'},...L].map(c=>`<button class="o2cp ${cur===c.k?'on':''}" role="tab" aria-selected="${cur===c.k}" onclick="o2CondPick('${c.k}')">${esc(c.n)}</button>`).join('')}</div>`}
-async function o2CondPick(k){const o=OG&&OG.o;if(!o)return;O2.cond[o]=k;if(!k){O2.condShow=null;return vshow(VIEW,true)}
- const c=(O2COND[o]||[]).find(x=>x.k===k);if(!c||!O2CF[k])return;o2Bar(o);vLoading(true);
+/* the organ close-ups (OG) and the heart's own viewer (H3) both take conditions */
+function o2CondCtx(){if(typeof MODE!=='undefined'&&MODE==='heartv'&&typeof H3!=='undefined'&&H3&&H3.root&&H3.piv)return{o:'heart',piv:H3.piv,root:H3.root,bar:()=>h3Sub()};if(OG&&OG.root)return{o:OG.o,piv:OG.piv,root:OG.root,bar:()=>o2Bar(OG.o)};return null}
+function o2CondOff(){if(O2.condShow){O2.condShow.parent&&O2.condShow.parent.remove(O2.condShow);O2.condShow=null}document.body.classList.remove('o2cnd','o2cmp')}
+async function o2CondPick(k){const X=o2CondCtx();if(!X)return;const o=X.o;O2.cond[o]=k;if(!k){if(o==='heart'){const r=X.root;if(r.userData.cmp){r.position.x+=r.userData.cmp;r.userData.cmp=0}o2CondOff();r.visible=true;X.bar();h3Sheet();return}O2.condShow=null;return vshow(VIEW,true)}
+ const c=(O2COND[o]||[]).find(x=>x.k===k);if(!c||!O2CF[k])return;X.bar();vLoading(true);
  try{const L=new THREE.GLTFLoader();if(window.MeshoptDecoder){await MeshoptDecoder.ready;L.setMeshoptDecoder(MeshoptDecoder)}
-  const g=O2.condG&&O2.condG[k]||await new Promise((res,rej)=>L.load(O2CF[k],res,undefined,rej));(O2.condG=O2.condG||{})[k]=g;if(!OG||OG.o!==o||O2.cond[o]!==k)return;
+  const g=O2.condG&&O2.condG[k]||await new Promise((res,rej)=>L.load(O2CF[k],res,undefined,rej));(O2.condG=O2.condG||{})[k]=g;const Y=o2CondCtx();if(!Y||Y.o!==o||O2.cond[o]!==k)return;
   if(O2.condShow){O2.condShow.parent&&O2.condShow.parent.remove(O2.condShow);O2.condShow=null}
-  const piv=OG.piv;piv.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(piv.matrixWorld).invert(),hb=new THREE.Box3();OG.root.traverse(n=>{if(n.isMesh&&n.visible)hb.expandByObject(n)});hb.applyMatrix4(inv);
+  const piv=Y.piv,root=Y.root;piv.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(piv.matrixWorld).invert(),hb=new THREE.Box3();root.traverse(n=>{if(n.isMesh&&n.visible)hb.expandByObject(n)});hb.applyMatrix4(inv);
   const m=g.scene.clone(true);m.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.raycast=()=>{};if(!n.geometry.attributes.normal)n.geometry.computeVertexNormals();if(c.tint)n.material=new THREE.MeshStandardMaterial({color:c.tint,roughness:.62,metalness:0})}});const G=new THREE.Group();G.add(m);
   const mb=new THREE.Box3().setFromObject(m),ms=mb.getSize(new THREE.Vector3()),hs=hb.isEmpty()?new THREE.Vector3(.3,.3,.3):hb.getSize(new THREE.Vector3()),sc=Math.max(hs.x,hs.y,hs.z)/Math.max(ms.x,ms.y,ms.z);
   m.position.copy(mb.getCenter(new THREE.Vector3()).multiplyScalar(-1));G.scale.setScalar(sc);if(!hb.isEmpty())G.position.copy(hb.getCenter(new THREE.Vector3()));
-  OG.root.visible=false;piv.add(G);O2.condShow=G;document.body.classList.add('o2cnd');
+  if(root.userData.cmp){root.position.x+=root.userData.cmp;root.userData.cmp=0}document.body.classList.remove('o2cmp');root.visible=false;piv.add(G);O2.condShow=G;document.body.classList.add('o2cnd');
   const doc=o2IsDoc();sheet(`<div class="ovx"><div class="ove" style="color:#FF9F0A">${esc(ORGN(o).toUpperCase())} · CONDITION</div><div class="ovt">${esc(c.t)}</div><p class="cd" style="margin-top:4px">${esc(c.d)}</p>
    <div class="ova"><button class="btn sec" onclick="o2CondCompare()">Compare</button>${doc?`<button class="btn pri" onclick="document.getElementById('card').classList.remove('on')">Show patient</button>`:`<button class="btn pri" onclick="send('ask',{q:${esc(JSON.stringify('Explain '+c.t.toLowerCase()+' in simple words'))}})">Ask about this</button>`}</div></div>`);
- }catch(e){console.warn('condition',e);O2.cond[o]='';o2Bar(o)}finally{vLoading(false)}}
+ }catch(e){console.warn('condition',e);O2.cond[o]='';X.bar()}finally{vLoading(false)}}
 /* Compare: the healthy organ and the condition side by side, the same size */
-function o2CondCompare(){const G=O2.condShow;if(!G||!OG)return;const on=!OG.root.visible;OG.root.visible=on;if(!G.userData.p0)G.userData.p0=G.position.clone();
- const b=new THREE.Box3().setFromObject(G),w=b.getSize(new THREE.Vector3()).x/(OG.piv.scale.x||1);if(on){G.position.copy(G.userData.p0);G.position.x+=w*.62;OG.root.position.x-=w*.62;OG.root.userData.cmp=w*.62}else{G.position.copy(G.userData.p0);OG.root.position.x+=OG.root.userData.cmp||0;OG.root.userData.cmp=0}}
-const _o2CleanC=o2Clean;o2Clean=function(){if(O2.condShow){O2.condShow.parent&&O2.condShow.parent.remove(O2.condShow);O2.condShow=null}document.body.classList.remove('o2cnd');return _o2CleanC.apply(this,arguments)};
+function o2CondCompare(){const G=O2.condShow,X=o2CondCtx();if(!G||!X)return;const R=X.root,on=!R.visible;R.visible=on;document.body.classList.toggle('o2cmp',on);if(!G.userData.p0)G.userData.p0=G.position.clone();
+ const b=new THREE.Box3().setFromObject(G),ws=new THREE.Vector3();X.piv.getWorldScale(ws);const w=b.getSize(new THREE.Vector3()).x/(ws.x||1);if(on){G.position.copy(G.userData.p0);G.position.x+=w*.62;R.position.x-=w*.62;R.userData.cmp=w*.62}else{G.position.copy(G.userData.p0);R.position.x+=R.userData.cmp||0;R.userData.cmp=0}}
+const _o2CleanC=o2Clean;o2Clean=function(){if(O2.condShow){O2.condShow.parent&&O2.condShow.parent.remove(O2.condShow);O2.condShow=null}document.body.classList.remove('o2cnd','o2cmp');return _o2CleanC.apply(this,arguments)};
 const _o2Bar2=o2Bar;o2Bar=function(o){_o2Bar2(o);const b=$('#o2bar');if(!b||!OG)return;const L=o2CondList(o);if(!L.length)return;const all=[...b.querySelectorAll('button')].find(x=>x.textContent.trim()==='All parts');
  const ch=document.createElement('button');ch.className='chip o2c cnd'+(O2.condOpen?' on':'');ch.textContent='Conditions';ch.setAttribute('aria-expanded',String(!!O2.condOpen));ch.onclick=()=>{O2.condOpen=!O2.condOpen;if(!O2.condOpen&&O2.cond[o])return o2CondPick('');o2Bar(o)};
  if(all)b.insertBefore(ch,all);else b.appendChild(ch);if(O2.condOpen)b.insertAdjacentHTML('beforeend',o2CondRow(o));b.hidden=false};
-(()=>{const st=document.createElement('style');st.textContent=`#o2bar .o2crow{flex-basis:100%;display:flex;justify-content:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px;pointer-events:auto}#o2bar .o2crow::-webkit-scrollbar{display:none}
-#o2bar .o2cp{flex:none;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff;font:600 13.5px Geist,Inter,sans-serif;padding:0 13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto}
-#o2bar .chip.cnd.on{background:#2F6BFF;color:#fff}#o2bar .o2cp.on{background:#fff;color:#1D1D1F;border-color:#fff}body:not(.dk) #o2bar .o2cp:not(.on){background:rgba(29,29,31,.55)}
-body.o2cnd #tags,body.o2cnd #lines,body.o2cnd #o2cap,body.o2cnd #chips{display:none!important}`;document.head.appendChild(st)})();
+if(typeof h3Sub==='function'){const _h3SubC=h3Sub;h3Sub=function(){_h3SubC();const sb=$('#sub');if(!sb||!H3)return;const L=o2CondList('heart');if(!L.length)return;
+ const ch=document.createElement('button');ch.className='chip o2c cnd'+(O2.condOpen?' on':'');ch.textContent='Conditions';ch.setAttribute('aria-expanded',String(!!O2.condOpen));ch.onclick=()=>{O2.condOpen=!O2.condOpen;if(!O2.condOpen&&O2.cond.heart)return o2CondPick('');h3Sub()};sb.appendChild(ch);
+ if(O2.condOpen){sb.insertAdjacentHTML('beforeend',o2CondRow('heart'))}}}
+/* any change of view (or back to Healthy) drops the condition model and its classes */
+const _vshowCnd=vshow;vshow=function(){o2CondOff();O2.cond={};return _vshowCnd.apply(this,arguments)};
+(()=>{const st=document.createElement('style');st.textContent=`#o2bar .o2crow,#sub .o2crow{flex-basis:100%;display:flex;justify-content:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px;pointer-events:auto}#o2bar .o2crow::-webkit-scrollbar,#sub .o2crow::-webkit-scrollbar{display:none}
+#o2bar .o2cp,#sub .o2cp{flex:none;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff;font:600 13.5px Geist,Inter,sans-serif;padding:0 13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto}
+#o2bar .chip.cnd.on,#sub .chip.cnd.on{background:#2F6BFF;color:#fff}#sub .o2cp.on,#o2bar .o2cp.on{background:#fff;color:#1D1D1F;border-color:#fff}body:not(.dk) #o2bar .o2cp:not(.on),body:not(.dk) #sub .o2cp:not(.on){background:rgba(29,29,31,.55)}
+body.o2cnd #tags,body.o2cnd #lines,body.o2cnd #o2cap,body.o2cnd #chips,body.o2cnd:not(.o2cmp) #o2tags,body.o2cnd:not(.o2cmp) #o2call,body.o2cnd:not(.o2cmp) #o2leg,body.o2cnd:not(.o2cmp) .o2chips,body.o2cnd:not(.o2cmp) #h3tags,body.o2cnd:not(.o2cmp) .o2cs{display:none!important}`;document.head.appendChild(st)})();
 
 
 /* the heart: a picked part stays, the rest fades (no paint on the part) */
@@ -699,6 +707,9 @@ Object.assign(OGL,{kidney_in:[[/^Kidney capsule$/,'Kidney capsule'],[/^Medullary
  eye_in:[[/^Cornea$/,'Cornea'],[/^Iris$/,'Iris'],[/^Lens$/,'Lens'],[/^Retina$/,'Retina'],[/^Macula$/,'Macula'],[/^Optic disc$/,'Optic disc']],
  placenta:[[/^Maternal side$/,'Maternal side'],[/^Fetal side$/,'Fetal side'],[/^Placental vessels$/,'Placental vessels'],[/^Umbilical cord$/,'Umbilical cord']]});
 Object.assign(O2CTK,{kidney_in:'kidney',liver_in:'liver',lung_in:'lung'});
+/* Dec 2026: a child under 7 sees the 20 milk teeth (Dundee primary teeth, CC BY), not an adult's 32 */
+const O2T32=ORGI.teeth[2],O2T20='20 milk teeth. They come in from about 6 months to 3 years and fall out from about 6 to 12 years as adult teeth push up. Cavities are checked at each visit.';
+const _ogfMilk=ogf;ogf=function(o){if(o==='teeth'){const milk=!!(DATA&&DATA.person&&DATA.person.age!=null&&DATA.person.age<7);ORGI.teeth[2]=milk?O2T20:O2T32;if(milk)return '/a/teeth-milk.fb0066dd.glb'}return _ogfMilk(o)};
 const _ogfIn=ogf;ogf=function(o){const f=O2INF[o];if(f)return(STATE.base==='female'&&f.f)||f.m||f.f;return _ogfIn(o)};
 /* the label's dot sits on the point stored for the opening view (found by a colour-ID render of that view) */
 const _o2AnchIn=o2Anch;o2Anch=function(l,out){const p=OG&&O2INF[OG.o]&&l.n&&l.n.userData&&l.n.userData.pin;if(p){out.set(p[0],p[1],p[2]);l.n.localToWorld(out);return true}return _o2AnchIn(l,out)};
