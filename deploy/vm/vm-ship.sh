@@ -20,6 +20,12 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 curl -fsSL "https://codeload.github.com/$REPO/tar.gz/$SHA" | tar xz -C "$WORK" --strip-components=1
 
+# The disk filled on 8 Dec 2026 and a build stopped half way ("no space left on device"). Each local build is
+# ~1.5 GB; drop the images no container uses (the running app keeps its own, so it carries on serving) and the
+# build cache before building. Anything dropped can be rebuilt from its commit.
+sudo docker image prune -af >/dev/null 2>&1 || true
+sudo docker builder prune -af >/dev/null 2>&1 || true
+echo "== Disk: $(df -h / | awk 'NR==2{print $4" free of "$2}')"
 echo "== Build (a few minutes on this machine)"
 sudo docker build -q -t "urbanhealth-local:$SHA" "$WORK" >/dev/null
 echo "built urbanhealth-local:$SHA"
