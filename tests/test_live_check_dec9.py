@@ -147,3 +147,9 @@ def test_motion_label_never_covers_the_baby():
     assert "function nowPlace()" in BABY and "nowPlace();" in BABY
     assert "if(v!=='baby')$('now').style.opacity=0;" in BABY, "the label stayed on screen over the mother's body"
     assert "top=Math.max(150,(g?g.getBoundingClientRect().bottom:162)+10)" in BABY
+
+
+def test_conditions_and_milk_teeth_stay_off_until_licensed_models_arrive():
+    o2 = (WEB / "organs2.js").read_text(encoding="utf-8")
+    assert "const O2_COND_ON=false,O2_MILK_ON=false;" in o2
+    assert "function o2CondList(o){if(!O2_COND_ON)return[];" in o2 and "if(o==='teeth'&&O2_MILK_ON)" in o2

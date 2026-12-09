@@ -448,7 +448,9 @@ const O2COND={
   {k:'charcot',n:'Charcot foot',t:'Charcot foot',d:'In long-standing diabetes with nerve damage, the foot bones weaken and collapse without pain, and the arch drops (a rocker-bottom foot).',re:/charcot/i,tint:0xCBBB9B}],
  teeth:[{k:'caries',n:'Decay',t:'Tooth decay',d:'Bacteria make acid that dissolves the tooth and leave a cavity. A filling stops it; left alone, it reaches the nerve.',re:/caries|cavit|decay/i,tint:0xD6CCB6}]};
 const o2IsDoc=()=>!!DATA&&Object.prototype.hasOwnProperty.call(DATA,'specialty');
-function o2CondList(o){const L=(O2COND[o]||[]).filter(c=>O2CF[c.k]);if(!L.length||o2IsDoc())return L;
+/* 9 Dec 2026: Conditions and milk teeth stay off until the professional (licensed) models arrive; the free CC BY models were judged not good enough. Turn on here. */
+const O2_COND_ON=false,O2_MILK_ON=false;
+function o2CondList(o){if(!O2_COND_ON)return[];const L=(O2COND[o]||[]).filter(c=>O2CF[c.k]);if(!L.length||o2IsDoc())return L;
  const t=latest().filter(f=>f.org===o&&fRank(f)>=2).map(f=>[f.test,f.value,f.rep||'',f.raw||''].join(' ')).join(' ');return L.filter(c=>c.re.test(t))}
 O2.cond={};O2.condOpen=false;
 function o2CondRow(o){const L=o2CondList(o),cur=O2.cond[o]||'';return`<div class="o2crow" role="tablist" aria-label="Conditions">${[{k:'',n:'Healthy'},...L].map(c=>`<button class="o2cp ${cur===c.k?'on':''}" role="tab" aria-selected="${cur===c.k}" onclick="o2CondPick('${c.k}')">${esc(c.n)}</button>`).join('')}</div>`}
@@ -709,7 +711,7 @@ Object.assign(OGL,{kidney_in:[[/^Kidney capsule$/,'Kidney capsule'],[/^Medullary
 Object.assign(O2CTK,{kidney_in:'kidney',liver_in:'liver',lung_in:'lung'});
 /* Dec 2026: a child under 7 sees the 20 milk teeth (Dundee primary teeth, CC BY), not an adult's 32 */
 const O2T32=ORGI.teeth[2],O2T20='20 milk teeth. They come in from about 6 months to 3 years and fall out from about 6 to 12 years as adult teeth push up. Cavities are checked at each visit.';
-const _ogfMilk=ogf;ogf=function(o){if(o==='teeth'){const milk=!!(DATA&&DATA.person&&DATA.person.age!=null&&DATA.person.age<7);ORGI.teeth[2]=milk?O2T20:O2T32;if(milk)return '/a/teeth-milk.fb0066dd.glb'}return _ogfMilk(o)};
+const _ogfMilk=ogf;ogf=function(o){if(o==='teeth'&&O2_MILK_ON){const milk=!!(DATA&&DATA.person&&DATA.person.age!=null&&DATA.person.age<7);ORGI.teeth[2]=milk?O2T20:O2T32;if(milk)return '/a/teeth-milk.fb0066dd.glb'}return _ogfMilk(o)};
 const _ogfIn=ogf;ogf=function(o){const f=O2INF[o];if(f)return(STATE.base==='female'&&f.f)||f.m||f.f;return _ogfIn(o)};
 /* the label's dot sits on the point stored for the opening view (found by a colour-ID render of that view) */
 const _o2AnchIn=o2Anch;o2Anch=function(l,out){const p=OG&&O2INF[OG.o]&&l.n&&l.n.userData&&l.n.userData.pin;if(p){out.set(p[0],p[1],p[2]);l.n.localToWorld(out);return true}return _o2AnchIn(l,out)};
