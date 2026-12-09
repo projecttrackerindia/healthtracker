@@ -222,3 +222,69 @@ def test_no_function_is_declared_twice(name):
     names = re.findall(r"(?:^|[;}\s])(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", src, flags=re.M)
     dup = sorted({n for n in names if names.count(n) > 1})
     assert not dup, f"declared more than once in {name}: {dup}"
+
+
+def test_report_next_step_ignores_reference_ranges():
+    # the demo report's summary said "below normal reference ranges": 'refer' matched inside 'reference',
+    # so the card showed the cholesterol line and hid the sugar one
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i = UH.index("function reportNext(r)")
+    code = "const STI={doc:'<svg></svg>'};const esc=s=>s;" + UH[i:UH.index("\n/* Page 2", i)]
+    summ = ("This test report shows mildly elevated fasting blood glucose and HbA1c levels. "
+            "Total cholesterol and LDL are mildly elevated, while vitamin D is below normal reference ranges. "
+            "Please discuss these findings with your doctor for clinical correlation and guidance.")
+    js = code + "\nconsole.log(JSON.stringify([reportNext({summary:%s}), reportNext({impression:'Referred to cardiology.'}), reportNext({impression:'Kindly refer to physician.'})]))" % json.dumps(summ)
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20).stdout)
+    assert "reference ranges" not in out[0] and "clinical correlation" in out[0]
+    assert "Referred to cardiology" in out[1] and "refer to physician" in out[2]
+
+
+def test_in_range_values_keep_their_units():
+    assert "String(f.unit).length<4" not in UH, "mg/dL, cells/cumm and pg/mL were dropped from green rows"
+    assert "esc(numIN(f.value))+(f.unit&&String(f.unit).length<=10?' '+esc(f.unit):'')+' · In range'" in UH
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i = UH.index("const numIN=")
+    out = subprocess.run(["node", "-e", UH[i:UH.index("\n", i)] + "\nconsole.log(JSON.stringify([numIN(7800),numIN(2.4),numIN('7,800'),numIN(250000)]))"],
+                         capture_output=True, text=True, timeout=20)
+    assert json.loads(out.stdout) == ["7,800", 2.4, "7,800", "2,50,000"]
+
+
+def test_health_card_fills_from_the_first_report():
+    # photo-first start promised "the profile steps come after, already filled from it"; the AI read sex/age but the card ignored it
+    assert "pr0={...(rp?rp.o:{}),...Object.fromEntries(" in UH and "profileForm(pr0,{nameVal:(me&&me.name)||ME.user.name,rel:false})" in UH
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i, j = UH.index("function fromReport(pid)"), UH.index("function onbNext(){")
+    js = "const esc=s=>s;const REC={a:[{created:'2026-12-09',lab:'Demo Diagnostics Laboratory, Chennai',patient:{name:'X',age_years:42,sex:'Male',blood_group:'O +ve',height_cm:172,weight_kg:78}}],b:[{patient:{age_years:35}}],c:[{}]};" + UH[i:j] + \
+         "\nconst a=fromReport('a');console.log(JSON.stringify([a.o,rpNote(a,a.o),rpNote(a,{...a.o,dob:'1984-03-15'}),rpNote(fromReport('b'),{}),fromReport('c'),fromReport('zz')]))"
+    o, note, withdob, ageonly, none1, none2 = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20).stdout)
+    assert o == {"sex": "male", "blood": "O+", "height": "172", "weight": "78"}, "the name is never taken from the lab"
+    assert "Filled in from your Demo Diagnostics Laboratory report: sex, blood group, height, weight. Check each one." in note and "age as 42" in note
+    assert "age as" not in withdob
+    assert "Your report gives your age as 35, so add your date of birth." in ageonly
+    assert none1 is None and none2 is None
+
+
+def test_no_one_is_asked_the_same_consent_twice():
+    # AI reading was allowed on the Smart reading sheet, then step 3 of sign-up asked again as if undecided
+    assert "function permsSeed(){" in UH
+    assert "if(step===2){PSEL=PSEL||{};permsSeed();wrap(" in UH
+    assert "PSEL={};permsSeed();PGNEXT=next||null;" in UH
+
+
+def test_own_health_card_and_contact_rows():
+    assert "profileForm(pr0,{nameVal:(me&&me.name)||ME.user.name,rel:false})" in UH, "no 'relation to you' on your own card"
+    assert "esc(fmtPhone(c.phone))" in UH and "style=\"white-space:nowrap;flex:none\">${i?'#'+(i+1):'Called first'}" in UH
+    assert "opposite the temple" not in UH and "gate code, dog" not in UH, "placeholders were cut off on phones"
+
+
+def test_prediabetes_range_is_shown_as_a_range_not_a_diagnosis():
+    i = BODY.index("function conds(){")
+    body = BODY[i:BODY.index("\nfunction condSeg", i)]
+    d, p = body.index("n:'Diabetes'"), body.index("n:'Sugar in the prediabetes range'")
+    assert d < p and "else if((a1!=null&&a1>=5.7)||(fg!=null&&fg>=100))" in body
+    for l in ("te", "ta", "hi"):
+        pack = (WEB / "i18n" / f"{l}.js").read_text(encoding="utf-8")
+        assert '"Sugar in the prediabetes range":' in pack and '"Landmark (optional)":' in pack

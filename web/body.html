@@ -177,7 +177,7 @@ h1.big,#ttl{font-weight:800!important;letter-spacing:-.035em!important}
 @media (max-width:699px){#zbar{display:none!important}}/* narrow screens pinch to zoom; the labels keep the side space */
 .pill.rv{background:#EEF2FF!important;color:#2F5BFF!important}.ovp.rv{background:#EEF2FF!important;color:#2F5BFF!important}
 .tag.mid small,.tag.mid b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:140px!important;overflow-wrap:break-word;line-height:1.25}
-</style><script src="/i18n.js?v=12"></script>
+</style><script src="/i18n.js?v=13"></script>
 </head><body>
 <div id="bg"></div><canvas id="gl"></canvas><svg id="lines"></svg><div id="tags"></div><div id="load">Loading anatomy…</div>
 <header class="top"><div class="row" style="justify-content:space-between"><p class="eb" id="eb"></p><button class="x" onclick="send('close')" aria-label="Close" style="pointer-events:auto">✕</button></div><h1 class="big" id="ttl">Body</h1><p class="line" id="ln"></p><div class="chips" id="modes"></div><div class="chips" id="sub" style="margin-top:0"></div><div id="chips" hidden></div></header>
@@ -1506,6 +1506,8 @@ function vThen(which){shape();const L=latest().filter(f=>!f.screen),pd=prevDate(
 function conds(){const L=latest(),v=c=>{const f=L.find(x=>x.code===c);return f&&!isNaN(parseFloat(f.value))?parseFloat(f.value):null},has=re=>L.find(x=>re.test(x.test+' '+x.value)),o=(org,c,label)=>{const f=L.find(x=>x.org===org&&(!c||(c instanceof RegExp?c.test(x.test):x.code===c)));return{o:org,f,label}};const out=[];
  const a1=v('hba1c'),fg=v('glu_f');if((a1!=null&&a1>=6.5)||(fg!=null&&fg>=126)||has(/diabet/i))out.push({n:'Diabetes',why:a1!=null?`3-month sugar ${a1}%`:`Fasting sugar ${fg}`,col:'#FF9F0A',parts:[o('pancreas',null,'Sugar'),o('eye',/retin|fundus/i,'Retina check'),o('kidney',null,'Kidney function'),o('heart',null,'Heart & arteries')],
   checks:[['Kidney function (creatinine, urine albumin)',L.some(x=>x.org==='kidney')?(L.some(x=>x.org==='kidney'&&fRank(x)>=2)?'due':'ok'):'add'],['Eye check (retina)',L.some(x=>x.org==='eye')?(L.some(x=>x.org==='eye'&&fRank(x)>=2)?'due':'ok'):'add'],['Cholesterol (LDL)',v('ldl')!=null?(v('ldl')>=100?'due':'ok'):'add'],['Feet: look daily for cuts or numbness','tip']]});
+ /* ADA prediabetes range (HbA1c 5.7–6.4, fasting 100–125): named as a range, not a diagnosis */
+ else if((a1!=null&&a1>=5.7)||(fg!=null&&fg>=100))out.push({n:'Sugar in the prediabetes range',why:a1!=null&&a1>=5.7?`3-month sugar ${a1}%`:`Fasting sugar ${fg}`,col:'#FF9F0A',parts:[o('pancreas',null,'Sugar')],checks:[['Recheck HbA1c in 3 to 6 months','due'],['Walking and food changes often help: ask your doctor what suits you','tip']]});
  const ldl=v('ldl');if(ldl!=null&&ldl>=130)out.push({n:'High cholesterol',why:`LDL ${ldl}`,col:'#FF453A',parts:[o('heart',null,'Arteries of the heart'),o('brain',null,'Arteries of the brain')],checks:[['Repeat lipid test in 3 months','due'],['Blood pressure',L.some(x=>x.code==='sbp')?'ok':'add']]});
  const cr=v('creat'),eg=v('egfr');if((cr!=null&&cr>1.3)||(eg!=null&&eg<60))out.push({n:'Kidney strain',why:cr!=null?`Creatinine ${cr}`:`eGFR ${eg}`,col:'#FF9F0A',parts:[o('kidney',null,'Kidneys'),o('heart',null,'Blood pressure'),o('bones',null,'Bones')],checks:[['Urine albumin',has(/urine.*albumin|microalbumin/i)?'ok':'add'],['Recheck creatinine in 3 months','due']]});
  /* a condition is named only at a clinical threshold; a value just outside the range is 'worth checking', not a diagnosis */
