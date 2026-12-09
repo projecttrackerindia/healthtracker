@@ -79,3 +79,23 @@ sudo systemctl restart urbanhealth      # also re-reads secrets
 
 Unattended security upgrades are on by default in Debian 12. The container restarts on crash
 (`Restart=always`) and on reboot (`WantedBy=multi-user.target`).
+
+## Automatic deploys (9 Dec 2026)
+
+The VM deploys itself. `autoship.sh`, installed once with
+
+```
+curl -fsSL https://raw.githubusercontent.com/projecttrackerindia/healthtracker/main/deploy/vm/autoship-install.sh | bash
+```
+
+runs every 5 minutes, and ships the newest commit on `main` only after GitHub's checks for it (the four test parts
+and the phone check) have all finished green. A red commit is never shipped and never retried; the next green
+commit ships. Nothing is stored in GitHub: the server only reads the public repository.
+
+| | |
+| --- | --- |
+| Pause | `sudo touch /opt/urbanhealth/autoship.off` (remove the file to resume) |
+| Log | `sudo tail -50 /var/log/urbanhealth-autoship.log` |
+| Ship now | `sudo systemctl start urbanhealth-autoship` |
+
+`vm-ship.sh` by hand still works; it shares a lock with the automatic deploy, so the two never run at once.

@@ -370,6 +370,40 @@ def healthz():
             "built": os.getenv("APP_BUILT", ""), "sw": SW_VERSION}
 
 
+_DEEP: dict = {"t": 0.0, "v": None}
+
+
+@app.get("/api/health/deep", include_in_schema=False)
+def health_deep():
+    """For the daily check (9 Dec 2026): is the database answering, does the AI really reply, which SOS channels can the
+    server drive, and is the disk filling? Cached 15 minutes so it can never be used to spend AI calls; no error text,
+    no settings values, only yes/no and numbers."""
+    if _DEEP["v"] and time.time() - _DEEP["t"] < 900:
+        return _DEEP["v"]
+    import shutil
+    from sqlalchemy import text as _text
+    from api.db import SessionLocal
+    from api import ai as _ai, sos as _sos
+    db_ok = False
+    try:
+        with SessionLocal() as s:
+            db_ok = s.execute(_text("select 1")).scalar() == 1
+    except Exception as e:
+        print("[deep] db:", type(e).__name__, flush=True)
+    t = _ai.test_connection() if _ai.available() else {"ok": False}
+    ch = {}
+    try:
+        ch = _sos.channels()
+    except Exception as e:
+        print("[deep] channels:", type(e).__name__, flush=True)
+    du = shutil.disk_usage("/")
+    v = {"ok": bool(db_ok and t.get("ok")), "version": VERSION, "db": db_ok, "ai": bool(t.get("ok")), "ai_ms": t.get("ms"),
+         **{k: bool(ch.get(k)) for k in ("email", "push", "sms", "whatsapp")},
+         "disk_free_gb": round(du.free / 1e9, 1), "checked": int(time.time())}
+    _DEEP.update(t=time.time(), v=v)
+    return v
+
+
 # --------------------------------------------------------------------------------------------------
 # Static files with pre-compressed variants
 # --------------------------------------------------------------------------------------------------

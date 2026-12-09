@@ -99,6 +99,39 @@ def _email_html(a: SosAlert, origin: str) -> str:
 <p style="color:#6b7080;font-size:12px">Sent by {APP} SOS at {datetime.fromtimestamp(a.created, timezone.utc).astimezone().strftime('%d %b %Y, %H:%M')}. Call 112 if you are near them.</p></div>"""
 
 
+def _digits(x: str) -> str:
+    return "".join(ch for ch in str(x or "") if ch.isdigit())[-10:]
+
+
+def fill_family_emails(db: Session, household_id: str, contacts: list[dict]) -> list[dict]:
+    """An emergency contact who is in the family with their own Urban Health login is emailed at that login's verified address,
+    matched by phone number (or, failing that, by first name). Until 9 Dec 2026 the app sent no email for contacts, so SOS reached
+    contacts only through the family's own app notifications. Contacts outside the family keep whatever the person added."""
+    from .models import Person, User
+    from .people import profile
+    fam = []
+    for p in db.scalars(select(Person).where(Person.household_id == household_id, Person.removed.is_(None), Person.owner_user.is_not(None))).all():
+        u = db.get(User, p.owner_user)
+        if not u or not u.email or not u.email_verified:
+            continue
+        try:
+            ph = _digits(u.phone or profile(p).get("phone", ""))
+        except Exception:
+            ph = _digits(u.phone or "")
+        fam.append((ph, (p.name or u.name or "").strip().split(" ")[0].lower(), u.email))
+    out = []
+    for c in contacts:
+        c = dict(c)
+        if not c.get("em"):
+            d, first = _digits(c.get("ph", "")), str(c.get("n", "")).strip().split(" ")[0].lower()
+            hit = next((e for (ph, nm, e) in fam if d and ph and ph == d), None) or \
+                (next((e for (ph, nm, e) in fam if first and nm == first), None) if sum(1 for f in fam if f[1] == first) == 1 else None)
+            if hit:
+                c["em"] = hit
+        out.append(c)
+    return out
+
+
 def fan_out(db: Session, a: SosAlert, origin: str) -> list[dict]:
     """Every channel the server can drive on its own. Returns what went where; the app shows it and offers WhatsApp/SMS for the rest."""
     sent: list[dict] = []
@@ -195,7 +228,7 @@ def start(body: StartIn, request: Request, db: Session = Depends(get_db, scope="
         old.active, old.ended = False, now()      # one open alert per person
     a = SosAlert(household_id=h.id, token=secrets.token_urlsafe(36)[:48], member_id=body.member[:32], name=(_norm_name(body.name or "") or "Someone")[:80],
                  data={"summary": body.summary[:1200], "blood": body.blood[:8], "phone": body.phone[:20], "lang": body.lang[:5],
-                       "contacts": [{"n": c.n[:40], "ph": c.ph[:20], "em": c.em[:160]} for c in body.contacts[:12]]})
+                       "contacts": fill_family_emails(db, h.id, [{"n": c.n[:40], "ph": c.ph[:20], "em": c.em[:160]} for c in body.contacts[:12]])})
     if body.loc:
         a.lat, a.lng, a.acc = body.loc.lat, body.loc.lng, body.loc.acc
         a.trail = [[now(), round(body.loc.lat, 5), round(body.loc.lng, 5)]]

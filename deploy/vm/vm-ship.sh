@@ -11,6 +11,11 @@
 set -euo pipefail
 REPO="projecttrackerindia/healthtracker"
 REF="${1:-main}"
+# one ship at a time: the automatic deploy (autoship.sh) and a ship by hand share this lock
+if [ -z "${AUTOSHIP:-}" ] && [ -w /opt/urbanhealth/autoship/lock ]; then
+  exec 9>>/opt/urbanhealth/autoship/lock
+  flock -n 9 || { echo "Another ship is running (automatic deploy). Wait a few minutes and try again."; exit 1; }
+fi
 
 SHA=$(curl -fsS "https://api.github.com/repos/$REPO/commits/$REF" | sed -n 's/^  "sha": "\([0-9a-f]\{10\}\).*/\1/p' | head -1)
 [ -n "$SHA" ] || { echo "Could not read the latest commit from GitHub"; exit 1; }

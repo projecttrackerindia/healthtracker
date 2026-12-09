@@ -177,7 +177,7 @@ h1.big,#ttl{font-weight:800!important;letter-spacing:-.035em!important}
 @media (max-width:699px){#zbar{display:none!important}}/* narrow screens pinch to zoom; the labels keep the side space */
 .pill.rv{background:#EEF2FF!important;color:#2F5BFF!important}.ovp.rv{background:#EEF2FF!important;color:#2F5BFF!important}
 .tag.mid small,.tag.mid b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:140px!important;overflow-wrap:break-word;line-height:1.25}
-</style><script src="/i18n.js?v=11"></script>
+</style><script src="/i18n.js?v=12"></script>
 </head><body>
 <div id="bg"></div><canvas id="gl"></canvas><svg id="lines"></svg><div id="tags"></div><div id="load">Loading anatomy…</div>
 <header class="top"><div class="row" style="justify-content:space-between"><p class="eb" id="eb"></p><button class="x" onclick="send('close')" aria-label="Close" style="pointer-events:auto">✕</button></div><h1 class="big" id="ttl">Body</h1><p class="line" id="ln"></p><div class="chips" id="modes"></div><div class="chips" id="sub" style="margin-top:0"></div><div id="chips" hidden></div></header>
@@ -275,8 +275,11 @@ const HIQ=(()=>{try{const c=navigator.connection||{};return !c.saveData&&(innerW
 (()=>{let on=true;try{on=localStorage.getItem('uh-look3')!=='0'&&!/nolook3/.test(location.search)}catch(_){}if(!on)return;kl.color.set(0xFFE9D2);kl.intensity=1.5;rl.color.set(0x9FC4FF);rl.intensity=HIQ?1.25:1.0;fl.intensity=.26})();
 const body=new THREE.Group();scene.add(body);
 let SET=null,LAY={},PICK=[],SEL=null,HL=null,KIDB=null;
-async function gunz(u){const r=await fetch(u);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-async function load(sex){const [buf,names]=await Promise.all([gunz(sex==='female'?'/a/female-full.b1eab129.bin':'/a/body-lite.e9802745.bin'),fetch(sex==='female'?'/a/names-ff.d40e8e18.json':'/a/names.f459bcee.json').then(r=>r.json())]);
+/* a download that stalls (no bytes for 20 s) is cancelled and tried again, up to three times, so the 3D body never hangs on "Loading" (9 Dec 2026) */
+async function grab(u,tries=3){for(let i=0;i<tries;i++){const ac=new AbortController();let t=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(u,{signal:ac.signal,cache:i?'reload':'default'});if(!r.ok)throw Error('HTTP '+r.status+' '+u);const rd=r.body.getReader(),P=[];let n=0;for(;;){clearTimeout(t);t=setTimeout(()=>ac.abort(),20000);const x=await rd.read();if(x.done)break;P.push(x.value);n+=x.value.length}clearTimeout(t);const b=new Uint8Array(n);let o=0;for(const p of P){b.set(p,o);o+=p.length}return b}catch(e){clearTimeout(t);if(i===tries-1)throw e;await new Promise(z=>setTimeout(z,800*(i+1)))}}}
+async function gunz(u){const b=await grab(u);return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+async function grabJson(u){return JSON.parse(new TextDecoder().decode(await grab(u)))}
+async function load(sex){const [buf,names]=await Promise.all([gunz(sex==='female'?'/a/female-full.b1eab129.bin':'/a/body-lite.e9802745.bin'),grabJson(sex==='female'?'/a/names-ff.d40e8e18.json':'/a/names.f459bcee.json')]);
  const jl=new DataView(buf).getUint32(0,true);return{buf,meta:JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl))),base:4+jl,names}}
 function partPos(S,p){const q=new Uint16Array(S.buf,S.base+p.o,p.v*3),b=p.b,o=new Float32Array(p.v*3);for(let j=0;j<p.v;j++){o[j*3]=b[0]+q[j*3]/65535*(b[3]-b[0]);o[j*3+1]=b[1]+q[j*3+1]/65535*(b[4]-b[1]);o[j*3+2]=b[2]+q[j*3+2]/65535*(b[5]-b[2])}return o}
 function partIdx(S,p){return new Uint16Array(S.buf,S.base+p.o+p.v*6,p.i)}
@@ -1670,7 +1673,7 @@ function mSettings(){shape();CAM(HOME0.z,HOME0.y);head(who()+' · '+T('body').to
  <div class="q">Skin tone</div><div class="sktn" role="radiogroup" aria-label="Skin tone">${SKINT.map((c,i)=>`<button role="radio" aria-checked="${(U.skin??2)===i}" aria-label="Skin tone ${i+1} of 5" class="${(U.skin??2)===i?'on':''}" style="background:#${c.toString(16).padStart(6,'0')}" onclick="U.skin=${i};saveU();if(STATE.layer==='skin')setLayer('skin');mode('settings')"></button>`).join('')}</div>`)}
 /* lite first; HD in the background on Wi-Fi, or when asked */
 const SRC={male:{lite:['/a/body-lite.e9802745.bin','/a/names.f459bcee.json'],hd:['/a/body-hd.5098f0cf.bin','/a/names.f459bcee.json']},female:{lite:['/a/female-full.b1eab129.bin','/a/names-ff.d40e8e18.json']}};
-async function loadSex(sex,hd){const s=SRC[sex][hd&&SRC[sex].hd?'hd':'lite'];const [buf,names]=await Promise.all([gunz(s[0]),fetch(s[1]).then(r=>r.json())]);return parseSet(buf,names)}
+async function loadSex(sex,hd){const s=SRC[sex][hd&&SRC[sex].hd?'hd':'lite'];const [buf,names]=await Promise.all([gunz(s[0]),grabJson(s[1])]);return parseSet(buf,names)}
 async function swap(sex){$('#load').style.display='block';STATE.sex=sex;SET=await loadSex(sex,STATE.hd&&sex==='male');build(SET);SHAPED=null;shape();$('#load').style.display='none'}
 async function detail(){if(KID)return;const want=U.hd||(!(navigator.connection||{}).saveData&&(navigator.connection||{}).type==='wifi');if(want===!!STATE.hd||!SRC[STATE.sex].hd){if(MODE==='settings')mode('settings');return}
  STATE.hd=want;await swap(STATE.sex);mode(MODE)}
@@ -2023,12 +2026,14 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.ty
 function painFocus(pos,z){if(!pos)return;if(z)goalZ=z;setTimeout(()=>{const card=$('#card'),hd=document.querySelector('header.top'),top=(hd?hd.getBoundingClientRect().bottom:150)+20,bot=card&&card.classList.contains('on')?card.getBoundingClientRect().top-30:innerHeight-40;
  body.updateMatrixWorld(true);const v=new THREE.Vector3(...pos).applyMatrix4(body.matrixWorld).project(cam),y=(-v.y*.5+.5)*innerHeight,tgt=Math.max(top,Math.min(bot,(top+bot)/2));const k=camZ/innerHeight*.42;PANG.y-=(y-tgt)*k},700)}
 function painSave(){const s=PM;if(!s.spot||!s.sev||!s.since)return;send('pain-save',{pain:{name:s.spot.name,side:s.spot.side,pos:s.spot.pos,sev:s.sev,since:s.since,feel:s.feel,worse:s.worse}})}
-addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='uh-body-data')return;boot(e.data.data)});
+/* if the body still cannot load after the retries, say so plainly with a way to try again, instead of "Loading" for ever */
+function bootFail(d){const l=$('#load');if(!l)return;l.style.display='block';l.innerHTML='Couldn’t load the 3D body. Check your connection.<br><button id="lretry" style="margin-top:12px;font:inherit;font-weight:600;color:#fff;background:#5B45E0;border:0;border-radius:999px;padding:10px 18px">Try again</button>';$('#lretry').onclick=()=>{l.textContent='Loading anatomy…';boot(d).catch(()=>bootFail(d))}}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='uh-body-data')return;const d=e.data.data;boot(d).catch(err=>{console.error('[body] boot failed',err);bootFail(d)})});
 /* ?e=1: embedded in another screen (the doctor's consult): the body and its organ tags only, no page chrome */
 if(/[?&]e=1\b/.test(location.search)){document.body.classList.add('emb');const st=document.createElement('style');st.textContent='body.emb .top,body.emb #zbar,body.emb #card,body.emb #extra{display:none!important}';document.head.appendChild(st)}
 /* preview without the app: /body?demo */
 fit();frame();</script><script src="/organs2.js?v=14"></script><script>
-if(/[?&]demo\b/.test(location.search))boot({person:{name:'You',age:35,sex:'male'},findings:[],meds:[],vitals:null,canWrite:false});
+if(/[?&]demo\b/.test(location.search)){const d={person:{name:'You',age:35,sex:'male'},findings:[],meds:[],vitals:null,canWrite:false};boot(d).catch(()=>bootFail(d))}
 send('ready');
 
 </script></body></html>

@@ -725,6 +725,8 @@ def _check_record(kind: str, data: dict, day: str):
     if kind == "contact":
         if not str(data.get("name", "")).strip() or not re.fullmatch(r"\+?[0-9 ]{8,16}", str(data.get("phone", "")).strip()):
             raise HTTPException(400, "An emergency contact needs a name and a phone number")
+        if str(data.get("email", "")).strip() and not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,120}\.[A-Za-z]{2,24}", str(data["email"]).strip()):
+            raise HTTPException(400, "Check the contact's email address")
     if kind == "visitnote":
         if not (str(data.get("note", "")).strip() or data.get("follow")):
             raise HTTPException(400, "Add what the doctor said or a follow-up date")

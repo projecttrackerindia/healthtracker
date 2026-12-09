@@ -153,3 +153,51 @@ def test_conditions_and_milk_teeth_stay_off_until_licensed_models_arrive():
     o2 = (WEB / "organs2.js").read_text(encoding="utf-8")
     assert "const O2_COND_ON=false,O2_MILK_ON=false;" in o2
     assert "function o2CondList(o){if(!O2_COND_ON)return[];" in o2 and "if(o==='teeth'&&O2_MILK_ON)" in o2
+
+
+# ---- third round (9 Dec, evening) ---------------------------------------------------------------------------------------
+def test_3d_downloads_retry_when_they_stall_and_say_so_when_they_cannot():
+    for src in (BODY, UH):
+        assert "async function grab(u,tries=3)" in src and "setTimeout(()=>ac.abort(),20000)" in src
+        assert "async function gunz(u){const b=await grab(u);" in src
+    assert "grabJson(s[1])" in BODY and "grabJson(names)" in UH
+    assert "function bootFail(d)" in BODY and "boot(d).catch(err=>{console.error('[body] boot failed',err);bootFail(d)})" in BODY
+    assert "Couldn’t load the 3D body. Check your connection." in BODY
+    assert 'class=\\"lretry\\" onclick=\\"this.parentNode.textContent' in UH or 'class="lretry"' in UH
+
+
+def test_scan_due_date_is_shown_beside_the_app_date():
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i = UH.index("function scanEdd(p)")
+    code = UH[i:UH.index("\nfunction pregBar", i)]
+    js = ("const preg=p=>p.preg,recKind=r=>/scan/i.test(r.title)?'scans':'lab';const REC={p1:[{kind:'report',title:'Obstetric Scan',day:'"
+          + __import__("datetime").date.today().isoformat() + "',id:'r1',impression:'Single live foetus. U/S EDD: 21-01-2027. AFI 8cm.'}]};\n"
+          + code + "\nconsole.log(JSON.stringify(scanEdd({id:'p1',preg:1})));REC.p1[0].impression='EDD 31-02-2027';console.log(JSON.stringify(scanEdd({id:'p1',preg:1})))")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
+    a, b = out.stdout.strip().splitlines()
+    got = json.loads(a)
+    assert got["rid"] == "r1" and got["d"].startswith("2027-01-2"), got
+    assert b == "null", "an impossible date is ignored"
+    assert "Your doctor decides which date to follow." in UH and "Math.abs(se.d-due)>=3*864e5" in UH
+
+
+def test_automatic_deploy_ships_only_green_commits():
+    root = ROOT / "deploy" / "vm"
+    a = (root / "autoship.sh").read_text(encoding="utf-8")
+    assert "check-runs" in a and r"^(test \(part \d of 4\)|phones)$" in a and 'conclusion") not in ("success",)' in a
+    assert "autoship.off" in a and "flock -n 9" in a and "rejected" in a and "AUTOSHIP=1 bash" in a
+    i = (root / "autoship-install.sh").read_text(encoding="utf-8")
+    assert "OnUnitInactiveSec=5min" in i and "systemctl enable --now urbanhealth-autoship.timer" in i
+    v = (root / "vm-ship.sh").read_text(encoding="utf-8")
+    assert '[ -w /opt/urbanhealth/autoship/lock ]' in v, "a ship by hand and an automatic one never run at once"
+    for f in ("autoship.sh", "autoship-install.sh", "vm-ship.sh"):
+        assert subprocess.run(["bash", "-n", str(root / f)]).returncode == 0, f
+
+
+def test_deep_health_reports_yes_no_only_and_is_cached():
+    src = (ROOT / "server.py").read_text(encoding="utf-8")
+    i = src.index('@app.get("/api/health/deep"')
+    body = src[i:src.index("# ----", i)]
+    assert "time.time() - _DEEP[\"t\"] < 900" in body, "cached, so it can never be used to spend AI calls"
+    assert "error" not in body.split("v = {", 1)[1], "no error text leaves the server"
