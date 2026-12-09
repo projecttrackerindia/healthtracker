@@ -201,3 +201,24 @@ def test_deep_health_reports_yes_no_only_and_is_cached():
     body = src[i:src.index("# ----", i)]
     assert "time.time() - _DEEP[\"t\"] < 900" in body, "cached, so it can never be used to spend AI calls"
     assert "error" not in body.split("v = {", 1)[1], "no error text leaves the server"
+
+
+def test_new_adults_can_finish_sign_up():
+    # two functions named ageOf: the later (person) one replaced the date one, so ageOf('1984-03-15') was null and null<18 held
+    assert "function ageFromDob(dob)" in UH and "if(ageFromDob(f.get('dob'))<18)return under18Card(" in UH
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i = UH.index("function ageFromDob(dob)")
+    code = UH[i:UH.index("\n", i)]
+    out = subprocess.run(["node", "-e", code + "\nconsole.log(JSON.stringify([ageFromDob('1984-03-15')>=18, ageFromDob('2015-06-01')<18, ageFromDob('')]))"],
+                         capture_output=True, text=True, timeout=20)
+    assert json.loads(out.stdout) == [True, True, 99]
+
+
+@pytest.mark.parametrize("name", ["uh.html", "body.html", "baby.html", "organs2.js", "fetal.js"])
+def test_no_function_is_declared_twice(name):
+    """A second 'function x(' silently replaces the first everywhere on the page."""
+    src = (WEB / name).read_text(encoding="utf-8")
+    names = re.findall(r"(?:^|[;}\s])(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", src, flags=re.M)
+    dup = sorted({n for n in names if names.count(n) > 1})
+    assert not dup, f"declared more than once in {name}: {dup}"

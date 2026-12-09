@@ -807,7 +807,7 @@ function pinFor(o){const P=PARTS[o];if(!P)return null;if(o==='skin'){const t=lat
 /* glands the female model set does not carry: placed from their neighbours (adrenals sit on the kidneys, the pituitary under the brain, the parathyroids behind the thyroid) */
 const FALLC={adrenal:['kidney',.62],pituitary:['brain',-.36],parathyroid:['thyroid',0]};
 function boxH(re){if(!SET||!re)return 0;let lo=1e9,hi=-1e9;SET.meta.parts.forEach((p,k)=>{if((p.l??1)===3&&re.test(SET.names[k])){lo=Math.min(lo,p.b[1]);hi=Math.max(hi,p.b[4])}});return hi>lo?hi-lo:0}
-function boxOf(re){if(!SET||!re)return null;const b=new THREE.Box3();let n=0;SET.meta.parts.forEach((p,k)=>{if((p.l??1)===3&&re.test(SET.names[k])){const q=p.b;b.expandByPoint(new THREE.Vector3(q[0],q[1],q[2]));b.expandByPoint(new THREE.Vector3(q[3],q[4],q[5]));n++}});return n?b:null}
+/* boxOf is defined once, further down (world boxes of the drawn parts); an older copy here was never used because the later one replaced it (removed 9 Dec 2026) */
 /* Nov 2026: blood points at the great vessels leaving the heart (shown on the vessel layer); on the children's bodies, which carry organs only,
    eyes, ears and teeth are placed from the brain */
 const KIDF={eye:[.22,-.42,.55],ear:[.56,-.32,0],teeth:[0,-.98,.42]};
