@@ -276,15 +276,22 @@ def test_no_one_is_asked_the_same_consent_twice():
 
 def test_own_health_card_and_contact_rows():
     assert "profileForm(pr0,{nameVal:(me&&me.name)||ME.user.name,rel:false})" in UH, "no 'relation to you' on your own card"
-    assert "esc(fmtPhone(c.phone))" in UH and "style=\"white-space:nowrap;flex:none\">${i?'#'+(i+1):'Called first'}" in UH
+    assert "<div class=\"sub\">${esc(fmtPhone(c.phone))}</div>${c.email?" in UH, "phone and email on their own lines: the email broke mid-word"
+    assert "style=\"white-space:nowrap;display:inline-block;margin-top:6px\">${i?'#'+(i+1):'Called first'}" in UH
     assert "opposite the temple" not in UH and "gate code, dog" not in UH, "placeholders were cut off on phones"
 
 
 def test_prediabetes_range_is_shown_as_a_range_not_a_diagnosis():
     i = BODY.index("function conds(){")
     body = BODY[i:BODY.index("\nfunction condSeg", i)]
-    d, p = body.index("n:'Diabetes'"), body.index("n:'Sugar in the prediabetes range'")
+    d, p = body.index("n:'Diabetes'"), body.index("n:'Prediabetes range'")
     assert d < p and "else if((a1!=null&&a1>=5.7)||(fg!=null&&fg>=100))" in body
     for l in ("te", "ta", "hi"):
         pack = (WEB / "i18n" / f"{l}.js").read_text(encoding="utf-8")
-        assert '"Sugar in the prediabetes range":' in pack and '"Landmark (optional)":' in pack
+        assert '"Prediabetes range":' in pack and '"Landmark (optional)":' in pack
+
+
+def test_3d_titles_fit_on_one_line():
+    # "Sugar in the prediabetes range" wrapped to two lines and ran over the body's head and shoulders
+    assert "$('#ttl').textContent=t;$('#ln').innerHTML=ln||'';fitTtl()}" in BODY and "function fitTtl(){" in BODY
+    assert "f>22" in BODY, "never smaller than 22px"
