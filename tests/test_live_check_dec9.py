@@ -67,3 +67,19 @@ def test_time_point_stays_in_the_name_and_review_results_get_a_next_step():
     assert "TPT('('+x+')')?' ('+x+')'" in BODY, "'(2 Hour)' must stay in the name so the three sugar rows differ"
     assert "fs.some(f=>f.review)?`<div class=\"ovns watch\">" in BODY, \
         "'For the doctor to review' must not be followed by 'Nothing to do until then'"
+
+
+def test_plain_names_keep_the_time_point():
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    for src in (BODY, UH):
+        i = src.index("const PLAIN=")
+        j = src.index("function plainTest(t){", i)
+        code = src[i:src.index("\n", j)]
+        js = code + "\nconsole.log(JSON.stringify(['Glucose Tolerance Test (1 Hour)','Glucose Tolerance Test (1 ½ Hour)'," \
+                    "'Glucose Tolerance Test (2 Hour)','Glycolated Heamoglobin (HbA1c)'].map(plainTest)))"
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
+        assert out.returncode == 0, out.stderr
+        names = json.loads(out.stdout)
+        assert names[:3] == ["Glucose Tolerance Test (1 Hour)", "Glucose Tolerance Test (1 ½ Hour)", "Glucose Tolerance Test (2 Hour)"]
+        assert "(" not in names[3]
