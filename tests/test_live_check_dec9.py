@@ -83,3 +83,67 @@ def test_plain_names_keep_the_time_point():
         names = json.loads(out.stdout)
         assert names[:3] == ["Glucose Tolerance Test (1 Hour)", "Glucose Tolerance Test (1 ½ Hour)", "Glucose Tolerance Test (2 Hour)"]
         assert "(" not in names[3]
+
+
+# ---- second round (9 Dec, afternoon): the rest of the list -------------------------------------------------------------
+BABY = (WEB / "baby.html").read_text(encoding="utf-8")
+
+
+def test_a_medicine_said_with_its_form_but_no_strength_offers_the_card():
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from api import agent
+    people = [{"id": "p1", "name": "Jyothsna", "self": True}, {"id": "p2", "name": "Prasanna", "rel": "husband"}]
+    o = agent.parse_local("I take Iron tablet after lunch every day", people, "p1")
+    assert o["intent"] == "add_medicine" and o["med"]["name"] == "Iron tablet" and o["med"]["times"] == ["13:00"]
+    assert o["med"]["food"] == "After food" and "strength" in o["unsure"], "no strength was said, so the person checks it"
+    o = agent.parse_local("Prasanna takes Vitamin D capsule every morning", people, "p1")
+    assert o["intent"] == "add_medicine" and o["person"] == "p2" and o["med"]["name"] == "Vitamin D capsule"
+    for q in ("Should I take iron tablet after lunch?", "What is the iron tablet for", "I take the tablet daily", "my sugar tablet after food"):
+        assert agent.parse_local(q, people, "p1")["intent"] == "ask", q
+    assert agent.parse_local("I took my iron tablet", people, "p1")["intent"] == "taken"
+
+
+def test_answers_are_laid_out_the_same_in_every_language():
+    from pathlib import Path as _P
+    src = (ROOT / "api" / "agent.py").read_text(encoding="utf-8")
+    assert "Layout is the same in every language" in src
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    code = UH[UH.index("function aiParas(t)"):UH.index("\n", UH.index("function aiParas(t)"))]
+    te = ("మీరు ప్రస్తుతం 33 వారాల గర్భవతి. AFI 8.5 cm గా తక్కువగా ఉంది. రోజూ పుష్కలంగా నీరు తాగండి. "
+          "స్వీట్లు, మైదా వంటివి నివారించండి. పూర్తి ప్లాన్ కోసం Dr. Umamaheswari గారిని సంప్రదించండి.") * 2
+    out = subprocess.run(["node", "-e", code + f"\nconsole.log(JSON.stringify(aiParas({json.dumps(te)}).split('\\n')))"],
+                         capture_output=True, text=True, timeout=20)
+    paras = json.loads(out.stdout)
+    assert len(paras) >= 3, "one long block must become short paragraphs"
+    assert all("Dr." not in p or "Dr. Umamaheswari" in p for p in paras), "never split after 'Dr.'"
+    assert any("8.5 cm" in p for p in paras), "never split inside a number"
+
+
+def test_insurance_total_matches_the_cards():
+    assert "inPol=c=>{" in UH and "`Limit within the ${inr(inPol(c))} policy`" in UH, \
+        "a smaller limit on the same policy must say it is part of that policy, since the total counts the policy once"
+    assert "+(inPol(c)?' limit':'')" in UH
+    assert "String(c.name||'').length+String(c.plan).length<26" in UH, "long insurer + plan names wrapped under the next card"
+
+
+def test_visits_heading_keeps_the_add_button_at_the_end():
+    assert "H('No visit','booked yet '+pill('add'))" in UH
+
+
+def test_sheet_without_a_done_button_has_no_empty_button():
+    assert "<button data-ok>${onDone?'Done':''}</button>" not in UH
+
+
+def test_pregnancy_view_shows_her_own_scan():
+    assert "function pickScan(fs)" in BABY and "${scanRow()}<p class=mvt" in BABY and "<p class=tx>${esc(f.mother)}</p>${scanRow()}" in BABY
+    assert "lab marked '+x.bad" in BABY and "send('report',{id:" in BABY
+    assert "wk!==NOWWK" in BABY, "the scan belongs to this week only, not to weeks she slides to"
+    assert "else if(a.act==='report'&&a.id)openReport(a.id)" in UH
+
+
+def test_motion_label_never_covers_the_baby():
+    assert "function nowPlace()" in BABY and "nowPlace();" in BABY
+    assert "if(v!=='baby')$('now').style.opacity=0;" in BABY, "the label stayed on screen over the mother's body"
+    assert "top=Math.max(150,(g?g.getBoundingClientRect().bottom:162)+10)" in BABY
