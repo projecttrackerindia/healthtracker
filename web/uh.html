@@ -219,7 +219,7 @@ body.fold .jt{display:none}
 .jochat .aiwait{display:block}.aidots{display:inline-flex;gap:5px;flex:none}.aidots i{width:7px;height:7px;border-radius:50%;background:#5E5CE6;animation:aidot 1.2s ease-in-out infinite}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
 @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.aidots i{animation:none;opacity:.6}}
 @media (min-width:980px){.sheetx:has(.jo){align-items:flex-start!important;padding-top:72px}.sheetx .sh:has(.jo){border-radius:24px;max-height:calc((100vh - 110px)/var(--uz,1));width:560px;max-width:560px}}
-.jo{display:flex;flex-direction:column;min-height:0;flex:1;padding-bottom:6px}.josc{overflow-y:auto;min-height:0;flex:1;padding-bottom:6px;overscroll-behavior:contain}
+.jo{display:flex;flex-direction:column;min-height:0;flex:1;padding-bottom:6px}.josc{overflow-y:auto;overflow-x:hidden;min-height:0;flex:1;padding-bottom:6px;overscroll-behavior:contain}
 .jochat:empty{display:none}.jochat{margin-top:6px}.jochat .aitext{font-size:16px;line-height:1.5;margin:12px 2px}
 .josug{display:grid;gap:8px;margin-top:14px}.josug button{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:0;border-radius:18px;background:#fff;font:inherit;font-size:15px;font-weight:600;color:#111;text-align:left;cursor:pointer}.josug button svg{flex:none;margin-top:2px}
 .jol{padding:10px 0 2px;flex:none}.jol[hidden]{display:none}.jolr{display:flex;align-items:center;gap:12px}.jol .jvw{flex:1;margin:0;height:28px}.jolt{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:8px 2px 2px;color:#111;overflow-wrap:anywhere}.jolt:empty{display:none}
@@ -630,13 +630,13 @@ body.flat .spacer{height:96px}body.flat #gl,body.flat #labels,body.flat #lines{o
  .top{flex-wrap:nowrap;align-items:flex-end}.top .ttl{order:0;flex:1;min-width:0}.top .ttl .big{font-size:clamp(26px,calc(7.6vw/var(--uz,1)),34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top{flex-wrap:wrap}.top>.spills.hp{order:10;flex:0 0 calc(100% + 36px);margin:10px -18px 0;pointer-events:auto}#aitop{margin-left:auto}
  body.mini .top{flex-wrap:nowrap}body.mini .top .ttl{order:0;flex:1}body.mini .top .spills{display:none}
  #gl{top:calc(var(--ht,150px) + 4px);transform:translateY(calc(var(--hy,0px) * -1));will-change:transform}
- #herobg{position:fixed;z-index:0;left:12px;right:12px;top:calc(var(--ht,150px) + 4px);height:calc(var(--hv,calc(52vh/var(--uz,1))) - var(--ht,150px) - 14px);border-radius:30px;background:linear-gradient(180deg,#FFFFFF 0%,#EEF1F7 100%);box-shadow:0 1px 2px rgba(0,0,0,.04);transform:translateY(calc(var(--hy,0px) * -1));pointer-events:none;transition:opacity .4s}
+ #herobg{position:fixed;z-index:0;left:12px;right:12px;top:calc(var(--ht,150px) + 4px);height:max(240px,calc(var(--hv,calc(52vh/var(--uz,1))) - var(--ht,150px) - 14px));border-radius:30px;background:linear-gradient(180deg,#FFFFFF 0%,#EEF1F7 100%);box-shadow:0 1px 2px rgba(0,0,0,.04);transform:translateY(calc(var(--hy,0px) * -1));pointer-events:none;transition:opacity .4s}
  body.flat #herobg{opacity:0}
- .spacer{height:var(--hv,calc(52vh/var(--uz,1)))!important}body.flat .spacer{height:calc(var(--ht,110px) + 4px)!important}
+ .spacer{height:max(calc(var(--ht,150px) + 254px),var(--hv,calc(52vh/var(--uz,1))))!important}body.flat .spacer{height:calc(var(--ht,110px) + 4px)!important}
 }
 @media (min-width:980px){#herobg{display:none}}
 #h3d{display:none}
-@media (max-width:979px){#h3d{display:flex;align-items:center;gap:7px;position:fixed;z-index:4;left:50%;top:calc(var(--hv,calc(52vh/var(--uz,1))) - 62px);transform:translate(-50%,calc(var(--hy,0px) * -1));height:42px;border:0;border-radius:21px;padding:0 16px 0 13px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 16px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.08);font:600 14.5px var(--font,-apple-system),sans-serif;color:#1D1D1F;transition:opacity .3s}
+@media (max-width:979px){#h3d{display:flex;align-items:center;gap:7px;position:fixed;z-index:4;left:50%;top:calc(max(calc(var(--ht,150px) + 254px),var(--hv,calc(52vh/var(--uz,1)))) - 62px);transform:translate(-50%,calc(var(--hy,0px) * -1));height:42px;border:0;border-radius:21px;padding:0 16px 0 13px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 16px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.08);font:600 14.5px var(--font,-apple-system),sans-serif;color:#1D1D1F;transition:opacity .3s}
  body.flat #h3d,body.mini #h3d,body.no3d #h3d{opacity:0;pointer-events:none}
  body.preg #h3d{left:24px;transform:translateY(calc(var(--hy,0px) * -1))}}
 @media (max-width:979px){#acc{transition:opacity .25s,transform .25s}body.mini #acc{opacity:0;transform:translateY(12px);pointer-events:none}}
@@ -803,7 +803,7 @@ body.st-loss #bg{background:linear-gradient(180deg,#E8EDF2 0%,#EEF1F4 60%,#F3F5F
 body.st-loss .eyebrow,body.st-loss .ey{color:#4A5563!important}
 body.pregtheme #bg{background:linear-gradient(180deg,#F6EFE7 0%,#F8F3EE 55%,#F2F2EF 100%)}
 body.preg #herobg{background:radial-gradient(80% 80% at 45% 40%,#FFFFFF,#FBE3EA 70%,#F4D3DE)}
-#pghud{position:fixed;z-index:3;left:12px;right:12px;top:calc(var(--ht,150px) + 4px);height:calc(var(--hv,calc(52vh/var(--uz,1))) - var(--ht,150px) - 14px);pointer-events:none;transform:translateY(calc(var(--hy,0px) * -1))}
+#pghud{position:fixed;z-index:3;left:12px;right:12px;top:calc(var(--ht,150px) + 4px);height:max(240px,calc(var(--hv,calc(52vh/var(--uz,1))) - var(--ht,150px) - 14px));pointer-events:none;transform:translateY(calc(var(--hy,0px) * -1))}
 body.flat #pghud,body.mini #pghud{opacity:0;pointer-events:none!important}#pghud>*{pointer-events:auto}
 @media (min-width:980px){#pghud{left:24px;right:424px;top:132px;bottom:104px;height:auto;transform:none}#pghud .phs{left:16px;top:16px}#pghud .phw{right:16px;bottom:16px}}
 .phw{position:absolute;right:18px;top:16px;text-align:right}
@@ -1408,7 +1408,7 @@ body.gbhome #gl,body.gbhome #labels,body.gbhome #lines,body.gbhome #herobg,body.
 /* Baby Home: the child's 3D body on the dark stage (design "Home, baby") */
 body.kidst #herobg{background:radial-gradient(ellipse at 62% 40%,#12283C 0,#0A1420 62%)!important;box-shadow:none!important}
 body.kidst #h3d{display:none!important}
-#kdhud{position:fixed;z-index:3;left:12px;right:12px;top:calc(var(--ht,150px) + 4px);height:calc(var(--hv,calc(52vh/var(--uz,1))) - var(--ht,150px) - 14px);pointer-events:none;transform:translateY(calc(var(--hy,0px) * -1));color:#fff;transition:opacity .3s}
+#kdhud{position:fixed;z-index:3;left:12px;right:12px;top:calc(var(--ht,150px) + 4px);height:max(240px,calc(var(--hv,calc(52vh/var(--uz,1))) - var(--ht,150px) - 14px));pointer-events:none;transform:translateY(calc(var(--hy,0px) * -1));color:#fff;transition:opacity .3s}
 body.flat #kdhud,body.mini #kdhud{opacity:0}body.flat #kdhud *,body.mini #kdhud *{pointer-events:none!important}
 #kdhud svg:first-child{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #kdhud .kdk{position:absolute;left:12px;top:12px;width:112px;display:flex;flex-direction:column;gap:8px}
@@ -6161,7 +6161,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck(
 setInterval(idleCheck,5000);
 /* A home-screen app can stay open for days. When it comes back to the front and a newer version is live, reload
    quietly if nothing is open; otherwise offer it. APPV matches the service-worker version. */
-const APPV='dk-r191';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
+const APPV='dk-r192';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
  if(!$('#layer .page')&&!document.querySelector('.sheetx,.idlew')&&!document.body.classList.contains('sosopen')&&!BODYF)location.reload();else toast('A new version is ready. It will load next time you open the app.')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60000);
 const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};

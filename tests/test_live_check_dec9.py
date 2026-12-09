@@ -1,0 +1,69 @@
+"""9 Dec 2026 end-to-end check of the live app: fixes for what it found. Guards so they do not quietly come back."""
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+BODY = (WEB / "body.html").read_text(encoding="utf-8")
+UH = (WEB / "uh.html").read_text(encoding="utf-8")
+SW = (WEB / "sw.js").read_text(encoding="utf-8")
+
+
+def test_body_files_still_load_when_cache_storage_fails():
+    a = SW[SW.index("if(u.pathname.startsWith('/a/'))"):]
+    a = a[:a.index("return}") + 7]
+    assert "try{c=await caches.open(V)" in a and "catch(_){c=null}" in a, "a failing cache must fall back to the network"
+    assert "if(r.ok&&c)c.put(" in a, "only write to a cache that opened"
+    api = SW[SW.index("if(!SWR.test(u.pathname))return;"):SW.index("if(u.pathname.startsWith('/a/'))")]
+    assert "try{c=await caches.open(V+'-api')" in api and "Response.error()" in api
+
+
+def test_ask_answers_do_not_scroll_sideways():
+    assert ".josc{overflow-y:auto;overflow-x:hidden;" in UH, "a 2 px sideways scroll cut the first letters of each answer line"
+
+
+def test_home_card_is_as_tall_as_the_3d_view_on_short_phones():
+    # fit() draws the phone canvas at least 240 px tall; the card behind it (and the spacer under it) must be at least as tall
+    assert "Math.max(240,innerHeight*.52-ht-14)" in UH
+    for el in (" #herobg{position:fixed;z-index:0;left:12px", "#pghud{position:fixed", "#kdhud{position:fixed"):
+        rule = UH[UH.index(el):UH.index("}", UH.index(el))]
+        assert "height:max(240px," in rule, f"{el} must not be shorter than the 3D view"
+    assert ".spacer{height:max(calc(var(--ht,150px) + 254px)," in UH
+
+
+def _latest(findings):
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i = BODY.index("const TPT=")
+    src = BODY[i:BODY.index("return out}", i) + len("return out}")]
+    js = ("const RANK={high:3,low:2,normal:0,unknown:1};function fRank(f){return RANK[f.flag]||0}\n" + src +
+          f"\nconst DATA={{findings:{json.dumps(findings)}}};console.log(JSON.stringify(latest()))")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def test_timed_sugar_tests_keep_every_time_point():
+    fs = [{"test": "Glucose Tolerance Test (1 Hour)", "code": "ogtt", "value": 106, "flag": "normal", "date": "2026-11-27"},
+          {"test": "Glucose Tolerance Test (1 ½ Hour)", "code": "ogtt", "value": 140, "flag": "normal", "date": "2026-11-27"},
+          {"test": "Glucose Tolerance Test (2 Hour)", "code": "ogtt", "value": 131, "flag": "high", "date": "2026-11-27"},
+          {"test": "Glucose Tolerance Test (2 Hour)", "code": "ogtt", "value": 118, "flag": "normal", "date": "2026-08-01"}]
+    got = _latest(fs)
+    assert [f["value"] for f in got] == [106, 140, 131], "the high 2-hour value was hidden behind the 1-hour one"
+
+
+def test_same_test_twice_on_one_report_keeps_the_worse():
+    fs = [{"test": "Haemoglobin", "code": "hb", "value": 12.1, "flag": "normal", "date": "2026-11-27"},
+          {"test": "Haemoglobin", "code": "hb", "value": 9.8, "flag": "low", "date": "2026-11-27"}]
+    assert [f["value"] for f in _latest(fs)] == [9.8]
+
+
+def test_time_point_stays_in_the_name_and_review_results_get_a_next_step():
+    assert "TPT('('+x+')')?' ('+x+')'" in BODY, "'(2 Hour)' must stay in the name so the three sugar rows differ"
+    assert "fs.some(f=>f.review)?`<div class=\"ovns watch\">" in BODY, \
+        "'For the doctor to review' must not be followed by 'Nothing to do until then'"
