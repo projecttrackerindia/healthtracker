@@ -242,7 +242,8 @@ def test_report_next_step_ignores_reference_ranges():
 
 def test_in_range_values_keep_their_units():
     assert "String(f.unit).length<4" not in UH, "mg/dL, cells/cumm and pg/mL were dropped from green rows"
-    assert "esc(numIN(f.value))+(f.unit&&String(f.unit).length<=10?' '+esc(f.unit):'')+' · In range'" in UH
+    assert "<span class=\"rrok\"><span class=\"rrv\"><b>${esc(numIN(f.value))}</b><em>${f.unit&&String(f.unit).length<=10?esc(f.unit):''}</em></span><span class=\"ovp\">${STI.ok}In range</span></span>" in UH
+    assert ".rrok{display:flex;flex-direction:column;align-items:flex-end" in UH, "value above the pill, so long names keep their width"
     if not shutil.which("node"):
         pytest.skip("node not installed")
     i = UH.index("const numIN=")
