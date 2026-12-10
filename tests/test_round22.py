@@ -36,7 +36,7 @@ const el=()=>({dataset:{},querySelectorAll:()=>[],querySelector:()=>null,appendC
 global.document={documentElement:{dataset:{},removeAttribute(){delete this.dataset.theme},setAttribute(k,v){this.dataset.theme=v}},body:el(),getElementById:()=>el(),querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>el()};
 global.MutationObserver=class{observe(){}};global.matchMedia=()=>({matches:true});global.window=global;global.setTimeout=()=>0;global.setInterval=()=>0;
 global.page='dash';global.render=()=>{};global.go=()=>{};global.toast=()=>{};
-const S={members:[{id:'d1',name:'Meera Raghavan',rel:'You'},{id:'d2',name:'Vikram',rel:'Husband'}],active:'d1',steps:{d1:{[new Date().toISOString().slice(0,10)]:6420}},sleep:{},vitals:{d1:[{t:Date.now()-3600e3,hr:72},{t:Date.now()-7200e3,sys:142,dia:91}]}};
+const S={members:[{id:'d1',name:'Meera Raghavan',rel:'You'},{id:'d2',name:'Vikram',rel:'Husband'}],active:'d1',steps:{d1:{[new Date().toISOString().slice(0,10)]:6420}},sleep:{},vitals:{d1:[{t:Math.max(Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z'),Date.now()-3600e3),hr:72},{t:Math.max(Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z'),Date.now()-7200e3),sys:142,dia:91}]}};  // both on today's UTC date, the key this retired code files readings under, at any hour
 const SX={p:s=>s,S,extend(){},me:()=>S.members[0],avatar:(m,s)=>'<div class="av">'+m.name[0]+'</div>',modal(){},closeModal(){},user:null};
 const E=s=>String(s);
 new Function('SX','S','E','P',src)(SX,S,E,SX.p);
