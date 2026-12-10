@@ -4827,7 +4827,12 @@ async function cancelOrder(id){if(!await uhConfirm('Cancel this booking?'))retur
 /* ---------------- notifications: bell, inbox, settings ---------------- */
 let BOX={items:[],unread:0};
 const CATICON={meds:['pill','#30D158'],orders:['rec','#30B0C7'],reports:['rec','#5B45E0'],family:['fam','#FF9F0A'],insights:['spark','#5E5CE6'],safety:['phone','#FF3B30'],other:['bell','#8E8E93']};
-async function pollInbox(){try{BOX=await API('/api/v2/inbox');{const seen=new Set();BOX.items=(BOX.items||[]).filter(x=>{const k=(x.kind||'')+'|'+(x.title||'')+'|'+(x.body||'');if(seen.has(k)){if(!x.read&&BOX.unread)BOX.unread--;return false}seen.add(k);return true})}const b=$('#bellc');if(b){b.textContent=BOX.unread>9?'9+':BOX.unread;b.style.display=BOX.unread?'flex':'none'}if('setAppBadge' in navigator){BOX.unread?navigator.setAppBadge(BOX.unread).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}
+/* the red dot on the menu button follows the inbox on every refresh (each minute and on return to the app),
+   not only when the top bar is drawn: it goes as soon as the last note is read and comes when a new one lands */
+function cfDot(){const m=document.getElementById('cfmenu');if(!m)return;const n=(BOX&&BOX.unread)||0,d=m.querySelector('.cfdot');
+ if(n&&!d)m.insertAdjacentHTML('beforeend','<i class="cfdot" aria-hidden="true"></i>');else if(!n&&d)d.remove();
+ m.setAttribute('aria-label','Menu: your places, search, family and privacy'+(n?`. ${n} new notification${n>1?'s':''}`:''))}
+async function pollInbox(){try{BOX=await API('/api/v2/inbox');{const seen=new Set();BOX.items=(BOX.items||[]).filter(x=>{const k=(x.kind||'')+'|'+(x.title||'')+'|'+(x.body||'');if(seen.has(k)){if(!x.read&&BOX.unread)BOX.unread--;return false}seen.add(k);return true})}const b=$('#bellc');if(b){b.textContent=BOX.unread>9?'9+':BOX.unread;b.style.display=BOX.unread?'flex':'none'}try{cfDot()}catch(_){}if('setAppBadge' in navigator){BOX.unread?navigator.setAppBadge(BOX.unread).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}
  /* the doctor pressed Start: ask once, wherever the person is in the app */
  const j=BOX.items.find(x=>x.kind==='consult'&&!x.read&&x.ref&&x.ref.join&&x.ref.appointment&&!JOINSEEN.has(x.id)&&Date.now()/1000-(x.t||0)<1800);
  if(j&&!VC){JOINSEEN.add(j.id);hap([60,80,60]);setTimeout(async()=>{if(VC)return;if(await uhDlg((j.title||'Your doctor is ready')+'. Join the video visit now?',{ok:'Join',no:'Not now'})){API('/api/v2/inbox/read',{json:{ids:[j.id]}}).catch(()=>{});openCall(j.ref.appointment)}},400)}}catch(_){}}
@@ -6186,7 +6191,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck(
 setInterval(idleCheck,5000);
 /* A home-screen app can stay open for days. When it comes back to the front and a newer version is live, reload
    quietly if nothing is open; otherwise offer it. APPV matches the service-worker version. */
-const APPV='dk-r198';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
+const APPV='dk-r199';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
  if(!$('#layer .page')&&!document.querySelector('.sheetx,.idlew')&&!document.body.classList.contains('sosopen')&&!BODYF)location.reload();else toast('A new version is ready. It will load next time you open the app.')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60000);
 const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};

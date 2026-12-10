@@ -304,3 +304,19 @@ def test_sos_hint_is_not_squeezed():
     i = UH.index("#sos5.cfsos .tip{")
     rule = UH[i:UH.index("}", i)]
     assert "top:calc(100% + 8px)" in rule and "bottom:auto" in rule
+
+
+def test_menu_dot_follows_the_inbox():
+    # the dot was drawn only with the top bar, so it stayed after the note was read and a new note showed no dot
+    assert "function cfDot(){" in UH
+    i = UH.index("async function pollInbox(){")
+    assert "try{cfDot()}catch(_){}" in UH[i:UH.index("\n", i)]
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    j = UH.index("function cfDot(){")
+    fn = UH[j:UH.index("\nasync function pollInbox", j)]
+    js = """let BOX={unread:0};const kids=[];const m={attrs:{},querySelector:()=>kids[0]||null,insertAdjacentHTML(){kids.push({remove(){kids.pop()}})},setAttribute(k,v){this.attrs[k]=v}};
+global.document={getElementById:()=>m};""" + fn + """
+const out=[];BOX.unread=2;cfDot();out.push(kids.length,m.attrs['aria-label']);cfDot();out.push(kids.length);BOX.unread=0;cfDot();out.push(kids.length,m.attrs['aria-label']);console.log(JSON.stringify(out))"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20).stdout)
+    assert out == [1, "Menu: your places, search, family and privacy. 2 new notifications", 1, 0, "Menu: your places, search, family and privacy"]
