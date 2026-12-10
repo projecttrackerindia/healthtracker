@@ -320,3 +320,26 @@ global.document={getElementById:()=>m};""" + fn + """
 const out=[];BOX.unread=2;cfDot();out.push(kids.length,m.attrs['aria-label']);cfDot();out.push(kids.length);BOX.unread=0;cfDot();out.push(kids.length,m.attrs['aria-label']);console.log(JSON.stringify(out))"""
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20).stdout)
     assert out == [1, "Menu: your places, search, family and privacy. 2 new notifications", 1, 0, "Menu: your places, search, family and privacy"]
+
+
+def test_sign_in_picture_never_shows_a_broken_image():
+    # 10 Dec iPhone screenshot: the sign-in card showed the "?" broken-image glyph after a dropped request
+    fx = (ROOT / "site" / "authfx.js").read_text(encoding="utf-8")
+    assert "im.addEventListener('error'" in fx and "im.style.visibility = 'hidden'" in fx
+    assert "'/brand/auth-blue.webp'" in (WEB / "sw.js").read_text(encoding="utf-8"), "kept in the offline cache"
+
+
+def test_time_points_stay_on_every_3d_name():
+    # "Glucose Tolerance Test" on the pin and in "Most important" could be the 1-hour or the 2-hour value
+    assert ".test.replace(/\\s*\\(.*\\)/,'')" not in BODY and "f.test.split('(')[0]" not in BODY
+    assert "function tName(t){" in BODY
+    i = BODY.index("function tags(list)")
+    assert "TPT('('+x+')')?' ('+x+')':''" in BODY[i:i + 900]
+
+
+def test_range_bar_labels_and_review_reason():
+    i = BODY.index("function ovRange(f)")
+    fn = BODY[i:BODY.index("\nfunction ovTrendLine", i)]
+    assert "const lr=(pos(lo)+pos(hi))/2,me=pos(v)" in fn, "each label under its own part of the bar"
+    assert "Why “Doctor to review”: ${esc(ovNote({review:true}))}" in BODY, "the reason shows even when another value is out of range"
+    assert "row('lock',CFX.phone,'Lock screen privacy'" in UH

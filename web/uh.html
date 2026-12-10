@@ -33,7 +33,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/brand/png/user-icon-180.png">
 <title>Urban Health</title>
-<script src="/s/authfx.js?v=12" defer></script>
+<script src="/s/authfx.js?v=13" defer></script>
 <style>
 @font-face{font-family:Manrope,Geist;src:url(/a/geist.19f9c925.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{--ink:#1D1D1F;--ink2:#515154;--ink3:#6E6E73;--bg:#F2F2EF;--blue:#5B45E0;--ai:#5E5CE6;--ai-ink:#4B49C8;--red:#B3261E;--green:#1A7F37;--amber:#9A5B00;--rose:#A8436A;
@@ -6191,7 +6191,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck(
 setInterval(idleCheck,5000);
 /* A home-screen app can stay open for days. When it comes back to the front and a newer version is live, reload
    quietly if nothing is open; otherwise offer it. APPV matches the service-worker version. */
-const APPV='dk-r199';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
+const APPV='dk-r200';let UPDN=0;async function checkUpdate(){if(Date.now()-UPDN<60000)return;UPDN=Date.now();try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text(),m=t.match(/const V='([^']+)'/);if(!m||m[1]===APPV)return;
  if(!$('#layer .page')&&!document.querySelector('.sheetx,.idlew')&&!document.body.classList.contains('sosopen')&&!BODYF)location.reload();else toast('A new version is ready. It will load next time you open the app.')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60000);
 const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
@@ -7171,7 +7171,7 @@ const CFR=248;
 const CFX={dots:'<circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',fam:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14a5 5 0 0 1 5 5"/>',
- lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18.5h3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const CFPH={summary:'Ask, or send a report',records:'Ask about your reports',meds:'Ask about your medicines',cover:'Ask about your cover',visits:'Ask about your visits',food:'Ask about food and moving'};
 const cfDesk=()=>innerWidth>=980;
 document.body.classList.add('cfui');
@@ -7226,7 +7226,7 @@ function cfMenu(){const p=P();if(!p)return;const nw=cfNew(p),T=[...TABS(),...cfQ
  const row=(a,i,t,s)=>`<button data-a="${a}"><span class="cfi">${ic(i,'var(--blue)',20)}</span><span class="cfx"><b>${t}</b><small>${s}</small></span>${ic(I.chev,'#B0B0B5',18)}</button>`;
  const sx=sheetX('Menu',`<div class="cfmn"><button class="cfs" data-a="search">${ic(I.search,'#1D1D1F',19)}<span>Search everything</span></button>
  <div class="cfg2">${T.map(tile).join('')}</div>
- <div class="cfl">${row('family',CFX.fam,'Family',n>1?n+' people':'Add your family')}${row('privacy',CFX.lock,'My data and privacy','Your choices, who can see, delete')}${row('lock',CFX.lock,'Lock screen privacy','What a locked phone shows')}${row('bell',CFX.bell,'Notifications',BOX&&BOX.unread?BOX.unread+' new':'All caught up')}${row('lang',CFX.globe,'Language','English · தமிழ் · తెలుగు · हिन्दी')}</div></div>`);
+ <div class="cfl">${row('family',CFX.fam,'Family',n>1?n+' people':'Add your family')}${row('privacy',CFX.lock,'My data and privacy','Your choices, who can see, delete')}${row('lock',CFX.phone,'Lock screen privacy','What a locked phone shows')}${row('bell',CFX.bell,'Notifications',BOX&&BOX.unread?BOX.unread+' new':'All caught up')}${row('lang',CFX.globe,'Language','English · தமிழ் · తెలుగు · हिन्दी')}</div></div>`);
  sx.el.classList.add('cfmenu');{const sc=sx.el.querySelector('.cfmn');sc.addEventListener('scroll',()=>sc.classList.toggle('scd',sc.scrollTop>2),{passive:true})}
  sx.el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sx.close();cfGo(b.dataset.t)});sx.el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sx.close();cfAct(b.dataset.a)})}
 /* the plus button: add to chat (who it is for, then photo, file or a voice note) */

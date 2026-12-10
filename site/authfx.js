@@ -305,7 +305,11 @@
       `<div class="ub2-copy"><div class="ub2-eb">${a.eb}</div><h2>${a.h}</h2><p>${a.p}</p>` +
       `<div class="ub2-foot">${apps('user')}<span class="ub2-trust">${LOCK}Encrypted · your data stays in India</span></div></div></div>`;
     const im = host.querySelector('.ub2-img img'), go = () => placeChips(host);
-    if (im.complete) requestAnimationFrame(go); else im.addEventListener('load', go, { once: true });
+    /* a phone waking from sleep can drop the first request: try once more, then show the clean blue card, never a broken-image "?" (10 Dec 2026) */
+    let tries = 0;
+    im.addEventListener('error', () => { if (tries++ < 1) setTimeout(() => { im.src = '/brand/auth-blue.webp?r=' + Date.now(); }, 1200); else im.style.visibility = 'hidden'; });
+    im.addEventListener('load', () => { im.style.visibility = ''; go(); });
+    if (im.complete && im.naturalWidth) requestAnimationFrame(go);
     if (UB2RO) UB2RO.disconnect();
     if (window.ResizeObserver) { UB2RO = new ResizeObserver(go); UB2RO.observe(host); }
   }
