@@ -343,3 +343,18 @@ def test_range_bar_labels_and_review_reason():
     assert "const lr=(pos(lo)+pos(hi))/2,me=pos(v)" in fn, "each label under its own part of the bar"
     assert "Why “Doctor to review”: ${esc(ovNote({review:true}))}" in BODY, "the reason shows even when another value is out of range"
     assert "row('lock',CFX.phone,'Lock screen privacy'" in UH
+
+
+def test_bug_sweep_dec10():
+    # sweep of every main screen on iPhone 15 and a 360px Android, 10 Dec
+    assert ".test.replace(/\\s*\\(.*\\)/,'')" not in UH, "time points ('(2 Hour)') kept on Home, Ask, insights and the 5-step card"
+    assert "function tName(t){" in UH
+    assert "({records:'Lab',meds:'Medicine',visits:'Visits',food:'Food & Move',family:'Family'})[S.tab]" in UH, "Food & Move heading read ' · Jyothsna'"
+    assert "return tab?tab+(nm&&S.tab!=='cover'?' · '+nm:''):nm}" in UH
+    assert "esc(c.email).replace('@','@<wbr>')" in UH, "long emails break after the @, not mid-word"
+    assert "body.cfui:has(.ufx-bar) #sheet::after{content:'';display:block;height:72px}" in UH, "the last card scrolls clear of the Android app bar"
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    i = UH.index("const gbShort=t=>")
+    js = UH[i:UH.index("\n", i)] + "\nconsole.log(JSON.stringify(['Glucose Tolerance Test (2 Hour)','OGTT','Fasting Blood Sugar','SGPT (ALT)'].map(gbShort)))"
+    assert json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=20).stdout) == ["2-hour test", "tolerance test", "fasting", "ALT"]

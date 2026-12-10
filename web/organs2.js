@@ -449,6 +449,7 @@ const O2COND={
  teeth:[{k:'caries',n:'Decay',t:'Tooth decay',d:'Bacteria make acid that dissolves the tooth and leave a cavity. A filling stops it; left alone, it reaches the nerve.',re:/caries|cavit|decay/i,tint:0xD6CCB6}]};
 const o2IsDoc=()=>!!DATA&&Object.prototype.hasOwnProperty.call(DATA,'specialty');
 /* 9 Dec 2026: Conditions and milk teeth stay off until the professional (licensed) models arrive; the free CC BY models were judged not good enough. Turn on here. */
+/* tName (body.html) keeps a test's time point or short code */
 const O2_COND_ON=false,O2_MILK_ON=false;
 function o2CondList(o){if(!O2_COND_ON)return[];const L=(O2COND[o]||[]).filter(c=>O2CF[c.k]);if(!L.length||o2IsDoc())return L;
  const t=latest().filter(f=>f.org===o&&fRank(f)>=2).map(f=>[f.test,f.value,f.rep||'',f.raw||''].join(' ')).join(' ');return L.filter(c=>c.re.test(t))}
@@ -502,7 +503,7 @@ const _vOrgan2=vOrgan;vOrgan=async function(o){if(o==='bones'&&!O2.boneUser){con
 const _o2Bone=o2Bone;o2Bone=function(k){O2.boneUser=true;_o2Bone(k)};
 /* the nervous system shows any nerve tests on file */
 const _o2NervMode=o2NervMode;o2NervMode=function(k){_o2NervMode(k);if(k)return;const fs=latest().filter(f=>f.org==='nerves');if(!fs.length)return;const c=$('#card');if(!c)return;
- c.insertAdjacentHTML('beforeend',`<div class="o2box"><div class="ove" style="color:var(--ink3)">YOUR NERVE TESTS</div>${fs.map(f=>`<div class="o2r"><span>${esc(f.test.replace(/\s*\(.*\)/,''))}</span><b style="color:${FCOL(f)}">${esc(f.value)}${f.unit?' '+esc(f.unit):''}</b></div>`).join('')}</div>`)};
+ c.insertAdjacentHTML('beforeend',`<div class="o2box"><div class="ove" style="color:var(--ink3)">YOUR NERVE TESTS</div>${fs.map(f=>`<div class="o2r"><span>${esc(tName(f.test))}</span><b style="color:${FCOL(f)}">${esc(f.value)}${f.unit?' '+esc(f.unit):''}</b></div>`).join('')}</div>`)};
 /* a specialist's consult opens on the part they look after (the uterus and prostate never open here) */
 function o2Spec(d){const s=String(d.specialty||'').toLowerCase(),F=d.findings||[],v=c=>{const f=F.find(x=>String(x.code||'').toLowerCase()===c);return f?parseFloat(f.value):NaN};
  if(/ophthal|eye|retina|optom|cornea|glaucoma/.test(s))return'organ:eye';if(/dent|orthodont|oral|maxillo|periodont|endodont/.test(s))return'organ:teeth';
