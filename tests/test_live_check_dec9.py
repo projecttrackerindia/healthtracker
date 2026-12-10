@@ -296,3 +296,11 @@ def test_3d_titles_fit_on_one_line():
     # "Sugar in the prediabetes range" wrapped to two lines and ran over the body's head and shoulders
     assert "$('#ttl').textContent=t;$('#ln').innerHTML=ln||'';fitTtl()}" in BODY and "function fitTtl(){" in BODY
     assert "f>22" in BODY, "never smaller than 22px"
+
+
+def test_sos_hint_is_not_squeezed():
+    # 10 Dec phone recording: the old rule pinned the hint's bottom (bottom:74px) and the new one its top, so the
+    # black pill was 14px tall and "Hold for 1 second" spilled out white-on-white under it
+    i = UH.index("#sos5.cfsos .tip{")
+    rule = UH[i:UH.index("}", i)]
+    assert "top:calc(100% + 8px)" in rule and "bottom:auto" in rule
