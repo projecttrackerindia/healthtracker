@@ -1204,7 +1204,7 @@ function showCreds(g,title){$('#tcreds').innerHTML=`<div class="card" style="bor
 // tap away, and the wait estimate only appears once the doctor's own day can support one — a confident
 // wrong number is why people stop watching the board and crowd the door.
 let QDOC='',QTIMER=null,QSHOWALL=false;
-/* Hospital OS (11 Dec 2026): the OP queue moved to the hospital desk at /desk (all doctors at once, staff PIN,
+/* Urban Health (11 Dec 2026): the OP queue moved to the hospital desk at /desk (all doctors at once, staff PIN,
    check-in, vitals, payments, doctor console). The old page is no longer reachable. */
 VIEWS.queue=()=>{location.href='/desk';return;$('#main').innerHTML=head('OP queue','',
   `<select id="qd" class="qdsel" aria-label="Doctor"></select><button class="btn qwalk" id="qadd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Walk-in</button>`)

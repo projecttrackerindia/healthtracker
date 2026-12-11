@@ -15,7 +15,7 @@ railway.json         health check + restart policy
 tools/               build scripts that produced web/ (not needed to run or deploy)
 ```
 
-## Hospital OS (11 Dec 2026)
+## Urban Health for hospitals (11 Dec 2026)
 
 * **`/desk` — the hospital front desk.** The owner approves a desk PC once; after that staff sign in with their own
   6-digit PIN (5 wrong tries lock it for 15 minutes, PINs work only on approved PCs, every sign-in is logged, the desk

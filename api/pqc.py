@@ -1,4 +1,4 @@
-"""Post-quantum protection (Hospital OS, 11 Dec 2026).
+"""Post-quantum protection (Urban Health, 11 Dec 2026).
 
 What a quantum computer would actually break here is the public-key part: the key exchange that sets up a
 connection and the signatures that prove who wrote something. AES-256 and SHA-256 keep about 128 bits of

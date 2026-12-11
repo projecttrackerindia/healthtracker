@@ -10,7 +10,7 @@
 <link rel="preload" href="/a/inter.3100e775.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/a/intertight.77fefe8c.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Hospital OS desk (11 Dec 2026) — built to the v3 designs: OP Desk, Staff sign-in, Doctor console.
+/* Urban Health hospital desk (11 Dec 2026) — built to the v3 designs: OP Desk, Staff sign-in, Doctor console.
    Layout rules that keep it from jumping: every region is drawn at its final size before data arrives
    (skeletons), fonts are preloaded with font-display:optional, numbers are tabular, token rows are cut to what
    fits their width (measured, not guessed), and a refresh only rewrites the regions whose data changed. */
@@ -306,7 +306,7 @@ async function signinPin(){
  const tiles=()=>{const rec=LS.get('uh_desk_recent',[]);const by=id=>info.staff.find(x=>x.id===id);let out=rec.map(by).filter(Boolean);if(who&&!out.find(x=>x.id===who)&&by(who))out.unshift(by(who));
   for(const x of [...info.staff].sort((a,b)=>(ord[a.role]??5)-(ord[b.role]??5)))if(out.length<(info.staff.length>3?3:4)&&!out.includes(x))out.push(x);return out.slice(0,info.staff.length>3?3:4)};
  const draw=()=>{const t=info.today,day=istNow().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
-  $('#root').innerHTML=`<div class="signin"><section class="sl">${brandBlock('Hospital OS · '+[info.store.area,info.store.city].filter(Boolean).join(', '))}
+  $('#root').innerHTML=`<div class="signin"><section class="sl">${brandBlock('Urban Health · '+[info.store.area,info.store.city].filter(Boolean).join(', '))}
   <div><div class="clk num" id="sclk">${hm(istNow()).replace(/ (AM|PM)$/,'<small style="font-size:28px;margin-left:8px;letter-spacing:0">$1</small>')}</div><div style="font-size:17px;color:#DCE6FF;margin-top:10px">${E(day)}</div><h2 style="margin-top:6px">${E(w(greet()))}</h2></div>
   <div class="sstat"><div><b class="num">${t.booked}</b><small>OP bookings today</small></div><div><b class="num">${t.tokens}</b><small>tokens so far</small></div><div><b class="num">${t.doctors}</b><small>doctors here</small></div><div><b class="num">${info.staff.length}</b><small>staff with a PIN</small></div></div>
   <div class="sfoot"><div>${ic('shield',18,'#fff')}Approved PC · ${E(info.pc)} · post-quantum protected</div><div><span style="width:8px;height:8px;border-radius:9px;background:#4ADE80"></span>All systems running</div></div></section>

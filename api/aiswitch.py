@@ -1,4 +1,4 @@
-"""AI off switches at every level (Hospital OS, 11 Dec 2026).
+"""AI off switches at every level (Urban Health, 11 Dec 2026).
 
 Every AI call in the app goes through api/ai.py create() or create_stream(), and both ask check() first. AI runs
 only when nothing above the person has switched it off:

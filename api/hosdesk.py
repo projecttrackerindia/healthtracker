@@ -1,4 +1,4 @@
-"""Hospital desk (Hospital OS, 11 Dec 2026): the shared front-desk screen, signed in with a staff PIN.
+"""Hospital desk (Urban Health, 11 Dec 2026): the shared front-desk screen, signed in with a staff PIN.
 
 A front desk is one PC that four people share across a morning. Typing an email and a 15-character password
 every time somebody steps away is why desks stay signed in as whoever came first. So the PC itself is approved

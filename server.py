@@ -267,7 +267,7 @@ app.include_router(blood_api.pr)
 from api import queue as queue_api  # noqa: E402
 app.include_router(queue_api.r)
 app.include_router(queue_api.pr)
-from api import hosdesk as hosdesk_api  # noqa: E402  Hospital OS: the shared front desk, staff PIN, all doctors at once
+from api import hosdesk as hosdesk_api  # noqa: E402  Urban Health hospital desk: the shared front desk, staff PIN, all doctors at once
 app.include_router(hosdesk_api.r)
 from api import aiswitch as aiswitch_api  # noqa: E402  AI off switches: platform, organisation, role, person
 app.include_router(aiswitch_api.fr)
@@ -470,7 +470,7 @@ def counter_page(request: Request):
 @app.api_route("/desk", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/desk/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def desk_page(rest: str = ""):
-    """Hospital OS front desk: staff PIN sign-in on an approved PC, OP desk, doctor console, timings, AI and security."""
+    """Urban Health hospital front desk: staff PIN sign-in on an approved PC, OP desk, doctor console, timings, AI and security."""
     return FileResponse(ROOT / "desk" / "index.html", media_type="text/html; charset=utf-8",
                         headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
 

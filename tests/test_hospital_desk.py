@@ -1,7 +1,7 @@
-"""Hospital OS (11 Dec 2026): post-quantum sealing and signatures, AI off switches at four levels, and the shared
+"""Urban Health (11 Dec 2026): post-quantum sealing and signatures, AI off switches at four levels, and the shared
 hospital desk with staff PINs.
 
-Run: python -m pytest -q tests/test_hospital_os.py
+Run: python -m pytest -q tests/test_hospital_desk.py
 """
 import os
 import uuid
@@ -9,7 +9,7 @@ from datetime import date
 
 os.environ.setdefault("OTP_DEMO", "1")
 os.environ.setdefault("PWNED_CHECK", "0")
-os.environ["DATABASE_URL"] = "sqlite:///./data/test_hospital_os.db"
+os.environ["DATABASE_URL"] = "sqlite:///./data/test_hospital_desk.db"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
