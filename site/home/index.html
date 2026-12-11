@@ -304,6 +304,7 @@ footer .wrap{display:flex;flex-direction:column;gap:6px;max-width:1100px;margin:
 body.dark .demo{background:rgba(28,28,30,.8);color:#A3ABB8}
 .toast{position:fixed;z-index:60;left:50%;top:66px;transform:translateX(-50%);background:rgba(11,18,32,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
 #load{position:fixed;inset:0;z-index:70;background:#fff;display:grid;place-items:center;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}
+body.no3d #gl{display:none}
 #load b{display:block;width:140px;height:3px;border-radius:2px;background:#E6E9EF;overflow:hidden;margin-top:16px}#load b i{display:block;height:100%;width:0;background:#1D5BD8;transition:width .3s}
 
 .gin .bagi{display:none}
@@ -690,7 +691,7 @@ function create(st=1){const c=$('#ca');const prog=n=>`<div class="prog">${[1,2,3
   c.querySelectorAll('.who button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));$('#fin').onclick=()=>create(4);$('#sk').onclick=e=>{e.preventDefault();create(4)}}
  if(st===4){c.innerHTML=`<div class="fadein done"><div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>${NAME?'Welcome, '+esc(NAME)+'.':'You\'re all set.'}</h1><p class="sub" style="margin-left:auto;margin-right:auto">Add your first report to see it on your body.</p><a class="btn" href="#home" style="margin-top:26px">Get started</a></div>`}}
 /* never leave the loading screen up: if the 3D is slow or blocked, show the page anyway */
-setTimeout(()=>{const l=document.getElementById('load');if(l)l.classList.add('off');if(window.UH3D!=='running')uhErr(window.UH3D?'3D still loading: '+(document.getElementById('lmsg')||{}).textContent:'3D engine did not start (scripts blocked?)')},12000);
+setTimeout(()=>{if(window.UH3D==='ask'||window.UH3D==='off')return;/* data saver: waiting for the visitor's answer */const l=document.getElementById('load');if(l)l.classList.add('off');if(window.UH3D!=='running')uhErr(window.UH3D?'3D still loading: '+(document.getElementById('lmsg')||{}).textContent:'3D engine did not start (scripts blocked?)')},12000);
 window.VIEW='home';
 function route(){if(/^#(sign-in|create-account)$/.test(location.hash)){location.replace(location.hash==='#sign-in'?'/signin':'/signup');return}const h=(location.hash||'#home').slice(1),v=['sign-in','create-account'].includes(h)?h:'home';VIEW=v;
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.body.classList.remove('dark','rose','sky');
@@ -797,7 +798,11 @@ window.UH3D='started';
 const PWK={"6":[0,0.6,0,"Pomegranate seed (anar dana)","The heart has started beating and the neural tube, which becomes the brain and spine, is closing."],"7":[0,1.0,0,"Small jamun","Arm and leg buds are growing and the brain is growing quickly."],"8":[1,1.6,0,"Rajma bean","Fingers and toes are starting to form; the embryo makes small movements that can't be felt yet."],"9":[2,2.3,0,"Grape (angoor)","The embryo looks more human: the tail has gone and eyelids are forming."],"10":[4,3.1,0,"Ber (Indian jujube)","All the main organs have formed; from now on the baby is called a fetus."],"11":[7,4.1,0,"Fig (anjeer)","Bones start to harden and the fingers separate."],"12":[14,5.4,0,"Lime (nimbu)","Reflexes are developing and nails begin to form. This is the time of the first-trimester scan."],"13":[23,6.7,0,"Lemon","The vocal cords are forming. This is the end of the first trimester."],"14":[43,8.0,0,"Mosambi (sweet lime)","The baby can squint and frown, and fine hair (lanugo) starts to appear."],"15":[70,9.8,0,"Apple (seb)","The baby can sense light, and bones show clearly on ultrasound."],"16":[100,11.6,0,"Pear (nashpati)","Face muscles are working; the baby may suck its thumb."],"17":[140,13.0,0,"Pomegranate (anar)","Fat starts to build up under the skin and the skeleton keeps turning to bone."],"18":[190,14.2,0,"Capsicum","The ears are in their final place and the baby may start to hear sounds."],"19":[240,15.3,0,"Mango","A creamy coating called vernix starts to form to protect the skin."],"20":[300,25.6,1,"Banana (kela)","Halfway! The anomaly scan happens around now, and many mothers start feeling movements."],"21":[360,26.7,1,"Carrot (gajar)","The baby swallows amniotic fluid, practising for feeding."],"22":[430,27.8,1,"Small papaya","Eyebrows and lips are clearer and the sense of touch is developing."],"23":[500,28.9,1,"Alphonso mango","Hearing keeps improving and the baby may react to loud noises."],"24":[600,30.0,1,"Corn cob (bhutta)","The lungs begin making surfactant, which they need to breathe after birth."],"25":[660,34.6,1,"Cauliflower (gobi)","Hair is growing and the hands are fully formed."],"26":[760,35.6,1,"Small cabbage","The eyes begin to open."],"27":[875,36.6,1,"Cabbage (patta gobi)","Regular sleep and wake times develop. This is the end of the second trimester."],"28":[1000,37.6,1,"Large brinjal (baingan)","Start of the third trimester: the eyes open and blink."],"29":[1150,38.6,1,"Small pumpkin","Muscles and lungs keep maturing and kicks get stronger."],"30":[1320,39.9,1,"Large cucumber (kheera)","The brain is growing fast and lanugo starts to fall out."],"31":[1500,41.1,1,"Coconut (nariyal)","The baby can turn its head and is gaining fat steadily."],"32":[1700,42.4,1,"Pineapple (ananas)","The baby practises breathing movements; many babies are head-down by now."],"33":[1920,43.7,1,"Large pineapple","Bones are hardening, but the skull stays soft for birth."],"34":[2150,45.0,1,"Muskmelon (kharbuja)","The nervous system is maturing; most babies are head-down."],"35":[2380,46.2,1,"Bottle gourd (lauki)","The kidneys are fully developed."],"36":[2620,47.4,1,"Large papaya","Lanugo is mostly gone and the baby gains about 30 g a day."],"37":[2860,48.6,1,"Winter melon (petha)","Early term: the organs are almost ready for life outside."],"38":[3080,49.8,1,"Pumpkin (kaddu)","The organs are ready and the nails reach the fingertips."],"39":[3290,50.7,1,"Small watermelon","Full term."],"40":[3460,51.2,1,"Watermelon (tarbooj)","Due date. An average baby weighs about 3.4 kg and is about 51 cm long."]};
 const $=s=>document.querySelector(s);
 const cv=$('#gl'),mob=()=>innerWidth<=600||(innerWidth<=900&&innerHeight>=innerWidth),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<900?1.5:2));
+/* Data saver on, or a phone with 2 GB of memory or less: load each model only when its chapter is on screen
+   (no warming ahead), draw at 1x, and with data saver ask before the first 3 MB. */
+const SAVE=(()=>{try{const c=navigator.connection;return!!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))}catch(e){return false}})();
+const LITE=SAVE||(()=>{try{return navigator.deviceMemory>0&&navigator.deviceMemory<=2}catch(e){return false}})();
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,LITE?1:innerWidth<900?1.5:2));
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;R.outputColorSpace=THREE.SRGBColorSpace;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(26,1,.01,80);
 S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;
@@ -810,8 +815,8 @@ const glass=new THREE.MeshPhysicalMaterial({color:0xF4F6FA,roughness:.18,metalne
 const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
 /* models ship as base64 .js files; bytes are cached so a model can be parsed twice */
 let loaded=0,total=0;const bar=$('#lbar');const bufs={},bufP={};
-const MODELS={"female_organs":"female_organs.d62345af.glb","female_skin":"female_skin.db50763e.glb","heart":"heart.453c86f3.glb","k_heart":"k_heart.6520d4fd.glb","k_lungs":"k_lungs.ba9ca8bd.glb","k_stomach":"k_stomach.b7e9c5c4.glb","male_organs":"male_organs.bdc8be41.glb","male_skin":"male_skin.c32c70db.glb","s_heart":"s_heart.69376950.glb","s_lungs":"s_lungs.ab633fe2.glb","s_stomach":"s_stomach.27f154fc.glb","w10":"w10.1a5fdb41.glb","w12":"w12.c7d73e99.glb","w14":"w14.09c9a608.glb","w16":"w16.a25bf097.glb","w20":"w20.98818bc2.glb","w24":"w24.eb2bae1b.glb","w28":"w28.22cdd80c.glb","w32":"w32.2e7bffe0.glb","w36":"w36.f4e459e1.glb","w40":"w40.3e52e075.glb","w6":"w6.fb9c1ed3.glb","w8":"w8.99cd6ab0.glb"};
-const bytes=k=>bufP[k]||(bufP[k]=fetch('/s/home/m/'+MODELS[k]).then(r=>{if(!r.ok)throw Error('model '+k);return r.arrayBuffer()}).then(b=>{const a=new Uint8Array(b);bufs[k]=a;return a}));
+const MODELS={"female_organs":"female_organs.86788435.glb","female_skin":"female_skin.aca4c3c9.glb","heart":"heart.22379efa.glb","k_heart":"k_heart.6520d4fd.glb","k_lungs":"k_lungs.ba9ca8bd.glb","k_stomach":"k_stomach.b7e9c5c4.glb","male_organs":"male_organs.dd5ced8b.glb","male_skin":"male_skin.dd57d269.glb","s_heart":"s_heart.69376950.m4a","s_lungs":"s_lungs.ab633fe2.m4a","s_stomach":"s_stomach.27f154fc.m4a","w10":"w10.1733d64e.glb","w12":"w12.181ac51f.glb","w14":"w14.25a055d1.glb","w16":"w16.7075e790.glb","w20":"w20.1e26d26c.glb","w24":"w24.3b0271ea.glb","w28":"w28.dd103c44.glb","w32":"w32.6d25aa86.glb","w36":"w36.861545c7.glb","w40":"w40.eee70de8.glb","w6":"w6.68355fa5.glb","w8":"w8.e6beb37e.glb"};
+const bytes=k=>window.UH3D==='off'?Promise.reject(Error('3D off')):bufP[k]||(bufP[k]=fetch('/s/home/m/'+MODELS[k]).then(r=>{if(!r.ok)throw Error('model '+k);return r.arrayBuffer()}).then(b=>{const a=new Uint8Array(b);bufs[k]=a;return a}));
 const get=async k=>{total++;const lm=document.getElementById('lmsg');if(lm&&!window.UHERR.length)lm.textContent='Loading 3D… '+k;const a=await bytes(k);return new Promise((res,rej)=>L.parse(a.buffer.slice(0),'',g=>{loaded++;bar.style.width=Math.round(loaded/Math.max(total,1)*100)+'%';res(g)},rej))};
 
 /* --- the adult bodies --- */
@@ -871,7 +876,7 @@ const kidG=new THREE.Group();kidG.position.copy(KA);kidG.visible=false;S.add(kid
 const loadKids=()=>kidsP||(kidsP=Promise.all(KO.map(async k=>{const g=await get('k_'+k);const piv=new THREE.Group();piv.add(fit(g.scene,.46));piv.position.x=KX[k];kidG.add(piv);
  const sh=mkShadow(.5,.3);sh.position.set(KX[k],-.27,0);kidG.add(sh);
  const mix=new THREE.AnimationMixer(g.scene);let au=null;try{const a=await bytes('s_'+k);au=new Audio(URL.createObjectURL(new Blob([a],{type:'audio/mp4'})))}catch(e){}
- kids[k]={piv,mix,clip:g.animations[0],au,rot:0,bump:0}})));
+ kids[k]={piv,mix,clip:g.animations[0],au,rot:0,bump:0}})).catch(e=>{if(window.UH3D!=='off')console.error(e)}));
 function playKid(k){const o=kids[k];if(!o)return;kidSel=k;setKidSel();if(o.clip&&!still){const a=o.mix.clipAction(o.clip);a.reset();a.setLoop(THREE.LoopOnce);a.timeScale=1;a.play()}o.bump=1;
  if(o.au){try{o.au.currentTime=0;o.au.play().catch(()=>{})}catch(e){}}}
 function setKidSel(){document.querySelectorAll('.korg .ko').forEach(b=>b.classList.toggle('on',b.dataset.k===kidSel));document.querySelectorAll('.kpick button').forEach(b=>b.classList.toggle('on',b.dataset.k===kidSel))}
@@ -919,8 +924,9 @@ const KEYS=[{k:null,d:[5.0,6.2],rot:0,s:0,sway:1},{k:'liver',d:[.95,2.3],rot:.45
 const LIFTS={liver:1,kidney:-1};
 let SA=new Array(KEYS.length).fill(0),SU=0;
 function stepAlpha(u,j){const d=u-j;return j===KEYS.length-1?cl(1+d/.12):d<0?cl(1+d/.12):cl(1-(d-.3)/.12)}
-function storyStation(m){const b=bodies[cur];if(!b)return null;const story=$('#top'),p=progOf(story),N=KEYS.length,u=p*(N-1);SU=u;
+function storyStation(m){const b=bodies[cur];const story=$('#top'),p=progOf(story),N=KEYS.length,u=p*(N-1);SU=u;
  for(let j=0;j<N;j++)SA[j]=stepAlpha(u,j);
+ if(!b)return null;/* the chapter text still fades with the scroll when there is no 3D */
  const i=Math.min(N-2,Math.floor(u)),f=u-i,g=ease(cl((f-.36)/.64)),A=KEYS[i],B=KEYS[i+1];
  const c=b.box.getCenter(new THREE.Vector3()),pt=K=>(K.k&&b.ctr[K.k])?b.ctr[K.k]:c;
  const lt=pt(A).clone().lerp(pt(B),g),rot=A.rot+(B.rot-A.rot)*g,mi=m?1:0;
@@ -1038,7 +1044,7 @@ const clock=new THREE.Clock(),tmp=new THREE.Vector3(),camP=new THREE.Vector3(0,1
 function frame(){const dt=Math.min(clock.getDelta(),.25),t=clock.elapsedTime;mode=pick();const st=station(mode);
  if(mode!=='story'&&mode!=='family'&&focusOrg&&mode!=='gone')closeOrg();
  document.body.classList.toggle('dark',mode==='heart');document.body.classList.toggle('rose',mode==='preg');document.body.classList.toggle('sky',mode==='kids');
- if(mode==='preg'){setWeek(6+34*progOf($('#pregnancy')));loadKids()}
+ if(mode==='preg'){setWeek(6+34*progOf($('#pregnancy')));if(!LITE)loadKids()}
  if(mode==='kids')loadKids();
  if(st){if(st.g!==grp){camP.copy(st.p);camL.copy(st.l);grp=st.g}else{const k=1-Math.pow(st.g==='b'||st.g==='h'?.0006:.015,dt);camP.lerp(st.p,k);camL.lerp(st.l,k);if(st.snapY){camP.y=st.p.y;camL.y=st.l.y}}}
  const lean=still?0:1;C.position.copy(camP).add(tmp.set(mx*.05*lean,-my*.03*lean,0));C.lookAt(camL);C.updateMatrixWorld();
@@ -1066,12 +1072,19 @@ function frame(){const dt=Math.min(clock.getDelta(),.25),t=clock.elapsedTime;mod
  const kOff=grp==='k'?cl(offOf($('#kband')),-1,1):0;
  if(grp==='k')KO.forEach(k=>{const o=kids[k];if(!o)return;if(!still)o.mix.update(dt);o.bump*=Math.pow(.02,dt);o.rot*=Math.pow(.5,dt);o.piv.visible=!mob()||k===kidSel;o.piv.rotation.y=(still?0:Math.sin(t*.5+KX[k]*3)*.2-kOff*1.4)+o.rot;o.piv.position.y=still?0:-kOff*.12*(1+Math.abs(KX[k]));o.piv.scale.setScalar(1+o.bump*.06*Math.sin(t*20))});
  if(fade>.01){if(PH){R.autoClear=false;renderSlots();R.autoClear=true}else if(mode!=='gone')R.render(S,C)}requestAnimationFrame(frame)}
-(async()=>{try{await loadBody('male')}catch(e){console.error(e);uhErr('body: '+(e&&e.message||e))}$('#load').classList.add('off');window.UH3D='running';frame();
- loadHeart().catch(e=>console.error(e));setTimeout(()=>loadBaby(6).catch(()=>{}),2500)})();
+const near=(sel,fn,m)=>{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn()}},{rootMargin:m});io.observe($(sel))};
+async function start3d(){try{await loadBody('male')}catch(e){console.error(e);uhErr('body: '+(e&&e.message||e))}$('#load').classList.add('off');window.UH3D='running';frame();
+ if(LITE){near('#heart',()=>loadHeart().catch(e=>console.error(e)),'40% 0px')}
+ else{loadHeart().catch(e=>console.error(e));setTimeout(()=>loadBaby(6).catch(()=>{}),2500)}}
+if(SAVE){window.UH3D='ask';$('#lmsg').innerHTML='Data saver is on.<br><button type="button" id="l3d" style="margin-top:14px;font:600 15px/1 inherit;color:#fff;background:#1D5BD8;border:0;border-radius:999px;padding:12px 20px;cursor:pointer">Show the 3D body · about 3 MB</button><br><button type="button" id="lno" style="margin-top:10px;font:500 13px/1 inherit;color:#1D5BD8;background:none;border:0;padding:8px;cursor:pointer">Continue without 3D</button>';
+ $('#lbar').parentNode.style.display='none';
+ $('#l3d').onclick=()=>{window.UH3D='started';$('#lmsg').textContent='Loading 3D…';$('#lbar').parentNode.style.display='';setTimeout(()=>{if(window.UH3D!=='running')$('#load').classList.add('off')},12000);start3d()};
+ $('#lno').onclick=()=>{window.UH3D='off';$('#load').classList.add('off');document.body.classList.add('no3d');frame()}}
+else start3d();
 /* the female body loads only when the family chapter comes near */
-const fio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){fio.disconnect();loadBody('female').catch(()=>{})}},{rootMargin:'120% 0px'});fio.observe($('#family'));
+const fio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){fio.disconnect();if(window.UH3D!=='off')loadBody('female').catch(()=>{})}},{rootMargin:LITE?'20% 0px':'120% 0px'});fio.observe($('#family'));
 /* warm the baby models a little before the chapter */
-const pio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){pio.disconnect();WEEKS.forEach((w,i)=>setTimeout(()=>loadBaby(w).catch(()=>{}),i*250))}},{rootMargin:'150% 0px'});pio.observe($('#pregnancy'));
+if(!LITE){const pio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){pio.disconnect();WEEKS.forEach((w,i)=>setTimeout(()=>loadBaby(w).catch(()=>{}),i*250))}},{rootMargin:'150% 0px'});pio.observe($('#pregnancy'))}
 </script>
 <script>fetch("/api/v1/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>uhNav(d&&d.user)).catch(()=>{})</script>
 <script>fetch("/api/v1/shop/bag").then(r=>r.ok?r.json():null).then(d=>{const b=document.getElementById("bagBuy");if(d&&d.complete&&b)b.textContent="Buy the bag, ₹"+d.complete.total.toLocaleString("en-IN")+(d.complete.off?" · "+d.complete.off+"% off":"")}).catch(()=>{})</script>

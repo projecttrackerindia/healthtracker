@@ -41,7 +41,7 @@ def main(src: Path) -> None:
 
     # ---- models: base64 .js  ->  binary .glb ----
     (OUT / "m").mkdir(parents=True, exist_ok=True)
-    for old in (OUT / "m").glob("*.glb"):
+    for old in [*(OUT / "m").glob("*.glb"), *(OUT / "m").glob("*.m4a")]:
         old.unlink()
     models = {}
     for f in sorted((src / "m").glob("*.js")):
@@ -49,9 +49,15 @@ def main(src: Path) -> None:
         m = re.fullmatch(r'\(window\.UHM=window\.UHM\|\|\{\}\)\["([\w-]+)"\]="([A-Za-z0-9+/=]+)";?\s*', t)
         assert m, f.name
         b = base64.b64decode(m.group(2))
-        name = f"{m.group(1)}.{h8(b)}.glb"
-        (OUT / "m" / name).write_bytes(b)
-        models[m.group(1)] = name
+        # the build ships its sound clips (s_heart, s_lungs, s_stomach) the same way as its models; name them as
+        # what they are, so the server sends audio/mp4 rather than model/gltf-binary
+        ext = ".m4a" if b[4:8] == b"ftyp" else ".glb"
+        path = OUT / "m" / f"{m.group(1)}.{h8(b)}{ext}"
+        path.write_bytes(b)
+        if ext == ".glb":
+            from glb_webp import convert          # JPEG textures -> WebP, same resolution (about 17% lighter)
+            path = convert(path)[2]
+        models[m.group(1)] = path.name
     # ---- pictures ----
     (OUT / "img3d").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "img3d").glob("*"):
