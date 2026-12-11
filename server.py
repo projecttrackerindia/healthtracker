@@ -273,6 +273,10 @@ from api import aiswitch as aiswitch_api  # noqa: E402  AI off switches: platfor
 app.include_router(aiswitch_api.fr)
 app.include_router(aiswitch_api.pr)
 app.include_router(aiswitch_api.ar)
+from api import opbook as opbook_api  # noqa: E402  OP slot booking: real slots, pay ahead, pass and kiosk, leave, no-shows
+app.include_router(opbook_api.r)
+app.include_router(opbook_api.pr)
+app.include_router(opbook_api.kr)
 from api import host as host_api  # noqa: E402  Host mode: shops and labs go online and orders ring them, Uber-style
 app.include_router(host_api.r)
 app.include_router(host_api.ra)

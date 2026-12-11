@@ -207,7 +207,12 @@ def appt_json(db: Session, a: Appointment) -> dict:
     return {"id": a.id, "store": {"id": s.id, "name": s.name, "phone": s.phone, "address": ", ".join(x for x in (s.address, s.area, s.city) if x), "lat": s.lat, "lng": s.lng} if s else None,
             "member": a.member_id, "memberName": a.member_name, "kind": a.kind, "date": a.date, "time": a.time, "why": a.why, "doctor": a.doctor,
             "status": a.status, "slotDate": a.slot_date, "slotTime": a.slot_time, "note": a.note, "created": a.created, "updated": a.updated,
-            "live": bool(a.call_started and not a.call_ended), "hasRx": bool(a.rx), "hasSummary": bool(a.summary)}
+            "live": bool(a.call_started and not a.call_ended), "hasRx": bool(a.rx), "hasSummary": bool(a.summary), **_op_extra(db, a)}
+
+
+def _op_extra(db: Session, a: Appointment) -> dict:
+    from .opbook import json_extra
+    return json_extra(db, a)
 
 
 class ApptIn(BaseModel):
@@ -219,6 +224,9 @@ class ApptIn(BaseModel):
     time: str = ""
     why: str = ""
     doctor: str = ""
+    doctorId: str = ""
+    payNow: bool = False
+    priority: str = ""
 
 
 @r.post("/appointments")
@@ -232,6 +240,18 @@ def appt_request(body: ApptIn, request: Request, db: Session = Depends(get_db, s
         raise HTTPException(404, "This hospital is not a partner yet. Call them, then add the visit to your appointments.")
     if len(body.date) != 10:
         raise HTTPException(400, "choose a date")
+    from . import opbook
+    d = opbook.doctor_for(db, s, body.doctorId or body.doctor)
+    if d and body.time and opbook.op_cfg(s).get("instant", True) and opbook.grid(s, d, body.date):
+        # A real slot from the doctor's timings: booked at once, no waiting for the desk to confirm.
+        a = opbook.book(db, h, s, d, body.date, body.time, body.member, body.memberName, body.why, body.kind, body.payNow, body.priority)
+        try:
+            from .partner import alert_store
+            alert_store(db, s.id, f"New booking · {body.memberName or 'a patient'} · {body.date} {body.time}",
+                        f"{body.memberName or 'A patient'} booked {d.name} on {body.date} at {body.time}.\nReason: {body.why or '—'}\nPass code: {a.pass_code}")
+        except Exception as e:
+            print("[appts] store alert failed:", str(e)[:120], flush=True)
+        return appt_json(db, a)
     a = Appointment(household_id=h.id, member_id=body.member[:32], member_name=body.memberName[:80], store_id=s.id, kind="video" if body.kind == "video" else "visit",
                     date=body.date, time=body.time[:8], why=body.why[:160], doctor=body.doctor[:80])
     db.add(a)
@@ -260,9 +280,10 @@ def appt_cancel(aid: str, db: Session = Depends(get_db, scope="function"), x_dok
     a = db.get(Appointment, aid)
     if not h or not a or a.household_id != h.id:
         raise HTTPException(404)
-    if a.status in ("done", "cancelled"):
+    if a.status in ("done", "cancelled", "declined", "missed"):
         raise HTTPException(400, "This visit is already closed.")
-    a.status, a.updated = "cancelled", now()
+    from .opbook import cancel
+    cancel(db, a)
     return appt_json(db, a)
 
 

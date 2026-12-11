@@ -715,6 +715,7 @@ class Token(Base):
     done_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     vitals: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
     paid: Mapped[str] = mapped_column(String(12), default="")               # cash | upi | card | online | "" (at the desk)
+    priority: Mapped[str] = mapped_column(String(12), default="")           # "" | senior | pregnant | disability | emergency: called first
 
 
 class RateHit(Base):
@@ -760,6 +761,19 @@ class Appointment(Base):
     call_ended: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created: Mapped[int] = mapped_column(Integer, default=now)
     updated: Mapped[int] = mapped_column(Integer, default=now)
+    # OP slot booking (api/opbook.py): the doctor by id, the fee, paying ahead, the pass shown at the kiosk.
+    doctor_id: Mapped[str] = mapped_column(String(32), default="", index=True)
+    fee: Mapped[int] = mapped_column(Integer, default=0)
+    pay: Mapped[str] = mapped_column(String(16), default="")          # "" | desk | due | paid | refund_pending | refunded
+    pay_ref: Mapped[str] = mapped_column(String(48), default="")      # Razorpay payment id
+    refund: Mapped[int] = mapped_column(Integer, default=0)           # rupees refunded
+    held_until: Mapped[int] = mapped_column(Integer, default=0)       # a slot held while the family pays
+    pass_code: Mapped[str] = mapped_column(String(8), default="", index=True)
+    priority: Mapped[str] = mapped_column(String(12), default="")     # "" | senior | pregnant | disability | emergency
+    checked_in: Mapped[int] = mapped_column(Integer, default=0)
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rating_tags: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    rating_note: Mapped[str] = mapped_column(String(400), default="")
 
 
 class Surprise(Base):

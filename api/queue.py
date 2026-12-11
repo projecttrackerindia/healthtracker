@@ -59,11 +59,18 @@ def pace(db: Session, store_id: str, doctor_id: str, day: str) -> int | None:
     return max(1, round(mid / 60))
 
 
+def _rank(p: str) -> int:
+    from .opbook import rank
+    return rank(p)
+
+
 def ahead_of(db: Session, t: Token) -> int:
-    """How many people are still in front. Counts the one in the room, because they are."""
-    return db.scalar(select(func.count(Token.id)).where(
-        Token.store_id == t.store_id, Token.doctor_id == t.doctor_id, Token.day == t.day,
-        Token.state.in_(OPEN_STATES), Token.number < t.number)) or 0
+    """How many people are still in front. Counts the one in the room, because they are, and anyone waiting with a
+    priority (an emergency, a senior, a pregnant patient, a person with a disability), because they go first."""
+    rows = db.scalars(select(Token).where(Token.store_id == t.store_id, Token.doctor_id == t.doctor_id, Token.day == t.day,
+                                          Token.state.in_(OPEN_STATES), Token.id != t.id)).all()
+    me = (_rank(t.priority), t.number)
+    return sum(1 for x in rows if x.state in ("called", "in") or (_rank(x.priority), x.number) < me)
 
 
 def late_of(db: Session, store_id: str, doctor_id: str, day: str) -> dict | None:
@@ -76,7 +83,7 @@ def token_json(db: Session, t: Token, *, counter: bool = False) -> dict:
     out = {"id": t.id, "number": t.number, "state": t.state, "day": t.day, "kind": t.kind,
            "member": t.member, "why": t.why, "created": t.created, "appointment": t.appt_id or "",
            "doctor": (d.name or "") if d else "", "doctorId": t.doctor_id,
-           "calledAt": t.called_at, "startedAt": t.started_at, "doneAt": t.done_at}
+           "calledAt": t.called_at, "startedAt": t.started_at, "doneAt": t.done_at, "priority": t.priority or ""}
     if counter:
         from .models import VisitShare
         out["phone"] = t.phone
@@ -116,6 +123,7 @@ class JoinIn(BaseModel):
     phone: str = ""
     why: str = ""
     appointment: str = ""
+    priority: str = ""
 
 
 def household(db: Session, key: str | None) -> Household:
@@ -151,13 +159,18 @@ def join(body: JoinIn, request: Request, db: Session = Depends(get_db, scope="fu
         appt = db.get(Appointment, body.appointment)
         if not appt or appt.household_id != h.id or appt.store_id != s.id:
             raise HTTPException(404, "appointment not found")
+        if appt.status == "held":
+            raise HTTPException(409, "The fee for this booking hasn't been paid yet.")
 
     last = db.scalar(select(func.max(Token.number)).where(Token.store_id == s.id, Token.doctor_id == d.id,
                                                           Token.day == day)) or 0
     t = Token(store_id=s.id, doctor_id=d.id, household_id=h.id, member_id=body.memberId or "",
               member=(body.member or "")[:80], phone=(body.phone or "")[:20], why=(body.why or "")[:160],
               day=day, number=last + 1, kind="appointment" if appt else "walkin",
-              appt_id=appt.id if appt else "", state="waiting", created=now())
+              appt_id=appt.id if appt else "", state="waiting", created=now(), priority=(appt.priority or "") if appt else "",
+              paid="online" if appt and appt.pay == "paid" else "")
+    if appt:
+        appt.checked_in = now()
     db.add(t)
     db.flush()
     return token_json(db, t)
@@ -343,8 +356,8 @@ def call_next(doctor: str = "", db: Session = Depends(get_db, scope="function"),
                                         Token.state.in_(("called", "in"))).order_by(Token.number))
     if cur:
         _move(db, cur, "done", u)
-    nxt = db.scalar(select(Token).where(Token.doctor_id == d.id, Token.day == day,
-                                        Token.state == "waiting").order_by(Token.number))
+    waiting = db.scalars(select(Token).where(Token.doctor_id == d.id, Token.day == day, Token.state == "waiting")).all()
+    nxt = min(waiting, key=lambda x: (_rank(x.priority), x.number)) if waiting else None
     if not nxt:
         return {"called": None, "finished": cur.id if cur else None, "waiting": 0}
     out = _move(db, nxt, "called", u)
@@ -368,7 +381,8 @@ def counter_add(body: JoinIn, db: Session = Depends(get_db, scope="function"), u
                                                           Token.doctor_id == d.id, Token.day == day)) or 0
     t = Token(store_id=u.store_id, doctor_id=d.id, household_id="", member=body.member.strip()[:80],
               phone=(body.phone or "")[:20], why=(body.why or "")[:160], day=day, number=last + 1,
-              kind="walkin", state="waiting", created=now())
+              kind="walkin", state="waiting", created=now(),
+              priority=body.priority if body.priority in ("emergency", "senior", "pregnant", "disability") else "")
     db.add(t)
     db.flush()
     return token_json(db, t, counter=True)

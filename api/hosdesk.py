@@ -272,6 +272,7 @@ def desk_today(db: Session = Depends(get_db, scope="function"), u: PartnerUser =
 
 class CheckIn(BaseModel):
     doctor: str = Field("", max_length=32)
+    priority: str = Field("", max_length=12)
 
 
 @r.post("/appointments/{aid}/checkin")
@@ -280,23 +281,8 @@ def checkin(aid: str, body: CheckIn, db: Session = Depends(get_db, scope="functi
     a = db.get(Appointment, aid)
     if not a or a.store_id != u.store_id:
         raise HTTPException(404, "Booking not found")
-    day = today()
-    have = db.scalar(select(Token).where(Token.appt_id == a.id, Token.day == day))
-    if have:
-        return token_json(db, have, counter=True)
-    docs = db.scalars(select(PartnerUser).where(PartnerUser.store_id == u.store_id, PartnerUser.role == "doctor",
-                                                PartnerUser.active == True)).all()  # noqa: E712
-    d = next((x for x in docs if x.id == body.doctor), None) or next((x for x in docs if a.doctor and (x.name or "").lower() == a.doctor.lower()), None)
-    if not d:
-        raise HTTPException(400, "Choose the doctor for this patient.")
-    last = db.scalar(select(func.max(Token.number)).where(Token.store_id == u.store_id, Token.doctor_id == d.id, Token.day == day)) or 0
-    t = Token(store_id=u.store_id, doctor_id=d.id, household_id=a.household_id, member_id=a.member_id or "", member=a.member_name or "Patient",
-              why=(a.why or "")[:160], day=day, number=last + 1, kind="appointment", appt_id=a.id, state="waiting", created=now())
-    db.add(t)
-    db.flush()
-    from .inbox import notify
-    notify(db, a.household_id, "appointment", f"Checked in · token {t.number}", f"{d.name or 'The doctor'} will call you. Watch the screen or your phone.",
-           {"token": t.id, "number": t.number}, a.member_id or "", "/app")
+    from .opbook import check_in
+    t = check_in(db, a, body.priority, body.doctor)
     db.commit()
     return token_json(db, t, counter=True)
 

@@ -77,7 +77,19 @@ def _amount(db: Session, h: Household, body: StartIn) -> tuple[int, str]:
         if int(g.get("total") or 0) <= 0:
             raise HTTPException(400, "Nothing to pay.")
         return int(g["total"]), a.id
-    raise HTTPException(400, "kind must be order, glasses or plan")
+    if body.kind == "op":
+        from .models import Appointment
+        a = db.get(Appointment, body.orderId)
+        if not a or a.household_id != h.id:
+            raise HTTPException(404, "booking not found")
+        if a.pay == "paid":
+            raise HTTPException(400, "This visit is already paid for.")
+        if a.status not in ("held", "confirmed", "rescheduled") or (a.fee or 0) <= 0:
+            raise HTTPException(400, "Nothing to pay for this visit.")
+        if a.status == "held" and a.held_until < now():
+            raise HTTPException(409, "The slot was released while waiting. Book again; it takes a second.")
+        return int(a.fee), a.id
+    raise HTTPException(400, "kind must be order, glasses, op or plan")
 
 
 @r.post("/start", dependencies=[Depends(csrf)])
@@ -102,7 +114,7 @@ def start(body: StartIn, request: Request, db: Session = Depends(get_db, scope="
         cur = Payment(household_id=h.id, user_id=u.id if u else "", kind=body.kind, ref=ref, amount=amount, account=ACCOUNT, vpa="", note=rz["orderId"])
         db.add(cur)
         db.flush()
-    return {"payment": cur.id, **rz, "name": "Urban Health", "description": f"Order {ref}" if body.kind == "order" else "Glasses" if body.kind == "glasses" else "Urban Health plan",
+    return {"payment": cur.id, **rz, "name": "Urban Health", "description": f"Order {ref}" if body.kind == "order" else "Glasses" if body.kind == "glasses" else "Doctor's fee" if body.kind == "op" else "Urban Health plan",
             "prefill": {"name": h.name or "", "contact": h.phone or ""}}
 
 
@@ -128,6 +140,12 @@ def settle(db: Session, p: Payment, payment_id: str, by: str) -> Payment:
                 g.update({"status": "ordered", "orderedAt": now()})
             a.eye = {**a.eye, "glasses": g}
             notify(db, h.id, "payment", "Glasses paid", f"₹{p.amount:,} paid online. The optical counter has your order.", {"payment": p.id, "appointment": a.id}, a.member_id or "", "/app")
+    elif p.kind == "op":
+        from .models import Appointment
+        from .opbook import settle as op_settle
+        a = db.get(Appointment, p.ref)
+        if a:
+            op_settle(db, a, payment_id)
     else:
         o = db.get(Order, p.ref)
         if o:

@@ -82,12 +82,21 @@ def start() -> None:
         return
 
     def loop():
+        n = 0
         while True:
             try:
                 with session() as db:
                     tick(db)
             except Exception as e:
                 print("[dispatch] tick failed:", type(e).__name__, str(e)[:200], flush=True)
+            n += 1
+            if n % 12 == 0:            # once a minute: unpaid holds, no-shows, rating requests (api/opbook.py)
+                try:
+                    from .opbook import tick as op_tick
+                    with session() as db:
+                        op_tick(db)
+                except Exception as e:
+                    print("[opbook] tick failed:", type(e).__name__, str(e)[:200], flush=True)
             time.sleep(5)          # rings last 45-60 s, so a 30 s sweep would let one run on for half as long again
     threading.Thread(target=loop, name="dispatch", daemon=True).start()
 
