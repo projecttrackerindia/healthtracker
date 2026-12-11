@@ -25,9 +25,18 @@ r = APIRouter(prefix="/api/partner")
 PLANS = ("listed", "daily", "group")
 
 
-def _price(p: str) -> int | None:
+def _price(p: str, db: Session | None = None, s: Store | None = None) -> int | None:
+    """Monthly price, from the SaaS price list (api/saas.py). UH_PLAN_<P>_INR still overrides it for one environment."""
     v = os.environ.get(f"UH_PLAN_{p.upper()}_INR", "").strip()
-    return int(v) if v.isdigit() else None
+    if v.isdigit():
+        return int(v)
+    if p == "listed":
+        return 0
+    if db is None or s is None:
+        return None
+    from .saas import config, price_for, price_kind
+    cfg = config(db)
+    return int(price_for(cfg, price_kind(s))["month"]) if p == "daily" else int(cfg["branch"]["month"])
 
 
 class PlanIn(BaseModel):
@@ -39,7 +48,7 @@ def plan(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depen
     s = db.get(Store, u.store_id)
     pr = s.profile or {}
     return {"plan": pr.get("plan") or "listed", "requested": pr.get("planReq"),
-            "commission": s.commission_pct, "prices": {p: _price(p) for p in PLANS}, "invoices": [],
+            "commission": __import__("api.saas", fromlist=["commission"]).commission(s), "prices": {p: _price(p, db, s) for p in PLANS}, "invoices": [],
             "owner": u.role == "owner"}
 
 

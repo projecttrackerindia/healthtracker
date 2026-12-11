@@ -107,7 +107,7 @@ def main(src: Path) -> None:
  <div class="fg">
   <div class="fb"><span class="fl">{logo}</span><span>Your family's health, in one secure place.</span><span>Made in India, for families across India. Your records are stored in India.</span></div>
   <div><b>Use Urban Health</b><a href="/signup">Create an account</a><a href="/signin">Sign in</a><a href="/download/urbanhealth.apk">Android app</a></div>
-  <div><b>For partners</b><a href="/partner">Partner sign-in</a><a href="/download/urbanhealth-partner.apk">Partner Android app</a><a href="mailto:partner@urbanhealth.in">partner@urbanhealth.in</a></div>
+  <div><b>For partners</b><a href="/#partners">Pricing</a><a href="/partner#start">Start free</a><a href="/partner">Partner sign-in</a><a href="/download/urbanhealth-partner.apk">Partner Android app</a><a href="mailto:partner@urbanhealth.in">partner@urbanhealth.in</a></div>
   <div><b>Trust</b><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="mailto:support@urbanhealth.in">support@urbanhealth.in</a><span>Grievance Officer: same address, subject “Grievance”</span></div>
  </div>
  <span class="fc">Anatomy from BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Baby model “Fetus” by gelmi.com.br, CC BY 4.0.</span>

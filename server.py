@@ -308,6 +308,10 @@ from api import dispatch as dispatch_api
 app.include_router(dispatch_api.r)
 from api import mydoctors as mydoctors_api
 app.include_router(mydoctors_api.r)
+from api import saas as saas_api  # noqa: E402   partners subscribe; families are free (11 Dec 2026)
+app.include_router(saas_api.partner_router())
+app.include_router(saas_api.public_router())
+app.include_router(saas_api.admin_router())
 
 # --------------------------------------------------------------------------------------------------
 # Security headers. The app uses inline scripts/styles and a blob: web worker, WebGL and (for SOS)
@@ -754,7 +758,7 @@ LEGAL = {
     # the company's public address is support@urbanhealth.in; the admin sign-in address is never shown to the public
     "GRIEVANCE_EMAIL": os.getenv("GRIEVANCE_EMAIL") or os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
     "SUPPORT_EMAIL": os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
-    "UPDATED": os.getenv("POLICY_UPDATED", "4 December 2026"),
+    "UPDATED": os.getenv("POLICY_UPDATED", "11 December 2026"),   # terms: free for families, partner plans (11 Dec 2026)
 }
 
 
