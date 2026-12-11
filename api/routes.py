@@ -456,8 +456,13 @@ def create_order(body: OrderReq, request: Request, db: Session = Depends(get_db,
               timeline=[{"s": "placed", "t": now()}], eta=now() + s.eta_min * 60)
     db.add(o)
     db.flush()
-    booking.after_order(db, o, s)
     o.store = s
+    if kind in ("medicine", "lab"):
+        # Host mode: ring the partner the family chose if they are taking orders, otherwise the best one nearby.
+        from .host import first_ring
+        first_ring(db, o, s)
+        s = o.store or s
+    booking.after_order(db, o, s)
     try:
         from .partner import alert_store
         what = ", ".join(f"{l.get('name', '')}" + (f" ×{l.get('qty')}" if l.get("qty") else "") for l in lines[:5])

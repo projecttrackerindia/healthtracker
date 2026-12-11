@@ -181,12 +181,20 @@ def me_json(db: Session, u: PartnerUser) -> dict:
                      "verified": bool(u.verified), "regDoc": bool(u.reg_doc), "regExpiry": u.reg_expiry or "", "totp": bool(u.totp_secret)},
             "store": {"id": s.id, "kind": s.kind, "name": s.name, "verified": s.verified, "active": s.active, "address": s.address, "area": s.area, "city": s.city, "phone": s.phone,
                       "hours": s.hours, "open24": s.open_24h, "licence": s.licence, "rating": s.rating, "ratingN": s.rating_n, "homeCollection": s.home_collection,
-                      "collectionFee": s.collection_fee, "delivery": s.delivery, "deliveryFee": s.delivery_fee, "freeAbove": s.free_above, "etaMin": s.eta_min, "discount": s.discount_pct, "distributor": (s.profile or {}).get("distributor", ""), "sos": (s.profile or {}).get("sos", True) is not False} if s else None,
+                      "collectionFee": s.collection_fee, "delivery": s.delivery, "deliveryFee": s.delivery_fee, "freeAbove": s.free_above, "etaMin": s.eta_min, "discount": s.discount_pct, "distributor": (s.profile or {}).get("distributor", ""), "sos": (s.profile or {}).get("sos", True) is not False,
+                      "hostState": _host_state(db, s)} if s else None,
             "counts": {"openOrders": open_orders, "pendingAppointments": pending_appts, "unreadMessages": unread,
                        # samples in the lab still waiting for their report (the lab's Reports badge)
                        "reportsDue": (db.scalar(select(func.count(Order.id)).where(Order.store_id == u.store_id, Order.kind == "lab",
                                                                                Order.status.in_(("collected", "processing")))) or 0) if s and s.kind == "lab" else 0,
                        "unitRequests": _unit_new(db, s) if s and s.kind == "bloodbank" else 0}}
+
+
+def _host_state(db: Session, s: Store) -> str:
+    if s.kind not in ("pharmacy", "lab"):
+        return ""
+    from .host import state
+    return state(db, s)
 
 
 def _unit_new(db: Session, s: Store) -> int:
@@ -404,7 +412,8 @@ def porder(db: Session, o: Order) -> dict:
         j["newFor"] = [i.get("name") for i in (o.items or []) if prev and i.get("sku") not in prev]
         j["checks"] = next((t.get("checks") for t in reversed(o.timeline or []) if t.get("checks")), None)
     j["hasReport"] = bool(db.get(StoredFile, (o.household_id, f"labrep_{o.id}")))
-    j["offerLeft"] = max(0, 180 - (now() - (o.offered_at or o.created or now()))) if o.status == "placed" else 0
+    from .host import left as _left, window as _window
+    j["offerLeft"], j["offerWindow"] = _left(o), _window(o.kind)
     j["courier"], j["pack"] = o.courier or "", o.pack or None
     from .booking import partner_view
     partner_view(o, j)
@@ -471,6 +480,8 @@ def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="fu
         check_door(o, body.code, body.sample)
     if body.status in ("checking", "confirmed") and not o.accepted_at:
         o.accepted_at = now()
+        from .host import close as _close
+        _close(db, o, "accepted")
     if body.status == "out" and o.kind == "medicine":
         o.started_at = o.started_at or now()
     if body.status == "delivered":
@@ -1390,12 +1401,12 @@ class PassIn(BaseModel):
 def pass_order(oid: str, body: PassIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     """Can't take it: it goes to the next nearest pharmacy at once instead of waiting out the three minutes."""
     o = _order(db, u, oid)
-    if o.kind != "medicine" or o.status != "placed":
+    if o.kind not in ("medicine", "lab") or o.status != "placed" or o.accepted_at:
         raise HTTPException(409, "Only a new order can be passed on.")
-    o.offered_at = 0
+    from .host import close as _close, move_on
+    _close(db, o, "declined", body.reason[:40])
     o.timeline = (o.timeline or []) + [{"s": "passed", "t": now(), "by": u.email, "note": body.reason[:40]}]
-    from .dispatch import tick
-    tick(db)
+    move_on(db, o)
     return {"ok": True}
 
 

@@ -273,6 +273,9 @@ from api import aiswitch as aiswitch_api  # noqa: E402  AI off switches: platfor
 app.include_router(aiswitch_api.fr)
 app.include_router(aiswitch_api.pr)
 app.include_router(aiswitch_api.ar)
+from api import host as host_api  # noqa: E402  Host mode: shops and labs go online and orders ring them, Uber-style
+app.include_router(host_api.r)
+app.include_router(host_api.ra)
 app.add_middleware(aiswitch_api.Middleware)
 
 
@@ -486,6 +489,13 @@ def tech_page(request: Request):
 def tech_manifest():
     return FileResponse(ROOT / "tech" / "manifest.webmanifest", media_type="application/manifest+json",
                         headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.api_route("/partner/sw.js", methods=["GET", "HEAD"], include_in_schema=False)
+def partner_sw():
+    """The partner app's own service worker: rings a new host-mode order on the phone even with the screen off."""
+    return FileResponse(ROOT / "partner" / "sw.js", media_type="text/javascript; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/partner/"})
 
 
 @app.api_route("/partner", methods=["GET", "HEAD"], include_in_schema=False)

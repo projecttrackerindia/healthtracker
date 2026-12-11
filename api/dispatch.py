@@ -23,7 +23,7 @@ from .booking import km
 from .models import Admin, Order, PartnerUser, Store
 from .models import now
 
-OFFER_S = 180          # each pharmacy gets three minutes
+OFFER_S = 45           # kept for older callers; the real window is host.window(kind): 45 s medicines, 60 s labs
 MAX_STORES = 3         # then the desk takes over
 r = APIRouter(prefix="/api/admin/dispatch")
 
@@ -71,29 +71,9 @@ def _notify_store(db: Session, o: Order, s: Store) -> None:
 
 
 def tick(db: Session) -> int:
-    from .inbox import notify
-    moved = 0
-    for o in db.scalars(select(Order).where(Order.kind == "medicine", Order.status == "placed", Order.accepted_at.is_(None))).all():
-        tl = o.timeline or []
-        if any(t.get("s") == "unclaimed" for t in tl):
-            continue
-        since = o.offered_at if o.offered_at is not None else (o.created or now())
-        if now() - since < OFFER_S:
-            continue
-        tried = list(o.tried or []) + [o.store_id]
-        nxt = candidates(db, o, set(tried)) if len(tried) < MAX_STORES else []
-        if nxt:
-            d, s = nxt[0]
-            o.tried, o.store_id, o.offered_at = tried, s.id, now()
-            o.timeline = tl + [{"s": "reoffered", "t": now(), "to": s.id}]
-            _notify_store(db, o, s)
-        else:
-            o.tried = tried
-            o.timeline = tl + [{"s": "unclaimed", "t": now()}]
-            notify(db, o.household_id, "order", "Finding a pharmacy for you", "Nearby shops are busy. Our team is calling pharmacies now — usually a few minutes.",
-                   {"order": o.id, "status": "placed", "kind": "medicine"}, o.member_id or "", "/app")
-        moved += 1
-    return moved
+    """Rings that ran out move on. The rules live in host.py (host mode), which also covers lab bookings."""
+    from .host import tick as host_tick
+    return host_tick(db)
 
 
 def start() -> None:
@@ -108,7 +88,7 @@ def start() -> None:
                     tick(db)
             except Exception as e:
                 print("[dispatch] tick failed:", type(e).__name__, str(e)[:200], flush=True)
-            time.sleep(30)
+            time.sleep(5)          # rings last 45-60 s, so a 30 s sweep would let one run on for half as long again
     threading.Thread(target=loop, name="dispatch", daemon=True).start()
 
 
@@ -125,7 +105,7 @@ def _row(db: Session, o: Order) -> dict:
 
 @r.get("")
 def desk(a: Admin = Depends(admin_me), db: Session = Depends(get_db, scope="function")):
-    un = [o for o in db.scalars(select(Order).where(Order.kind == "medicine", Order.status == "placed").order_by(Order.created)).all()
+    un = [o for o in db.scalars(select(Order).where(Order.kind.in_(("medicine", "lab")), Order.status == "placed").order_by(Order.created)).all()
           if any(t.get("s") == "unclaimed" for t in (o.timeline or []))]
     norider = db.scalars(select(Order).where(Order.kind == "medicine", Order.status == "packing", Order.courier == "uh")).all()
     return {"unclaimed": [_row(db, o) for o in un], "pickups": [{**_row(db, o), "store": o.store.name if o.store else "", "storeArea": o.store.area if o.store else "",
@@ -143,15 +123,20 @@ def assign(oid: str, b: AssignIn, a: Admin = Depends(admin_me), db: Session = De
     from .inbox import notify
     o = db.get(Order, oid)
     s = db.get(Store, b.store)
-    if not o or o.kind != "medicine" or o.status != "placed":
+    if not o or o.kind not in ("medicine", "lab") or o.status != "placed":
         raise HTTPException(409, "This order is no longer waiting.")
-    if not s or s.kind != "pharmacy" or not s.active or not s.verified:
-        raise HTTPException(400, "Choose a live pharmacy.")
-    o.store_id, o.offered_at, o.accepted_at, o.status = s.id, now(), now(), "checking"
-    o.timeline = (o.timeline or []) + [{"s": "checking", "t": now(), "by": a.email, "note": ("Assigned by Urban Health. " + b.note)[:200]}]
+    want = "lab" if o.kind == "lab" else "pharmacy"
+    if not s or s.kind != want or not s.active or not s.verified:
+        raise HTTPException(400, f"Choose a live {'lab' if want == 'lab' else 'pharmacy'}.")
+    from .host import close
+    close(db, o, "closed", "desk")
+    st = "confirmed" if o.kind == "lab" else "checking"
+    o.store_id, o.offered_at, o.accepted_at, o.status = s.id, now(), now(), st
+    o.timeline = (o.timeline or []) + [{"s": st, "t": now(), "by": a.email, "note": ("Assigned by Urban Health. " + b.note)[:200]}]
     _notify_store(db, o, s)
-    notify(db, o.household_id, "order", f"{s.name} accepted your order", "A registered pharmacist is checking your prescription.",
-           {"order": o.id, "status": "checking", "kind": "medicine", "store": s.name}, o.member_id or "", "/app")
+    notify(db, o.household_id, "order", f"{s.name} {'confirmed your booking' if o.kind == 'lab' else 'accepted your order'}",
+           f"Home collection {o.slot}." if o.kind == "lab" else "A registered pharmacist is checking your prescription.",
+           {"order": o.id, "status": st, "kind": o.kind, "store": s.name}, o.member_id or "", "/app")
     log(db, a.email, "dispatch.assign", f"{o.id} → {s.name}")
     return {"ok": True}
 
@@ -187,8 +172,9 @@ def live(o: Order) -> dict | None:
     if st == "placed":
         if unclaimed:
             return {"phase": "finding", "title": "Finding a pharmacy", "sub": "Nearby shops are busy — our team is calling pharmacies for you.", "pct": .12}
-        return {"phase": "finding", "title": "Waiting for the pharmacy", "sub": f"{s.name if s else 'A pharmacy'} usually accepts within 3 minutes.", "pct": .12,
-                "left": max(0, OFFER_S - (now() - (o.offered_at or o.created or now())))}
+        from .host import left, window
+        return {"phase": "finding", "title": "Waiting for the pharmacy", "sub": f"{s.name if s else 'A pharmacy'} usually answers within {window('medicine')} seconds.", "pct": .12,
+                "left": left(o)}
     if st == "checking":
         return {"phase": "accepted", "title": "Order accepted", "sub": "A registered pharmacist is checking your prescription." if any(i.get("rx") for i in (o.items or [])) and not o.verified_at
                 else f"{s.name if s else 'The pharmacy'} is picking your medicines.", "pct": .35, "etaMin": ride + 10}

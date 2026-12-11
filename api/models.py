@@ -91,6 +91,10 @@ class Store(Base):
     pin_by: Mapped[str] = mapped_column(String(80), default="")
     pin_acc: Mapped[int] = mapped_column(Integer, default=0)            # metres, as the phone reported it
     step: Mapped[int] = mapped_column(Integer, default=1)               # onboarding step 1..6; 7 = live
+    # Host mode (api/host.py): whether the shop or lab is taking orders right now, Uber-style. Settings and the
+    # pause live in `host`; `seen_at` is the last heartbeat from an open partner screen.
+    host: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    seen_at: Mapped[int] = mapped_column(Integer, default=0)
     items: Mapped[list["StoreItem"]] = relationship(back_populates="store", cascade="all, delete-orphan")
     tests: Mapped[list["LabTest"]] = relationship(back_populates="store", cascade="all, delete-orphan")
 
@@ -657,6 +661,26 @@ class Payout(Base):
     note: Mapped[str] = mapped_column(String(300), default="")
     paid_at: Mapped[int] = mapped_column(Integer, default=now)
     paid_by: Mapped[str] = mapped_column(String(160), default="")
+
+
+class HostOffer(Base):
+    """One ring of one order at one partner: when it rang, how long they had, and what happened.
+
+    The ranking that decides who rings first reads these (answer time, accept rate), and so does the partner's
+    own "answer time today". Nothing about the patient is kept here."""
+
+    __tablename__ = "host_offers"
+    __table_args__ = (Index("ix_host_offers_store", "store_id", "offered_at"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(String(32), index=True)
+    store_id: Mapped[str] = mapped_column(String(32))
+    kind: Mapped[str] = mapped_column(String(16), default="medicine")
+    offered_at: Mapped[int] = mapped_column(Integer, default=now)
+    window: Mapped[int] = mapped_column(Integer, default=45)
+    answered_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    outcome: Mapped[str] = mapped_column(String(12), default="ringing")   # ringing|accepted|auto|declined|missed|closed
+    reason: Mapped[str] = mapped_column(String(40), default="")
+    km: Mapped[float] = mapped_column(Float, default=0)
 
 
 class Token(Base):
