@@ -37,7 +37,7 @@ STATE = {"members": [{"id": "m1", "name": "Owner", "rel": "You", "sex": "male", 
 
 def test_encrypt_roundtrip():
     blob = family.encrypt(STATE)
-    assert blob[:2] == b"v1" and b"Owner" not in blob
+    assert blob[:2] == b"q1" and b"Owner" not in blob      # post-quantum envelope since 11 Dec 2026 (api/pqc.py)
     assert family.decrypt(blob) == STATE
 
 

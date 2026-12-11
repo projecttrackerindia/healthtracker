@@ -122,6 +122,12 @@ def _init_db():
                 c.commit()
     else:
         _migrate()
+    try:                     # post-quantum primitives must work before anyone's data is sealed with them
+        from api import pqc as _pqc
+        print("[pqc] self-test", _pqc.selftest(), "key", _pqc.current().kid, flush=True)
+    except Exception as e:
+        print("[pqc] SELF-TEST FAILED:", type(e).__name__, str(e)[:200], flush=True)
+        raise
     with session() as db:
         seed_all(db)
         try:
@@ -261,6 +267,20 @@ app.include_router(blood_api.pr)
 from api import queue as queue_api  # noqa: E402
 app.include_router(queue_api.r)
 app.include_router(queue_api.pr)
+from api import hosdesk as hosdesk_api  # noqa: E402  Hospital OS: the shared front desk, staff PIN, all doctors at once
+app.include_router(hosdesk_api.r)
+from api import aiswitch as aiswitch_api  # noqa: E402  AI off switches: platform, organisation, role, person
+app.include_router(aiswitch_api.fr)
+app.include_router(aiswitch_api.pr)
+app.include_router(aiswitch_api.ar)
+app.add_middleware(aiswitch_api.Middleware)
+
+
+@app.get("/api/v1/pqc", include_in_schema=False)
+def pqc_info():
+    """Public: the algorithms and public keys behind signed reports, so anyone can check one."""
+    from api import pqc
+    return pqc.public_info()
 from api import visit as visit_api  # noqa: E402
 from api import bank as bank_api  # noqa: E402
 app.include_router(bank_api.pr)
@@ -447,6 +467,14 @@ def counter_page(request: Request):
                         headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
 
 
+@app.api_route("/desk", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/desk/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
+def desk_page(rest: str = ""):
+    """Hospital OS front desk: staff PIN sign-in on an approved PC, OP desk, doctor console, timings, AI and security."""
+    return FileResponse(ROOT / "desk" / "index.html", media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+
+
 @app.api_route("/tech", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/tech/", methods=["GET", "HEAD"], include_in_schema=False)
 def tech_page(request: Request):
@@ -567,7 +595,7 @@ def join_link(request: Request, token: str = ""):
 # which is duplicate content — those carry a canonical back to "/" as well, but keeping crawlers out is cheaper than
 # relying on it. The sitemap is generated rather than written by hand so a new public page cannot be forgotten here.
 PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account")
-CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/tech", "/api/", "/signin", "/signup",
+CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/desk", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
 
 

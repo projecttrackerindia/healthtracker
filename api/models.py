@@ -621,6 +621,11 @@ class PartnerUser(Base):
     reg_doc: Mapped[str] = mapped_column(String(64), default="")      # stored file key of the registration certificate
     reg_expiry: Mapped[str] = mapped_column(String(10), default="")   # YYYY-MM-DD; verification lapses after it
     verify_by: Mapped[str] = mapped_column(String(120), default="")   # first admin who approved; a second, different one completes it
+    pin_hash: Mapped[str] = mapped_column(String(200), default="")    # hospital desk: 6-digit PIN on a shared counter screen (api/hosdesk.py)
+    pin_fails: Mapped[int] = mapped_column(Integer, default=0)
+    pin_locked: Mapped[int] = mapped_column(Integer, default=0)
+    staff_no: Mapped[str] = mapped_column(String(12), default="")     # the number on the staff badge, typed before the PIN
+    timings: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # doctors: {"mon": [["09:00","13:00"]], ..., "leave": ["YYYY-MM-DD"]}
 
 
 class Payout(Base):
@@ -1712,6 +1717,7 @@ class LabVisit(Base):
     signed_by: Mapped[str] = mapped_column(String(32), default="")
     signed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     by: Mapped[str] = mapped_column(String(32), default="")
+    pq_sig: Mapped[dict | None] = mapped_column(JSON, nullable=True)    # Ed25519 + ML-DSA-65 over the signed content (api/pqc.py)
     collected_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
 
@@ -1846,3 +1852,39 @@ class StoreEvent(Base):
     ref: Mapped[str] = mapped_column(String(40), default="")
     amount: Mapped[float] = mapped_column(Float, default=0)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+class AiSwitch(Base):
+    """One AI off switch (api/aiswitch.py). No row means on: AI is switched OFF by a row with on=False.
+
+    scope: platform (scope_id "")         — Urban Health admin, for everyone
+           org      (scope_id store id)   — a hospital, lab or shop, for all its staff
+           role     (scope_id "store:role") — one role inside that organisation (doctor, staff, owner…)
+           person   (scope_id "u:<user id>" for a family member, "p:<partner user id>" for staff)
+    feature: "*" for all AI, or one of aiswitch.FEATURES."""
+
+    __tablename__ = "ai_switches"
+    __table_args__ = (Index("ix_ai_switch_key", "scope", "scope_id", "feature", unique=True),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("ai"))
+    scope: Mapped[str] = mapped_column(String(10))
+    scope_id: Mapped[str] = mapped_column(String(80), default="")
+    feature: Mapped[str] = mapped_column(String(20), default="*")
+    on: Mapped[bool] = mapped_column(Boolean, default=True)
+    by: Mapped[str] = mapped_column(String(160), default="")
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    at: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class AiSwitchLog(Base):
+    """Every change to an AI switch, signed with Ed25519 + ML-DSA-65 so the history cannot be quietly edited."""
+
+    __tablename__ = "ai_switch_log"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("al"))
+    scope: Mapped[str] = mapped_column(String(10), index=True)
+    scope_id: Mapped[str] = mapped_column(String(80), default="", index=True)
+    feature: Mapped[str] = mapped_column(String(20), default="*")
+    on: Mapped[bool] = mapped_column(Boolean, default=True)
+    by: Mapped[str] = mapped_column(String(160), default="")
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    at: Mapped[int] = mapped_column(Integer, default=now, index=True)
+    sig: Mapped[dict | None] = mapped_column(JSON, nullable=True)

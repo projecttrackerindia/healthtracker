@@ -11,6 +11,7 @@ While an analyte's latest control is rejected, its patient results are held and 
 from __future__ import annotations
 
 import io
+import json
 import time
 import types
 from datetime import date, datetime
@@ -354,6 +355,7 @@ def visit_json(db: Session, v: LabVisit, rg: dict | None = None, state: dict | N
             "referred": v.referred, "refer": _refer(db, v), "tests": v.tests, "total": v.total, "pay": v.pay, "status": v.status, "t": v.t,
             "collectedAt": v.collected_at, "sendApp": bool(v.household_id), "rows": rows, "checks": v.checks or {},
             "critical": [x for x in rows if x["crit"]], "signedAt": v.signed_at,
+            "pq": {"alg": v.pq_sig.get("alg"), "kid": v.pq_sig.get("kid")} if v.pq_sig else None,
             "labels": [{"tube": k, "label": TUBE[k][0], "color": TUBE[k][1], "tests": n, "code": f"{v.no}-{i + 1}"}
                        for i, (k, n) in enumerate(tubes.items())]}
 
@@ -489,6 +491,15 @@ def checks(vid: str, body: CheckIn, db: Session = Depends(get_db, scope="functio
     return {"visit": visit_json(db, v, _ranges(db, s.id), _qc_state(db, s.id))}
 
 
+def report_canon(s: Store, v: LabVisit, rows: list[dict], signer: str) -> bytes:
+    """The content a report signature covers: who, which tests, every value and flag, who signed and when. The PDF is
+    drawn from exactly this, so checking the signature checks what the family reads."""
+    body = {"lab": s.id, "no": v.no, "visit": v.id, "patient": {k: (v.patient or {}).get(k, "") for k in ("name", "age", "sex")},
+            "rows": [{"a": x.get("analyte"), "v": x.get("v"), "unit": x.get("unit"), "flag": x.get("flag", "")} for x in rows],
+            "signer": signer, "signedAt": v.signed_at}
+    return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
 def _pdf(s: Store, v: LabVisit, rows: list[dict], signer: str) -> bytes:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
@@ -544,6 +555,8 @@ def _pdf(s: Store, v: LabVisit, rows: list[dict], signer: str) -> bytes:
     c.drawRightString(w - 18 * mm, y - 5 * mm, signer)
     c.setFont("Helvetica", 7.5)
     c.drawString(18 * mm, 15 * mm, "Results are judged against this laboratory's reference ranges. Please discuss them with your doctor.")
+    if v.pq_sig:
+        c.drawString(18 * mm, 11 * mm, f"Digitally signed with Ed25519 + ML-DSA-65 (post-quantum) · key {v.pq_sig.get('kid', '')} · verify at urbanhealth.in/api/v1/pqc")
     c.save()
     return buf.getvalue()
 
@@ -572,6 +585,8 @@ def sign(vid: str, request: Request, db: Session = Depends(get_db, scope="functi
             raise HTTPException(409, "Tell the doctor about the critical value first, and note who you spoke to.")
     signer = (u.name or "Pathologist") + (f", Reg. {u.reg_no}" if u.reg_no else "")
     v.status, v.signed_by, v.signed_at = "signed", u.id, now()
+    from . import pqc
+    v.pq_sig = pqc.sign(report_canon(s, v, j["rows"], signer), "lab-report")
     data = _pdf(s, v, j["rows"], signer)
     sent = _deliver(db, s, v, data, u, j)
     from .carelink import critical_to_doctor

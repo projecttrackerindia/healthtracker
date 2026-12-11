@@ -122,6 +122,10 @@ def ensure_columns() -> None:
     # "admins" was listed twice in the literal above, so the first list (phone, fails, locks, epoch, summary) was being
     # dropped. Kept as one list now.
     wanted["tokens"] = [("vitals", "JSON"), ("paid", "VARCHAR(12) DEFAULT ''")]
+    wanted["lab_visits"] = [("pq_sig", "JSON")]                                   # post-quantum report signature (api/pqc.py)
+    wanted["partner_users"] = wanted.get("partner_users", []) + [("pin_hash", "VARCHAR(200) DEFAULT ''"), ("pin_fails", "INTEGER DEFAULT 0"),
+                                                                 ("pin_locked", "INTEGER DEFAULT 0"), ("staff_no", "VARCHAR(12) DEFAULT ''"),
+                                                                 ("timings", "JSON")]
     wanted["admins"] += [("totp_secret", "VARCHAR(200) DEFAULT ''"), ("totp_step", "INTEGER DEFAULT 0")]
     wanted["users"] += [("totp_secret", "VARCHAR(200) DEFAULT ''"), ("totp_step", "INTEGER DEFAULT 0")]
     wanted["partner_users"] += [("totp_secret", "VARCHAR(200) DEFAULT ''"), ("totp_step", "INTEGER DEFAULT 0"), ("reg_doc", "VARCHAR(64) DEFAULT ''"),

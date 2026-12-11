@@ -421,6 +421,7 @@ def board(token: str, db: Session = Depends(get_db, scope="function")):
         nxt = [t.number for t in rows if t.state == "waiting"][:4]
         lt = late_of(db, s.id, d.id, day)
         out.append({"doctor": d.name or "", "specialty": d.specialty or "", "lateMin": lt["min"] if lt else 0,
+                    "room": str((d.timings or {}).get("room") or ""), "calledAt": now_.called_at if now_ else None,
                     "now": now_.number if now_ else None,
                     "calling": bool(now_ and now_.state == "called"),
                     "next": nxt, "waiting": sum(1 for t in rows if t.state == "waiting")})

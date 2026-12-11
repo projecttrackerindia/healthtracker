@@ -542,7 +542,7 @@ const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');cle
 const fmt=t=>new Date(t*1000).toLocaleString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 const money=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
 let ME=null,view='today',data={};
-const homeView=()=>!ME?'today':ME.store.kind==='hospital'?'queue':ME.store.kind==='bloodbank'?'bbtoday':'today';
+const homeView=()=>!ME?'today':ME.store.kind==='hospital'?'today':ME.store.kind==='bloodbank'?'bbtoday':'today';
 const KINDN={lab:'Diagnostic lab',pharmacy:'Pharmacy',hospital:'Hospital / clinic',bloodbank:'Blood bank',shop:'Urban Health store'};
 function signedIn(){view=ME.user.mustChange?'profile':needsCred()?'profile':homeView();render();load()}
 function needsCred(){const u=ME.user;return(u.role==='doctor'||u.role==='pharmacist')&&!u.verified}
@@ -1204,7 +1204,9 @@ function showCreds(g,title){$('#tcreds').innerHTML=`<div class="card" style="bor
 // tap away, and the wait estimate only appears once the doctor's own day can support one — a confident
 // wrong number is why people stop watching the board and crowd the door.
 let QDOC='',QTIMER=null,QSHOWALL=false;
-VIEWS.queue=()=>{$('#main').innerHTML=head('OP queue','',
+/* Hospital OS (11 Dec 2026): the OP queue moved to the hospital desk at /desk (all doctors at once, staff PIN,
+   check-in, vitals, payments, doctor console). The old page is no longer reachable. */
+VIEWS.queue=()=>{location.href='/desk';return;$('#main').innerHTML=head('OP queue','',
   `<select id="qd" class="qdsel" aria-label="Doctor"></select><button class="btn qwalk" id="qadd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Walk-in</button>`)
  +`<div id="ql"><div class="empty">Loading…</div></div>`;
  loadDoctors()};

@@ -51,6 +51,9 @@ def encrypt(obj: dict) -> bytes:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     raw = zlib.compress(json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode(), 6)
+    if os.getenv("PQC_AT_REST", "1") != "0":       # hybrid X25519 + ML-KEM-768 envelope (api/pqc.py); v1 still reads
+        from . import pqc
+        return pqc.seal(raw, b"tht-state-v1")
     nonce = secrets.token_bytes(12)
     return b"v1" + nonce + AESGCM(_key()).encrypt(nonce, raw, b"tht-state-v1")
 
@@ -89,6 +92,9 @@ def open_with_keys(blob: bytes, nonce: bytes, aad: bytes) -> bytes:
 
 
 def decrypt(blob: bytes) -> dict:
+    if blob[:2] == b"q1":
+        from . import pqc
+        return json.loads(zlib.decompress(pqc.open_(blob, b"tht-state-v1")).decode())
     if blob[:2] != b"v1":
         raise ValueError("unknown blob version")
     raw = open_with_keys(blob[14:], blob[2:14], b"tht-state-v1")
