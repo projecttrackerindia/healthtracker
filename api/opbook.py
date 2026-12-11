@@ -471,10 +471,10 @@ def get_terms(aid: str, db: Session = Depends(get_db, scope="function"), x_dokko
 
 
 @r.get("/{aid}/pass.svg")
-def pass_svg(aid: str, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None), k: str = ""):
+def pass_svg(aid: str, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
     import qrcode
     import qrcode.image.svg
-    a = _fam(db, aid, x_dokko_key or k)
+    a = _fam(db, aid, x_dokko_key)
     if a.status not in ("confirmed", "rescheduled") or not a.pass_code:
         raise HTTPException(404)
     img = qrcode.make(pass_payload(a), image_factory=qrcode.image.svg.SvgPathImage, box_size=10, border=1)
@@ -568,7 +568,7 @@ def leave_check(did: str, date: str, db: Session = Depends(get_db, scope="functi
     rows = affected(db, s, d, date)
     others = []
     for o in db.scalars(select(PartnerUser).where(PartnerUser.store_id == s.id, PartnerUser.role == "doctor", PartnerUser.active == True, PartnerUser.id != d.id)).all():  # noqa: E712
-        if on_leave(o, date):
+        if on_leave(o, date) or not sessions(o, date):
             continue
         fits = sum(1 for a in rows if is_free(db, s, o, date, a.slot_time, exclude=a.id))
         others.append({"id": o.id, "name": o.name, "specialty": o.specialty or "", "fits": fits, "same": (o.specialty or "") == (d.specialty or "")})
@@ -625,6 +625,7 @@ def kiosk_info(token: str, db: Session = Depends(get_db, scope="function")):
 @kr.post("/{token}/checkin")
 def kiosk_checkin(token: str, b: PassIn, request: Request, db: Session = Depends(get_db, scope="function")):
     from .auth import limit
+    from .queue import ahead_of
     limit(request, f"kiosk:{token[:12]}", 60, 300)
     s = _kiosk_store(db, token)
     a = find_pass(db, s.id, b.code)
@@ -635,4 +636,4 @@ def kiosk_checkin(token: str, b: PassIn, request: Request, db: Session = Depends
     room = ((d.timings or {}).get("room") if d else "") or ""
     first = (a.member_name or "").split(" ")[0]
     return {"number": t.number, "doctor": d.name if d else "", "room": room, "name": first, "paid": a.pay == "paid", "fee": a.fee,
-            "ahead": max(0, db.scalar(select(func.count(Token.id)).where(Token.doctor_id == t.doctor_id, Token.day == t.day, Token.state.in_(("waiting", "called", "in")), Token.number < t.number)) or 0)}
+            "ahead": ahead_of(db, t)}

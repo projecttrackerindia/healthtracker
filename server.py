@@ -474,6 +474,13 @@ def counter_page(request: Request):
                         headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
 
 
+@app.api_route("/kiosk", methods=["GET", "HEAD"], include_in_schema=False)
+def kiosk_page():
+    """The check-in tablet at the entrance: patients scan their pass and get a token. Same link token as the hall TV."""
+    return FileResponse(ROOT / "counter" / "kiosk.html", media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+
+
 @app.api_route("/desk", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/desk/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def desk_page(rest: str = ""):
@@ -609,7 +616,7 @@ def join_link(request: Request, token: str = ""):
 # which is duplicate content — those carry a canonical back to "/" as well, but keeping crawlers out is cheaper than
 # relying on it. The sitemap is generated rather than written by hand so a new public page cannot be forgotten here.
 PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account")
-CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/desk", "/tech", "/api/", "/signin", "/signup",
+CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/kiosk", "/desk", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
 
 

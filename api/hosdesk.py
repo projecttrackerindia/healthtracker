@@ -233,11 +233,11 @@ def desk_today(db: Session = Depends(get_db, scope="function"), u: PartnerUser =
                         "seen": sum(1 for t in rows if t.state == "done"), "total": len(rows),
                         "waiting": sum(1 for t in rows if t.state == "waiting"),
                         "tokens": [{"id": t.id, "n": t.number, "state": t.state, "member": t.member, "kind": t.kind,
-                                    "vitals": bool(t.vitals), "paid": t.paid or "", "waitedMin": max(0, round((now() - t.created) / 60))}
+                                    "vitals": bool(t.vitals), "paid": t.paid or "", "waitedMin": max(0, round((now() - t.created) / 60)), "priority": t.priority or ""}
                                    for t in rows]})
     appts = _appts_today(db, s.id)
     arrived = {t.appt_id for t in toks if t.appt_id}
-    due = [a for a in appts if a.id not in arrived and a.status != "done"]
+    due = [a for a in appts if a.id not in arrived and a.status not in ("done", "cancelled", "declined", "held")]
     waiting = [t for t in toks if t.state == "waiting"]
     waits = [max(0, round(((t.called_at or now()) - t.created) / 60)) for t in toks if t.state != "skipped"]
     fee = {d.id: int(d.fee or 0) for d in docs}
@@ -267,7 +267,8 @@ def desk_today(db: Session = Depends(get_db, scope="function"), u: PartnerUser =
                     "roomsBusy": sum(1 for d in doctors if d["withNow"]), "rooms": sum(1 for d in doctors if not d["leave"])},
             "doctors": doctors, "needs": needs[:8],
             "arrivals": [{"id": a.id, "name": a.member_name or "Patient", "time": a.slot_time or a.time, "doctor": a.doctor,
-                          "why": a.why, "late": _late_slot(a.slot_time or a.time)} for a in sorted(due, key=lambda a: a.slot_time or a.time)][:30]}
+                          "why": a.why, "late": _late_slot(a.slot_time or a.time), "paid": (a.pay or "") == "paid", "fee": a.fee or 0,
+                          "priority": a.priority or "", "code": a.pass_code or ""} for a in sorted(due, key=lambda a: a.slot_time or a.time)][:30]}
 
 
 class CheckIn(BaseModel):

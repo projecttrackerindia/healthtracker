@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Check in · Urban Health</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="/a/inter.3100e775.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/brand/svg/user-icon.svg"><meta name="theme-color" content="#1D5BD8">
+<style>
+@font-face{font-family:Inter;src:url(/a/inter.3100e775.woff2) format('woff2');font-weight:100 900;font-display:optional}
+@font-face{font-family:"Inter Tight";src:url(/a/intertight.77fefe8c.woff2) format('woff2');font-weight:100 900;font-display:optional}
+@font-face{font-family:"Noto Sans Tamil";src:url(/a/notosans-taml-700.2ec87bed.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Telugu";src:url(/a/notosans-telu-700.cdffe388.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url(/a/notosans-deva-700.6a68069c.woff2) format('woff2');font-weight:700;font-display:swap}
+/* A tablet at the entrance (13 Dec 2026). A patient with a booking scans the QR on their phone, or types the six-letter
+   code, and gets their token without queueing at the desk. No sign-in on the tablet: the hall-screen link works here. */
+:root{--blue:#1D5BD8;--ink:#0F172A;--ink2:#475569;--mute:#64748B;--bg:#F3F5F9;--card:#fff;--ok:#16A34A;
+ --f:"Inter Tight",Inter,"Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:var(--f);color:var(--ink);-webkit-font-smoothing:antialiased;background:var(--bg);overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.k{display:grid;grid-template-columns:minmax(320px,38%) 1fr;height:100%}
+.side{position:relative;overflow:hidden;background:linear-gradient(160deg,#2563EB,#1D4FC4 70%);color:#fff;padding:clamp(24px,5vh,56px) clamp(24px,3.4vw,48px);display:flex;flex-direction:column}
+.side::after{content:'';position:absolute;right:-30%;bottom:-25%;width:90%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.07)}
+.brand{display:flex;gap:14px;align-items:center;position:relative;z-index:1}.brand img{width:58px;height:58px;border-radius:16px;background:#fff;padding:8px}
+.brand b{display:block;font-size:20px;letter-spacing:-.01em}.brand small{opacity:.8;font-size:15px}
+.hello{margin-top:auto;position:relative;z-index:1}.hello h1{margin:0;font-size:clamp(40px,6vh,64px);line-height:1.02;letter-spacing:-.04em;font-weight:800}
+.hello p{font-size:clamp(17px,2.3vh,21px);line-height:1.45;opacity:.88;margin:16px 0 22px;max-width:30ch}
+.lang{display:flex;gap:10px;flex-wrap:wrap}.lang button{min-height:52px;padding:0 22px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:17px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.clk{min-height:20px;margin-top:18px;opacity:.8;font-size:15px;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.main{padding:clamp(24px,5vh,56px) clamp(22px,3.4vw,52px);display:flex;flex-direction:column;gap:18px;overflow-y:auto;min-height:0}
+.main h2{margin:0 0 4px;font-size:clamp(28px,4vh,38px);letter-spacing:-.03em;font-weight:800}
+.opt{display:flex;align-items:center;gap:22px;background:var(--card);border-radius:30px;padding:24px 26px;text-align:left;box-shadow:0 1px 0 rgba(15,23,42,.04),0 18px 40px -26px rgba(15,23,42,.35);transition:transform .15s}
+.opt:active{transform:scale(.985)}.opt.on{box-shadow:0 0 0 3px var(--blue),0 18px 40px -22px rgba(29,91,216,.5)}
+.opt .ic{flex:none;width:84px;height:84px;border-radius:24px;background:#EEF3FD;display:grid;place-items:center;color:var(--blue)}
+.opt b{display:block;font-size:clamp(22px,3vh,28px);letter-spacing:-.025em}.opt span{display:block;color:var(--ink2);font-size:17px;line-height:1.4;margin-top:4px}
+.opt .ch{margin-left:auto;flex:none;color:#94A3B8}
+.help{margin-top:auto;display:flex;gap:14px;align-items:center;background:#E9EDF4;border-radius:22px;padding:16px 18px;font-size:16px;color:var(--ink2)}
+.help i{flex:none;width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;font-style:normal}
+.cam{position:relative;border-radius:30px;overflow:hidden;background:#0B1220;aspect-ratio:4/3;max-height:52vh}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.cam .fr{position:absolute;inset:16% 26%;border:4px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:0 0 0 999px rgba(11,18,32,.35)}
+.cam .ln{position:absolute;left:26%;right:26%;height:3px;background:#60A5FA;top:16%;animation:scan 2.2s ease-in-out infinite;border-radius:2px}
+@keyframes scan{50%{top:84%}}
+.code{display:flex;gap:10px;justify-content:center}.code i{width:clamp(52px,7vh,72px);height:clamp(64px,9vh,86px);border-radius:18px;background:var(--card);display:grid;place-items:center;font:800 clamp(28px,4.4vh,40px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;box-shadow:inset 0 0 0 2px #E2E8F0}
+.code i.on{box-shadow:inset 0 0 0 3px var(--blue)}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.keys button{min-height:clamp(52px,7vh,66px);border-radius:16px;background:var(--card);font:700 22px/1 var(--f);box-shadow:0 1px 0 rgba(15,23,42,.06)}
+.keys button:active{background:#DBE7FB}.keys .del{font-size:20px}.keys .go{grid-column:1/-1;background:var(--blue);color:#fff;font-size:20px}.keys .go:disabled{opacity:.45}
+.back{align-self:flex-start;min-height:48px;padding:0 20px;border-radius:999px;background:#E2E8F0;font-weight:700;font-size:16px}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.done .ok{width:96px;height:96px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 16px 40px -10px rgba(22,163,74,.6);animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.done h3{margin:14px 0 0;font-size:clamp(26px,3.6vh,34px);letter-spacing:-.03em}
+.done .no{font:800 clamp(110px,20vh,180px)/1 var(--f);letter-spacing:-.06em;color:var(--blue);font-variant-numeric:tabular-nums}
+.done p{margin:0;color:var(--ink2);font-size:19px;line-height:1.45}
+.err{background:#FDECEA;color:#9B1C1C;border-radius:18px;padding:14px 18px;font-size:17px;font-weight:600}
+@media (max-width:860px){.k{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{padding:22px}.hello{margin-top:20px}.hello p{margin:10px 0 14px}.side::after{display:none}.keys{grid-template-columns:repeat(6,1fr)}.keys .go{grid-column:span 4}}
+.sen{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 22px 0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:18px;color:var(--ink2);box-shadow:0 1px 0 rgba(15,23,42,.06)}
+.sen i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px #CBD5E1;display:grid;place-items:center;font-style:normal;color:#fff}
+.sen[aria-pressed=true]{background:#E8F0FE;color:var(--blue)}.sen[aria-pressed=true] i{background:var(--blue);box-shadow:none}
+.brand b{min-height:24px}.brand small{display:block;min-height:19px}
+</style>
+</head>
+<body>
+<div class="k"><aside class="side"><div class="brand"><img src="/brand/svg/user-icon.svg" alt=""><div><b id="hn">&nbsp;</b><small id="hs">OP check-in</small></div></div>
+ <div class="hello"><h1 id="t1"></h1><p id="t2"></p><div class="lang" id="lang"></div></div><div class="clk" id="clk"></div></aside>
+ <main class="main" id="m"></main></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOK=new URLSearchParams(location.search).get('t')||'';
+const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const T={en:{t1:'Welcome.<br>Check in here.',t2:"Takes about 10 seconds. You won't need to queue at reception.",how:'How would you like to check in?',scan:'Scan your OP pass',scanS:'Show the QR code in the Urban Health app to the camera.',type:'Type your pass code',typeS:'The six letters under the QR code in the app.',help:'<b>No booking, or need help?</b> The OP desk will give you a token.',back:'Back',hold:'Hold your phone in the frame',go:'Check in',ok:'You are checked in',tok:'Your token',with:'with',room:'Room',ahead:n=>n?`${n} ahead of you. Watch the screen or your phone.`:"You're next. Please wait near the room.",pay:f=>`Please pay ₹${f} at the OP desk.`,paid:'Fee paid. Thank you.',nocam:'The camera is not available. Type the code instead.',senior:'I am a senior citizen (60+)'},
+ ta:{t1:'வணக்கம்.<br>இங்கே பதிவு செய்யுங்கள்.',t2:'சுமார் 10 வினாடிகள். வரவேற்பில் வரிசையில் நிற்க வேண்டாம்.',how:'எப்படி பதிவு செய்ய விரும்புகிறீர்கள்?',scan:'OP பாஸை ஸ்கேன் செய்யுங்கள்',scanS:'Urban Health செயலியில் உள்ள QR குறியீட்டை கேமராவிடம் காட்டுங்கள்.',type:'பாஸ் குறியீட்டை தட்டச்சு செய்யுங்கள்',typeS:'செயலியில் QR கீழே உள்ள ஆறு எழுத்துகள்.',help:'<b>முன்பதிவு இல்லையா?</b> OP மேசை டோக்கன் தரும்.',back:'பின்செல்',hold:'உங்கள் தொலைபேசியை சட்டத்தில் வையுங்கள்',go:'பதிவு',ok:'பதிவு செய்யப்பட்டது',tok:'உங்கள் டோக்கன்',with:'',room:'அறை',ahead:n=>n?`உங்களுக்கு முன் ${n} பேர்.`:'அடுத்தது நீங்கள்.',pay:f=>`OP மேசையில் ₹${f} செலுத்துங்கள்.`,paid:'கட்டணம் செலுத்தப்பட்டது.',nocam:'கேமரா இல்லை. குறியீட்டை தட்டச்சு செய்யுங்கள்.',senior:'நான் மூத்த குடிமகன் (60+)'},
+ te:{t1:'స్వాగతం.<br>ఇక్కడ చెక్ ఇన్ చేయండి.',t2:'సుమారు 10 సెకన్లు. రిసెప్షన్ వద్ద క్యూలో నిలబడాల్సిన అవసరం లేదు.',how:'ఎలా చెక్ ఇన్ చేస్తారు?',scan:'OP పాస్ స్కాన్ చేయండి',scanS:'Urban Health యాప్‌లోని QR కోడ్‌ను కెమెరాకు చూపించండి.',type:'పాస్ కోడ్ టైప్ చేయండి',typeS:'యాప్‌లో QR కింద ఉన్న ఆరు అక్షరాలు.',help:'<b>బుకింగ్ లేదా?</b> OP డెస్క్ టోకెన్ ఇస్తుంది.',back:'వెనక్కి',hold:'ఫోన్‌ను ఫ్రేమ్‌లో ఉంచండి',go:'చెక్ ఇన్',ok:'చెక్ ఇన్ అయింది',tok:'మీ టోకెన్',with:'',room:'గది',ahead:n=>n?`మీ ముందు ${n} మంది.`:'తర్వాత మీరే.',pay:f=>`OP డెస్క్ వద్ద ₹${f} చెల్లించండి.`,paid:'ఫీజు చెల్లించారు.',nocam:'కెమెరా లేదు. కోడ్ టైప్ చేయండి.',senior:'నేను సీనియర్ సిటిజన్ (60+)'},
+ hi:{t1:'स्वागत है।<br>यहाँ चेक इन करें।',t2:'लगभग 10 सेकंड। रिसेप्शन पर लाइन में लगने की ज़रूरत नहीं।',how:'आप कैसे चेक इन करना चाहेंगे?',scan:'OP पास स्कैन करें',scanS:'Urban Health ऐप में QR कोड कैमरे को दिखाएँ।',type:'पास कोड टाइप करें',typeS:'ऐप में QR के नीचे छह अक्षर।',help:'<b>बुकिंग नहीं है?</b> OP डेस्क टोकन देगा।',back:'वापस',hold:'फ़ोन को फ्रेम में रखें',go:'चेक इन',ok:'चेक इन हो गया',tok:'आपका टोकन',with:'',room:'कमरा',ahead:n=>n?`आपसे पहले ${n} लोग।`:'अगला नंबर आपका है।',pay:f=>`कृपया OP डेस्क पर ₹${f} दें।`,paid:'फ़ीस चुका दी गई।',nocam:'कैमरा उपलब्ध नहीं। कोड टाइप करें।',senior:'मैं वरिष्ठ नागरिक हूँ (60+)'}};
+let L='en',STREAM=null,IDLE=null,CODE='',SEN=false;
+const t=k=>T[L][k]!=null?T[L][k]:T.en[k];
+const IC={qr:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg>',
+ kb:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17.5 10h.01M7 14h10"/></svg>',
+ ch:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+ ok:'<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'};
+function side(){$('#t1').innerHTML=t('t1');$('#t2').textContent=t('t2');
+ $('#lang').innerHTML=[['en','English'],['ta','தமிழ்'],['te','తెలుగు'],['hi','हिंदी']].map(([k,n])=>`<button aria-pressed="${L===k}" data-l="${k}">${n}</button>`).join('');
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;document.documentElement.lang=L;side();home()})}
+function idle(){clearTimeout(IDLE);IDLE=setTimeout(()=>{stopCam();CODE='';SEN=false;L='en';side();home()},60000)}
+function stopCam(){if(STREAM){STREAM.getTracks().forEach(x=>x.stop());STREAM=null}}
+function home(){stopCam();idle();
+ $('#m').innerHTML=`<h2>${t('how')}</h2>
+  <button class="opt on" id="os"><span class="ic">${IC.qr}</span><div style="min-width:0"><b>${t('scan')}</b><span>${t('scanS')}</span></div><span class="ch">${IC.ch}</span></button>
+  <button class="opt" id="ot"><span class="ic">${IC.kb}</span><div style="min-width:0"><b>${t('type')}</b><span>${t('typeS')}</span></div><span class="ch">${IC.ch}</span></button>
+  <div class="help"><i>?</i><div>${t('help')}</div></div>`;
+ $('#os').onclick=scan;$('#ot').onclick=()=>{CODE='';type()}}
+async function scan(){idle();
+ $('#m').innerHTML=`<button class="back" id="bk">← ${t('back')}</button><h2>${t('hold')}</h2><div class="cam"><video playsinline muted autoplay></video><div class="fr"></div><div class="ln"></div></div><div id="msg"></div>`;$('#bk').onclick=home;
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices){$('#msg').innerHTML=`<div class="err">${t('nocam')}</div>`;return setTimeout(type,1800)}
+ try{STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});const v=document.querySelector('video');v.srcObject=STREAM;const det=new BarcodeDetector({formats:['qr_code']});
+  const loop=async()=>{if(!STREAM)return;try{const c=await det.detect(v);if(c&&c[0]&&/^UHP1\./.test(c[0].rawValue)){stopCam();return send(c[0].rawValue)}}catch(_){}setTimeout(loop,200)};v.onloadedmetadata=loop}
+ catch(e){$('#msg').innerHTML=`<div class="err">${t('nocam')}</div>`;setTimeout(type,1800)}}
+function type(){idle();const row='ABCDEFGHJKMNPQRSTUVWXYZ23456789'.split('');
+ $('#m').innerHTML=`<button class="back" id="bk">← ${t('back')}</button><h2>${t('type')}</h2>
+  <div class="code">${[0,1,2,3,4,5].map(i=>`<i class="${i===CODE.length?'on':''}">${E(CODE[i]||'')}</i>`).join('')}</div>
+  <div class="keys">${row.map(c=>`<button data-k="${c}">${c}</button>`).join('')}<button class="del" data-k="del" aria-label="Delete">⌫</button><button class="go" id="go" ${CODE.length===6?'':'disabled'}>${t('go')}</button></div>
+  <button class="sen" id="sen" aria-pressed="${SEN}"><i>${SEN?'✓':''}</i>${t('senior')}</button><div id="msg"></div>`;
+ $('#bk').onclick=home;$('#sen').onclick=()=>{SEN=!SEN;type()};
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{idle();const k=b.dataset.k;if(k==='del')CODE=CODE.slice(0,-1);else if(CODE.length<6)CODE+=k;type()});
+ $('#go').onclick=()=>send(CODE)}
+addEventListener('keydown',e=>{if(!document.querySelector('.keys'))return;const k=e.key.toUpperCase();if(CH.includes(k)&&CODE.length<6){CODE+=k;type()}else if(e.key==='Backspace'){CODE=CODE.slice(0,-1);type()}else if(e.key==='Enter'&&CODE.length===6)send(CODE)});
+async function send(code){idle();const msg=()=>document.getElementById('msg');
+ try{const r=await fetch(`/api/kiosk/${encodeURIComponent(TOK)}/checkin`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,priority:SEN?'senior':''})});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Please go to the OP desk.');
+  CODE='';SEN=false;
+  $('#m').innerHTML=`<div class="done"><div class="ok">${IC.ok}</div><h3>${t('ok')}${j.name?', '+E(j.name):''}</h3><p>${t('tok')}</p><div class="no">${String(j.number).padStart(2,'0')}</div>
+   <p><b>${E(j.doctor)}</b>${j.room?` · ${t('room')} ${E(j.room)}`:''}</p><p>${t('ahead')(j.ahead)}</p><p style="font-weight:700;color:${j.paid?'#15803D':'#9A5B00'}">${j.paid?t('paid'):j.fee?t('pay')(j.fee):''}</p></div>`;
+  if(navigator.vibrate)navigator.vibrate(60);clearTimeout(IDLE);IDLE=setTimeout(home,12000)}
+ catch(e){const m=msg();if(m)m.innerHTML=`<div class="err">${E(e.message)}</div>`;else{type();setTimeout(()=>{const m2=msg();if(m2)m2.innerHTML=`<div class="err">${E(e.message)}</div>`},0)}}}
+const tick=()=>{$('#clk').textContent=new Date().toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})};tick();setInterval(tick,1000);
+(async()=>{side();home();try{const r=await fetch('/api/kiosk/'+encodeURIComponent(TOK));if(!r.ok)throw 0;const j=await r.json();$('#hn').textContent=j.name;$('#hs').textContent='OP check-in'+(j.area?' · '+j.area:'')}catch(_){$('#m').innerHTML='<div class="err">This kiosk is not set up yet. Open it from the desk: Hall display → Open the kiosk.</div>'}})();
+document.addEventListener('pointerdown',idle);
+</script>
+</body>
+</html>
