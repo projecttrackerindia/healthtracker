@@ -351,8 +351,12 @@ def bills(day: str = "", db: Session = Depends(get_db, scope="function"), u: Par
     return {"bills": [bill_json(b) for b in rows], "count": len(live), "total": sum(b.total for b in live)}
 
 
+class CancelIn(BaseModel):
+    reason: str = Field("", max_length=120)
+
+
 @r.post("/bills/{bid}/cancel")
-def cancel_bill(bid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+def cancel_bill(bid: str, body: CancelIn | None = None, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     """A cancelled bill puts its strips back on their own batches. It stays in the register, marked cancelled."""
     s = _shop(db, u)
     b = db.get(CounterBill, bid)
@@ -369,7 +373,8 @@ def cancel_bill(bid: str, db: Session = Depends(get_db, scope="function"), u: Pa
                 x.qty += int(t["qty"])
         _sync_item(db, s, ln["sku"])
     from .activity import act
-    act(db, u, "cancel", f"Cancelled bill {b.no} · strips back on the shelf", b.id, b.total)
+    why = " ".join(((body.reason if body else "") or "").split())[:120]
+    act(db, u, "cancel", f"Cancelled bill {b.no} · strips back on the shelf" + (f" · {why}" if why else ""), b.id, b.total)
     b.cancelled = True
     return {"bill": bill_json(b)}
 

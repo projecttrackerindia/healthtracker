@@ -134,7 +134,7 @@ def callback(p: str, request: Request, code: str = "", state: str = "", error: s
         return RedirectResponse(f"{app_url}#wear={p}:error", status_code=303)
     for old in db.scalars(select(DeviceLink).where(DeviceLink.household_id == s["h"], DeviceLink.member_id == s["m"], DeviceLink.provider == p)).all():
         db.delete(old)
-    db.add(DeviceLink(household_id=s["h"], member_id=s["m"], provider=p, external_id=str(tok.get("userid") or tok.get("user_id") or "")[:64],
+    db.add(DeviceLink(household_id=s["h"], member_id=s["m"], user_id=str(s.get("u") or "")[:32], provider=p, external_id=str(tok.get("userid") or tok.get("user_id") or "")[:64],
                       blob=_seal({"access": tok["access_token"], "refresh": tok.get("refresh_token", ""), "expires": now() + int(tok.get("expires_in", 3600)), "scope": tok.get("scope", "")})))
     return RedirectResponse(f"{app_url}#wear={p}:done&member={s['m']}", status_code=303)
 

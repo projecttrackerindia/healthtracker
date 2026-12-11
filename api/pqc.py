@@ -174,7 +174,13 @@ def public_info() -> dict:
     return {"kem": KEM, "sig": ALG, "kid": k.kid, "tls": "X25519MLKEM768 (TLS 1.3, hybrid)",
             "ed25519": _b64(k.ed.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)),
             "mldsa65": _b64(k.dsa.public_key().public_bytes_raw()),
-            "atRest": "AES-256-GCM per record, key agreed with X25519+ML-KEM-768"}
+            "atRest": _at_rest()}
+
+
+def _at_rest() -> str:
+    from .family import pqc_writes
+    return ("AES-256-GCM per record, key agreed with X25519+ML-KEM-768" if pqc_writes()
+            else "AES-256-GCM (post-quantum records readable; writing them switches on with PQC_AT_REST=1)")
 
 
 def selftest() -> dict:

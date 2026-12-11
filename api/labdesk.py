@@ -668,8 +668,47 @@ def set_range(body: RangeIn, db: Session = Depends(get_db, scope="function"), u:
         raise HTTPException(403, "The pathologist or the owner sets ranges.")
     if body.analyte not in DEFAULTS:
         raise HTTPException(400, "Unknown test")
+    _check_range(body)
     x = db.get(LabRange, (s.id, body.analyte)) or LabRange(store_id=s.id, analyte=body.analyte)
     x.lo, x.hi, x.lo_f, x.hi_f, x.crit_lo, x.crit_hi = body.lo, body.hi, body.loF, body.hiF, body.critLo, body.critHi
     x.unit, x.t = body.unit[:20] or DEFAULTS[body.analyte][1], now()
     db.merge(x)
-    return {"ok": True}
+    from .activity import act
+    act(db, u, "range", f"Set the reference range for {DEFAULTS[body.analyte][0]}", body.analyte)
+    db.flush()
+    return {"ok": True, "range": _ranges(db, s.id)[body.analyte]}
+
+
+def _check_range(b: RangeIn) -> None:
+    """A range a report can be printed from: each pair in order, and the critical limits outside the normal range."""
+    for lo, hi, what in ((b.lo, b.hi, "normal range"), (b.loF, b.hiF, "range for women"), (b.critLo, b.critHi, "critical limits")):
+        for v in (lo, hi):
+            if v is not None and (v < 0 or v != v or v > 1e7):
+                raise HTTPException(400, f"Check the {what}: values are positive numbers.")
+        if lo is not None and hi is not None and lo >= hi:
+            raise HTTPException(400, f"Check the {what}: the low value must be below the high value.")
+    if b.lo is None and b.hi is None:
+        raise HTTPException(400, "Enter at least a low or a high value for the normal range.")
+    lows = [v for v in (b.lo, b.loF) if v is not None]
+    highs = [v for v in (b.hi, b.hiF) if v is not None]
+    if b.critLo is not None and lows and b.critLo >= min(lows):
+        raise HTTPException(400, "The critical low must be below the normal range.")
+    if b.critHi is not None and highs and b.critHi <= max(highs):
+        raise HTTPException(400, "The critical high must be above the normal range.")
+
+
+@r.delete("/ranges/{analyte}")
+def reset_range(analyte: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    """Back to the starting values (the lab no longer prints its own range for this test)."""
+    s = _lab(db, u)
+    if u.role not in SIGNERS:
+        raise HTTPException(403, "The pathologist or the owner sets ranges.")
+    if analyte not in DEFAULTS:
+        raise HTTPException(404, "Unknown test")
+    x = db.get(LabRange, (s.id, analyte))
+    if x:
+        db.delete(x)
+        from .activity import act
+        act(db, u, "range", f"Reset the reference range for {DEFAULTS[analyte][0]} to the starting values", analyte)
+        db.flush()
+    return {"ok": True, "range": _ranges(db, s.id)[analyte]}

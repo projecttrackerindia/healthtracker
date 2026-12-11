@@ -716,6 +716,7 @@ class Token(Base):
     vitals: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
     paid: Mapped[str] = mapped_column(String(12), default="")               # cash | upi | card | online | "" (at the desk)
     priority: Mapped[str] = mapped_column(String(12), default="")           # "" | senior | pregnant | disability | emergency: called first
+    priority_src: Mapped[str] = mapped_column(String(8), default="")        # "self": the patient said so (app, kiosk) · "desk": staff set or checked it
 
 
 class RateHit(Base):
@@ -1017,6 +1018,21 @@ class QueueLate(Base):
     day: Mapped[str] = mapped_column(String(10), index=True)
     minutes: Mapped[int] = mapped_column(Integer, default=0)
     t: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class DeskDevice(Base):
+    """A PC the hospital owner approved for the shared desk (api/hosdesk.py). The signed device token names this row;
+    a token whose row is missing or revoked is refused, so a stolen or retired PC can be removed at once."""
+    __tablename__ = "desk_devices"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)              # the "d" in the device token
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(40), default="Front desk")
+    approved_by: Mapped[str] = mapped_column(String(32), default="")
+    created: Mapped[int] = mapped_column(Integer, default=now)
+    last_seen: Mapped[int] = mapped_column(Integer, default=0)
+    last_user: Mapped[str] = mapped_column(String(32), default="")
+    revoked: Mapped[int] = mapped_column(Integer, default=0)                   # when it was removed, 0 while approved
+    revoked_by: Mapped[str] = mapped_column(String(32), default="")
 
 
 class UnitRequest(Base):

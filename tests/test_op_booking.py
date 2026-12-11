@@ -39,6 +39,23 @@ def _hospital():
         return s.id, d1.id, d2.id, own.email, s.board_token
 
 
+def _today(sid, did, n=2):
+    """n bookable times today, whatever the hour the suite runs at. A fixed "19:40" turned red every evening after
+    19:10 IST (nothing in the next half hour is bookable) and CI runs on UTC, so the doctor works all day here and
+    the first free slots are used. Only the last half hour before midnight has none; the test is skipped then."""
+    import pytest
+    with R.DB.session() as db:
+        d = db.get(PartnerUser, did)
+        d.timings = {**{k: [["00:00", "23:50"]] for k in WEEK}, "room": d.timings.get("room", ""), "leave": []}
+    day = datetime.now(IST).strftime("%Y-%m-%d")
+    j = R.family().get(f"/api/v1/doctors/{did}/slots?store={sid}").json()
+    tm = next((x for x in j["days"] if x["date"] == day), None) or {}
+    times = [x["t"] for x in (tm.get("morning") or []) + (tm.get("evening") or []) if x["free"]]
+    if len(times) < n:
+        pytest.skip("not enough of today left to book")
+    return times[:n]
+
+
 def _owner(email):
     from fastapi.testclient import TestClient
     import server
@@ -72,14 +89,14 @@ def test_instant_booking_no_double_and_pass_checkin_with_priority():
     sid, d1, _, own, _ = _hospital()
     f, g = R.family(), R.family()
     day = (datetime.now(IST)).strftime("%Y-%m-%d")
-    late = "19:40"
+    late, other = _today(sid, d1)
     a = _book(f, sid, d1, day, late, priority="senior")
     assert a.status_code == 200, a.text
     a = a.json()
     assert a["status"] == "confirmed" and a["passCode"] and a["fee"] == 600 and a["pay"] == "desk" and a["priority"] == "senior"
     b = _book(g, sid, d1, day, late)
     assert b.status_code == 409                                     # the slot is gone
-    assert _book(f, sid, d1, day, "19:30").status_code == 409       # same person, same doctor, same day
+    assert _book(f, sid, d1, day, other).status_code == 409         # same person, same doctor, same day
     # a walk-in already waiting, then the senior checks in with the pass: the senior is called first
     o = _owner(own)
     w = o.post("/api/partner/queue/add", json={"store": sid, "doctor": d1, "member": "Walk In"})
@@ -98,7 +115,7 @@ def test_signed_qr_pass_works_at_the_kiosk_and_rejects_forgery():
     sid, d1, _, _, kiosk = _hospital()
     f = R.family()
     day = datetime.now(IST).strftime("%Y-%m-%d")
-    a = _book(f, sid, d1, day, "19:30").json()
+    a = _book(f, sid, d1, day, _today(sid, d1, 1)[0]).json()
     with R.DB.session() as db:
         payload = opbook.pass_payload(db.get(Appointment, a["id"]))
     assert f.get(f"/api/v1/appointments/{a['id']}/pass.svg").headers["content-type"].startswith("image/svg")

@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Urban Health · Eyes</title><meta name="robots" content="noindex">
 <style>
-@font-face{font-family:Manrope,Geist;src:url(/a/geist.19f9c925.woff2) format('woff2');font-weight:100 900}
-:root{--ink:#1D1D1F;--ink2:#6E6E73;--mute:#8E8E93;--blue:#2F5BFF;--bg:#F2F2EF;--card:#fff;--ok:#34C759;--watch:#FF9F0A;--alert:#FF3B30}
-*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Manrope,Geist,-apple-system,Inter,system-ui,'Noto Sans Telugu','Noto Sans Devanagari',sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+@font-face{font-family:Inter,Geist;src:url(/a/geist.19f9c925.woff2) format('woff2');font-weight:100 900}
+:root{--ink:#0B1220;--ink2:#646D7E;--mute:#7A8394;--blue:#1D5BD8;--bg:#F1F3F7;--card:#fff;--ok:#34C759;--watch:#FF9F0A;--alert:#FF3B30}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,Geist,Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif,'Noto Sans Telugu','Noto Sans Devanagari',sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #app{height:100%;display:flex;flex-direction:column}
 .hd{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 6px;flex:none}
 .bk{width:38px;height:38px;border-radius:19px;border:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);display:grid;place-items:center;flex:none}
 .ttl{flex:1;min-width:0}.ttl small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--blue);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-.seg{display:flex;background:rgba(120,120,128,.12);border-radius:12px;padding:3px;flex:none}.seg button{border:0;background:none;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:600;color:#3A3A3C}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seg{display:flex;background:rgba(120,120,128,.12);border-radius:12px;padding:3px;flex:none}.seg button{border:0;background:none;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:600;color:#3D4654}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 #body{flex:1;min-height:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:none;height:min(52vh,460px);margin:4px 16px 0;border-radius:26px;background:radial-gradient(110% 90% at 50% 42%,#fff,#ECEEF3);overflow:hidden;touch-action:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -16,17 +16,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;border:3px solid #fff;box-shadow:0 0 0 5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.25);transition:opacity .2s}
 .tg{position:absolute;background:rgba(255,255,255,.95);border-radius:12px;padding:5px 9px;font-size:11px;color:var(--ink2);line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;transform:translate(10px,-50%)}.tg b{display:block;font-size:14px;color:var(--ink)}.tg.l{transform:translate(calc(-100% - 10px),-50%)}
 .hint{position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:600;background:rgba(255,255,255,.9);border-radius:12px;padding:6px 10px;display:flex;gap:5px;align-items:center;pointer-events:none}
-#load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--ink2);text-align:center}#load i{display:block;width:26px;height:26px;margin:0 auto 10px;border-radius:13px;border:3px solid #E5E5EA;border-top-color:var(--blue);animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--ink2);text-align:center}#load i{display:block;width:26px;height:26px;margin:0 auto 10px;border-radius:13px;border:3px solid #E6E9EF;border-top-color:var(--blue);animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .vch{display:flex;gap:6px;margin:10px 16px 0;overflow-x:auto;scrollbar-width:none;flex:none}.vch::-webkit-scrollbar{display:none}.vch button{flex:1 0 auto;border:0;padding:9px 10px;border-radius:12px;background:#fff;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.05);white-space:nowrap}.vch button.on{background:var(--ink);color:#fff}
 #side{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px max(24px,env(safe-area-inset-bottom))}
 .sect{font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.05em;margin:18px 6px 8px;text-transform:uppercase}
 .card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-top:10px}
 .pc .h{display:flex;align-items:center;gap:10px}.pc .h i{width:12px;height:12px;border-radius:6px;flex:none}.pc .h b{font-size:19px;letter-spacing:-.01em}.pc .h span{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--bg);border-radius:999px;padding:4px 10px;white-space:nowrap}
-.pc p{margin:8px 0 0;font-size:14.5px;line-height:1.45;color:#3A3A3C}.pc .v{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}.pc .x{float:right;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;margin:-4px -4px 0 0;padding:4px}
+.pc p{margin:8px 0 0;font-size:14.5px;line-height:1.45;color:#3D4654}.pc .v{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}.pc .x{float:right;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;margin:-4px -4px 0 0;padding:4px}
 .list{background:#fff;border-radius:22px;padding:2px 16px;margin-top:2px}
-.row{display:flex;align-items:center;gap:12px;padding:11px 0;border:0;border-top:.5px solid #E5E5EA;background:none;width:100%;text-align:left}.row:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border:0;border-top:.5px solid #E6E9EF;background:none;width:100%;text-align:left}.row:first-child{border-top:0}
 .row i{width:10px;height:10px;border-radius:5px;flex:none}.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:15.5px;font-weight:600}.row .t small{display:block;font-size:12.5px;color:var(--mute)}
-.row .val{font-weight:650;font-size:15.5px;font-variant-numeric:tabular-nums;text-align:right}.row .ch{color:#C7C7CC;font-size:20px}.row.on{background:#F2F7FF;margin:0 -16px;padding:11px 16px;width:calc(100% + 32px)}
+.row .val{font-weight:650;font-size:15.5px;font-variant-numeric:tabular-nums;text-align:right}.row .ch{color:#B9C0CC;font-size:20px}.row.on{background:#F2F7FF;margin:0 -16px;padding:11px 16px;width:calc(100% + 32px)}
 .msg{display:flex;gap:12px;align-items:flex-start}.av{width:40px;height:40px;border-radius:20px;background:linear-gradient(135deg,#FFB86B,#FF7A59);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
 .q{font-size:15px;line-height:1.45;color:var(--ink);margin:10px 0 0}
 .srch{display:flex;align-items:center;gap:8px;background:rgba(120,120,128,.12);border-radius:12px;padding:0 12px;margin-top:4px}.srch input{flex:1;border:0;background:none;font:inherit;font-size:15px;padding:10px 0;outline:none;color:var(--ink)}
@@ -47,11 +47,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 <script src="/a/three.9274bbce.js"></script><script src="/i18n.js?v=14"></script>
 </head><body>
 <div id="app">
- <div class="hd"><button class="bk" id="bk" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="hd"><button class="bk" id="bk" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="ttl"><small id="eb">Your eyes</small><b>Eyes</b></div>
   <div class="seg" id="side-seg"><button data-s="R" class="on">Right</button><button data-s="L">Left</button></div></div>
  <div id="body">
-  <div id="stage"><canvas id="gl"></canvas><div id="pins"></div><div class="hint" id="hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1D1D1F" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg> Turn · pinch · tap a part</div><div id="load"><div><i></i>Building your eye…</div></div></div>
+  <div id="stage"><canvas id="gl"></canvas><div id="pins"></div><div class="hint" id="hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg> Turn · pinch · tap a part</div><div id="load"><div><i></i>Building your eye…</div></div></div>
   <div id="col">
    <div class="vch" id="views"></div>
    <div id="side"></div>
@@ -133,7 +133,7 @@ const VIEWS={
 const PATHRX=/optic nerve|chiasm|tract|geniculate|calcarine|cuneus|lingual|occipital pole/i,LEFTPATH=/^Left |chiasm|tract|geniculate|calcarine|cuneus|lingual|occipital/i;
 
 /* ---- parts: what a tap on each one says ---- */
-const GROUPS={focus:['Focusing','#2F5BFF'],fluid:['Fluid & drainage','#30B0C7'],wall:['Outer layers','#A2845E'],see:['Seeing','#FF9F0A'],nerve:['Nerves','#E5A800'],move:['Muscles','#FF453A'],blood:['Blood vessels','#AF52DE'],tear:['Tear system','#30B0C7'],brain:['Brain','#FF375F']};
+const GROUPS={focus:['Focusing','#1D5BD8'],fluid:['Fluid & drainage','#30B0C7'],wall:['Outer layers','#A2845E'],see:['Seeing','#FF9F0A'],nerve:['Nerves','#E5A800'],move:['Muscles','#FF453A'],blood:['Blood vessels','#AF52DE'],tear:['Tear system','#30B0C7'],brain:['Brain','#FF375F']};
 const PARTOF={macula:'retina',pupil:'iris','nerve sheath':'optic nerve'};const pk=k=>PARTOF[k]||k;
 const INFO={
  'optic nerve':['Optic nerve (II)','nerve','Carries the picture from the eye to the brain.','Glaucoma slowly damages it.'],
@@ -353,15 +353,15 @@ function readings(side){const e=exams()[0];if(!e)return[];const x=e[side]||{},ou
  const oct=num(x.oct);if(oct!=null)add('oct','Macula (OCT)',oct+' µm','macula','back',oct>320?'watch':'ok','Thickness of the centre of the retina from the scan. Swelling here blurs reading vision.');
  if(x.retina)add('retina','Retina',x.retina,'vessels','back',/haem|hem|bleed|exud|dr\b|retinopathy|swell|detach/i.test(x.retina)?'watch':'ok','The light-sensing layer. Diabetes and blood pressure show up here early.');
  return out}
-const TONE={ok:'#34C759',watch:'#FF9F0A',alert:'#FF3B30',info:'#2F5BFF'};
+const TONE={ok:'#34C759',watch:'#FF9F0A',alert:'#FF3B30',info:'#1D5BD8'};
 function marks(side){const e=DATA.marks?{findings:DATA.marks}:exams()[0];return((e&&e.findings)||[]).filter(f=>!f.side||f.side===side||f.side==='B')}
 
 /* ---- pins on the eye ---- */
 let PINS=[];
-function pinList(){const out=[];if(S.ghost&&S.sel){const i=S.sel.info;return[{key:S.sel.keys[0],c:GROUPS[i.g]?GROUPS[i.g][1]:'#2F5BFF',label:i.n,value:'',id:'s'}]}
+function pinList(){const out=[];if(S.ghost&&S.sel){const i=S.sel.info;return[{key:S.sel.keys[0],c:GROUPS[i.g]?GROUPS[i.g][1]:'#1D5BD8',label:i.n,value:'',id:'s'}]}
  for(const r of readings(S.side))if(r.tone!=='info'||r.k==='power')out.push({key:r.part,c:TONE[r.tone],label:r.label,value:r.value,id:'r:'+r.k});
  for(const f of marks(S.side))out.push({key:f.part,c:TONE[f.tone]||TONE.watch,label:info(f.part)?info(f.part).n:f.part,value:f.label,id:'f:'+f.part});
- if(S.sel&&!out.some(p=>p.key===S.sel.keys[0])){const i=info(S.sel.keys[0]);if(i)out.push({key:S.sel.keys[0],c:GROUPS[i.g]?GROUPS[i.g][1]:'#2F5BFF',label:i.n,value:'',id:'s'})}
+ if(S.sel&&!out.some(p=>p.key===S.sel.keys[0])){const i=info(S.sel.keys[0]);if(i)out.push({key:S.sel.keys[0],c:GROUPS[i.g]?GROUPS[i.g][1]:'#1D5BD8',label:i.n,value:'',id:'s'})}
  return out}
 function layoutPins(){const box=$('#pins');let h='',tg='';const W=stage.clientWidth,used=[];
  for(const p of pinList()){const s=anchor(p.key);if(!s)continue;const sel=S.sel&&S.sel.keys.includes(p.key);const big=sel||p.c===TONE.watch||p.c===TONE.alert;
@@ -380,7 +380,7 @@ function focusReading(r){S.sel={keys:[r.part],info:info(r.part),reading:r};if(S.
 function partsCatalog(){const keys=Object.keys(S.parts).filter(k=>info(k)&&!/^Left /.test(k));const by={};for(const k of keys){const i=info(k);(by[i.g]=by[i.g]||[]).push(i)}return by}
 let Q='';
 function renderSide(){const ex=exams()[0],rs=readings(S.side),el=$('#side');let h='';
- if(S.sel){const i=S.sel.info,r=S.sel.reading,g=GROUPS[i.g]||['','#2F5BFF'];
+ if(S.sel){const i=S.sel.info,r=S.sel.reading,g=GROUPS[i.g]||['','#1D5BD8'];
   h+=`<div class="card pc"><button class="x" aria-label="Close" data-x>×</button><div class="h"><i style="background:${r?TONE[r.tone]:g[1]}"></i><b>${esc(r?r.label:i.n)}</b><span>${esc(r?i.n:g[0])}</span></div>${r?`<div class="v">${esc(r.value)}</div><p>${esc(r.why)}</p>`:`<p>${esc(i.d)}</p>${i.w?`<p><b>If it is affected:</b> ${esc(i.w)}</p>`:''}`}
    ${MODE==='doctor'?`<button class="mark" data-mark="${esc(i.key)}">Mark a finding here</button>`:''}</div>`}
  if(ex&&ex.note&&MODE!=='doctor'){const ini=(ex.doctor||'Dr').replace(/^dr\.?\s*/i,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -388,9 +388,9 @@ function renderSide(){const ex=exams()[0],rs=readings(S.side),el=$('#side');let 
  const fs=marks(S.side);if(fs.length)h+=`<div class="sect">${MODE==='doctor'?'Findings to send':'Marked by your doctor'}</div><div class="list">${fs.map(f=>{const i=info(f.part);return`<button class="row" data-part="${esc(f.part)}"><i style="background:${TONE[f.tone]||TONE.watch}"></i><div class="t"><b>${esc(f.label||'')}</b><small>${esc(i?i.n:f.part)}</small></div><span class="ch">›</span></button>`}).join('')}</div>`;
  if(rs.length)h+=`<div class="sect">${MODE==='doctor'?'Readings':'Your readings'} · tap to see where</div><div class="list">${rs.map((r,ix)=>`<button class="row${S.sel&&S.sel.reading&&S.sel.reading.k===r.k?' on':''}" data-r="${ix}"><i style="background:${TONE[r.tone]}"></i><div class="t"><b>${esc(r.label)}</b><small>${esc(info(r.part)?info(r.part).n:'')}</small></div><span class="val">${esc(r.value)}</span><span class="ch">›</span></button>`).join('')}</div>`;
  const hist=exams().filter(e=>e[S.side]);if(hist.length>1){for(const [k,lab,mx] of [['iop','Eye pressure · mmHg',40],['cd','Optic nerve cup',1]]){const pts=hist.slice(0,4).reverse().map(e=>[e.date,num(e[S.side][k])]).filter(p=>p[1]!=null);if(pts.length<2)continue;
-   h+=`<div class="card"><b style="font-size:15px">${lab}</b><div class="bars">${pts.map((p,i)=>`<div><span style="height:${Math.max(8,p[1]/mx*60)}px;background:${i===pts.length-1?'#FF9F0A':'#D1D1D6'}"></span>${esc((p[0]||'').slice(0,4))} · ${p[1]}</div>`).join('')}</div></div>`}}
+   h+=`<div class="card"><b style="font-size:15px">${lab}</b><div class="bars">${pts.map((p,i)=>`<div><span style="height:${Math.max(8,p[1]/mx*60)}px;background:${i===pts.length-1?'#FF9F0A':'#D5D9E1'}"></span>${esc((p[0]||'').slice(0,4))} · ${p[1]}</div>`).join('')}</div></div>`}}
  if(!ex&&MODE!=='doctor'&&!S.sel)h+=`<div class="card"><b style="font-size:17px">Explore your eye</b><p class="empty" style="margin:6px 0 0">Turn it with a finger and tap any part to see what it does. When your eye doctor sends your readings, they appear here, pinned on the exact part.</p></div>`;
- const cat=partsCatalog();h+=`<div class="sect">Every part in this view</div><div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search a part" value="${esc(Q)}" autocomplete="off"></div>`;
+ const cat=partsCatalog();h+=`<div class="sect">Every part in this view</div><div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A8394" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search a part" value="${esc(Q)}" autocomplete="off"></div>`;
  for(const g of Object.keys(GROUPS)){const its=(cat[g]||[]).filter(i=>!Q||(i.n+' '+i.d).toLowerCase().includes(Q.toLowerCase()));if(!its.length)continue;
   h+=`<div class="gh" style="color:${GROUPS[g][1]}">${esc(GROUPS[g][0]).toUpperCase()}</div><div class="list">${its.map(i=>`<button class="row${S.sel&&S.sel.keys[0]===i.key?' on':''}" data-part="${esc(i.key)}"><i style="background:${GROUPS[g][1]}"></i><div class="t"><b>${esc(i.n)}</b><small>${esc(i.d)}</small></div><span class="ch">›</span></button>`).join('')}</div>`}
  el.innerHTML=h;
@@ -416,4 +416,12 @@ let ready=false,pending=false;
 (async()=>{frame();try{await loadOrbit()}catch(_){/* the socket and brain views need the model; the eyeball works without it */
   for(const k of ['socket','brain'])delete VIEWS[k];$('#views').querySelectorAll('[data-v="socket"],[data-v="brain"]').forEach(b=>b.remove())}
  $('#load').remove();ready=true;setView(DATA.view||'inside');renderSide();post({act:'ready'})})();
-</script></body></html>
+</script><style id="uh-theme">/* theme: hospital desk design, one look on every screen (tools/retheme.py) */
+@font-face{font-family:Inter;src:url(/a/inter.3100e775.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(/a/intertight.77fefe8c.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--uh-f:Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif;--uh-ft:"Inter Tight",Inter,ui-sans-serif,system-ui,sans-serif;--uh-brand:#1D5BD8;--uh-grad:linear-gradient(180deg,#2E6BF0,#1A4FC4)}
+body{font-family:var(--uh-f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{font-family:var(--uh-ft);letter-spacing:-.02em}
+:focus-visible{outline:3px solid rgba(29,91,216,.45);outline-offset:2px}
+</style>
+</body></html>

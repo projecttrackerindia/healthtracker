@@ -64,7 +64,22 @@ def me(request: Request, db: Session = Depends(get_db, scope="function")) -> Par
     u = db.get(PartnerUser, p.get("id"))
     if not u or not u.active or int(p.get("e") or 0) != int(u.session_epoch or 0):
         raise HTTPException(401, "login required")
+    if p.get("pin"):
+        # A PIN session from the hospital desk: only the APIs the desk uses, and only from the approved PC it
+        # started on (the desk sends that PC's token on every call). Everything else needs the password.
+        path = request.url.path
+        if not (path in DESK_EXACT or path.startswith(DESK_PATHS)):
+            raise HTTPException(401, "Sign in with your password to use the partner portal.")
+        from .hosdesk import device_ok
+        if not device_ok(db, request.headers.get("x-desk-device"), u, p.get("d")):
+            raise HTTPException(401, "This desk sign-in works only on the PC it was made on.")
     return u
+
+
+# What a desk PIN session may call: the desk itself, the queue and doctor's console, token payments and vitals,
+# the AI switches screen and the hall TV link. Keep this in step with the api() calls in desk/index.html.
+DESK_PATHS = ("/api/partner/hos/", "/api/partner/queue", "/api/partner/clinic/tokens/", "/api/partner/ai")
+DESK_EXACT = ("/api/partner/me", "/api/partner/board-token")
 
 
 def my_store(db: Session, u: PartnerUser) -> Store:
@@ -370,8 +385,8 @@ def rx_edit_signals(db: Session, o: Order) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def _order(db: Session, u: PartnerUser, oid: str) -> Order:
-    o = db.get(Order, oid)
+def _order(db: Session, u: PartnerUser, oid: str, lock: bool = False) -> Order:
+    o = db.get(Order, oid, with_for_update=True, populate_existing=True) if lock else db.get(Order, oid)
     if not o or o.store_id != u.store_id:
         raise HTTPException(404, "order not found")
     return o
@@ -449,7 +464,8 @@ class StatusIn(BaseModel):
 
 @r.post("/orders/{oid}/status")
 def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
-    o = _order(db, u, oid)
+    # locked: a shop accepting in the last second of its ring and host.tick moving the order on must not interleave
+    o = _order(db, u, oid, lock=True)
     cur = order_json(o)["status"]
     allowed = (NEXT_LAB if o.kind == "lab" else NEXT_MED).get(cur, [])
     if body.status == "assigned":
@@ -1400,7 +1416,7 @@ class PassIn(BaseModel):
 @r.post("/orders/{oid}/pass")
 def pass_order(oid: str, body: PassIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     """Can't take it: it goes to the next nearest pharmacy at once instead of waiting out the three minutes."""
-    o = _order(db, u, oid)
+    o = _order(db, u, oid, lock=True)
     if o.kind not in ("medicine", "lab") or o.status != "placed" or o.accepted_at:
         raise HTTPException(409, "Only a new order can be passed on.")
     from .host import close as _close, move_on

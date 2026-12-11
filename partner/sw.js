@@ -4,7 +4,7 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
  const ring=!!d.ring;
- const opt={body:d.body||'',icon:'/brand/png/partner-icon-192.png',badge:'/brand/png/partner-icon-192.png',tag:d.tag||'uh-partner',renotify:true,
+ const opt={body:d.body||'',icon:'/brand/png/user-icon-192.png',badge:'/brand/png/user-icon-192.png',tag:d.tag||'uh-partner',renotify:true,
   requireInteraction:ring,vibrate:ring?[400,150,400,150,400,150,400]:[80,40,80],data:{url:d.url||'/partner',order:d.order||''},
   actions:ring&&d.order?[{action:'open',title:'Open and answer'}]:[]};
  e.waitUntil((async()=>{const ws=await clients.matchAll({type:'window',includeUncontrolled:true});

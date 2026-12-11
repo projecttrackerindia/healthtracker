@@ -594,6 +594,7 @@ twice, so `--max-instances 1` was too.
 ```
 POST /api/v1/tasks/reminders    every minute
 POST /api/v1/tasks/proactive    every ten minutes
+POST /api/v1/tasks/dispatch     every minute (runs ~55 s: host-mode rings, OP holds and no-shows, refund retries)
 POST /api/v1/tasks/i18n         every quarter hour
 GET  /api/v1/tasks/health       when each last ran
 ```

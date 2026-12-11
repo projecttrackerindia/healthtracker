@@ -105,7 +105,7 @@ def main(src: Path) -> None:
     foot = f"""<footer><div class="wrap">
  <p class="fd">Urban Health helps you understand and organise health information. It does not diagnose and does not replace a doctor's advice, diagnosis or treatment. In an emergency, call <a href="tel:112">112</a>, or <a href="tel:108">108</a> for an ambulance. Doctors, values and fees shown on this page are examples.</p>
  <div class="fg">
-  <div class="fb"><span class="fl">{logo}</span><span>Your family's health, in one secure place.</span><span>Made in India, for families across India. Your data stays in India.</span></div>
+  <div class="fb"><span class="fl">{logo}</span><span>Your family's health, in one secure place.</span><span>Made in India, for families across India. Your records are stored in India.</span></div>
   <div><b>Use Urban Health</b><a href="/signup">Create an account</a><a href="/signin">Sign in</a><a href="/download/urbanhealth.apk">Android app</a></div>
   <div><b>For partners</b><a href="/partner">Partner sign-in</a><a href="/download/urbanhealth-partner.apk">Partner Android app</a><a href="mailto:partner@urbanhealth.in">partner@urbanhealth.in</a></div>
   <div><b>Trust</b><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="mailto:support@urbanhealth.in">support@urbanhealth.in</a><span>Grievance Officer: same address, subject “Grievance”</span></div>

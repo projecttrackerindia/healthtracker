@@ -76,28 +76,48 @@ def tick(db: Session) -> int:
     return host_tick(db)
 
 
+RING_EVERY_S = 5               # rings last 45-60 s, so a 30 s sweep would let one run on for half as long again
+
+
+def run_minute(seconds: int = 55) -> dict:
+    """One minute of dispatch work: rings that ran out move on every few seconds, and once in the minute the OP
+    clock runs (unpaid holds, no-shows, rating requests, refund retries). The same function serves the in-process
+    loop, Cloud Scheduler (POST /api/v1/tasks/dispatch) and the standby, under one lease, so two of them never run
+    at once and moving to IN_PROCESS_LOOPS=0 does not quietly stop orders from moving on."""
+    from .opbook import tick as op_tick
+    out = {"moved": 0, "op": None}
+    try:
+        with session() as db:
+            out["op"] = op_tick(db)
+    except Exception as e:
+        print("[opbook] tick failed:", type(e).__name__, str(e)[:200], flush=True)
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            with session() as db:
+                out["moved"] += tick(db)
+        except Exception as e:
+            print("[dispatch] tick failed:", type(e).__name__, str(e)[:200], flush=True)
+        if time.monotonic() + RING_EVERY_S >= end:
+            return out
+        time.sleep(RING_EVERY_S)
+
+
 def start() -> None:
     from .tasks import in_process_loops
     if not in_process_loops():
         return
 
     def loop():
-        n = 0
+        from .tasks import _run
         while True:
             try:
-                with session() as db:
-                    tick(db)
+                out = _run("dispatch", 58, run_minute)
+                if out.get("skipped"):
+                    time.sleep(15)       # the scheduler (or another instance) has this minute
             except Exception as e:
-                print("[dispatch] tick failed:", type(e).__name__, str(e)[:200], flush=True)
-            n += 1
-            if n % 12 == 0:            # once a minute: unpaid holds, no-shows, rating requests (api/opbook.py)
-                try:
-                    from .opbook import tick as op_tick
-                    with session() as db:
-                        op_tick(db)
-                except Exception as e:
-                    print("[opbook] tick failed:", type(e).__name__, str(e)[:200], flush=True)
-            time.sleep(5)          # rings last 45-60 s, so a 30 s sweep would let one run on for half as long again
+                print("[dispatch] minute failed:", type(e).__name__, str(e)[:200], flush=True)
+                time.sleep(5)
     threading.Thread(target=loop, name="dispatch", daemon=True).start()
 
 

@@ -39,19 +39,22 @@ def test_seal_round_trip_and_tamper():
     assert pqc.seal(b"x", b"a") != pqc.seal(b"x", b"a")   # fresh key and nonce every time
 
 
-def test_household_state_and_files_use_q1_and_old_blobs_still_read():
-    b = family.encrypt({"name": "Ravi", "bp": "138/86"})
-    assert b[:2] == b"q1" and family.decrypt(b)["bp"] == "138/86"
-    os.environ["PQC_AT_REST"] = "0"
-    try:
-        old = family.encrypt({"old": True})
-        oldf = storage.seal(b"%PDF-1.4 old")
-    finally:
-        os.environ.pop("PQC_AT_REST")
+def test_q1_is_read_by_default_and_written_only_when_switched_on(monkeypatch):
+    # Default: the older formats are written, so a rollback to a build that cannot read q1 never meets one.
+    monkeypatch.delenv("PQC_AT_REST", raising=False)
+    old, oldf = family.encrypt({"old": True}), storage.seal(b"%PDF-1.4 old")
     assert old[:2] == b"v1" and family.decrypt(old) == {"old": True}
     assert oldf[:2] == b"f1" and storage.unseal(oldf) == b"%PDF-1.4 old"
+    # Switched on (once no rollback past this build is possible): q1 written, and everything still reads.
+    monkeypatch.setenv("PQC_AT_REST", "1")
+    b = family.encrypt({"name": "Ravi", "bp": "138/86"})
+    assert b[:2] == b"q1" and family.decrypt(b)["bp"] == "138/86"
     f = storage.seal(b"%PDF-1.4 new")
     assert f[:2] == b"q1" and storage.unseal(f) == b"%PDF-1.4 new"
+    assert family.decrypt(old) == {"old": True} and storage.unseal(oldf) == b"%PDF-1.4 old"
+    # and q1 written earlier still reads after it is switched off again
+    monkeypatch.setenv("PQC_AT_REST", "0")
+    assert family.decrypt(b)["bp"] == "138/86" and storage.unseal(f) == b"%PDF-1.4 new"
 
 
 def test_hybrid_signature_needs_both_halves():
@@ -168,7 +171,7 @@ def test_desk_pc_pin_and_lockout():
     r = pc.post("/api/partner/hos/pin", headers=hd, json={"staff": x["desk"], "pin": "000001"})
     assert r.status_code == 401 and "4 tries left" in r.json()["detail"]
     assert pc.post("/api/partner/hos/pin", headers=hd, json={"staff": x["desk"], "pin": "482913"}).status_code == 200
-    assert pc.get("/api/partner/hos/today", headers=H).status_code == 200
+    assert pc.get("/api/partner/hos/today", headers=hd).status_code == 200
     # PIN without an approved PC: refused
     assert TestClient(server.app).post("/api/partner/hos/pin", headers=H, json={"staff": x["desk"], "pin": "482913"}).status_code == 401
     for _ in range(5):
@@ -178,6 +181,59 @@ def test_desk_pc_pin_and_lockout():
     # the owner clears it; it has to be set again
     assert own.post(f"/api/partner/hos/staff/{x['desk']}/pin-reset", headers=H).status_code == 200
     assert pc.get("/api/partner/hos/device", headers=hd).json()["staff"] == []
+
+
+def test_desk_pin_session_is_desk_only_and_tied_to_its_pc():
+    x = hospital(1)
+    own = login(f"own{x['tag']}@h.test")
+    dev_a = own.post("/api/partner/hos/device", headers=H, json={"name": "Desk A"}).json()["device"]
+    dev_b = own.post("/api/partner/hos/device", headers=H, json={"name": "Desk B"}).json()["device"]
+    assert own.put("/api/partner/hos/pin", headers=H, json={"pin": "582047", "password": PW}).status_code == 200
+    assert own.get("/api/partner/activity", headers=H).status_code == 200                  # password session: the portal
+    pc = TestClient(server.app)
+    ha, hb = {**H, "x-desk-device": dev_a}, {**H, "x-desk-device": dev_b}
+    assert pc.post("/api/partner/hos/pin", headers=ha, json={"staff": x["own"], "pin": "582047"}).status_code == 200
+    assert pc.get("/api/partner/hos/today", headers=ha).status_code == 200
+    assert pc.get("/api/partner/me", headers=ha).status_code == 200
+    # the desk's PIN session is not a portal session
+    assert pc.get("/api/partner/activity", headers=ha).status_code == 401
+    # nor does it work without its PC, or on another approved PC
+    assert pc.get("/api/partner/hos/today", headers=H).status_code == 401
+    assert pc.get("/api/partner/hos/today", headers=hb).status_code == 401
+    # a PIN cannot approve more PCs or clear someone's PIN; that needs the password
+    assert pc.post("/api/partner/hos/device", headers=ha, json={"name": "Sneaky"}).status_code == 403
+    assert pc.post(f"/api/partner/hos/staff/{x['desk']}/pin-reset", headers=ha).status_code == 403
+    assert len(own.get("/api/partner/hos/devices", headers=H).json()["devices"]) == 2
+
+
+def test_removing_a_desk_pc_ends_it_at_once():
+    x = hospital(1)
+    own = login(f"own{x['tag']}@h.test")
+    dev = own.post("/api/partner/hos/device", headers=H, json={"name": "Old desk"}).json()["device"]
+    pr = login(f"desk{x['tag']}@h.test")
+    assert pr.put("/api/partner/hos/pin", headers=H, json={"pin": "482913", "password": PW}).status_code == 200
+    pc = TestClient(server.app)
+    hd = {**H, "x-desk-device": dev}
+    assert pc.post("/api/partner/hos/pin", headers=hd, json={"staff": x["desk"], "pin": "482913"}).status_code == 200
+    lst = own.get("/api/partner/hos/devices", headers=H).json()["devices"]
+    assert [d["name"] for d in lst] == ["Old desk"] and lst[0]["lastUser"] == "Priya S." and lst[0]["lastSeen"]
+    # staff cannot list or remove PCs
+    assert pr.get("/api/partner/hos/devices", headers=H).status_code == 403
+    assert pr.delete(f"/api/partner/hos/devices/{lst[0]['id']}", headers=H).status_code == 403
+    assert own.delete(f"/api/partner/hos/devices/{lst[0]['id']}", headers=H).status_code == 200
+    # the signed-in PIN session, the sign-in screen and new PIN sign-ins all stop
+    assert pc.get("/api/partner/hos/today", headers=hd).status_code == 401
+    assert pc.get("/api/partner/hos/device", headers=hd).status_code == 401
+    assert pc.post("/api/partner/hos/pin", headers=hd, json={"staff": x["desk"], "pin": "482913"}).status_code == 401
+    assert own.get("/api/partner/hos/devices", headers=H).json()["devices"] == []
+    assert own.delete(f"/api/partner/hos/devices/{lst[0]['id']}", headers=H).status_code == 404
+    # another hospital's owner cannot remove this hospital's PCs
+    y = hospital(1)
+    other = login(f"own{y['tag']}@h.test")
+    dev2 = own.post("/api/partner/hos/device", headers=H, json={"name": "New desk"}).json()["device"]
+    did = own.get("/api/partner/hos/devices", headers=H).json()["devices"][0]["id"]
+    assert other.delete(f"/api/partner/hos/devices/{did}", headers=H).status_code == 404
+    assert pc.get("/api/partner/hos/device", headers={**H, "x-desk-device": dev2}).status_code == 200
 
 
 def test_desk_today_checkin_and_timings():

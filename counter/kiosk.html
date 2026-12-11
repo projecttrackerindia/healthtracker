@@ -20,7 +20,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:var(--f);color:var(--ink);-webkit-font-smoothing:antialiased;background:var(--bg);overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .k{display:grid;grid-template-columns:minmax(320px,38%) 1fr;height:100%}
-.side{position:relative;overflow:hidden;background:linear-gradient(160deg,#2563EB,#1D4FC4 70%);color:#fff;padding:clamp(24px,5vh,56px) clamp(24px,3.4vw,48px);display:flex;flex-direction:column}
+.side{position:relative;overflow:hidden;background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8);color:#fff;padding:clamp(24px,5vh,56px) clamp(24px,3.4vw,48px);display:flex;flex-direction:column}
 .side::after{content:'';position:absolute;right:-30%;bottom:-25%;width:90%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.07)}
 .brand{display:flex;gap:14px;align-items:center;position:relative;z-index:1}.brand img{width:58px;height:58px;border-radius:16px;background:#fff;padding:8px}
 .brand b{display:block;font-size:20px;letter-spacing:-.01em}.brand small{opacity:.8;font-size:15px}
@@ -59,6 +59,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .sen i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px #CBD5E1;display:grid;place-items:center;font-style:normal;color:#fff}
 .sen[aria-pressed=true]{background:#E8F0FE;color:var(--blue)}.sen[aria-pressed=true] i{background:var(--blue);box-shadow:none}
 .brand b{min-height:24px}.brand small{display:block;min-height:19px}
+
+/* the hospital doodle behind the check-in choices, as on every sign-in */
+html,body{background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat}
 </style>
 </head>
 <body>

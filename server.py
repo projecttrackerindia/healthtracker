@@ -269,6 +269,8 @@ app.include_router(queue_api.r)
 app.include_router(queue_api.pr)
 from api import hosdesk as hosdesk_api  # noqa: E402  Urban Health hospital desk: the shared front desk, staff PIN, all doctors at once
 app.include_router(hosdesk_api.r)
+from api import wear2 as wear2_api  # noqa: E402  watches and health devices for the signed-in app (/api/v2/wear)
+app.include_router(wear2_api.r)
 from api import aiswitch as aiswitch_api  # noqa: E402  AI off switches: platform, organisation, role, person
 app.include_router(aiswitch_api.fr)
 app.include_router(aiswitch_api.pr)
@@ -338,6 +340,28 @@ SECURITY = {
 CANONICAL = (os.getenv("CANONICAL_HOST") or "").strip().lower()  # e.g. urbanhealth.in; set it only after both addresses resolve
 
 
+# Endpoints only the classic app called (legacy/classic-app.html, not served since 7 Dec 2026). The signed-in app uses
+# /api/v2 for all of these, so in production they answer 410 Gone instead of reading or writing family data on the
+# classic app's anonymous household key. Dev and test servers keep them until the tests that use them are retired;
+# RETIRE_CLASSIC=0 or 1 overrides either way. Delete the routes themselves together with legacy/ and those tests.
+import re as _re  # noqa: E402
+RETIRED = [(m, _re.compile(p)) for m, p in (
+    ("GET|PUT|DELETE", r"/api/v1/sync"), ("GET", r"/api/v1/family/invites"), ("POST", r"/api/v1/family/accounts/[^/]+/role"),
+    ("DELETE", r"/api/v1/family/accounts/[^/]+"), ("POST", r"/api/v1/family/me"), ("GET|POST|DELETE", r"/api/v1/fitbit(/.*)?"),
+    ("GET", r"/api/v1/wear/status"), ("POST", r"/api/v1/wear/[^/]+/(start|sync)"), ("DELETE", r"/api/v1/wear/[^/]+/[^/]+"),
+    ("GET", r"/api/v1/files"), ("GET", r"/api/v1/messages/threads"), ("GET|POST", r"/api/v1/appointments"),
+    ("POST", r"/api/v1/ai/insight"), ("GET", r"/api/v1/report/weekly"), ("POST", r"/api/v1/auth/two-step"), ("POST", r"/api/v1/auth/profile"))]
+
+
+def retire_classic() -> bool:
+    v = os.getenv("RETIRE_CLASSIC", "").strip()
+    return v == "1" if v in ("0", "1") else os.getenv("APP_ENV", "production") == "production"
+
+
+def retired(method: str, path: str) -> bool:
+    return retire_classic() and any(method in m.split("|") and rx.fullmatch(path) for m, rx in RETIRED)
+
+
 @app.middleware("http")
 async def headers(request: Request, call_next):
     host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(":")[0].lower()
@@ -348,6 +372,9 @@ async def headers(request: Request, call_next):
     if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url.path.startswith("/api/v1/") and (request.headers.get("x-dokko-key") or "").startswith("demo-"):
         if request.url.path not in ("/api/v1/hello", "/api/v1/beacon"):
             return JSONResponse({"detail": "This is the demo — sign in to do this for your own family."}, status_code=403)
+    if retired(request.method, request.url.path.rstrip("/") or "/"):
+        return JSONResponse({"detail": "This was part of the older Urban Health app, which has been retired. Please update the app."},
+                            status_code=410, headers=SECURITY)
     try:
         resp: Response = await call_next(request)
     except Exception as exc:  # a crash is recorded and alerted once an hour; the person sees a calm message

@@ -44,6 +44,7 @@ PRIORITY = {"emergency": 0, "senior": 1, "pregnant": 1, "disability": 1}
 PRIORITY_LABEL = {"emergency": "Emergency", "senior": "Senior citizen", "pregnant": "Pregnant", "disability": "Person with disability"}
 CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"         # no 0/O, 1/I/L: read aloud at a busy desk
 HOLD_S = 600
+RELEASED = "Payment didn't finish, so the slot was released."
 
 
 def rank(p: str) -> int:
@@ -224,17 +225,42 @@ def terms(a: Appointment, s: Store | None, t: int | None = None) -> dict:
 
 
 def refund(db: Session, a: Appointment, amount: int, reason: str) -> None:
-    """Give money back through Razorpay. Recorded even when Razorpay is down, so the desk can retry it."""
+    """Give money back through Razorpay. Recorded as refund_pending first, so a refund Razorpay could not take is
+    retried by the clock (retry_refunds) and shown on the desk until it goes through."""
     if amount <= 0 or a.pay != "paid":
         return
     a.refund, a.pay = amount, "refund_pending"
-    if a.pay_ref and online_on():
-        try:
-            from . import payments as RZ
-            RZ.refund(a.pay_ref, amount, {"appointment": a.id, "reason": reason[:60]})
-            a.pay = "refunded"
-        except Exception as e:
-            print("[opbook] refund failed, kept pending:", str(e)[:160], flush=True)
+    _send_refund(a, reason)
+
+
+def _send_refund(a: Appointment, reason: str = "") -> bool:
+    """Ask Razorpay for whatever of a.refund has not gone back yet. Safe to repeat: it reads what Razorpay already
+    refunded first, so an earlier attempt that worked but whose answer was lost is not paid out a second time."""
+    if a.pay != "refund_pending" or not a.pay_ref or not online_on():
+        return False
+    try:
+        from . import payments as RZ
+        done = RZ.refunded_paise(a.pay_ref)
+        left = int(a.refund) * 100 - done
+        if left > 0:
+            RZ.refund(a.pay_ref, left / 100, {"appointment": a.id, "reason": (reason or "refund")[:60]})
+        a.pay = "refunded"
+        return True
+    except Exception as e:
+        print("[opbook] refund not sent yet, kept pending:", a.id, str(e)[:160], flush=True)
+        return False
+
+
+def retry_refunds(db: Session, limit: int = 20) -> int:
+    """Refunds Razorpay could not take at the time: try them again (from the clock, once a minute)."""
+    from .inbox import notify
+    sent = 0
+    for a in db.scalars(select(Appointment).where(Appointment.pay == "refund_pending").order_by(Appointment.updated).limit(limit)).all():
+        if _send_refund(a, "retry"):
+            sent += 1
+            notify(db, a.household_id, "appointment", f"₹{a.refund:,} refund sent", "It reaches the same UPI, card or bank in 5–7 working days.",
+                   {"appointment": a.id}, a.member_id or "", "/app")
+    return sent
 
 
 def cancel(db: Session, a: Appointment, by_hospital: bool = False, reason: str = "") -> dict:
@@ -289,20 +315,31 @@ def settle(db: Session, a: Appointment, payment_id: str) -> None:
     """Razorpay says the fee is paid: the held slot becomes a confirmed booking (even if the hold ran out, as long as
     the slot is still free; otherwise the money goes straight back)."""
     from .inbox import notify
-    if a.pay == "paid":
+    if a.pay in ("paid", "refund_pending", "refunded"):
         return
     a.pay, a.pay_ref, a.updated = "paid", payment_id[:48], now()
-    if a.status == "held":
+    # The payment can land after the clock released the hold (a slow UPI app), or after the family cancelled with
+    # Checkout still open. A released hold is booked again if the slot is still free; anything else that is not an
+    # open booking any more gets the whole fee back. Never "Booked" for a visit that is not booked.
+    released = a.status == "cancelled" and (a.note or "") == RELEASED
+    if a.status == "held" or released:
         s = db.get(Store, a.store_id)
         d = db.get(PartnerUser, a.doctor_id)
-        if a.held_until >= now() or (s and d and is_free(db, s, d, a.slot_date, a.slot_time, exclude=a.id)):
+        if (a.status == "held" and a.held_until >= now()) or (s and d and is_free(db, s, d, a.slot_date, a.slot_time, exclude=a.id)):
             a.status, a.held_until = "confirmed", 0
+            if released:
+                a.note = ""
         else:
             a.status = "cancelled"
             refund(db, a, a.fee, "slot gone before payment arrived")
             notify(db, a.household_id, "appointment", "That slot was taken while you paid", f"₹{a.fee:,} is on its way back. Book another time in the app.",
                    {"appointment": a.id}, a.member_id or "", "/app")
             return
+    elif a.status not in ("confirmed", "rescheduled"):
+        refund(db, a, a.fee, f"paid after the booking was {a.status}")
+        notify(db, a.household_id, "appointment", "This visit was already closed", f"Your payment arrived after the booking was {a.status}. ₹{a.fee:,} is on its way back.",
+               {"appointment": a.id}, a.member_id or "", "/app")
+        return
     notify(db, a.household_id, "appointment", f"Booked · {a.doctor}", f"{_nice(a.slot_date, a.slot_time)}. Fee paid. Show your pass at the hospital.",
            {"appointment": a.id, "status": a.status}, a.member_id or "", "/app")
 
@@ -323,8 +360,10 @@ def json_extra(db: Session, a: Appointment) -> dict:
 
 
 # ---- check-in at the desk or kiosk --------------------------------------------------------------------------------------
-def check_in(db: Session, a: Appointment, priority: str = "", doctor: str = "") -> Token:
-    """The patient is here: one token in the doctor's queue, carrying their priority."""
+def check_in(db: Session, a: Appointment, priority: str = "", doctor: str = "", by_desk: bool = False) -> Token:
+    """The patient is here: one token in the doctor's queue, carrying their priority. A priority the desk chose is
+    marked "desk"; one the patient declared (when booking, or at the kiosk) is marked "self", so the desk sees it
+    and can confirm or clear it. Both are called first: turning someone away at the door is worse than a check."""
     from .inbox import notify
     from .queue import today
     day = today()
@@ -343,10 +382,11 @@ def check_in(db: Session, a: Appointment, priority: str = "", doctor: str = "") 
     if not d or d.store_id != a.store_id:
         raise HTTPException(400, "Choose the doctor for this patient.")
     pr = priority if priority in PRIORITY else (a.priority or "")
+    src = ("desk" if by_desk and priority in PRIORITY else "self") if pr else ""
     last = db.scalar(select(func.max(Token.number)).where(Token.store_id == a.store_id, Token.doctor_id == d.id, Token.day == day)) or 0
     t = Token(store_id=a.store_id, doctor_id=d.id, household_id=a.household_id, member_id=a.member_id or "", member=a.member_name or "Patient",
               why=(a.why or "")[:160], day=day, number=last + 1, kind="appointment", appt_id=a.id, state="waiting", created=now(), priority=pr,
-              paid="online" if a.pay == "paid" else "")
+              priority_src=src, paid="online" if a.pay == "paid" else "")
     db.add(t)
     a.checked_in, a.updated = now(), now()
     if a.status == "missed":
@@ -390,7 +430,7 @@ def tick(db: Session) -> dict:
     rel = db.query(Appointment).filter(Appointment.status == "held", Appointment.held_until < t - 60, Appointment.pay != "paid").all()
     for a in rel:
         a.status, a.pay, a.updated = "cancelled", "", t
-        a.note = "Payment didn't finish, so the slot was released."
+        a.note = RELEASED
     missed = 0
     day = _ist(t).strftime("%Y-%m-%d")
     yday = (_ist(t) - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -419,7 +459,7 @@ def tick(db: Session) -> dict:
         notify(db, a.household_id, "appointment", f"How was your visit with {a.doctor}?", "Two taps help other families choose. Only the hospital sees comments.",
                {"appointment": a.id, "rate": 1}, a.member_id or "", "/app")
         asked += 1
-    return {"released": len(rel), "missed": missed, "asked": asked}
+    return {"released": len(rel), "missed": missed, "asked": asked, "refunds": retry_refunds(db)}
 
 
 # ---- API: families -----------------------------------------------------------------------------------------------------
@@ -553,7 +593,7 @@ def scan(b: PassIn, request: Request, db: Session = Depends(get_db, scope="funct
     a = find_pass(db, u.store_id, b.code)
     if not a:
         raise HTTPException(404, "No booking here with that pass. Check the code, or add them as a walk-in.")
-    t = check_in(db, a, b.priority if (b.priority in PRIORITY) else "")
+    t = check_in(db, a, b.priority if (b.priority in PRIORITY) else "", by_desk=True)
     j = token_json(db, t, counter=True)
     j["appointment"] = {"id": a.id, "name": a.member_name, "time": a.slot_time, "doctor": a.doctor, "paid": a.pay == "paid", "fee": a.fee}
     return j

@@ -57,7 +57,8 @@ def backend() -> str:
 def seal(data: bytes) -> bytes:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-    if os.getenv("PQC_AT_REST", "1") != "0":       # hybrid X25519 + ML-KEM-768 envelope (api/pqc.py); f1 still reads
+    from .family import pqc_writes
+    if pqc_writes():                                # hybrid X25519 + ML-KEM-768 envelope (api/pqc.py); f1 still reads; see family.pqc_writes
         from . import pqc
         return pqc.seal(data, b"tht-file-v1")
     nonce = secrets.token_bytes(12)

@@ -83,7 +83,8 @@ def token_json(db: Session, t: Token, *, counter: bool = False) -> dict:
     out = {"id": t.id, "number": t.number, "state": t.state, "day": t.day, "kind": t.kind,
            "member": t.member, "why": t.why, "created": t.created, "appointment": t.appt_id or "",
            "doctor": (d.name or "") if d else "", "doctorId": t.doctor_id,
-           "calledAt": t.called_at, "startedAt": t.started_at, "doneAt": t.done_at, "priority": t.priority or ""}
+           "calledAt": t.called_at, "startedAt": t.started_at, "doneAt": t.done_at, "priority": t.priority or "",
+           "prioritySrc": t.priority_src or ""}
     if counter:
         from .models import VisitShare
         out["phone"] = t.phone
@@ -161,6 +162,12 @@ def join(body: JoinIn, request: Request, db: Session = Depends(get_db, scope="fu
             raise HTTPException(404, "appointment not found")
         if appt.status == "held":
             raise HTTPException(409, "The fee for this booking hasn't been paid yet.")
+        if appt.status not in ("confirmed", "rescheduled", "missed"):
+            raise HTTPException(409, {"cancelled": "This booking was cancelled. Join as a walk-in instead.",
+                                      "declined": "The hospital cancelled this booking. Join as a walk-in instead.",
+                                      "done": "This visit is already over."}.get(appt.status, "This booking can't join the queue."))
+        if (appt.slot_date or appt.date) != day:
+            raise HTTPException(409, "This booking is for another day.")
 
     last = db.scalar(select(func.max(Token.number)).where(Token.store_id == s.id, Token.doctor_id == d.id,
                                                           Token.day == day)) or 0
@@ -168,6 +175,7 @@ def join(body: JoinIn, request: Request, db: Session = Depends(get_db, scope="fu
               member=(body.member or "")[:80], phone=(body.phone or "")[:20], why=(body.why or "")[:160],
               day=day, number=last + 1, kind="appointment" if appt else "walkin",
               appt_id=appt.id if appt else "", state="waiting", created=now(), priority=(appt.priority or "") if appt else "",
+              priority_src="self" if appt and appt.priority else "",
               paid="online" if appt and appt.pay == "paid" else "")
     if appt:
         appt.checked_in = now()
@@ -382,7 +390,8 @@ def counter_add(body: JoinIn, db: Session = Depends(get_db, scope="function"), u
     t = Token(store_id=u.store_id, doctor_id=d.id, household_id="", member=body.member.strip()[:80],
               phone=(body.phone or "")[:20], why=(body.why or "")[:160], day=day, number=last + 1,
               kind="walkin", state="waiting", created=now(),
-              priority=body.priority if body.priority in ("emergency", "senior", "pregnant", "disability") else "")
+              priority=body.priority if body.priority in ("emergency", "senior", "pregnant", "disability") else "",
+              priority_src="desk" if body.priority in ("emergency", "senior", "pregnant", "disability") else "")
     db.add(t)
     db.flush()
     return token_json(db, t, counter=True)
@@ -432,7 +441,8 @@ def board(token: str, db: Session = Depends(get_db, scope="function")):
         if not rows:
             continue
         now_ = next((t for t in rows if t.state in ("called", "in")), None)
-        nxt = [t.number for t in rows if t.state == "waiting"][:4]
+        # in the order they will be called: priority first (as call_next does), then by number
+        nxt = [t.number for t in sorted((t for t in rows if t.state == "waiting"), key=lambda t: (_rank(t.priority), t.number))][:4]
         lt = late_of(db, s.id, d.id, day)
         out.append({"doctor": d.name or "", "specialty": d.specialty or "", "lateMin": lt["min"] if lt else 0,
                     "room": str((d.timings or {}).get("room") or ""), "calledAt": now_.called_at if now_ else None,

@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import Appointment, PartnerUser, QueueLate, Store, Token, now
+from .models import Appointment, DeskDevice, PartnerUser, QueueLate, Store, Token, now
 from .partner import COOKIE, me
 from .queue import IST, OPEN_STATES, late_of, pace, today, token_json
 from .security import check_pw, hash_pw, sign, verify
@@ -61,11 +61,31 @@ def _initials(name: str) -> str:
     return ((parts[0][0] if parts else "?") + (parts[1][0] if len(parts) > 1 else "")).upper()
 
 
-def _device(token: str | None) -> dict:
+def _device(token: str | None, db: Session) -> dict:
+    """The approved PC behind a request. The signed token alone is not enough: its row must exist and not be revoked."""
     p = verify(token) if token else None
     if not p or p.get("k") != "desk":
         raise HTTPException(401, "This PC is not approved for the desk. Ask the hospital owner to approve it.")
+    row = db.get(DeskDevice, str(p.get("d") or ""))
+    if not row or row.revoked or row.store_id != p.get("s"):
+        raise HTTPException(401, "This PC's approval was removed. Ask the hospital owner to approve it again.")
     return p
+
+
+def device_ok(db: Session, token: str | None, u: PartnerUser, dev: str | None) -> bool:
+    """For partner.me(): a PIN session is good only with the approved PC it was started on."""
+    try:
+        p = _device(token, db)
+    except HTTPException:
+        return False
+    return bool(dev) and p.get("d") == dev and p.get("s") == u.store_id
+
+
+def _by_password(request: Request) -> None:
+    """Some things need the person's password session, not a PIN typed at the counter."""
+    p = verify(request.cookies.get(COOKIE)) or {}
+    if p.get("pin"):
+        raise HTTPException(403, "Sign in with your password to do this. A PIN is for the desk only.")
 
 
 def _ist_hm() -> str:
@@ -83,13 +103,15 @@ class DeviceIn(BaseModel):
 
 
 @r.post("/device")
-def approve_device(body: DeviceIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
+def approve_device(body: DeviceIn, request: Request, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
     """The owner (signed in with their password) approves this PC. The token lives in the PC's browser storage."""
     if u.role not in ("owner", "manager"):
         raise HTTPException(403, "Only the owner or a manager approves a desk PC.")
+    _by_password(request)
     s = db.get(Store, u.store_id)
     name = re.sub(r"[^\w .\-]", "", body.name or "Front desk").strip()[:40] or "Front desk"
     dev = secrets.token_hex(6)
+    db.add(DeskDevice(id=dev, store_id=s.id, name=name, approved_by=u.id))
     tok = sign({"k": "desk", "s": s.id, "d": dev, "n": name, "by": u.id}, hours=DEVICE_DAYS * 24)
     from .activity import act
     act(db, u, "desk", f"Approved desk PC '{name}'", dev)
@@ -100,7 +122,7 @@ def approve_device(body: DeviceIn, db: Session = Depends(get_db, scope="function
 @r.get("/device")
 def device_info(x_desk_device: str | None = Header(None), db: Session = Depends(get_db, scope="function")):
     """What the sign-in screen shows: the hospital, the PC's name and who can sign in here. No patient data."""
-    p = _device(x_desk_device)
+    p = _device(x_desk_device, db)
     s = db.get(Store, p["s"])
     if not s or not s.active:
         raise HTTPException(401, "This hospital is not active.")
@@ -127,7 +149,7 @@ def pin_login(body: PinIn, request: Request, response: Response, x_desk_device: 
               db: Session = Depends(get_db, scope="function")):
     from .auth import limit
     limit(request, "desk-pin", 40, 600)
-    p = _device(x_desk_device)
+    p = _device(x_desk_device, db)
     u = db.get(PartnerUser, body.staff)
     if not u or not u.active or u.store_id != p["s"] or not u.pin_hash or u.role not in DESK_ROLES:
         raise HTTPException(401, "Pick your name, then type your PIN.")
@@ -145,8 +167,13 @@ def pin_login(body: PinIn, request: Request, response: Response, x_desk_device: 
         raise HTTPException(401, f"That PIN is not right. {left} {'try' if left == 1 else 'tries'} left.")
     u.pin_fails, u.pin_locked, u.last_login = 0, 0, now()
     u.last_device = f"desk:{p.get('n', '')}"[:80]
+    row = db.get(DeskDevice, p["d"])
+    if row:  # checked by _device above; removed in the same instant, the next request is refused anyway
+        row.last_seen, row.last_user = now(), u.id
     secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
-    response.set_cookie(COOKIE, sign({"id": u.id, "k": "partner", "e": int(u.session_epoch or 0), "pin": 1}, hours=SHIFT_HOURS),
+    # "pin" and "d" make this a desk session: partner.me() accepts it only on the desk's own APIs, and only
+    # together with this PC's device token, so it ends the moment the PC is removed.
+    response.set_cookie(COOKIE, sign({"id": u.id, "k": "partner", "e": int(u.session_epoch or 0), "pin": 1, "d": p["d"]}, hours=SHIFT_HOURS),
                         httponly=True, samesite="strict", secure=secure, max_age=SHIFT_HOURS * 3600, path="/")
     from .activity import act
     act(db, u, "desk", f"Signed in with PIN on {p.get('n', 'desk PC')}", p.get("d", ""))
@@ -173,17 +200,58 @@ def set_pin(body: SetPinIn, request: Request, db: Session = Depends(get_db, scop
     return {"ok": True}
 
 
+@r.get("/staff")
+def staff(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
+    """Everyone who can use the desk, with whether their PIN is set, for the owner's "Desk PINs" card."""
+    if u.role not in ("owner", "manager"):
+        raise HTTPException(403, "Only the owner or a manager sees the desk PINs.")
+    rows = db.scalars(select(PartnerUser).where(PartnerUser.store_id == u.store_id, PartnerUser.active == True,  # noqa: E712
+                                                PartnerUser.role.in_(DESK_ROLES)).order_by(PartnerUser.role, PartnerUser.name)).all()
+    t = now()
+    return {"staff": [{**staff_json(p), "locked": (p.pin_locked or 0) > t, "lastDesk": (p.last_device or "").startswith("desk:"),
+                       "lastLogin": p.last_login or None} for p in rows]}
+
+
 @r.post("/staff/{sid}/pin-reset")
-def reset_pin(sid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
+def reset_pin(sid: str, request: Request, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
     """The owner clears a forgotten PIN. The person sets a new one after signing in with their password."""
     if u.role not in ("owner", "manager"):
         raise HTTPException(403, "Only the owner or a manager resets a PIN.")
+    _by_password(request)
     p = db.get(PartnerUser, sid)
     if not p or p.store_id != u.store_id:
         raise HTTPException(404, "Not someone at this hospital.")
     p.pin_hash, p.pin_fails, p.pin_locked = "", 0, 0
     from .activity import act
     act(db, u, "desk", f"Cleared the PIN of {p.name or p.email}", p.id)
+    db.commit()
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------------------------------------ approved PCs
+@r.get("/devices")
+def devices(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
+    if u.role not in ("owner", "manager"):
+        raise HTTPException(403, "Only the owner or a manager sees the approved PCs.")
+    rows = db.scalars(select(DeskDevice).where(DeskDevice.store_id == u.store_id, DeskDevice.revoked == 0)
+                      .order_by(DeskDevice.created)).all()
+    names = {p.id: (p.name or p.email) for p in db.scalars(select(PartnerUser).where(PartnerUser.store_id == u.store_id)).all()}
+    return {"devices": [{"id": d.id, "name": d.name, "approvedBy": names.get(d.approved_by, ""), "created": d.created,
+                         "lastSeen": d.last_seen or None, "lastUser": names.get(d.last_user, "")} for d in rows]}
+
+
+@r.delete("/devices/{did}")
+def revoke_device(did: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
+    """Removing a PC takes effect at once: its token and every PIN session started on it stop working.
+    A PIN session may do this too, since removing access is the safe direction."""
+    if u.role not in ("owner", "manager"):
+        raise HTTPException(403, "Only the owner or a manager removes a desk PC.")
+    d = db.get(DeskDevice, did)
+    if not d or d.store_id != u.store_id or d.revoked:
+        raise HTTPException(404, "Not an approved PC at this hospital.")
+    d.revoked, d.revoked_by = now(), u.id
+    from .activity import act
+    act(db, u, "desk", f"Removed desk PC '{d.name}'", d.id)
     db.commit()
     return {"ok": True}
 
@@ -196,10 +264,12 @@ def lock(response: Response):
 
 # ------------------------------------------------------------------------------------------------ the desk, all doctors
 def _appts_today(db: Session, store_id: str) -> list[Appointment]:
+    """Today's visits, filtered by the database (this runs on every desk refresh; loading every booking the hospital
+    ever had and filtering here slowed down with each day of history)."""
     day = today()
-    rows = db.scalars(select(Appointment).where(Appointment.store_id == store_id, Appointment.kind == "visit",
-                                                Appointment.status.in_(("confirmed", "rescheduled", "done")))).all()
-    return [a for a in rows if (a.slot_date or a.date) == day]
+    return list(db.scalars(select(Appointment).where(Appointment.store_id == store_id, Appointment.kind == "visit",
+                                                Appointment.status.in_(("confirmed", "rescheduled", "done")),
+                                                (Appointment.slot_date == day) | (((Appointment.slot_date == "") | Appointment.slot_date.is_(None)) & (Appointment.date == day)))).all())
 
 
 def _late_slot(t: str) -> bool:
@@ -233,7 +303,8 @@ def desk_today(db: Session = Depends(get_db, scope="function"), u: PartnerUser =
                         "seen": sum(1 for t in rows if t.state == "done"), "total": len(rows),
                         "waiting": sum(1 for t in rows if t.state == "waiting"),
                         "tokens": [{"id": t.id, "n": t.number, "state": t.state, "member": t.member, "kind": t.kind,
-                                    "vitals": bool(t.vitals), "paid": t.paid or "", "waitedMin": max(0, round((now() - t.created) / 60)), "priority": t.priority or ""}
+                                    "vitals": bool(t.vitals), "paid": t.paid or "", "waitedMin": max(0, round((now() - t.created) / 60)), "priority": t.priority or "",
+                                    "prioritySrc": t.priority_src or ""}
                                    for t in rows]})
     appts = _appts_today(db, s.id)
     arrived = {t.appt_id for t in toks if t.appt_id}
@@ -251,6 +322,10 @@ def desk_today(db: Session = Depends(get_db, scope="function"), u: PartnerUser =
     for t in waiting:
         if not t.paid and (now() - t.created) > 20 * 60:
             needs.append({"kind": "pay", "title": f"{t.member} · token {t.number} has not paid", "sub": "Waiting for over 20 minutes", "token": t.id})
+    for a in db.scalars(select(Appointment).where(Appointment.store_id == s.id, Appointment.pay == "refund_pending")
+                        .order_by(Appointment.updated).limit(5)).all():
+        needs.append({"kind": "refund", "title": f"₹{a.refund or 0:,} refund to {a.member_name or 'a patient'} not sent yet",
+                      "sub": "Razorpay could not take it. It is retried every minute; nothing to do unless this stays.", "appt": a.id})
     for d in doctors:
         if d["late"]:
             needs.append({"kind": "doctor", "title": f"{d['name']} running {d['late']['min']} min late",
@@ -283,7 +358,32 @@ def checkin(aid: str, body: CheckIn, db: Session = Depends(get_db, scope="functi
     if not a or a.store_id != u.store_id:
         raise HTTPException(404, "Booking not found")
     from .opbook import check_in
-    t = check_in(db, a, body.priority, body.doctor)
+    t = check_in(db, a, body.priority, body.doctor, by_desk=True)
+    db.commit()
+    return token_json(db, t, counter=True)
+
+
+class PriorityIn(BaseModel):
+    priority: str = Field("", max_length=12)
+
+
+@r.post("/tokens/{tid}/priority")
+def set_priority(tid: str, body: PriorityIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(desk_me)):
+    """The desk checks a priority the patient declared (keep it, change it or clear it), or gives one. From then on
+    it counts as the desk's. Every change is in the activity log."""
+    from .opbook import PRIORITY, PRIORITY_LABEL
+    from .queue import token_json
+    t = db.get(Token, tid)
+    if not t or t.store_id != u.store_id or t.day != today():
+        raise HTTPException(404, "Token not found")
+    if t.state not in OPEN_STATES:
+        raise HTTPException(409, "This token is already closed.")
+    p = body.priority if body.priority in PRIORITY else ""
+    before = t.priority or ""
+    t.priority, t.priority_src = p, "desk" if p else ""
+    from .activity import act
+    what = (f"Checked {PRIORITY_LABEL[p]}" if p == before else f"Priority {PRIORITY_LABEL.get(before, 'none')} → {PRIORITY_LABEL.get(p, 'none')}") if (p or before) else "No priority"
+    act(db, u, "desk", f"Token {t.number} · {t.member} · {what}", t.id)
     db.commit()
     return token_json(db, t, counter=True)
 

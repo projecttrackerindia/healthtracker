@@ -6,7 +6,7 @@
 const FD = { d: {}, w: {}, fam: null, famAt: 0, ld: {}, tray: null, mv: null, dishes: null, goalSel: null };
 const FDSLOTS = ['breakfast', 'lunch', 'snack', 'dinner'];
 const FDSLOTN = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' };
-const FDACC = { eat: '#2F5BFF', lose: '#1A7F37', gain: '#C2410C', gainw: '#C2410C', strength: '#C2410C', preg: '#A33A63', mother: '#5E5CE6', growth: '#0E7490' };
+const FDACC = { eat: '#1D5BD8', lose: '#116634', gain: '#C2410C', gainw: '#C2410C', strength: '#C2410C', preg: '#A33A63', mother: '#1D5BD8', growth: '#0E7490' };
 const FDFIT = { good: ['Good fit', 'fdx-g'], okay: ['Okay', 'fdx-o'], easy: ['Go easy', 'fdx-e'], no: ['Not for you', 'fdx-n'] };
 const FDI = {
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -41,116 +41,116 @@ function fdCss() {
   if (document.getElementById('fdcss')) return;
   const s = document.createElement('style'); s.id = 'fdcss';
   s.textContent = `
-.fd{--fa:#2F5BFF;--fat:#EAF0FF;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fd{--fa:#1D5BD8;--fat:#E8EFFD;display:flex;flex-direction:column;gap:12px;min-width:0}
 .fd *{box-sizing:border-box}
 .fd-c{background:#fff;border-radius:24px;padding:16px;min-width:0}
 .fd-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
-.fd-h b{font-size:16px;font-weight:700;letter-spacing:-.01em}.fd-h small{font-size:12.5px;color:#5C5E66}
+.fd-h b{font-size:16px;font-weight:700;letter-spacing:-.01em}.fd-h small{font-size:12.5px;color:#5B6474}
 .fd-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;min-height:136px;align-items:start}
 .fd-ring{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.fd-ring b{font-size:16px;font-weight:700;line-height:1.1}.fd-ring small{font-size:12.5px;color:#5C5E66;line-height:1.25}
+.fd-ring b{font-size:16px;font-weight:700;line-height:1.1}.fd-ring small{font-size:12.5px;color:#5B6474;line-height:1.25}
 .fd-parts{display:flex;gap:16px;align-items:center}
 .fd-parts ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
 .fd-parts li{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.3}
 .fd-parts li i{width:11px;height:11px;border-radius:6px;flex:none;background:var(--fa)}
-.fd-parts li.fdx-no{color:#5C5E66}.fd-parts li.fdx-no i{background:none;border:2px solid var(--fa)}
+.fd-parts li.fdx-no{color:#5B6474}.fd-parts li.fdx-no i{background:none;border:2px solid var(--fa)}
 .fd-note{display:flex;gap:10px;align-items:flex-start;background:var(--fat);border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.4;color:#1D2433}
 .fd-note svg{flex:none;margin-top:1px}
 .fd-tl{padding:4px 16px}
 .fd-row{position:relative;display:flex;align-items:center;gap:12px;padding:12px 0;border:0;background:none;width:100%;text-align:left;font:inherit;color:inherit;min-height:64px}
-.fd-row+.fd-row{border-top:1px solid #EFEFEC}
-.fd-row .fdx-ic{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;flex:none;background:#F2F2EF}
-.fd-row .fdx-ic.fdx-dn{background:#E5F4E4}.fd-row .fdx-ic.fdx-md{background:#EEF2FF}.fd-row .fdx-ic.fdx-wt{background:#FFF4E5}
-.fd-row .fdx-ic.fdx-em{background:none;border:2px dashed #C7C7CC}
+.fd-row+.fd-row{border-top:1px solid #EEF0F4}
+.fd-row .fdx-ic{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;flex:none;background:#F1F3F7}
+.fd-row .fdx-ic.fdx-dn{background:#E5F4E4}.fd-row .fdx-ic.fdx-md{background:#EEF3FD}.fd-row .fdx-ic.fdx-wt{background:#FFF4E0}
+.fd-row .fdx-ic.fdx-em{background:none;border:2px dashed #B9C0CC}
 .fd-row .fdx-tx{flex:1;min-width:0}.fd-row .fdx-tx b{display:block;font-size:15.5px;font-weight:600;line-height:1.3}
-.fd-row .fdx-tx small{display:block;font-size:13.5px;color:#5C5E66;line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
+.fd-row .fdx-tx small{display:block;font-size:13.5px;color:#5B6474;line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
 .fd-row .fdx-en{font-size:14px;font-weight:600;flex:none;text-align:right;min-width:44px}
 .fd-add{height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--fat);color:var(--fa);font:inherit;font-size:14px;font-weight:600;flex:none;cursor:pointer}
-.fd-idea{display:flex;gap:14px;align-items:center;background:#111214;color:#fff;border-radius:24px;padding:16px;border:0;width:100%;text-align:left;font:inherit;cursor:pointer;min-height:96px}
-.fd-idea .fdx-th{width:64px;height:64px;border-radius:18px;background:#2A2420;display:grid;place-items:center;flex:none}
+.fd-idea{display:flex;gap:14px;align-items:center;background:#0B1220;color:#fff;border-radius:24px;padding:16px;border:0;width:100%;text-align:left;font:inherit;cursor:pointer;min-height:96px}
+.fd-idea .fdx-th{width:64px;height:64px;border-radius:18px;background:#141F36;display:grid;place-items:center;flex:none}
 .fd-idea .fdx-tx{flex:1;min-width:0}.fd-idea small.fdx-k{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:#A3A6AE}
-.fd-idea b{display:block;font-size:16.5px;margin:2px 0;line-height:1.25}.fd-idea small.fdx-s{font-size:13px;color:#C9CBD1;line-height:1.35}
+.fd-idea b{display:block;font-size:16.5px;margin:2px 0;line-height:1.25}.fd-idea small.fdx-s{font-size:13px;color:#C9D0DB;line-height:1.35}
 .fd-idea .fdx-go{width:42px;height:42px;border-radius:21px;background:#fff;display:grid;place-items:center;flex:none}
-.fd-strk{display:flex;align-items:center;gap:8px;padding:2px 4px;font-size:14px;color:#5C5E66;line-height:1.35}
-.fd-strk b{color:#111214}
+.fd-strk{display:flex;align-items:center;gap:8px;padding:2px 4px;font-size:14px;color:#5B6474;line-height:1.35}
+.fd-strk b{color:#0B1220}
 .fd-act .fd-btn{height:48px;font-size:15.5px;white-space:nowrap}
 body.railon .fd-act{display:none}
 .fd-btn{height:52px;border-radius:26px;border:0;background:var(--fa);color:#fff;font:inherit;font-size:16px;font-weight:600;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.fd-btn.fdx-sec{background:#fff;color:#111214;box-shadow:inset 0 0 0 1px #E3E3DF}.fd-btn.fdx-w{width:100%}
+.fd-btn.fdx-sec{background:#fff;color:#0B1220;box-shadow:inset 0 0 0 1px #E2E6ED}.fd-btn.fdx-w{width:100%}
 .fd-btn[disabled]{opacity:.55;cursor:default}
 .fd-chips{display:flex;flex-wrap:wrap;gap:8px}
-.fd-chip{height:40px;padding:0 16px;border-radius:20px;border:0;background:#fff;font:inherit;font-size:15px;font-weight:500;color:#111214;cursor:pointer;box-shadow:inset 0 0 0 1px #E3E3DF}
-.fd-chip.fdx-on{background:#111214;color:#fff;box-shadow:none;font-weight:600}
+.fd-chip{height:40px;padding:0 16px;border-radius:20px;border:0;background:#fff;font:inherit;font-size:15px;font-weight:500;color:#0B1220;cursor:pointer;box-shadow:inset 0 0 0 1px #E2E6ED}
+.fd-chip.fdx-on{background:#0B1220;color:#fff;box-shadow:none;font-weight:600}
 .fd-opt{width:100%;display:flex;gap:14px;align-items:center;padding:14px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.fd-opt+.fd-opt{border-top:1px solid #EFEFEC}
-.fd-opt .fdx-rd{width:24px;height:24px;border-radius:12px;border:2px solid #C7C7CC;flex:none;display:grid;place-items:center}
+.fd-opt+.fd-opt{border-top:1px solid #EEF0F4}
+.fd-opt .fdx-rd{width:24px;height:24px;border-radius:12px;border:2px solid #B9C0CC;flex:none;display:grid;place-items:center}
 .fd-opt.fdx-on .fdx-rd{background:var(--fa);border-color:var(--fa)}
-.fd-opt .fdx-tx{flex:1;min-width:0}.fd-opt b{display:block;font-size:16.5px}.fd-opt small{display:block;font-size:14px;color:#5C5E66;line-height:1.35}
-.fd-seg{display:grid;gap:4px;background:#E7E7E3;border-radius:22px;padding:4px}
-.fd-seg button{height:38px;border-radius:19px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:500;color:#111214;cursor:pointer;padding:0 6px}
+.fd-opt .fdx-tx{flex:1;min-width:0}.fd-opt b{display:block;font-size:16.5px}.fd-opt small{display:block;font-size:14px;color:#5B6474;line-height:1.35}
+.fd-seg{display:grid;gap:4px;background:#E1E4E9;border-radius:22px;padding:4px}
+.fd-seg button{height:38px;border-radius:19px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:500;color:#0B1220;cursor:pointer;padding:0 6px}
 .fd-seg button.fdx-on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.fd-sect{font-size:13px;font-weight:600;color:#5C5E66;margin:6px 4px -2px;letter-spacing:.02em;text-transform:uppercase}
+.fd-sect{font-size:13px;font-weight:600;color:#5B6474;margin:6px 4px -2px;letter-spacing:.02em;text-transform:uppercase}
 .fd-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
-.fd-badge.fdx-g{background:#E5F4E4;color:#11602A}.fd-badge.fdx-o{background:#F2F2EF;color:#3A3C42}.fd-badge.fdx-e{background:#FFF4E5;color:#8A4B00}.fd-badge.fdx-n{background:#FDECEA;color:#A31D12}
-.fd-badge.fdx-s{background:#EEF2FF;color:#1E3A8A}
+.fd-badge.fdx-g{background:#E5F4E4;color:#11602A}.fd-badge.fdx-o{background:#F1F3F7;color:#3D4654}.fd-badge.fdx-e{background:#FFF4E0;color:#8A4B00}.fd-badge.fdx-n{background:#FDECEA;color:#A31D12}
+.fd-badge.fdx-s{background:#EEF3FD;color:#1E3A8A}
 .fd-dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px}
-.fd-dl b{display:block;font-size:17px;white-space:nowrap;letter-spacing:-.01em}.fd-dl small{font-size:12px;color:#5C5E66}
+.fd-dl b{display:block;font-size:17px;white-space:nowrap;letter-spacing:-.01em}.fd-dl small{font-size:12px;color:#5B6474}
 .fd-why{display:flex;gap:10px;padding:7px 0;font-size:14.5px;line-height:1.4}.fd-why svg{flex:none;margin-top:2px}
-.fd-step{display:flex;gap:12px;padding:8px 0;font-size:15px;line-height:1.45}.fd-step i{width:26px;height:26px;border-radius:13px;background:#F2F2EF;font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
-.fd-vid{position:relative;height:180px;border-radius:22px;background:#1C1A18;display:grid;place-items:center;color:#D6D2CA;overflow:hidden;text-align:center;padding:20px}
+.fd-step{display:flex;gap:12px;padding:8px 0;font-size:15px;line-height:1.45}.fd-step i{width:26px;height:26px;border-radius:13px;background:#F1F3F7;font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.fd-vid{position:relative;height:180px;border-radius:22px;background:#0E1626;display:grid;place-items:center;color:#C8CDD8;overflow:hidden;text-align:center;padding:20px}
 .fd-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.fd-item{display:flex;align-items:center;gap:10px;padding:10px 0}.fd-item+.fd-item{border-top:1px solid #EFEFEC}
-.fd-item .fdx-tx{flex:1;min-width:0}.fd-item b{display:block;font-size:15.5px}.fd-item small{display:block;font-size:13px;color:#5C5E66}
-.fd-qty{display:flex;align-items:center;gap:6px;flex:none}.fd-qty button{width:36px;height:36px;border-radius:18px;border:0;background:#F2F2EF;display:grid;place-items:center;cursor:pointer}
+.fd-item{display:flex;align-items:center;gap:10px;padding:10px 0}.fd-item+.fd-item{border-top:1px solid #EEF0F4}
+.fd-item .fdx-tx{flex:1;min-width:0}.fd-item b{display:block;font-size:15.5px}.fd-item small{display:block;font-size:13px;color:#5B6474}
+.fd-qty{display:flex;align-items:center;gap:6px;flex:none}.fd-qty button{width:36px;height:36px;border-radius:18px;border:0;background:#F1F3F7;display:grid;place-items:center;cursor:pointer}
 .fd-qty span{min-width:28px;text-align:center;font-weight:600;font-size:14.5px}
-.fd-sk{background:linear-gradient(90deg,#EBEBE7 0%,#F4F4F1 50%,#EBEBE7 100%);background-size:200% 100%;animation:fdsk 1.4s linear infinite;border-radius:12px}
+.fd-sk{background:linear-gradient(90deg,#E4E7EE 0%,#EFF1F6 50%,#E4E7EE 100%);background-size:200% 100%;animation:fdsk 1.4s linear infinite;border-radius:12px}
 @keyframes fdsk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.fd-sk{animation:none}}
 .fd-empty{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 18px}
 .fd-empty .fdx-ei{width:72px;height:72px;border-radius:36px;background:var(--fat);display:grid;place-items:center}
-.fd-empty b{font-size:18px}.fd-empty p{margin:0;font-size:14.5px;color:#5C5E66;line-height:1.45;max-width:300px}
-.fd-off{display:flex;gap:10px;align-items:center;background:#111214;color:#fff;border-radius:18px;padding:11px 14px;font-size:13.5px;line-height:1.35}
+.fd-empty b{font-size:18px}.fd-empty p{margin:0;font-size:14.5px;color:#5B6474;line-height:1.45;max-width:300px}
+.fd-off{display:flex;gap:10px;align-items:center;background:#0B1220;color:#fff;border-radius:18px;padding:11px 14px;font-size:13.5px;line-height:1.35}
 .fd-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.fd-wk button{height:54px;border-radius:18px;border:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:#111214;cursor:pointer;min-width:0}
-.fd-wk button small{font-size:11px;font-weight:600;color:#5C5E66}.fd-wk button b{font-size:15px}
+.fd-wk button{height:54px;border-radius:18px;border:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:#0B1220;cursor:pointer;min-width:0}
+.fd-wk button small{font-size:11px;font-weight:600;color:#5B6474}.fd-wk button b{font-size:15px}
 .fd-wk button.fdx-on{background:var(--fa);color:#fff}.fd-wk button.fdx-on small{color:rgba(255,255,255,.8)}
 .fd-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:86px}
-.fd-bars i{display:block;border-radius:8px;background:var(--fa);min-height:6px}.fd-bars i.fdx-z{background:#E3E3DF}
-.fd-bard{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;text-align:center;font-size:12px;color:#5C5E66;margin-top:6px}
-.fd-bard .fdx-t{color:#111214;font-weight:700}
-.fd-mv{display:flex;align-items:center;gap:12px;padding:11px 0}.fd-mv+.fd-mv{border-top:1px solid #EFEFEC}
-.fd-mv b{flex:1;min-width:0;font-size:15.5px;font-weight:600}.fd-mv i{width:22px;font-style:normal;font-weight:700;color:#5C5E66;font-size:14px}
-.fd-mv span{font-size:13.5px;color:#5C5E66;flex:none}
+.fd-bars i{display:block;border-radius:8px;background:var(--fa);min-height:6px}.fd-bars i.fdx-z{background:#E2E6ED}
+.fd-bard{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;text-align:center;font-size:12px;color:#5B6474;margin-top:6px}
+.fd-bard .fdx-t{color:#0B1220;font-weight:700}
+.fd-mv{display:flex;align-items:center;gap:12px;padding:11px 0}.fd-mv+.fd-mv{border-top:1px solid #EEF0F4}
+.fd-mv b{flex:1;min-width:0;font-size:15.5px;font-weight:600}.fd-mv i{width:22px;font-style:normal;font-weight:700;color:#5B6474;font-size:14px}
+.fd-mv span{font-size:13.5px;color:#5B6474;flex:none}
 .fd-bmi{position:relative;height:10px;border-radius:5px;display:flex;overflow:hidden}
-.fd-bmik{position:relative;height:0}.fd-bmik span{position:absolute;top:-17px;width:14px;height:14px;border-radius:7px;background:#111214;border:3px solid #fff;margin-left:-7px}
-.fd-bmil{display:flex;justify-content:space-between;font-size:11.5px;color:#5C5E66;margin-top:8px;gap:4px}
+.fd-bmik{position:relative;height:0}.fd-bmik span{position:absolute;top:-17px;width:14px;height:14px;border-radius:7px;background:#0B1220;border:3px solid #fff;margin-left:-7px}
+.fd-bmil{display:flex;justify-content:space-between;font-size:11.5px;color:#5B6474;margin-top:8px;gap:4px}
 .fd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fd-stats>*{background:#fff;border-radius:20px;padding:12px;border:0;text-align:left;font:inherit;color:inherit;min-width:0}
-.fd-stats small{display:block;font-size:12px;color:#5C5E66}.fd-stats b{font-size:17px}
+.fd-stats small{display:block;font-size:12px;color:#5B6474}.fd-stats b{font-size:17px}
 .fd-range{width:100%;accent-color:var(--fa);margin:8px 0 0}
-.fd-plate{display:flex;gap:12px;align-items:flex-start;padding:12px 0}.fd-plate+.fd-plate{border-top:1px solid #EFEFEC}
+.fd-plate{display:flex;gap:12px;align-items:flex-start;padding:12px 0}.fd-plate+.fd-plate{border-top:1px solid #EEF0F4}
 .fd-plate .fdx-av{width:38px;height:38px;border-radius:19px;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
-.fd-plate .fdx-tx{flex:1;min-width:0}.fd-plate b{font-size:15.5px}.fd-plate small{display:block;font-size:13.5px;color:#3A3C42;margin-top:3px;line-height:1.4}
-.fd-plate .fdx-md{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:11px;background:#F2F2EF;font-size:11.5px;font-weight:600;vertical-align:2px}
+.fd-plate .fdx-tx{flex:1;min-width:0}.fd-plate b{font-size:15.5px}.fd-plate small{display:block;font-size:13.5px;color:#3D4654;margin-top:3px;line-height:1.4}
+.fd-plate .fdx-md{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:11px;background:#F1F3F7;font-size:11.5px;font-weight:600;vertical-align:2px}
 .fd-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.fd-mini div{background:#F2F2EF;border-radius:16px;padding:8px 10px;min-width:0}.fd-mini div.fdx-on{background:#111214;color:#fff}
+.fd-mini div{background:#F1F3F7;border-radius:16px;padding:8px 10px;min-width:0}.fd-mini div.fdx-on{background:#0B1220;color:#fff}
 .fd-mini small{display:block;font-size:11.5px;font-weight:600;opacity:.75}.fd-mini b{display:block;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .fd-soon{display:flex;gap:12px;align-items:center;background:#fff;border-radius:22px;padding:14px 16px;border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.fd-soon .fdx-ic{width:40px;height:40px;border-radius:20px;background:#F2F2EF;display:grid;place-items:center;flex:none}
-.fd-soon .fdx-tx{flex:1;min-width:0}.fd-soon b{display:block;font-size:15.5px}.fd-soon small{display:block;font-size:13px;color:#5C5E66;line-height:1.35}
-.fd-ord{display:flex;gap:6px;flex:none;width:86px}.fd-ord button{width:40px;height:40px;border-radius:20px;border:0;background:#F2F2EF;display:grid;place-items:center;cursor:pointer}.fd-ord button[disabled]{opacity:.3;cursor:default}
+.fd-soon .fdx-ic{width:40px;height:40px;border-radius:20px;background:#F1F3F7;display:grid;place-items:center;flex:none}
+.fd-soon .fdx-tx{flex:1;min-width:0}.fd-soon b{display:block;font-size:15.5px}.fd-soon small{display:block;font-size:13px;color:#5B6474;line-height:1.35}
+.fd-ord{display:flex;gap:6px;flex:none;width:86px}.fd-ord button{width:40px;height:40px;border-radius:20px;border:0;background:#F1F3F7;display:grid;place-items:center;cursor:pointer}.fd-ord button[disabled]{opacity:.3;cursor:default}
 .fd-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* the healthy view: dark, its own palette */
 .fd-dk{--fa:#A6E06B;--fat:#2E4A23;background:#0E120E;color:#F2F5EF;border-radius:28px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .fd-dk .fd-c{background:#182017;color:#F2F5EF}
-.fd-dk small,.fd-dk .fdx-mut{color:#A9B3A5}
-.fd-dk .fd-h small{color:#A9B3A5}
+.fd-dk small,.fd-dk .fdx-mut{color:#A2A9B6}
+.fd-dk .fd-h small{color:#A2A9B6}
 .fd-dk .fd-row+.fd-row,.fd-dk .fd-sig+.fd-sig{border-color:#2A3428}
 .fd-sig{display:flex;align-items:center;gap:10px;padding:10px 0}.fd-sig+.fd-sig{border-top:1px solid #2A3428}
 .fd-sig .fdx-tx{flex:1;min-width:0}.fd-sig b{display:block;font-size:15px}.fd-sig small{display:block;font-size:12.5px}
 .fd-pillg{padding:5px 11px;border-radius:14px;background:#2E4A23;color:#C6F09A;font-size:12.5px;font-weight:600;flex:none;max-width:52%;text-align:center;line-height:1.3}
 .fd-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.fd-goals button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#C8CEC4;cursor:pointer;min-width:0}
+.fd-goals button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#C0C6D2;cursor:pointer;min-width:0}
 .fd-goals span{width:96px;max-width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1.15;text-align:center;padding:8px}
 .fd-goals small{font-size:12.5px;text-align:center;line-height:1.3}
 .fd-org{border:0;background:#182017;border-radius:22px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;font:inherit;color:#F2F5EF;cursor:pointer;min-width:0}
@@ -160,10 +160,10 @@ body.railon .fd-act{display:none}
 .fdf-im{position:absolute;left:0;top:10px;bottom:0;overflow:hidden}.fdf-im img{position:absolute;top:0;max-width:none;width:auto;pointer-events:none}
 .fdf-pin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fdf-col{position:absolute;right:14px;top:18px;display:flex;flex-direction:column;gap:12px;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere;min-width:0}
-.fdf-col b{display:block;font-size:15px}.fdf-col small{display:block;color:#5C5E66}.fd-fig.fdx-dk .fdf-col small{color:#A9B3A5}.fdf-col small.fdf-ok{color:#C6F09A;font-weight:600;margin-top:4px}
+.fdf-col b{display:block;font-size:15px}.fdf-col small{display:block;color:#5B6474}.fd-fig.fdx-dk .fdf-col small{color:#A2A9B6}.fdf-col small.fdf-ok{color:#C6F09A;font-weight:600;margin-top:4px}
 .fdf-col .fdf-st b{font-size:20px;letter-spacing:-.02em}.fdf-col .fdf-st small{font-size:12px}.fdf-col .fdf-st.fdf-gl b{color:var(--fa)}
 .fdf-col .fd-strk{padding:0;font-size:12.5px}
-.fd-dk .fd-badge.fdx-g{background:#2E4A23;color:#C6F09A}.fd-dk .fd-badge.fdx-o{background:#2A3428;color:#C8CEC4}.fd-dk .fd-badge.fdx-e{background:#3D3520;color:#F6D58F}
+.fd-dk .fd-badge.fdx-g{background:#2E4A23;color:#C6F09A}.fd-dk .fd-badge.fdx-o{background:#2A3428;color:#C0C6D2}.fd-dk .fd-badge.fdx-e{background:#3D3520;color:#F6D58F}
 .fd-dk .fd-btn.fdx-sec{background:#182017;color:#F2F5EF;box-shadow:inset 0 0 0 1px #2A3428}
 .fd-dk .fd-btn{color:#10210A}
 .fd-dk .fd-note{background:#1F291D;color:#E1E8DC}
@@ -191,7 +191,7 @@ async function fdLoad(pid, force) {
   return FD.ld[pid];
 }
 function fdD(p) { const d = FD.d[p.id]; if (!d || (d.at && Date.now() - d.at > 5 * 60e3 && !FD.ld[p.id])) fdLoad(p.id, !!d); return d && !d.error ? d : (d && d.error ? d : null); }
-function fdAcc(sum) { let o = ''; try { o = localStorage.getItem('uh-fdacc') || '' } catch (_) {} return o && /^#[0-9A-F]{6}$/i.test(o) ? o : FDACC[(sum && sum.mode) || 'eat'] || '#2F5BFF'; }
+function fdAcc(sum) { let o = ''; try { o = localStorage.getItem('uh-fdacc') || '' } catch (_) {} return o && /^#[0-9A-F]{6}$/i.test(o) ? o : FDACC[(sum && sum.mode) || 'eat'] || '#1D5BD8'; }
 function fdTint(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = x => Math.round(x + (255 - x) * .9); return `rgb(${m(r)},${m(g)},${m(b)})`; }
 function fdStyle(sum) { const a = fdAcc(sum); return `--fa:${a};--fat:${fdTint(a)}`; }
 function fdKcal(k) { if (!k) return ''; const a = Math.round(k[0]), b = Math.round(k[1]); return a === b ? a.toLocaleString('en-IN') : `${a.toLocaleString('en-IN')}–${b.toLocaleString('en-IN')}`; }
@@ -222,7 +222,7 @@ function fdPartsCard(d, sum) {
   const segs = ['grain', 'protein', 'veg', 'fruit', 'dairy'];
   const arcs = segs.map((g, i) => `<circle cx="60" cy="60" r="54" fill="none" stroke="${parts[g] ? a : fdTint(a)}" stroke-width="12" stroke-dasharray="${(C / 5 - 3).toFixed(1)} ${C.toFixed(1)}" transform="rotate(${-90 + i * 72} 60 60)"/>`).join('');
   const nm = { grain: 'Grains & millets', protein: 'Dal, egg, fish or meat', veg: 'Vegetables', fruit: 'Fruit', dairy: 'Milk & curd' };
-  return `<div class="fd-c fd-parts"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${n} of 5 plate parts today">${arcs}<text x="60" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="#111214">${n}/5</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="#5C5E66">plate parts</text></svg>
+  return `<div class="fd-c fd-parts"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${n} of 5 plate parts today">${arcs}<text x="60" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="#0B1220">${n}/5</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="#5B6474">plate parts</text></svg>
   <ul>${segs.map(g => `<li class="${parts[g] ? '' : 'fdx-no'}"><i></i>${nm[g]}${parts[g] ? '' : ' · to go'}</li>`).join('')}</ul></div>`;
 }
 function fdSkel() {
@@ -245,7 +245,7 @@ function foodView(p) {
   if (!can(p, 'all')) return lockCard(p);
   const d = fdD(p);
   if (!d) return foodPills(p) + fdSkel();
-  if (d.error) return foodPills(p) + `<div class="fd"><div class="fd-c fd-empty"><span class="fdx-ei">${ic(FDI.warn, '#C4291C', 30)}</span><b>Couldn't load your food day</b><p>${esc(navigator.onLine ? d.error : 'You are offline. Meals you type or pick still save on this phone.')}</p><button class="fd-btn" onclick="fdLoad('${p.id}',true)">Try again</button></div></div>`;
+  if (d.error) return foodPills(p) + `<div class="fd"><div class="fd-c fd-empty"><span class="fdx-ei">${ic(FDI.warn, '#B42318', 30)}</span><b>Couldn't load your food day</b><p>${esc(navigator.onLine ? d.error : 'You are offline. Meals you type or pick still save on this phone.')}</p><button class="fd-btn" onclick="fdLoad('${p.id}',true)">Try again</button></div></div>`;
   const sub = S.sub || 0, st = fdStyle(d.summary);
   let h = '';
   if (sub === 'you') h = fdYou(p, d);
@@ -278,11 +278,11 @@ function fdToday(p, d) {
   }
   let top = '';
   if (s.targets.plate) top = fdPartsCard(d, s);
-  else if (s.targets.kcal) top = `<div class="fd-c fd-rings">${fdRing(fdMid(d.kcal), s.targets.kcal, 'var(--fa)', 'var(--fat)', fdMid(d.kcal).toLocaleString('en-IN'), 'of ' + s.targets.kcal.toLocaleString('en-IN') + ' kcal')}${fdRing(d.protein, s.targets.protein || 1, '#2F5BFF', '#EAF0FF', Math.round(d.protein) + ' g', 'of ' + (s.targets.protein || '–') + ' g protein')}${fdRing(d.moved, 30, '#C2410C', '#FCEBDD', d.moved + ' min', 'of 30 moved')}</div>`;
+  else if (s.targets.kcal) top = `<div class="fd-c fd-rings">${fdRing(fdMid(d.kcal), s.targets.kcal, 'var(--fa)', 'var(--fat)', fdMid(d.kcal).toLocaleString('en-IN'), 'of ' + s.targets.kcal.toLocaleString('en-IN') + ' kcal')}${fdRing(d.protein, s.targets.protein || 1, '#1D5BD8', '#E8EFFD', Math.round(d.protein) + ' g', 'of ' + (s.targets.protein || '–') + ' g protein')}${fdRing(d.moved, 30, '#C2410C', '#FCEBDD', d.moved + ' min', 'of 30 moved')}</div>`;
   else top = `<div class="fd-note">${ic(FDI.spark, 'var(--fa)', 18)}<span>Add your height and weight in your health profile to see your daily target. <a href="#" onclick="openProfile();return false" style="font-weight:600">Add them</a></span></div>`;
   const nudge = d.nudge ? `<div class="fd-note">${ic(FDI.spark, 'var(--fa)', 18)}<span>${esc(d.nudge)}</span></div>` : '';
   const off = !navigator.onLine ? `<div class="fd-off">${ic(FDI.off, '#F2B84B', 18)}<span>You're offline. ${pend.length ? pend.length + ' meal' + (pend.length > 1 ? 's are' : ' is') + ' saved on this phone and will sync when you\'re back.' : 'Meals you type or pick still save on this phone.'}</span></div>` : '';
-  const doc = s.route.who === 'doctor' ? `<button class="fd-soon" onclick="S.sub='you';renderAll()"><span class="fdx-ic">${ic(FDI.warn, '#A33A63', 20)}</span><span class="fdx-tx"><b>Your sugar plan comes from your doctor</b><small>${esc(s.route.why)}</small></span>${ic(FDI.chev, '#B4B6BC', 16)}</button>` : '';
+  const doc = s.route.who === 'doctor' ? `<button class="fd-soon" onclick="S.sub='you';renderAll()"><span class="fdx-ic">${ic(FDI.warn, '#A33A63', 20)}</span><span class="fdx-tx"><b>Your sugar plan comes from your doctor</b><small>${esc(s.route.why)}</small></span>${ic(FDI.chev, '#B9C0CC', 16)}</button>` : '';
   const act = w ? `<div class="fd-grid2 fd-act"><button class="fd-btn" onclick="fdPhoto('${d.nextSlot}',true)">${ic(FDI.cam, '#fff', 19)}Snap a meal</button><button class="fd-btn fdx-sec" onclick="openFoodAdd('${d.nextSlot}')">Type or pick</button></div>` : '';
   return off + top + act + nudge + doc + `<div class="fd-2c"><div>${fdTodayList(p, d, pend)}</div><div>${fdIdea(p, d)}${fdFamCard(p)}${fdStreak(d)}</div></div>` + fdMoreRows(p, d);
 }
@@ -294,7 +294,7 @@ function fdTodayList(p, d, pend) {
     ms.forEach(m => {
       const k = m.items.reduce((a, i) => [a[0] + (i.kcal ? i.kcal[0] : 0), a[1] + (i.kcal ? i.kcal[1] : 0)], [0, 0]);
       const nm = m.items.map(i => (i.qty && i.qty !== 1 ? (i.qty === .5 ? '½ ' : i.qty + ' × ') : '') + i.name).join(', ');
-      rows.push({ t: m.time || ({ breakfast: '08:00', lunch: '13:00', snack: '17:00', dinner: '20:30' })[sl], h: `<button class="fd-row" ${m.pending ? '' : `onclick="openFoodMeal('${m.id}')"`}><span class="fdx-ic ${m.pending ? 'fdx-wt' : 'fdx-dn'}">${ic(m.pending ? FDI.clock : FDI.tick, m.pending ? '#8A4B00' : '#1A7F37', 17)}</span><span class="fdx-tx"><b>${FDSLOTN[sl]}${m.time ? ' · ' + fdT12(m.time) : ''}${m.source === 'photo' ? ' · photo' : m.source === 'voice' ? ' · voice' : ''}</b><small>${esc(nm)}${m.pending ? ' · saved here, waiting to sync' : ''}</small></span>${d.summary.kid || !fdMid(k) ? '' : `<span class="fdx-en">${fdMid(k)}</span>`}</button>` });
+      rows.push({ t: m.time || ({ breakfast: '08:00', lunch: '13:00', snack: '17:00', dinner: '20:30' })[sl], h: `<button class="fd-row" ${m.pending ? '' : `onclick="openFoodMeal('${m.id}')"`}><span class="fdx-ic ${m.pending ? 'fdx-wt' : 'fdx-dn'}">${ic(m.pending ? FDI.clock : FDI.tick, m.pending ? '#8A4B00' : '#116634', 17)}</span><span class="fdx-tx"><b>${FDSLOTN[sl]}${m.time ? ' · ' + fdT12(m.time) : ''}${m.source === 'photo' ? ' · photo' : m.source === 'voice' ? ' · voice' : ''}</b><small>${esc(nm)}${m.pending ? ' · saved here, waiting to sync' : ''}</small></span>${d.summary.kid || !fdMid(k) ? '' : `<span class="fdx-en">${fdMid(k)}</span>`}</button>` });
     });
     if (!ms.length) {
       const idea = sl === d.nextSlot && d.ideas[0];
@@ -303,14 +303,14 @@ function fdTodayList(p, d, pend) {
   });
   /* medicines on the same timeline (board 18): times as on the prescription */
   try {
-    if (can(p, 'all')) dosePlan(p.id).forEach(x => rows.push({ t: x.t, h: `<div class="fd-row"><span class="fdx-ic fdx-md">${ic(FDI.pill, '#2F5BFF', 17)}</span><span class="fdx-tx"><b>${esc(x.m.name)}</b><small>${fdT12(x.t)}${x.m.note ? ' · ' + esc(x.m.note) : ''} · as prescribed</small></span><span class="fdx-en" style="color:${x.done ? '#1A7F37' : '#5C5E66'}">${x.done ? (x.done.skipped ? 'Skipped' : 'Taken') : ''}</span></div>` }));
+    if (can(p, 'all')) dosePlan(p.id).forEach(x => rows.push({ t: x.t, h: `<div class="fd-row"><span class="fdx-ic fdx-md">${ic(FDI.pill, '#1D5BD8', 17)}</span><span class="fdx-tx"><b>${esc(x.m.name)}</b><small>${fdT12(x.t)}${x.m.note ? ' · ' + esc(x.m.note) : ''} · as prescribed</small></span><span class="fdx-en" style="color:${x.done ? '#116634' : '#5B6474'}">${x.done ? (x.done.skipped ? 'Skipped' : 'Taken') : ''}</span></div>` }));
   } catch (_) {}
   rows.sort((a, b) => a.t.localeCompare(b.t));
   return `<div class="fd-c fd-tl">${rows.map(r => r.h).join('')}</div>`;
 }
 function fdIdea(p, d) {
   const x = d.ideas[0]; if (!x) return '';
-  return `<button class="fd-idea" onclick="openDish('${x.id}')"><span class="fdx-th" aria-hidden="true">${ic(FDI.fork, '#F5C28A', 30)}</span><span class="fdx-tx"><small class="fdx-k">${esc(FDSLOTN[d.nextSlot].toUpperCase())} IDEA · TAMIL NADU</small><b>${esc(x.name)}</b><small class="fdx-s">${x.kcal ? fdKcal(x.kcal) + ' kcal · ' : ''}${x.protein} g protein${x.why && x.why[0] ? ' · ' + esc(x.why[0].t.toLowerCase()) : ''}</small></span><span class="fdx-go">${ic(FDI.chev, '#111214', 18)}</span></button>`;
+  return `<button class="fd-idea" onclick="openDish('${x.id}')"><span class="fdx-th" aria-hidden="true">${ic(FDI.fork, '#F5C28A', 30)}</span><span class="fdx-tx"><small class="fdx-k">${esc(FDSLOTN[d.nextSlot].toUpperCase())} IDEA · TAMIL NADU</small><b>${esc(x.name)}</b><small class="fdx-s">${x.kcal ? fdKcal(x.kcal) + ' kcal · ' : ''}${x.protein} g protein${x.why && x.why[0] ? ' · ' + esc(x.why[0].t.toLowerCase()) : ''}</small></span><span class="fdx-go">${ic(FDI.chev, '#0B1220', 18)}</span></button>`;
 }
 function fdStreak(d) {
   const s = d.streak || { days: 0, freezesLeft: 2 };
@@ -321,11 +321,11 @@ function fdFamCard(p) {
   if (!fdIsSelf(p)) return '';
   const fam = (ME.people || []).filter(q => can(q, 'all'));
   if (fam.length < 2) return '';
-  return `<button class="fd-soon" onclick="openFamilyKitchen()"><span class="fdx-ic">${ic(FDI.people, '#2F5BFF', 20)}</span><span class="fdx-tx"><b>Tonight, one dinner for ${fam.length}</b><small>Cook once; each plate fits that person</small></span>${ic(FDI.chev, '#B4B6BC', 16)}</button>`;
+  return `<button class="fd-soon" onclick="openFamilyKitchen()"><span class="fdx-ic">${ic(FDI.people, '#1D5BD8', 20)}</span><span class="fdx-tx"><b>Tonight, one dinner for ${fam.length}</b><small>Cook once; each plate fits that person</small></span>${ic(FDI.chev, '#B9C0CC', 16)}</button>`;
 }
 function fdMoreRows(p, d) {
   if (!fdIsSelf(p)) return '';
-  return `<div class="fd-grid2"><button class="fd-soon" onclick="openTiffin()"><span class="fdx-ic">${ic(FDI.bag, '#5C5E66', 19)}</span><span class="fdx-tx"><b>Healthy tiffin</b><small>${fdSvcOn('tiffin') ? 'Home cooks near you' : 'Coming soon'}</small></span></button><button class="fd-soon" onclick="openFoodWhatsApp()"><span class="fdx-ic">${ic(FDI.chat, '#5C5E66', 19)}</span><span class="fdx-tx"><b>Log on WhatsApp</b><small>Coming soon</small></span></button></div>`;
+  return `<div class="fd-grid2"><button class="fd-soon" onclick="openTiffin()"><span class="fdx-ic">${ic(FDI.bag, '#5B6474', 19)}</span><span class="fdx-tx"><b>Healthy tiffin</b><small>${fdSvcOn('tiffin') ? 'Home cooks near you' : 'Coming soon'}</small></span></button><button class="fd-soon" onclick="openFoodWhatsApp()"><span class="fdx-ic">${ic(FDI.chat, '#5B6474', 19)}</span><span class="fdx-tx"><b>Log on WhatsApp</b><small>Coming soon</small></span></button></div>`;
 }
 
 /* For you (the healthy view): what the lab marked, on the body and as organ tiles, goals, and who makes the plan */
@@ -342,19 +342,19 @@ function fdYou(p, d) {
     body = fdFig(s.sex, 290, `<b>Heart</b><small>${esc(L.test)} ${esc(L.value)}${L.unit ? ' ' + esc(L.unit) : ''}</small><small>Lab marked high</small><small class="fdf-ok">${esc(L.focus)}</small>`, { pin: 'heart', dark: 1, alt: 'Your 3D body with the heart marked' });
   }
   const tiles = sig.filter(x => ORG_IMG[x.key]).slice(0, 4).map(x => { const o = ORG_IMG[x.key]; return `<button class="fd-org" onclick="openFoodGoal('${x.key === 'lipids' ? 'lowoil' : x.key === 'sugar' ? 'sugar' : 'all'}')"><span class="fdx-im"><img src="${o[0]}" alt="${o[1]}" loading="lazy"></span><b>${o[1]} · ${o[2]}</b><small>${esc(x.test)} ${esc(x.value)} · lab marked ${esc(x.flag)}</small><small class="fdx-lk">${esc(x.focus)} ›</small></button>`; }).join('');
-  const goals = `<div class="fd-sect" style="color:#A9B3A5">Find meals by goal</div><div class="fd-goals">
+  const goals = `<div class="fd-sect" style="color:#A2A9B6">Find meals by goal</div><div class="fd-goals">
    <button onclick="openFoodGoal('sugar')"><span style="background:radial-gradient(circle,#2E4A23 0 46%,#3B3226 47%);color:#C6F09A">Steady<br>sugar</span><small>Dal with every carb</small></button>
    <button onclick="openFoodGoal('protein')"><span style="background:radial-gradient(circle,#4A3A1F 0 46%,#3B3226 47%);color:#F6D58F">12 g+<br>protein</span><small>From real food</small></button>
    <button onclick="openFoodGoal('lowoil')"><span style="background:radial-gradient(circle,#1F3A45 0 46%,#3B3226 47%);color:#A8DDEF">Low<br>oil</span><small>Steamed, grilled</small></button></div>`;
   const wk = d.week || {};
   const pat = wk.logged ? `<div class="fd-c"><div class="fd-h"><b>Last 7 days, from your log</b><small>${wk.logged} day${wk.logged > 1 ? 's' : ''} logged</small></div><div class="fd-dl" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b style="color:#C6F09A">${wk.dalDays}</b><small>days with dal</small></div><div><b style="color:#F6D58F">${wk.sweetDays}</b><small>days with sweets</small></div><div><b style="color:${wk.fried ? '#F6D58F' : '#C6F09A'}">${wk.fried}</b><small>fried items</small></div></div><p class="fdx-mut" style="margin:10px 0 0;font-size:12.5px;line-height:1.4">Shown beside your reports so you can see your own pattern. The app does not say one caused the other.</p></div>` : '';
-  const plan = `<button class="fd-c" style="border:0;width:100%;text-align:left;font:inherit;color:inherit;display:flex;gap:12px;align-items:center;cursor:pointer;background:#1F291D" onclick="S.sub='wk';renderAll()"><span style="width:40px;height:40px;border-radius:20px;background:#A6E06B;display:grid;place-items:center;flex:none">${ic(FDI.cal, '#10210A', 18)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px">${s.route.who === 'dietitian' ? 'Your full plan: from a registered dietitian' : 'Ideas for the week'}</b><small style="display:block;font-size:13px">${s.route.who === 'dietitian' ? (fdSvcOn('dietitian') ? 'Book one in the app' : 'Dietitians join soon · ideas meanwhile') : 'Breakfast to dinner, from dishes that fit you'}</small></span>${ic(FDI.chev, '#A9B3A5', 16)}</button>`;
+  const plan = `<button class="fd-c" style="border:0;width:100%;text-align:left;font:inherit;color:inherit;display:flex;gap:12px;align-items:center;cursor:pointer;background:#1F291D" onclick="S.sub='wk';renderAll()"><span style="width:40px;height:40px;border-radius:20px;background:#A6E06B;display:grid;place-items:center;flex:none">${ic(FDI.cal, '#10210A', 18)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px">${s.route.who === 'dietitian' ? 'Your full plan: from a registered dietitian' : 'Ideas for the week'}</b><small style="display:block;font-size:13px">${s.route.who === 'dietitian' ? (fdSvcOn('dietitian') ? 'Book one in the app' : 'Dietitians join soon · ideas meanwhile') : 'Breakfast to dinner, from dishes that fit you'}</small></span>${ic(FDI.chev, '#A2A9B6', 16)}</button>`;
   return `<div class="fd-dk">${sigCard}${body}${tiles ? `<div class="fd-grid2">${tiles}</div>` : ''}${goals}${pat}${plan}<p class="fdx-mut" style="margin:0 4px;font-size:11.5px;line-height:1.45">Based on your lab's own marks and our standard recipes. Not medical advice; your doctor${s.route.who === 'dietitian' ? ' and dietitian' : ''} decide${s.route.who === 'dietitian' ? '' : 's'} any treatment.</p></div>`;
 }
 function fdDoctorGuided(p, d) {
   const s = d.summary, g = (s.signals || []).find(x => x.key === 'sugar') || {};
   const doc = (preg(p) || {}).doctor || '';
-  return `<div class="fd-c"><div style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#5C5E66">${esc(g.test || 'Sugar test')}${g.day ? ' · ' + esc(dShort(g.day)) : ''}</small><b style="font-size:20px">${esc(g.value || '')}${g.unit ? ' ' + esc(g.unit) : ''}</b></span><span class="fd-badge fdx-e">Lab marked high</span></div><p style="margin:8px 0 0;font-size:13.5px;color:#3A3C42;line-height:1.45">Labs print adult ranges. In pregnancy, your doctor reads this result and decides any food changes.</p></div>
+  return `<div class="fd-c"><div style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#5B6474">${esc(g.test || 'Sugar test')}${g.day ? ' · ' + esc(dShort(g.day)) : ''}</small><b style="font-size:20px">${esc(g.value || '')}${g.unit ? ' ' + esc(g.unit) : ''}</b></span><span class="fd-badge fdx-e">Lab marked high</span></div><p style="margin:8px 0 0;font-size:13.5px;color:#3D4654;line-height:1.45">Labs print adult ranges. In pregnancy, your doctor reads this result and decides any food changes.</p></div>
   <div class="fd-c fd-tl"><div class="fd-sect" style="margin:10px 0 2px">What the app does now</div>
   <div class="fd-row"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.cam, 'var(--fa)', 17)}</span><span class="fdx-tx"><b style="font-weight:500;font-size:14.5px">Keeps logging your plates, with no targets</b></span></div>
   <div class="fd-row"><span class="fdx-ic" style="background:var(--fat)">${ic('<path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/>', 'var(--fa)', 17)}</span><span class="fdx-tx"><b style="font-weight:500;font-size:14.5px">Sends this week's meals to your doctor in one tap</b></span></div>
@@ -373,10 +373,10 @@ function fdWeek(p, d) {
   const di = Math.min(FDW.day, 6), day = wk.days[di];
   const days = wk.days.map((x, i) => { const dt = new Date(x.day + 'T00:00'); return `<button class="${i === di ? 'fdx-on' : ''}" aria-pressed="${i === di}" onclick="FDW.day=${i};renderSheet()"><small>${dt.toLocaleDateString(LOC(), { weekday: 'short' })}</small><b>${dt.getDate()}</b></button>`; }).join('');
   const banner = s.route.who === 'dietitian' ? `<div class="fd-note">${ic(FDI.spark, 'var(--fa)', 18)}<span>${esc(s.route.why)} ${fdSvcOn('dietitian') ? '' : 'Dietitians join Urban Health soon; these ideas fit your reports meanwhile.'}</span></div>` : '';
-  const rows = FDSLOTS.map(sl => { const x = day.meals[sl]; if (!x) return ''; return `<div class="fd-row"><span style="width:74px;flex:none;font-size:12.5px;font-weight:600;color:#5C5E66">${FDSLOTN[sl]}</span><button class="fdx-tx" style="border:0;background:none;text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer" onclick="openDish('${x.id}')"><b>${esc(x.name)}</b><small>${esc(x.serving)}${x.kcal ? ' · ' + fdKcal(x.kcal) + ' kcal' : ''}</small></button>${fdBadge(x.fit)}</div>`; }).join('');
+  const rows = FDSLOTS.map(sl => { const x = day.meals[sl]; if (!x) return ''; return `<div class="fd-row"><span style="width:74px;flex:none;font-size:12.5px;font-weight:600;color:#5B6474">${FDSLOTN[sl]}</span><button class="fdx-tx" style="border:0;background:none;text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer" onclick="openDish('${x.id}')"><b>${esc(x.name)}</b><small>${esc(x.serving)}${x.kcal ? ' · ' + fdKcal(x.kcal) + ' kcal' : ''}</small></button>${fdBadge(x.fit)}</div>`; }).join('');
   return banner + `<div class="fd-wk">${days}</div><div class="fd-c fd-tl">${rows}</div>
   <div class="fd-grid2"><button class="fd-btn fdx-sec" onclick="fdSwapDay('${p.id}')">Swap this day</button><button class="fd-btn fdx-sec" onclick="openFoodGrocery('${p.id}')">Grocery list</button></div>
-  <p style="margin:0 4px;font-size:12.5px;color:#5C5E66;line-height:1.45">Ideas from our Tamil Nadu dish library, matched to your goal, food style and reports. Values are approximate per home serving.</p>`;
+  <p style="margin:0 4px;font-size:12.5px;color:#5B6474;line-height:1.45">Ideas from our Tamil Nadu dish library, matched to your goal, food style and reports. Values are approximate per home serving.</p>`;
 }
 async function fdSwapDay(pid) { const wk = FD.w[pid]; if (!wk) return; const d = wk.days[FDW.day]; try { const next = await fdApi(`/dishes?pid=${pid}`); const used = new Set(Object.values(d.meals).filter(Boolean).map(x => x.id)); FDSLOTS.forEach(sl => { const pick = next.dishes.filter(x => x.slots.includes(sl) && x.fit === 'good' && !used.has(x.id) && x.groups.length); if (pick.length) { const k = Math.floor(Math.random() * pick.length); d.meals[sl] = pick[k]; used.add(pick[k].id); } }); renderSheet(); hap(10); } catch (e) { toast(e.message) } }
 function openFoodGrocery(pid) {
@@ -385,16 +385,16 @@ function openFoodGrocery(pid) {
   fdDishes().then(() => Promise.all(Object.keys(want).map(id => fdApi('/dishes/' + id)))).then(ds => {
     const items = {}; ds.forEach(x => (x.ingredients || []).forEach(i => { const k = i.split(' · ')[0].trim(); items[k] = (items[k] || 0) + want[x.id]; }));
     const list = Object.keys(items).sort();
-    page('Grocery list', `<div class="fd" style="${fdStyle(FD.d[pid] && FD.d[pid].summary)}"><div class="fd-c fd-tl">${list.map(k => `<label class="fd-row" style="cursor:pointer"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--fa);flex:none"><span class="fdx-tx"><b style="font-weight:500">${esc(k)}</b><small>for ${items[k]} meal${items[k] > 1 ? 's' : ''} this week</small></span></label>`).join('') || '<p>No ingredients yet.</p>'}</div><p style="margin:0 4px;font-size:12.5px;color:#5C5E66">Ordering groceries from a partner store comes later.</p></div>`, 'FOOD');
+    page('Grocery list', `<div class="fd" style="${fdStyle(FD.d[pid] && FD.d[pid].summary)}"><div class="fd-c fd-tl">${list.map(k => `<label class="fd-row" style="cursor:pointer"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--fa);flex:none"><span class="fdx-tx"><b style="font-weight:500">${esc(k)}</b><small>for ${items[k]} meal${items[k] > 1 ? 's' : ''} this week</small></span></label>`).join('') || '<p>No ingredients yet.</p>'}</div><p style="margin:0 4px;font-size:12.5px;color:#5B6474">Ordering groceries from a partner store comes later.</p></div>`, 'FOOD');
   }).catch(e => toast(e.message));
 }
 
 /* Move: the week's minutes, today's set for the mode, short ones */
 const FDRTN = {
-  circuit: { t: 'Home circuit', d: '15 min · no equipment', c: '#1A7F37', bg: '#E3F5E8', m: [['March in place', 'Lift your knees and swing your arms. Keep a pace you can talk at.', 180, 'stand'], ['Chair squats', 'Stand in front of a chair. Sit back until you touch it, then stand. 12 times.', 90, 'stand'], ['Wall push-ups', 'Hands on a wall at shoulder height. Bend your elbows, then push back. 10 times.', 75, 'stand'], ['Lunges', 'Step forward and bend both knees. Push back. 8 each leg; hold a chair if needed.', 120, 'stand'], ['Plank', 'Forearms and knees (or toes) on the floor, body straight. Hold, breathing slowly.', 40, 'four'], ['March in place', 'Easy pace to finish. Breathe out slowly.', 120, 'stand']] },
+  circuit: { t: 'Home circuit', d: '15 min · no equipment', c: '#116634', bg: '#E7F6EC', m: [['March in place', 'Lift your knees and swing your arms. Keep a pace you can talk at.', 180, 'stand'], ['Chair squats', 'Stand in front of a chair. Sit back until you touch it, then stand. 12 times.', 90, 'stand'], ['Wall push-ups', 'Hands on a wall at shoulder height. Bend your elbows, then push back. 10 times.', 75, 'stand'], ['Lunges', 'Step forward and bend both knees. Push back. 8 each leg; hold a chair if needed.', 120, 'stand'], ['Plank', 'Forearms and knees (or toes) on the floor, body straight. Hold, breathing slowly.', 40, 'four'], ['March in place', 'Easy pace to finish. Breathe out slowly.', 120, 'stand']] },
   strength: { t: 'Strength at home', d: '18 min · slowly harder each week', c: '#C2410C', bg: '#FCEBDD', m: [['Warm-up march', 'March in place and roll your shoulders.', 120, 'stand'], ['Squats', 'Feet shoulder-width apart. Sit back and down, then stand. 15 times, slowly.', 120, 'stand'], ['Push-ups', 'From the wall, a table edge or the floor. Pick the one you can do 10 times well.', 120, 'four'], ['Lunges', '10 each leg. Keep your front knee over your ankle.', 150, 'stand'], ['Chair dips', 'Hands on a steady chair behind you. Bend your elbows, then push up. 10 times.', 90, 'sit'], ['Plank', 'Hold 30 seconds, rest, hold again.', 90, 'four'], ['Stretch', 'Reach up, then gently fold forward. Breathe.', 90, 'stand']] },
-  wake: { t: 'Morning wake-up', d: '5 min · everyone', c: '#2F5BFF', bg: '#EEF2FF', m: [['Tall reach', 'Reach both arms up, rise on your toes, then lower.', 40, 'stand'], ['Shoulder rolls', 'Roll your shoulders back ten times, then forward.', 40, 'stand'], ['Side bends', 'One arm overhead, lean gently to the side. Swap.', 50, 'stand'], ['March in place', 'Lift your knees and swing your arms.', 90, 'stand'], ['Slow breathing', 'In through your nose for 4, out for 6.', 60, 'sit']] },
-  balance: { t: 'Strength and balance', d: '10 min · 65 and over', c: '#5E5CE6', bg: '#EEEEFE', m: [['Sit to stand', 'From a firm chair, stand up without your hands if you can. 8 times.', 120, 'sit'], ['Heel raises', 'Hold the chair back. Rise onto your toes, then lower. 10 times.', 90, 'stand'], ['One-leg stand', 'Hold the chair. Lift one foot for 10 seconds. Swap.', 120, 'stand'], ['Wall push-ups', 'Hands on the wall. Bend and push back. 8 times.', 90, 'stand'], ['Ankle circles', 'Sitting, circle each ankle slowly.', 60, 'sit']], n: 'Keep a chair or wall within reach for every move.' }
+  wake: { t: 'Morning wake-up', d: '5 min · everyone', c: '#1D5BD8', bg: '#EEF3FD', m: [['Tall reach', 'Reach both arms up, rise on your toes, then lower.', 40, 'stand'], ['Shoulder rolls', 'Roll your shoulders back ten times, then forward.', 40, 'stand'], ['Side bends', 'One arm overhead, lean gently to the side. Swap.', 50, 'stand'], ['March in place', 'Lift your knees and swing your arms.', 90, 'stand'], ['Slow breathing', 'In through your nose for 4, out for 6.', 60, 'sit']] },
+  balance: { t: 'Strength and balance', d: '10 min · 65 and over', c: '#1D5BD8', bg: '#EEF3FD', m: [['Sit to stand', 'From a firm chair, stand up without your hands if you can. 8 times.', 120, 'sit'], ['Heel raises', 'Hold the chair back. Rise onto your toes, then lower. 10 times.', 90, 'stand'], ['One-leg stand', 'Hold the chair. Lift one foot for 10 seconds. Swap.', 120, 'stand'], ['Wall push-ups', 'Hands on the wall. Bend and push back. 8 times.', 90, 'stand'], ['Ankle circles', 'Sitting, circle each ankle slowly.', 60, 'sit']], n: 'Keep a chair or wall within reach for every move.' }
 };
 function fdRtnFor(s) { const m = s.mode; if (s.pregnant) return 'preg'; if (m === 'mother') return 'post'; if (m === 'gain' || m === 'gainw') return 'strength'; if (m === 'strength') return 'balance'; return 'circuit'; }
 function fdMove(p, d) {
@@ -404,11 +404,11 @@ function fdMove(p, d) {
   const mins = [0, 0, 0, 0, 0, 0, 0], str = new Set();
   (REC[p.id] || []).filter(x => x.kind === 'activity').forEach(x => { const dd = new Date((x.day || '') + 'T00:00'), i = Math.round((dd - mon) / 864e5); if (i >= 0 && i < 7) { mins[i] += +x.min || 0; if (x.strength) str.add(i); } });
   const mx = Math.max(30, ...mins), ti = (t0.getDay() + 6) % 7;
-  const bars = `<div class="fd-c"><div class="fd-h"><b>This week</b><small>${str.size} of 2 strength days</small></div>${mins.some(Boolean) ? '' : '<p style="margin:0 0 10px;font-size:13.5px;color:#5C5E66">Each session you finish here adds its minutes.</p>'}<div class="fd-bars"${mins.some(Boolean) ? '' : ' style="height:12px"'}>${mins.map(v => `<i class="${v ? '' : 'fdx-z'}" style="height:${v ? Math.max(8, Math.round(v / mx * 84)) : 6}px"></i>`).join('')}</div><div class="fd-bard">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<span class="${i === ti ? 'fdx-t' : ''}">${x}</span>`).join('')}</div></div>`;
-  const plan = r ? `<div class="fd-c" style="background:#111214;color:#fff"><div style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#A3A6AE;font-weight:600;letter-spacing:.04em">TODAY'S PLAN</small><b style="font-size:19px">${esc(r.t)}</b><small style="display:block;font-size:13px;color:#C9CBD1;margin-top:2px">${esc(r.d)}</small></span>${writer(p) ? `<button class="fd-btn" style="background:#fff;color:#111214;height:46px" onclick="fdStartMove('${p.id}','${k}')">Start</button>` : ''}</div></div>
-  <div class="fd-c fd-tl">${r.m.map((m, i) => `<div class="fd-mv"><i>${i + 1}</i><b>${esc(m[0])}</b><span>${m[2] >= 60 ? Math.round(m[2] / 60) + ' min' : m[2] + ' s'}</span></div>`).join('')}</div>` : `<div class="fd-c"><b style="font-size:16px">Family play</b><p style="margin:6px 0 12px;font-size:14px;color:#5C5E66">Frog jumps, star jumps and a bear walk, with a parent. Five minutes.</p></div>`;
+  const bars = `<div class="fd-c"><div class="fd-h"><b>This week</b><small>${str.size} of 2 strength days</small></div>${mins.some(Boolean) ? '' : '<p style="margin:0 0 10px;font-size:13.5px;color:#5B6474">Each session you finish here adds its minutes.</p>'}<div class="fd-bars"${mins.some(Boolean) ? '' : ' style="height:12px"'}>${mins.map(v => `<i class="${v ? '' : 'fdx-z'}" style="height:${v ? Math.max(8, Math.round(v / mx * 84)) : 6}px"></i>`).join('')}</div><div class="fd-bard">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<span class="${i === ti ? 'fdx-t' : ''}">${x}</span>`).join('')}</div></div>`;
+  const plan = r ? `<div class="fd-c" style="background:#0B1220;color:#fff"><div style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#A3A6AE;font-weight:600;letter-spacing:.04em">TODAY'S PLAN</small><b style="font-size:19px">${esc(r.t)}</b><small style="display:block;font-size:13px;color:#C9D0DB;margin-top:2px">${esc(r.d)}</small></span>${writer(p) ? `<button class="fd-btn" style="background:#fff;color:#0B1220;height:46px" onclick="fdStartMove('${p.id}','${k}')">Start</button>` : ''}</div></div>
+  <div class="fd-c fd-tl">${r.m.map((m, i) => `<div class="fd-mv"><i>${i + 1}</i><b>${esc(m[0])}</b><span>${m[2] >= 60 ? Math.round(m[2] / 60) + ' min' : m[2] + ' s'}</span></div>`).join('')}</div>` : `<div class="fd-c"><b style="font-size:16px">Family play</b><p style="margin:6px 0 12px;font-size:14px;color:#5B6474">Frog jumps, star jumps and a bear walk, with a parent. Five minutes.</p></div>`;
   const short = ['wake', 'desk', 'bed', 'breathe'].filter(x => RTN[x]).map(x => `<button class="fd-chip" onclick="fdStartMove('${p.id}','${x}')">${esc(RTN[x].t)} · ${esc(String(RTN[x].d).split(' · ')[0])}</button>`).join('');
-  return bars + plan + `<div class="fd-sect">Short ones</div><div class="fd-chips">${short}</div><p style="margin:0 4px;font-size:13px;color:#5C5E66;line-height:1.45">WHO advises 150 minutes of moderate activity a week and strength work on 2 days. Stop if anything hurts; ask your doctor if you have a heart condition.</p>`;
+  return bars + plan + `<div class="fd-sect">Short ones</div><div class="fd-chips">${short}</div><p style="margin:0 4px;font-size:13px;color:#5B6474;line-height:1.45">WHO advises 150 minutes of moderate activity a week and strength work on 2 days. Stop if anything hurts; ask your doctor if you have a heart condition.</p>`;
 }
 function fdStartMove(pid, k) { try { Object.assign(RTN, FDRTN) } catch (_) {} fdRtWrap(); FD.mv = { pid, k, t0: Date.now() }; openRoutine(k); }
 /* when a routine started from Move finishes, its minutes are saved */
@@ -442,7 +442,7 @@ function fdBody(p, d) {
   const gv = goal || (t.mode === 'lose' ? Math.max(hMin, Math.round(s.weight - 5)) : Math.round(s.weight + 3));
   const col = `<span class="fdf-st"><small>Now</small><b>${s.weight} kg</b></span>${goal ? `<span class="fdf-st fdf-gl"><small>Goal</small><b>${goal} kg</b></span>` : ''}<span class="fdf-st"><small>BMI</small><b>${s.bmi}</b></span><span class="fdf-st"><small>Height</small><b>${s.height} cm</b></span>`;
   return `<div class="fd-2c"><div>${FDFIG[s.sex] ? fdFig(s.sex, 300, col, { alt: (firstName(p) || 'Your') + ' 3D body' }) : ''}</div><div>
-  ${canGoal ? `<div class="fd-c"><label for="fdgoal" style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:600"><span>Goal weight</span><span id="fdgv">${gv} kg</span></label><input id="fdgoal" class="fd-range" type="range" min="${t.mode === 'lose' ? hMin : Math.round(s.weight)}" max="${t.mode === 'lose' ? Math.round(s.weight) : Math.round(s.weight + 15)}" step="0.5" value="${gv}" aria-label="Goal weight in kg" oninput="document.getElementById('fdgv').textContent=this.value+' kg'" onchange="fdSetGoal('${p.id}',this.value)"><small style="display:block;font-size:12.5px;color:#5C5E66;margin-top:4px">Never below a BMI of 18.5 (${hMin} kg for your height)</small></div>` : ''}
+  ${canGoal ? `<div class="fd-c"><label for="fdgoal" style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:600"><span>Goal weight</span><span id="fdgv">${gv} kg</span></label><input id="fdgoal" class="fd-range" type="range" min="${t.mode === 'lose' ? hMin : Math.round(s.weight)}" max="${t.mode === 'lose' ? Math.round(s.weight) : Math.round(s.weight + 15)}" step="0.5" value="${gv}" aria-label="Goal weight in kg" oninput="document.getElementById('fdgv').textContent=this.value+' kg'" onchange="fdSetGoal('${p.id}',this.value)"><small style="display:block;font-size:12.5px;color:#5B6474;margin-top:4px">Never below a BMI of 18.5 (${hMin} kg for your height)</small></div>` : ''}
   <div class="fd-c"><div class="fd-bmi" aria-hidden="true"><i style="flex:4.5;background:#D9E6FF"></i><i style="flex:4.5;background:#BFE3C4"></i><i style="flex:2;background:#F6DFAE"></i><i style="flex:7;background:#F3C7B8"></i></div><div class="fd-bmik"><span style="left:${pos}%"></span></div>
   <div class="fd-bmil"><span>Under 18.5</span><span>18.5–22.9</span><span>23–24.9</span><span>25+</span></div><p style="margin:10px 0 0;font-size:14px;line-height:1.45">BMI ${s.bmi} is ${band}. Indian cut-offs; above 23, waist size matters too.</p></div>
   <div class="fd-stats"><div><small>Resting need</small><b>${t.bmr ? t.bmr.toLocaleString('en-IN') : '–'}</b> <small style="display:inline">kcal</small></div><div><small>Daily need</small><b>${t.need ? t.need.toLocaleString('en-IN') : '–'}</b> <small style="display:inline">kcal</small></div><div><small>Your target</small><b>${t.kcal ? t.kcal.toLocaleString('en-IN') : '–'}</b> <small style="display:inline">kcal</small></div></div>
@@ -460,7 +460,7 @@ function foodHome(p) {
   const s = d.summary;
   if (s.profile && s.profile.on === false) return '<div id="fdhome"></div>';
   if (!s.profile) { let off = ''; try { off = localStorage.getItem('uh-fdnudge') } catch (_) {} if (off) return '<div id="fdhome"></div>';
-    return `<div id="fdhome" class="fd" style="${fdStyle(s)};margin-top:12px"><div class="fd-soon"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.fork, 'var(--fa)', 20)}</span><span class="fdx-tx"><b>Plan your plate</b><small>Meals, local dishes and home workouts, in four taps</small></span><button class="fd-add" onclick="openFoodSetup('${p.id}')">Start</button><button aria-label="Not now" onclick="try{localStorage.setItem('uh-fdnudge','1')}catch(_){};this.closest('#fdhome').innerHTML=''" style="border:0;background:none;width:36px;height:36px;display:grid;place-items:center;cursor:pointer">${ic('<path d="M6 6l12 12M18 6L6 18"/>', '#8E8E93', 16)}</button></div></div>`; }
+    return `<div id="fdhome" class="fd" style="${fdStyle(s)};margin-top:12px"><div class="fd-soon"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.fork, 'var(--fa)', 20)}</span><span class="fdx-tx"><b>Plan your plate</b><small>Meals, local dishes and home workouts, in four taps</small></span><button class="fd-add" onclick="openFoodSetup('${p.id}')">Start</button><button aria-label="Not now" onclick="try{localStorage.setItem('uh-fdnudge','1')}catch(_){};this.closest('#fdhome').innerHTML=''" style="border:0;background:none;width:36px;height:36px;display:grid;place-items:center;cursor:pointer">${ic('<path d="M6 6l12 12M18 6L6 18"/>', '#7A8394', 16)}</button></div></div>`; }
   const got = new Set(d.meals.map(m => m.slot));
   return `<div id="fdhome" class="fd" style="${fdStyle(s)};margin-top:12px"><button class="fd-soon" onclick="S.tab='food';S.sub=0;history.replaceState(null,'','/app/food');renderAll()"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.fork, 'var(--fa)', 20)}</span><span class="fdx-tx"><b>Today's plate</b><small>${FDSLOTS.map(x => (got.has(x) ? '● ' : '○ ') + FDSLOTN[x]).join('  ')}</small></span>${s.targets.kcal && d.left != null ? `<span style="font-weight:700;font-size:15px;flex:none">${d.left >= 0 ? d.left.toLocaleString('en-IN') + ' left' : 'over'}</span>` : ''}</button></div>`;
 }
@@ -474,7 +474,7 @@ function foodRail(p) {
   const st = d.streak && d.streak.days ? `<span class="fd-strk">${ic(FDI.flame, '#C2410C', 16)}<span><b>${d.streak.days}-day streak</b><br>${d.streak.freezesLeft} free days left</span></span>` : `<span class="fd-strk">${ic(FDI.flame, '#C2410C', 16)}<span>Log a meal to start a streak</span></span>`;
   const col = `${s.bmi ? `<span class="fdf-st"><small>BMI · Indian cut-offs</small><b>${s.bmi}</b></span>` : ''}${s.profile && s.profile.goal ? `<span class="fdf-st fdf-gl"><small>${s.weight} kg now · goal</small><b>${s.profile.goal} kg</b></span>` : s.weight ? `<span class="fdf-st"><small>Weight</small><b>${s.weight} kg</b></span>` : ''}${st}<button class="fd-add" style="align-self:flex-start" onclick="S.sub='bd';renderAll()">Body and goal</button>`;
   return `<div class="fd" style="${fdStyle(s)}">${showFig ? fdFig(s.sex, 340, col) : `<div class="fd-sect">Today's plate</div>${fdTodayList(p, d, d.pending || [])}${fdStreak(d)}`}
-  <div class="fd-c" style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#5C5E66">This week</small><b style="font-size:16px">${d.weekMin} of 150 minutes</b></span>${writer(p) && r ? `<button class="fd-btn" style="height:42px;font-size:14px;white-space:nowrap" onclick="fdStartMove('${p.id}','${k}')">Start ${esc(r.d.split(' · ')[0])}</button>` : ''}</div>
+  <div class="fd-c" style="display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><small style="display:block;font-size:12.5px;color:#5B6474">This week</small><b style="font-size:16px">${d.weekMin} of 150 minutes</b></span>${writer(p) && r ? `<button class="fd-btn" style="height:42px;font-size:14px;white-space:nowrap" onclick="fdStartMove('${p.id}','${k}')">Start ${esc(r.d.split(' · ')[0])}</button>` : ''}</div>
   ${writer(p) ? `<div class="fd-grid2"><button class="fd-btn" style="white-space:nowrap" onclick="fdPhoto('${d.nextSlot}',true)">${ic(FDI.cam, '#fff', 18)}Snap a meal</button><button class="fd-btn fdx-sec" onclick="openFoodAdd('${d.nextSlot}')">Type or pick</button></div>` : ''}</div>`;
 }
 
@@ -497,9 +497,9 @@ function openFoodSetup(pid) {
   ${s.pregnant || s.kid ? '' : `<div class="fd-sect">Food style</div><div class="fd-chips">${styles}</div>`}
   <div class="fd-sect">How active</div><div class="fd-seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${acts}</div>
   <div class="fd-c fd-tl"><div class="fd-row"><span class="fdx-tx"><small>Home cuisine · from your address</small><b>${esc(s.region)}</b></span><span class="fd-badge fdx-o">More regions soon</span></div><div class="fd-row"><span class="fdx-tx"><small>From the health profile</small><b style="font-size:15px">${esc(meLine)}</b></span><button class="fd-add" onclick="openProfile()">Edit</button></div></div>
-  ${p.self && !fdDietOn() ? `<p style="margin:0 4px;font-size:13.5px;color:#5C5E66;line-height:1.45">Starting turns on diet mode: Food joins your tab bar in Insurance’s place. Insurance stays in your profile menu.</p>` : ''}
+  ${p.self && !fdDietOn() ? `<p style="margin:0 4px;font-size:13.5px;color:#5B6474;line-height:1.45">Starting turns on diet mode: Food joins your tab bar in Insurance’s place. Insurance stays in your profile menu.</p>` : ''}
   <button class="fd-btn fdx-w" id="fdsave" onclick="fdSaveSetup('${pid}')"${!s.pregnant && !s.kid && !FDSET.style ? ' disabled' : ''}>${s.profile ? 'Save' : 'Start'}</button>
-  ${!s.pregnant && !s.kid && !FDSET.style ? '<p style="margin:-4px 0 0;text-align:center;font-size:13px;color:#5C5E66">Pick a food style to continue</p>' : ''}</div>`, 'FOOD');
+  ${!s.pregnant && !s.kid && !FDSET.style ? '<p style="margin:-4px 0 0;text-align:center;font-size:13px;color:#5B6474">Pick a food style to continue</p>' : ''}</div>`, 'FOOD');
 }
 async function fdSaveSetup(pid) {
   const b = $('#fdsave'); if (b) { b.disabled = true; b.textContent = 'Saving…'; }
@@ -516,11 +516,11 @@ function openFoodAdd(slot) {
   fdCss(); const p = P(); if (!writer(p)) return toast('Only ' + (firstName(p) || p.name) + ' or a guardian can log meals');
   slot = FDSLOTS.includes(slot) ? slot : 'lunch';
   const sx = sheetX('Log ' + FDSLOTN[slot].toLowerCase(), `<div class="fd" style="${fdStyle(FD.d[p.id] && FD.d[p.id].summary)};padding:4px 16px 20px">
-   <div class="fd-c fd-tl" style="background:#F7F7F5">
-   <button class="fd-row" data-k="cam"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.cam, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Take a photo</b><small>We read the plate; you confirm</small></span>${ic(FDI.chev, '#B4B6BC', 15)}</button>
-   <button class="fd-row" data-k="gal"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.img, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Choose a photo</b><small>From your gallery</small></span>${ic(FDI.chev, '#B4B6BC', 15)}</button>
-   <button class="fd-row" data-k="say"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.mic, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Say or type it</b><small>“2 idli, sambar” in English or Tamil</small></span>${ic(FDI.chev, '#B4B6BC', 15)}</button>
-   <button class="fd-row" data-k="pick"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.list, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Pick from the list</b><small>Recent and Tamil Nadu dishes</small></span>${ic(FDI.chev, '#B4B6BC', 15)}</button>
+   <div class="fd-c fd-tl" style="background:#F6F7FA">
+   <button class="fd-row" data-k="cam"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.cam, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Take a photo</b><small>We read the plate; you confirm</small></span>${ic(FDI.chev, '#B9C0CC', 15)}</button>
+   <button class="fd-row" data-k="gal"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.img, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Choose a photo</b><small>From your gallery</small></span>${ic(FDI.chev, '#B9C0CC', 15)}</button>
+   <button class="fd-row" data-k="say"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.mic, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Say or type it</b><small>“2 idli, sambar” in English or Tamil</small></span>${ic(FDI.chev, '#B9C0CC', 15)}</button>
+   <button class="fd-row" data-k="pick"><span class="fdx-ic" style="background:var(--fat)">${ic(FDI.list, 'var(--fa)', 18)}</span><span class="fdx-tx"><b>Pick from the list</b><small>Recent and Tamil Nadu dishes</small></span>${ic(FDI.chev, '#B9C0CC', 15)}</button>
    </div></div>`);
   sx.el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; sx.close(); setTimeout(() => { if (k === 'cam' || k === 'gal') fdPhoto(slot, k === 'cam'); else if (k === 'say') openFoodSay(slot); else openFoodPick(slot); }, 220); });
 }
@@ -539,19 +539,19 @@ function fdReading(slot) { page('Reading your plate', `<div class="fd" style="${
 function fdPhotoFail(slot, why, msg) {
   const T = { offline: ['You are offline', 'Photo reading needs the internet. Type or pick the meal instead; it saves on this phone.'], consent: ['AI reading is off', msg || 'Allow AI reading in Settings → Privacy to read photos.'], off: ['Photo reading is not available', 'Type or pick the meal instead.'], blurry: ['We couldn’t read this photo', ''], too_dark: ['We couldn’t read this photo', ''], cut_off: ['We couldn’t read this photo', ''], not_food: ['That doesn’t look like a meal', 'Try again with the plate in the frame.'], unreadable: ['We couldn’t read this photo', ''], error: ['Something went wrong', msg || 'Please try again.'] }[why] || ['We couldn’t read this photo', ''];
   const tips = ['blurry', 'too_dark', 'cut_off', 'unreadable'].includes(why);
-  page('Log ' + FDSLOTN[slot].toLowerCase(), `<div class="fd" style="${fdStyle(FD.d[P().id] && FD.d[P().id].summary)}"><h2 style="margin:0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.03em">${T[0]}</h2>${T[1] ? `<p style="margin:0;font-size:15px;color:#3A3C42;line-height:1.45">${esc(T[1])}</p>` : ''}
-  ${tips ? `<div class="fd-c"><b style="display:block;font-size:15.5px;margin-bottom:6px">What helps</b><div style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#3A3C42"><span>Hold the phone above the plate</span><span>Turn on a light, avoid shadows</span><span>Keep the whole plate in the frame</span></div></div>` : ''}
+  page('Log ' + FDSLOTN[slot].toLowerCase(), `<div class="fd" style="${fdStyle(FD.d[P().id] && FD.d[P().id].summary)}"><h2 style="margin:0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.03em">${T[0]}</h2>${T[1] ? `<p style="margin:0;font-size:15px;color:#3D4654;line-height:1.45">${esc(T[1])}</p>` : ''}
+  ${tips ? `<div class="fd-c"><b style="display:block;font-size:15.5px;margin-bottom:6px">What helps</b><div style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#3D4654"><span>Hold the phone above the plate</span><span>Turn on a light, avoid shadows</span><span>Keep the whole plate in the frame</span></div></div>` : ''}
   <div class="fd-grid2">${why === 'consent' ? `<button class="fd-btn" onclick="closeL();openPerms()">Open settings</button>` : why === 'offline' ? '' : `<button class="fd-btn" onclick="fdPhoto('${slot}',true)">Retake</button>`}<button class="fd-btn fdx-sec" onclick="openFoodSay('${slot}')">Type it instead</button></div>
-  <p style="margin:0;text-align:center;font-size:12.5px;color:#5C5E66">Nothing was saved. The photo was not kept.</p></div>`, 'FOOD');
+  <p style="margin:0;text-align:center;font-size:12.5px;color:#5B6474">Nothing was saved. The photo was not kept.</p></div>`, 'FOOD');
 }
 let FDREC = null;
 function openFoodSay(slot) {
   const p = P(), lang = (window.UHL && UHL.lang && UHL.lang()) || 'en', sr = window.SpeechRecognition || window.webkitSpeechRecognition;
   page('Log ' + FDSLOTN[slot].toLowerCase(), `<div class="fd" style="${fdStyle(FD.d[p.id] && FD.d[p.id].summary)}">
   <label for="fdsay" style="font-size:15px;font-weight:600">What did you eat?</label>
-  <textarea id="fdsay" rows="3" maxlength="300" placeholder="2 idli, sambar, coconut chutney" style="width:100%;border:0;border-radius:20px;padding:14px 16px;font:inherit;font-size:16px;resize:none;background:#fff;box-shadow:inset 0 0 0 1px #E3E3DF;line-height:1.45"></textarea>
-  <div class="fd-grid2">${sr ? `<button class="fd-btn fdx-sec" id="fdmic">${ic(FDI.mic, '#111214', 18)}Speak</button>` : '<span></span>'}<button class="fd-btn" id="fdgo">Read it</button></div>
-  <p style="margin:0;font-size:13px;color:#5C5E66;line-height:1.45">Works in English and Tamil. Separate items with commas. You check everything before it saves.</p></div>`, 'FOOD');
+  <textarea id="fdsay" rows="3" maxlength="300" placeholder="2 idli, sambar, coconut chutney" style="width:100%;border:0;border-radius:20px;padding:14px 16px;font:inherit;font-size:16px;resize:none;background:#fff;box-shadow:inset 0 0 0 1px #E2E6ED;line-height:1.45"></textarea>
+  <div class="fd-grid2">${sr ? `<button class="fd-btn fdx-sec" id="fdmic">${ic(FDI.mic, '#0B1220', 18)}Speak</button>` : '<span></span>'}<button class="fd-btn" id="fdgo">Read it</button></div>
+  <p style="margin:0;font-size:13px;color:#5B6474;line-height:1.45">Works in English and Tamil. Separate items with commas. You check everything before it saves.</p></div>`, 'FOOD');
   const go = async () => { const t = ($('#fdsay').value || '').trim(); if (!t) return toast('Type what you ate'); const b = $('#fdgo'); b.disabled = true; b.textContent = 'Reading…';
     try { const fd = new FormData(); fd.append('text', t); const r = navigator.onLine ? await API(`/api/v2/food/${p.id}/read`, { method: 'POST', body: fd }) : { items: fdLocalWords(t) }; FD.tray = { slot, source: FDREC ? 'voice' : 'text', items: r.items, oil: 'normal' }; FDREC = null; openFoodConfirm(); }
     catch (e) { b.disabled = false; b.textContent = 'Read it'; toast(e.message); } };
@@ -566,8 +566,8 @@ function openFoodPick(slot, adding) {
     const q = (FD.pickQ || '').toLowerCase();
     const rows = list.filter(d => d.fit !== 'no' || q).filter(d => !q || (d.name + ' ' + d.ta).toLowerCase().includes(q)).sort((a, b) => (b.slots.includes(slot) - a.slots.includes(slot))).slice(0, 40);
     page('Pick ' + FDSLOTN[slot].toLowerCase(), `<div class="fd" style="${fdStyle(FD.d[p.id] && FD.d[p.id].summary)}">
-    <input id="fdq" type="search" value="${esc(FD.pickQ || '')}" placeholder="Search dishes" aria-label="Search dishes" style="height:46px;border:0;border-radius:23px;padding:0 18px;font:inherit;font-size:16px;background:#fff;box-shadow:inset 0 0 0 1px #E3E3DF">
-    <div class="fd-c fd-tl">${rows.map(d => `<button class="fd-row" onclick="fdPickAdd('${d.id}','${slot}',${adding ? 1 : 0})"><span class="fdx-tx"><b>${esc(d.name)}</b><small>${esc(d.serving)}${d.kcal ? ' · ' + fdKcal(d.kcal) + ' kcal' : ''}</small></span>${d.fit ? fdBadge(d.fit) : ''}</button>`).join('') || '<p style="margin:12px 0;color:#5C5E66">No dish matches. Use “Say or type it” to add your own.</p>'}</div></div>`, 'FOOD');
+    <input id="fdq" type="search" value="${esc(FD.pickQ || '')}" placeholder="Search dishes" aria-label="Search dishes" style="height:46px;border:0;border-radius:23px;padding:0 18px;font:inherit;font-size:16px;background:#fff;box-shadow:inset 0 0 0 1px #E2E6ED">
+    <div class="fd-c fd-tl">${rows.map(d => `<button class="fd-row" onclick="fdPickAdd('${d.id}','${slot}',${adding ? 1 : 0})"><span class="fdx-tx"><b>${esc(d.name)}</b><small>${esc(d.serving)}${d.kcal ? ' · ' + fdKcal(d.kcal) + ' kcal' : ''}</small></span>${d.fit ? fdBadge(d.fit) : ''}</button>`).join('') || '<p style="margin:12px 0;color:#5B6474">No dish matches. Use “Say or type it” to add your own.</p>'}</div></div>`, 'FOOD');
     const inp = $('#fdq'); let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { FD.pickQ = inp.value; const pos = inp.selectionStart; openFoodPick(slot, adding); const n = $('#fdq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch (_) {} } }, 250); };
   }).catch(e => toast(e.message));
 }
@@ -579,18 +579,18 @@ function openFoodConfirm() {
     const kc = it => { const d = fdDish(it.id); const k = d ? d.kcal : it.kcal; if (!k) return null; const f = d && d.fat >= 5 ? (t.oil === 'less' ? .9 : t.oil === 'more' ? 1.12 : 1) : 1; return [Math.round(k[0] * it.qty * f), Math.round(k[1] * it.qty * f)]; };
     const tot = t.items.reduce((a, it) => { const k = kc(it) || [0, 0]; return [a[0] + k[0], a[1] + k[1]]; }, [0, 0]), prot = t.items.reduce((a, it) => { const d = fdDish(it.id); return a + (d ? d.protein * it.qty : it.protein || 0); }, 0);
     const n = t.items.length;
-    const rows = t.items.map((it, i) => { const d = fdDish(it.id), k = kc(it), q = it.qty === .5 ? '½' : it.qty; return `<div class="fd-item"><span class="fdx-tx"><b>${esc(d ? d.name : (it.name || '').charAt(0).toUpperCase() + (it.name || '').slice(1))}${!d ? ' <span class="fd-badge fdx-o" style="vertical-align:2px">estimated</span>' : ''}</b><small>${esc(d ? (it.qty === 1 ? d.serving : q + ' × ' + d.serving) : (it.portion || ''))}${k && !kids ? ' · ' + fdKcal(k) + ' kcal' : ''}</small></span><span class="fd-qty"><button aria-label="Less ${esc(d ? d.name : it.name)}" onclick="fdQty(${i},-1)">${ic(FDI.minus, '#111214', 16)}</button><span>${q}</span><button aria-label="More ${esc(d ? d.name : it.name)}" onclick="fdQty(${i},1)">${ic(FDI.plus, '#111214', 16)}</button></span></div>`; }).join('');
+    const rows = t.items.map((it, i) => { const d = fdDish(it.id), k = kc(it), q = it.qty === .5 ? '½' : it.qty; return `<div class="fd-item"><span class="fdx-tx"><b>${esc(d ? d.name : (it.name || '').charAt(0).toUpperCase() + (it.name || '').slice(1))}${!d ? ' <span class="fd-badge fdx-o" style="vertical-align:2px">estimated</span>' : ''}</b><small>${esc(d ? (it.qty === 1 ? d.serving : q + ' × ' + d.serving) : (it.portion || ''))}${k && !kids ? ' · ' + fdKcal(k) + ' kcal' : ''}</small></span><span class="fd-qty"><button aria-label="Less ${esc(d ? d.name : it.name)}" onclick="fdQty(${i},-1)">${ic(FDI.minus, '#0B1220', 16)}</button><span>${q}</span><button aria-label="More ${esc(d ? d.name : it.name)}" onclick="fdQty(${i},1)">${ic(FDI.plus, '#0B1220', 16)}</button></span></div>`; }).join('');
     const oil = ['less', 'normal', 'more'].map(o => `<button role="radio" aria-checked="${t.oil === o}" class="${t.oil === o ? 'fdx-on' : ''}" onclick="FD.tray.oil='${o}';openFoodConfirm()">${o[0].toUpperCase() + o.slice(1)}</button>`).join('');
     const title = t.source === 'photo' ? `We see <span style="display:inline-block;background:var(--fa);color:#fff;border-radius:999px;padding:0 11px">${n}</span> thing${n === 1 ? '' : 's'}` : `${n} thing${n === 1 ? '' : 's'} to log`;
     page(FDSLOTN[t.slot], `<div class="fd" style="${fdStyle(FD.d[p.id] && FD.d[p.id].summary)}">
     <h2 style="margin:0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.03em">${title}</h2>
     <div class="fd-seg" role="radiogroup" aria-label="Meal" style="grid-template-columns:repeat(4,minmax(0,1fr))">${FDSLOTS.map(s => `<button role="radio" aria-checked="${t.slot === s}" class="${t.slot === s ? 'fdx-on' : ''}" onclick="FD.tray.slot='${s}';openFoodConfirm()">${FDSLOTN[s]}</button>`).join('')}</div>
-    <div class="fd-c" style="padding:4px 16px">${rows || '<p style="color:#5C5E66">Nothing yet.</p>'}</div>
-    <button class="fd-btn fdx-sec fdx-w" style="height:46px" onclick="openFoodPick('${t.slot}',1)">${ic(FDI.plus, '#111214', 18)}Add something we missed</button>
+    <div class="fd-c" style="padding:4px 16px">${rows || '<p style="color:#5B6474">Nothing yet.</p>'}</div>
+    <button class="fd-btn fdx-sec fdx-w" style="height:46px" onclick="openFoodPick('${t.slot}',1)">${ic(FDI.plus, '#0B1220', 18)}Add something we missed</button>
     ${n ? `<div><div style="font-size:14px;font-weight:600;margin:0 4px 8px">Cooked with oil or ghee?</div><div class="fd-seg" role="radiogroup" aria-label="Oil used" style="grid-template-columns:repeat(3,minmax(0,1fr))">${oil}</div></div>` : ''}
-    ${n && !kids ? `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="font-size:14px;color:#5C5E66">About</span><b style="font-size:17px">${fdKcal(tot)} kcal · ${Math.round(prot)} g protein</b></div>` : ''}
+    ${n && !kids ? `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="font-size:14px;color:#5B6474">About</span><b style="font-size:17px">${fdKcal(tot)} kcal · ${Math.round(prot)} g protein</b></div>` : ''}
     <button class="fd-btn fdx-w" id="fdok"${n ? '' : ' disabled'} onclick="fdSaveMeal()">Confirm ${FDSLOTN[t.slot].toLowerCase()}</button>
-    <p style="margin:0;text-align:center;font-size:12.5px;color:#5C5E66">${t.source === 'photo' ? 'Photo deleted after reading · ' : ''}Values are approximate per home serving.</p></div>`, 'FOOD');
+    <p style="margin:0;text-align:center;font-size:12.5px;color:#5B6474">${t.source === 'photo' ? 'Photo deleted after reading · ' : ''}Values are approximate per home serving.</p></div>`, 'FOOD');
   });
 }
 function fdQty(i, dir) { const it = FD.tray.items[i]; if (!it) return; const steps = [.5, 1, 1.5, 2, 3, 4]; let k = steps.indexOf(it.qty); if (k < 0) k = 1; k += dir; if (k < 0) { FD.tray.items.splice(i, 1); } else it.qty = steps[Math.min(steps.length - 1, k)]; hap(6); openFoodConfirm(); }
@@ -606,7 +606,7 @@ async function fdSaveMeal() {
 function openFoodMeal(id) {
   const p = P(), d = FD.d[p.id]; const m = d && d.meals.find(x => x.id === id); if (!m) return;
   page(FDSLOTN[m.slot] + (m.time ? ' · ' + fdT12(m.time) : ''), `<div class="fd" style="${fdStyle(d.summary)}"><div class="fd-c" style="padding:4px 16px">${m.items.map(i => `<div class="fd-item"><span class="fdx-tx"><b>${esc(i.name)}</b><small>${esc(i.qty !== 1 ? i.qty + ' × ' + (i.serving || 'serving') : i.serving || '')}${i.kcal && !d.summary.kid ? ' · ' + fdKcal(i.kcal) + ' kcal' : ''}${i.protein ? ' · ' + i.protein + ' g protein' : ''}</small></span>${i.id ? `<button class="fd-add" onclick="openDish('${i.id}')">Dish</button>` : ''}</div>`).join('')}</div>
-  ${writer(p) ? `<button class="fd-btn fdx-sec fdx-w" style="color:#C4291C" onclick="fdDelMeal('${id}')">Delete this meal</button>` : ''}</div>`, 'FOOD');
+  ${writer(p) ? `<button class="fd-btn fdx-sec fdx-w" style="color:#B42318" onclick="fdDelMeal('${id}')">Delete this meal</button>` : ''}</div>`, 'FOOD');
 }
 async function fdDelMeal(id) { if (!await uhConfirm('Delete this meal?')) return; try { await fdApi('/meals/' + id, { method: 'DELETE' }); await fdLoad(P().id, true); closeL(); renderAll(); toast('Deleted'); } catch (e) { toast(e.message) } }
 
@@ -616,18 +616,18 @@ async function openDish(id) {
   try {
     const x = await fdApi('/dishes/' + id + (p && can(p, 'all') ? '?pid=' + p.id : ''));
     const s = FD.d[p.id] && FD.d[p.id].summary, dark = S.tab === 'food' && S.sub === 'you' && s && s.route.who !== 'doctor';
-    const why = (x.why || []).map(w => `<div class="fd-why">${ic(FDI.tick, dark ? '#A6E06B' : '#1A7F37', 16)}<span><b>${esc(w.t)}</b> · ${esc(w.s)}</span></div>`).join('');
+    const why = (x.why || []).map(w => `<div class="fd-why">${ic(FDI.tick, dark ? '#A6E06B' : '#116634', 16)}<span><b>${esc(w.t)}</b> · ${esc(w.s)}</span></div>`).join('');
     const con = (x.consider || []).map(w => `<div class="fd-why">${ic(FDI.warn, '#B7791F', 16)}<span><b>${esc(w.t)}</b> · ${esc(w.s)}</span></div>`).join('');
     const vid = (x.videos || [])[0];
     const html = `<div class="${dark ? 'fd-dk' : 'fd'}" style="${dark ? '' : fdStyle(s)}">
-    ${vid ? `<div class="fd-vid" id="fdvid"><button class="fd-btn" style="background:#fff;color:#111214" onclick="fdPlay('${esc(vid.yt)}')">${ic(FDI.play, '#111214', 18)}Play cooking video</button><small style="position:absolute;left:12px;bottom:10px;color:#D6D2CA">${esc(vid.channel || '')} · YouTube</small></div>` : `<a class="fd-soon" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.name + ' recipe tamil')}" target="_blank" rel="noopener" style="text-decoration:none"><span class="fdx-ic" style="background:#FDECEA">${ic(FDI.play, '#C4291C', 18)}</span><span class="fdx-tx"><b>Cooking videos on YouTube</b><small>Our editor is choosing one for this dish</small></span>${ic(FDI.chev, '#B4B6BC', 16)}</a>`}
-    <div><h2 style="margin:0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.03em">${esc(x.name)}</h2><div lang="ta" style="font-size:15px;color:${dark ? '#A9B3A5' : '#5C5E66'};margin-top:3px">${esc(x.ta)} · ${esc(x.serving)}</div></div>
+    ${vid ? `<div class="fd-vid" id="fdvid"><button class="fd-btn" style="background:#fff;color:#0B1220" onclick="fdPlay('${esc(vid.yt)}')">${ic(FDI.play, '#0B1220', 18)}Play cooking video</button><small style="position:absolute;left:12px;bottom:10px;color:#C8CDD8">${esc(vid.channel || '')} · YouTube</small></div>` : `<a class="fd-soon" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.name + ' recipe tamil')}" target="_blank" rel="noopener" style="text-decoration:none"><span class="fdx-ic" style="background:#FDECEA">${ic(FDI.play, '#B42318', 18)}</span><span class="fdx-tx"><b>Cooking videos on YouTube</b><small>Our editor is choosing one for this dish</small></span>${ic(FDI.chev, '#B9C0CC', 16)}</a>`}
+    <div><h2 style="margin:0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.03em">${esc(x.name)}</h2><div lang="ta" style="font-size:15px;color:${dark ? '#A2A9B6' : '#5B6474'};margin-top:3px">${esc(x.ta)} · ${esc(x.serving)}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${x.fit ? fdBadge(x.fit) : ''}<span class="fd-badge fdx-s">Dish score: ${esc(x.score)}</span>${x.gi ? `<span class="fd-badge fdx-o">${esc(x.gi[0].toUpperCase() + x.gi.slice(1))} GI (measured)</span>` : ''}</div>
     <div class="fd-c fd-dl">${x.kcal ? `<div><b>${fdKcal(x.kcal)}</b><small>kcal</small></div>` : ''}<div><b>${x.protein} g</b><small>protein</small></div><div><b>${x.fibre} g</b><small>fibre</small></div><div><b>${x.carbs} g</b><small>carbs</small></div>${x.kcal ? '' : `<div><b>${x.fat} g</b><small>fat</small></div>`}</div>
     ${why || con ? `<div class="fd-c">${why ? `<div class="fd-sect" style="margin:0 0 4px">Why it fits you</div>${why}` : ''}${con ? `<div class="fd-sect" style="margin:8px 0 4px">To consider</div>${con}` : ''}</div>` : ''}
     ${(x.ingredients || []).length ? `<div class="fd-c"><div class="fd-h"><b>Ingredients</b><small>${esc(x.serving)}</small></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:14px;line-height:1.4">${x.ingredients.map(i => `<span>${esc(i)}</span>`).join('')}</div></div>` : ''}
     ${(x.steps || []).length ? `<div class="fd-c"><div class="fd-h"><b>Recipe</b><small>${x.steps.length} steps · our own words</small></div>${x.steps.map((st, i) => `<div class="fd-step"><i style="${dark ? 'background:#2A3428' : ''}">${i + 1}</i><span>${esc(st)}</span></div>`).join('')}</div>` : ''}
-    <p style="margin:0 4px;font-size:11.5px;line-height:1.45;color:${dark ? '#8E978A' : '#5C5E66'}">Approximate values for a home serving; a dietitian checks each dish. Not medical advice.</p>
+    <p style="margin:0 4px;font-size:11.5px;line-height:1.45;color:${dark ? '#838C9E' : '#5B6474'}">Approximate values for a home serving; a dietitian checks each dish. Not medical advice.</p>
     ${writer(p) && x.fit !== 'no' ? `<button class="fd-btn fdx-w" onclick="fdLogDish('${x.id}')">Log as ${esc(FDSLOTN[(FD.d[p.id] && FD.d[p.id].nextSlot) || 'lunch'].toLowerCase())}</button>` : ''}</div>`;
     page(x.name, html, 'FOOD');
   } catch (e) { toast(e.message); }
@@ -648,20 +648,20 @@ async function openFamilyKitchen(k) {
   fdCss(); const sl = new Date().getHours() < 15 ? 'lunch' : 'dinner';
   try {
     if (!FD.fam || Date.now() - FD.famAt > 10 * 60e3) { FD.fam = await fdApi('/family?slot=' + sl + '&day=' + today()); FD.famAt = Date.now(); }
-    const f = FD.fam; if (!f.sets.length) return page('Family kitchen', `<div class="fd"><div class="fd-c fd-empty"><span class="fdx-ei">${ic(FDI.people, '#2F5BFF', 30)}</span><b>No shared dinner fits everyone yet</b><p>Allergies or food styles at home rule out the sets we have. More dishes are coming.</p></div></div>`, 'FOOD');
+    const f = FD.fam; if (!f.sets.length) return page('Family kitchen', `<div class="fd"><div class="fd-c fd-empty"><span class="fdx-ei">${ic(FDI.people, '#1D5BD8', 30)}</span><b>No shared dinner fits everyone yet</b><p>Allergies or food styles at home rule out the sets we have. More dishes are coming.</p></div></div>`, 'FOOD');
     const i = Math.min(+k || 0, f.sets.length - 1), set = f.sets[i];
-    const ppl = set.plates.map(x => { const q = P(x.id) || {}; return `<div class="fd-plate"><span class="fdx-av" style="background:${q.color || '#2F5BFF'}">${esc((firstName(q) || q.name || '?')[0])}</span><span class="fdx-tx"><b>${esc(q.self ? (firstName(q) || q.name) + ' (you)' : firstName(q) || q.name || '')}</b><span class="fdx-md">${esc(x.mode)}</span><small>${esc(x.note)}</small></span></div>`; }).join('');
+    const ppl = set.plates.map(x => { const q = P(x.id) || {}; return `<div class="fd-plate"><span class="fdx-av" style="background:${q.color || '#1D5BD8'}">${esc((firstName(q) || q.name || '?')[0])}</span><span class="fdx-tx"><b>${esc(q.self ? (firstName(q) || q.name) + ' (you)' : firstName(q) || q.name || '')}</b><span class="fdx-md">${esc(x.mode)}</span><small>${esc(x.note)}</small></span></div>`; }).join('');
     const days = f.sets.slice(0, 3).map((s, j) => `<div class="${j === i ? 'fdx-on' : ''}"><small>${j === 0 ? 'Option 1' : 'Option ' + (j + 1)}</small><b>${esc(s.name)}</b></div>`).join('');
-    page('Family kitchen', `<div class="fd" style="--fa:#2F5BFF;--fat:#EAF0FF">
+    page('Family kitchen', `<div class="fd" style="--fa:#1D5BD8;--fat:#E8EFFD">
     <h2 style="margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.035em">One ${sl}, <span style="display:inline-block;background:var(--fa);color:#fff;border-radius:999px;padding:0 12px">${set.plates.length}</span> plates</h2>
-    <div class="fd-c"><b style="display:block;font-size:17px">${esc(set.name)}</b><small style="display:block;font-size:13.5px;color:#5C5E66;margin:4px 0 8px">Tamil Nadu · ${set.mins} min · fits everyone at home</small><span class="fd-badge fdx-g">Safe for all ${set.plates.length} profiles</span></div>
+    <div class="fd-c"><b style="display:block;font-size:17px">${esc(set.name)}</b><small style="display:block;font-size:13.5px;color:#5B6474;margin:4px 0 8px">Tamil Nadu · ${set.mins} min · fits everyone at home</small><span class="fd-badge fdx-g">Safe for all ${set.plates.length} profiles</span></div>
     <div class="fd-c" style="padding:2px 16px">${ppl}</div>
     ${f.tip ? `<div class="fd-note">${ic(FDI.spark, 'var(--fa)', 18)}<span>${esc(f.tip)}</span></div>` : ''}
     ${f.sets.length > 1 ? `<div class="fd-c"><div class="fd-h"><b>Other options</b><small>tap to switch</small></div><div class="fd-mini">${f.sets.slice(0, 3).map((s, j) => `<div class="${j === i ? 'fdx-on' : ''}" role="button" tabindex="0" style="cursor:pointer" onclick="openFamilyKitchen(${j})"><small>Option ${j + 1}</small><b>${esc(s.name)}</b></div>`).join('')}</div></div>` : ''}
     <div class="fd-grid2"><button class="fd-btn fdx-sec" onclick="fdFamGrocery(${i})">Grocery list</button><button class="fd-btn" onclick="fdFamCook(${i})">Cook this</button></div></div>`, 'FOOD');
   } catch (e) { toast(e.message); }
 }
-function fdFamGrocery(i) { const set = FD.fam.sets[i]; Promise.all(set.dishes.map(d => fdApi('/dishes/' + d.id))).then(ds => { const items = [...new Set(ds.flatMap(x => x.ingredients || []))]; page('Grocery list', `<div class="fd"><div class="fd-c fd-tl">${items.map(k => `<label class="fd-row" style="cursor:pointer"><input type="checkbox" style="width:22px;height:22px;accent-color:#2F5BFF;flex:none"><span class="fdx-tx"><b style="font-weight:500">${esc(k)}</b></span></label>`).join('')}</div><p style="margin:0 4px;font-size:12.5px;color:#5C5E66">Quantities are for one serving; multiply by the plates at home.</p></div>`, 'FOOD'); }).catch(e => toast(e.message)); }
+function fdFamGrocery(i) { const set = FD.fam.sets[i]; Promise.all(set.dishes.map(d => fdApi('/dishes/' + d.id))).then(ds => { const items = [...new Set(ds.flatMap(x => x.ingredients || []))]; page('Grocery list', `<div class="fd"><div class="fd-c fd-tl">${items.map(k => `<label class="fd-row" style="cursor:pointer"><input type="checkbox" style="width:22px;height:22px;accent-color:#1D5BD8;flex:none"><span class="fdx-tx"><b style="font-weight:500">${esc(k)}</b></span></label>`).join('')}</div><p style="margin:0 4px;font-size:12.5px;color:#5B6474">Quantities are for one serving; multiply by the plates at home.</p></div>`, 'FOOD'); }).catch(e => toast(e.message)); }
 function fdFamCook(i) { const set = FD.fam.sets[i], p = P(); if (!writer(p)) return toast('Saved as tonight’s plan'); FD.tray = { slot: new Date().getHours() < 15 ? 'lunch' : 'dinner', source: 'plan', items: set.dishes.map(d => ({ id: d.id, name: d.name, qty: 1 })), oil: 'normal' }; openFoodConfirm(); }
 function openTiffin(kind) {
   fdCss(); const isD = kind === 'dietitian', on = fdSvcOn(isD ? 'dietitian' : 'tiffin');
@@ -726,10 +726,10 @@ function openDietMode() {
   const s = d.summary, pr = s.profile, on = fdDietOn();
   const STY = { veg: 'Vegetarian', egg: 'Eggetarian', nonveg: 'Non-veg', vegan: 'Vegan', jain: 'Jain' };
   page('Diet mode', `<div class="fd" style="${fdStyle(s)}">
-  <div class="fd-c" style="display:flex;align-items:center;gap:12px"><span class="fdx-tx" style="flex:1;min-width:0"><b style="display:block;font-size:17px">Diet mode</b><small style="display:block;font-size:13.5px;color:#5C5E66;line-height:1.4">${on ? 'On · Food is in your tab bar' : 'Off · no Food tab'}</small></span>
-  <button role="switch" aria-checked="${on}" aria-label="Diet mode" id="fddm" onclick="fdDietSet(${on ? 0 : 1})" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#34C759' : '#E5E5EA'};position:relative;display:block;transition:background .2s"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>
+  <div class="fd-c" style="display:flex;align-items:center;gap:12px"><span class="fdx-tx" style="flex:1;min-width:0"><b style="display:block;font-size:17px">Diet mode</b><small style="display:block;font-size:13.5px;color:#5B6474;line-height:1.4">${on ? 'On · Food is in your tab bar' : 'Off · no Food tab'}</small></span>
+  <button role="switch" aria-checked="${on}" aria-label="Diet mode" id="fddm" onclick="fdDietSet(${on ? 0 : 1})" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#16A34A' : '#E6E9EF'};position:relative;display:block;transition:background .2s"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>
   ${pr ? `<div class="fd-c fd-tl"><div class="fd-row"><span class="fdx-tx"><small>Goal</small><b>${esc(s.modeName)}${pr.goal ? ' · ' + pr.goal + ' kg' : ''}</b></span><button class="fd-add" onclick="openFoodSetup('${me}')">Change</button></div>${pr.style ? `<div class="fd-row"><span class="fdx-tx"><small>Food style</small><b>${esc(STY[pr.style] || pr.style)}</b></span></div>` : ''}</div>` : ''}
-  <p style="margin:0 4px;font-size:13.5px;color:#5C5E66;line-height:1.5">With diet mode on, the Food tab shows your plate for the day, meal ideas from Tamil Nadu dishes, home workouts and your body numbers. Turning it off hides the tab; your settings and the meals you logged are kept.</p></div>`, 'YOU');
+  <p style="margin:0 4px;font-size:13.5px;color:#5B6474;line-height:1.5">With diet mode on, the Food tab shows your plate for the day, meal ideas from Tamil Nadu dishes, home workouts and your body numbers. Turning it off hides the tab; your settings and the meals you logged are kept.</p></div>`, 'YOU');
 }
 async function fdDietSet(on) {
   const me = ME.me, d = FD.d[me], pr = d && d.summary && d.summary.profile;
@@ -747,23 +747,23 @@ function openYourTabs() {
   fdCss(); if (!FDTSEL) FDTSEL = fdTabsBase().slice(); const dOn = fdDietOn();
   const N = { records: ['Lab', 'Reports and tests'], meds: ['Medicine', 'Reminders and orders'], food: ['Food', 'Meals, body, workouts'], cover: ['Insurance', 'Cards, claims, schemes'], visits: ['Appointments', 'Doctors and vaccines'] };
   const order = [...FDTSEL, ...FDTABS.filter(k => !FDTSEL.includes(k) && k !== 'food')];
-  const rows = order.map((k, i) => { const on = FDTSEL.includes(k), j = FDTSEL.indexOf(k); return `<div class="fd-row"><span class="fd-ord">${on ? `<button aria-label="Move ${N[k][0]} earlier" ${j === 0 ? 'disabled' : ''} onclick="fdTabMove('${k}',-1)">${ic('<path d="M6 15l6-6 6 6"/>', '#3A3C42', 16)}</button><button aria-label="Move ${N[k][0]} later" ${j === 3 ? 'disabled' : ''} onclick="fdTabMove('${k}',1)">${ic('<path d="M6 9l6 6 6-6"/>', '#3A3C42', 16)}</button>` : ''}</span><span class="fdx-tx"><b>${N[k][0]}</b><small>${k === 'food' ? 'On while diet mode is on' : on ? N[k][1] : 'Off · in your profile menu'}</small></span><button role="switch" aria-checked="${on}" aria-label="${N[k][0]} in the tab bar"${k === 'food' ? ' aria-disabled="true"' : ''} onclick="fdTabToggle('${k}')" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#34C759' : '#E5E5EA'};position:relative;display:block;opacity:${k === 'food' ? .55 : 1}"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>`; }).join('');
+  const rows = order.map((k, i) => { const on = FDTSEL.includes(k), j = FDTSEL.indexOf(k); return `<div class="fd-row"><span class="fd-ord">${on ? `<button aria-label="Move ${N[k][0]} earlier" ${j === 0 ? 'disabled' : ''} onclick="fdTabMove('${k}',-1)">${ic('<path d="M6 15l6-6 6 6"/>', '#3D4654', 16)}</button><button aria-label="Move ${N[k][0]} later" ${j === 3 ? 'disabled' : ''} onclick="fdTabMove('${k}',1)">${ic('<path d="M6 9l6 6 6-6"/>', '#3D4654', 16)}</button>` : ''}</span><span class="fdx-tx"><b>${N[k][0]}</b><small>${k === 'food' ? 'On while diet mode is on' : on ? N[k][1] : 'Off · in your profile menu'}</small></span><button role="switch" aria-checked="${on}" aria-label="${N[k][0]} in the tab bar"${k === 'food' ? ' aria-disabled="true"' : ''} onclick="fdTabToggle('${k}')" style="width:59px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;flex:none;cursor:pointer"><span style="width:51px;height:31px;border-radius:16px;background:${on ? '#16A34A' : '#E6E9EF'};position:relative;display:block;opacity:${k === 'food' ? .55 : 1}"><i style="position:absolute;top:2px;${on ? 'right' : 'left'}:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></i></span></button></div>`; }).join('');
   const prev = ['summary', ...FDTSEL].map(k => ({ summary: 'Home', records: 'Lab', meds: 'Medicine', food: 'Food', cover: 'Insurance', visits: 'Visits' })[k]);
   let acc = ''; try { acc = localStorage.getItem('uh-fdacc') || '' } catch (_) {}
-  const sw = [['', 'Follow my mode'], ['#2F5BFF', 'Blue'], ['#1A7F37', 'Green'], ['#C2410C', 'Orange'], ['#A33A63', 'Rose']].map(([c, n]) => `<button aria-pressed="${acc === c}" onclick="try{localStorage.setItem('uh-fdacc','${c}')}catch(_){};openYourTabs()" style="border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:inherit;min-width:0"><span style="width:40px;height:40px;border-radius:20px;background:${c || 'conic-gradient(#2F5BFF 0 25%,#1A7F37 0 50%,#C2410C 0 75%,#A33A63 0)'};${acc === c ? `box-shadow:0 0 0 3px #F2F2EF,0 0 0 5px ${c || '#111214'}` : ''}"></span><small style="font-size:11.5px;color:#3A3C42;text-align:center;line-height:1.2">${n}</small></button>`).join('');
+  const sw = [['', 'Follow my mode'], ['#1D5BD8', 'Blue'], ['#116634', 'Green'], ['#C2410C', 'Orange'], ['#A33A63', 'Rose']].map(([c, n]) => `<button aria-pressed="${acc === c}" onclick="try{localStorage.setItem('uh-fdacc','${c}')}catch(_){};openYourTabs()" style="border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:inherit;min-width:0"><span style="width:40px;height:40px;border-radius:20px;background:${c || 'conic-gradient(#1D5BD8 0 25%,#116634 0 50%,#C2410C 0 75%,#A33A63 0)'};${acc === c ? `box-shadow:0 0 0 3px #F1F3F7,0 0 0 5px ${c || '#0B1220'}` : ''}"></span><small style="font-size:11.5px;color:#3D4654;text-align:center;line-height:1.2">${n}</small></button>`).join('');
   page('Your tabs', `<div class="fd">
-  <div aria-label="Tab bar preview" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0;height:52px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:space-around;font-size:12px;color:#5C5E66;padding:0 6px">${prev.map((n, i) => `<span style="${i === 0 ? 'color:#111214;font-weight:600' : ''};white-space:nowrap">${n}</span>`).join('')}</div><span style="width:52px;height:52px;border-radius:26px;background:#E5323B;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none">SOS</span></div>
-  <div style="display:flex;justify-content:space-between;padding:0 4px;font-size:13px;font-weight:600;color:#5C5E66"><span>CHOOSE 4</span><span>${FDTSEL.length} of 4</span></div>
+  <div aria-label="Tab bar preview" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0;height:52px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:space-around;font-size:12px;color:#5B6474;padding:0 6px">${prev.map((n, i) => `<span style="${i === 0 ? 'color:#0B1220;font-weight:600' : ''};white-space:nowrap">${n}</span>`).join('')}</div><span style="width:52px;height:52px;border-radius:26px;background:#E5323B;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none">SOS</span></div>
+  <div style="display:flex;justify-content:space-between;padding:0 4px;font-size:13px;font-weight:600;color:#5B6474"><span>CHOOSE 4</span><span>${FDTSEL.length} of 4</span></div>
   <div class="fd-c fd-tl">${rows}</div>
-  <p style="margin:-2px 4px 0;font-size:13px;color:#5C5E66;line-height:1.45">Home and SOS always stay. A tab you switch off is never lost: it stays in your profile menu. ${dOn ? 'Food stays while diet mode is on.' : 'Food appears when you turn on diet mode.'}</p>
+  <p style="margin:-2px 4px 0;font-size:13px;color:#5B6474;line-height:1.45">Home and SOS always stay. A tab you switch off is never lost: it stays in your profile menu. ${dOn ? 'Food stays while diet mode is on.' : 'Food appears when you turn on diet mode.'}</p>
   <div class="fd-sect">Food colour</div><div class="fd-c" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;justify-items:center">${sw}</div>
   <button class="fd-btn fdx-w" ${FDTSEL.length === 4 ? '' : 'disabled'} onclick="fdTabsSet(FDTSEL);FDTSEL=null;closeL();renderAll();toast('Saved')">Save</button>
-  ${FDTSEL.length === 4 ? '' : '<p style="margin:-4px 0 0;text-align:center;font-size:13px;color:#5C5E66">Choose exactly four</p>'}</div>`, 'YOU');
+  ${FDTSEL.length === 4 ? '' : '<p style="margin:-4px 0 0;text-align:center;font-size:13px;color:#5B6474">Choose exactly four</p>'}</div>`, 'YOU');
 }
 function fdTabToggle(k) { if (k === 'food') { toast(fdDietOn() ? 'Food stays while diet mode is on' : 'Turn on diet mode to add Food'); return; } if (FDTSEL.includes(k)) FDTSEL = FDTSEL.filter(x => x !== k); else if (FDTSEL.length < 4) FDTSEL.push(k); else { toast('Switch one off first'); return; } hap(8); openYourTabs(); }
 function fdTabMove(k, d) { const i = FDTSEL.indexOf(k), j = i + d; if (i < 0 || j < 0 || j > 3) return; [FDTSEL[i], FDTSEL[j]] = [FDTSEL[j], FDTSEL[i]]; openYourTabs(); }
 /* the rows the app shows in its own settings and profile menu. Since the stage 1 shell (6 Dec) there is no tab bar on any
    screen and every place opens from the Menu, so "Your tabs" and the "Not in your tab bar" rows are gone (7 Dec 2026). */
 function foodYouRows() {
-  return yuRow(FDI.fork, '#1A7F37', 'Diet mode', fdDietOn() ? 'On' : 'Off', 'openDietMode()');
+  return yuRow(FDI.fork, '#116634', 'Diet mode', fdDietOn() ? 'On' : 'Off', 'openDietMode()');
 }

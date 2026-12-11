@@ -1,0 +1,37 @@
+name: tests
+
+# The suite used to run only on a push to main, as the first step of the deploy, so a pull request's tests first ran
+# while it was being shipped (PR #82, 11 Dec 2026). This runs the same four parts on every pull request, so a red
+# build is seen in review, before the merge that deploys it. Same shards and Python as gcp-deploy.yml.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true          # a new push to the PR replaces the run for the old one
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: test (part ${{ matrix.shard }} of 4)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q --durations=25
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/4

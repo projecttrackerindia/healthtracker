@@ -313,16 +313,26 @@ def tick(db: Session) -> int:
     """Every few seconds: any ring that has run out moves to the next partner."""
     moved = 0
     t = now()
-    for o in db.scalars(select(Order).where(Order.kind.in_(("medicine", "lab")), Order.status == "placed", Order.accepted_at.is_(None))).all():
-        tl = o.timeline or []
-        if any(x.get("s") == "unclaimed" for x in tl):
-            continue
-        since = o.offered_at if o.offered_at is not None else (o.created or t)
-        if t - since < window(o.kind):
-            continue
-        close(db, o, "missed" if since else "declined")
-        move_on(db, o)
-        moved += 1
+    db.flush()      # the re-read below replaces in-memory values with the database's, so write the caller's first
+    due = [x.id for x in db.scalars(select(Order).where(Order.kind.in_(("medicine", "lab")), Order.status == "placed", Order.accepted_at.is_(None))).all()]
+    for oid in due:
+        # Read the order again under a row lock: a partner may have accepted it since the list above was read. The
+        # accept path takes the same lock, so either the accept lands first (and this skips it) or this moves it on
+        # first (and the accept is told the order went to another partner). Never both.
+        o = db.get(Order, oid, with_for_update=True, populate_existing=True)
+        try:
+            if not o or o.status != "placed" or o.accepted_at:
+                continue
+            if any(x.get("s") == "unclaimed" for x in (o.timeline or [])):
+                continue
+            since = o.offered_at if o.offered_at is not None else (o.created or t)
+            if t - since < window(o.kind):
+                continue
+            close(db, o, "missed" if since else "declined")
+            move_on(db, o)
+            moved += 1
+        finally:
+            db.commit()                  # one order at a time: the lock is never held while the next one is looked at
     return moved
 
 
@@ -552,7 +562,7 @@ def settings(b: SettingsIn, ctx=Depends(_partner), db: Session = Depends(get_db,
 
 
 def _offer(db: Session, s: Store, oid: str) -> Order:
-    o = db.get(Order, oid, with_for_update=True)
+    o = db.get(Order, oid, with_for_update=True, populate_existing=True)
     if not o or o.store_id != s.id:
         raise HTTPException(404, "This order went to another partner.")
     if o.status != "placed" or o.accepted_at:
