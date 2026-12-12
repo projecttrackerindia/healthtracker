@@ -214,9 +214,13 @@ app.include_router(eye_api.fr)
 from api import proactive as proactive_api  # noqa: E402
 from api import tasks as tasks_api  # noqa: E402
 from api import tech as tech_api  # noqa: E402
+from api import business as business_api  # noqa: E402
+from api import verify as verify_api  # noqa: E402
 app.include_router(proactive_api.r)
 app.include_router(tasks_api.r)
 app.include_router(tech_api.r)
+app.include_router(business_api.r)
+app.include_router(verify_api.r)
 from api import abdm as abdm_api, export as export_api, medid as medid_api, network as network_api  # noqa: E402
 app.include_router(medid_api.r)
 from api import uplink as uplink_api  # noqa: E402
@@ -530,6 +534,13 @@ def desk_page(rest: str = ""):
 def tech_page(request: Request):
     return FileResponse(ROOT / "tech" / "index.html", media_type="text/html; charset=utf-8",
                         headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+
+
+@app.api_route("/tech/sw.js", methods=["GET", "HEAD"], include_in_schema=False)
+def tech_sw():
+    """Collect's service worker: the app opens with no signal (the day's route is kept by the page itself)."""
+    return FileResponse(ROOT / "tech" / "sw.js", media_type="text/javascript; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/tech"})
 
 
 @app.api_route("/tech/manifest.webmanifest", methods=["GET", "HEAD"], include_in_schema=False)
