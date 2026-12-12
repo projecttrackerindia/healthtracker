@@ -9,6 +9,7 @@
 #   bash deploy/vm/set-keys.sh firebase        # mobile number sign-in codes via Firebase
 #   bash deploy/vm/set-keys.sh google          # "Continue with Google" sign-in button
 #   bash deploy/vm/set-keys.sh msg91           # SOS SMS without a tap (after DLT registration)
+#   bash deploy/vm/set-keys.sh whatsapp        # WhatsApp: access key, number, SOS and login-code templates
 #   bash deploy/vm/set-keys.sh datakey         # checks DATA_KEY exists; creates it only if it never existed
 #
 # Keys are never printed, never written to the repo, and never sent anywhere but Secret Manager.
@@ -75,6 +76,24 @@ msg91() {
   done
 }
 
+whatsapp() {
+  echo "WhatsApp through Meta (Urban Health: +91 93636 53713)"
+  echo "  The access key: business.facebook.com → Settings → System users → (your system user) → Generate token,"
+  echo "  app Urban Health, never expires, permissions whatsapp_business_messaging + whatsapp_business_management."
+  echo "  Turn on login codes only once uh_code shows Active in WhatsApp Manager AND a payment method is added there."
+  if has WA_TOKEN; then echo "  ✓ WA_TOKEN already set"; else
+    v=$(ask "WA_TOKEN (paste; hidden; Enter to skip)")
+    if [[ -z "$v" ]]; then echo "  skipped WA_TOKEN"; elif [[ "$v" != EAA* ]]; then echo "  that does not look like a Meta access token (they start with EAA) — skipped"; else put WA_TOKEN "$v"; CHANGED=1; fi
+  fi
+  for kv in WA_PHONE_ID=1427696957101299 WA_TEMPLATE_SOS=uh_sos; do
+    n=${kv%%=*}; has "$n" && { echo "  ✓ $n already set"; continue; }; put "$n" "${kv#*=}"; CHANGED=1
+  done
+  if has WA_TEMPLATE_OTP; then echo "  ✓ WA_TEMPLATE_OTP already set (login codes go by WhatsApp)"; else
+    read -r -p "  Is uh_code Active and a payment method added, so login codes can go by WhatsApp now? [y/N] " a
+    [[ "$a" == [yY] ]] && { put WA_TEMPLATE_OTP uh_code; CHANGED=1; } || echo "  login codes stay off for now; run this again later"
+  fi
+}
+
 razorpay() {
   echo "Online payments (Razorpay): Dashboard → Account & Settings → API Keys, and Webhooks"
   for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do
@@ -115,9 +134,9 @@ datakey() {
 }
 
 case "${1:-all}" in
-  vapid) vapid ;; maps) maps ;; razorpay) razorpay ;; status) status ;; firebase) firebase ;; google) google ;; msg91) msg91 ;; datakey) datakey ;;
+  vapid) vapid ;; maps) maps ;; razorpay) razorpay ;; status) status ;; firebase) firebase ;; google) google ;; msg91) msg91 ;; whatsapp) whatsapp ;; datakey) datakey ;;
   all) datakey; vapid; maps; firebase; google ;;
-  *) echo "usage: $0 [status|razorpay|vapid|maps|firebase|google|msg91|datakey]"; exit 2 ;;
+  *) echo "usage: $0 [status|razorpay|vapid|maps|firebase|google|msg91|whatsapp|datakey]"; exit 2 ;;
 esac
 
 if [[ "$CHANGED" == 1 ]]; then
