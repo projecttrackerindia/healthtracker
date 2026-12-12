@@ -2077,7 +2077,11 @@ CATEGORIES = [("meds", "Medicine reminders", "At dose time, and when a dose is m
               ("reports", "Reports and prescriptions", "When a report is ready or a doctor sends a prescription"),
               ("family", "Family", "Someone joins, leaves, or changes what they share with you"),
               ("insights", "Health insights", "At most one a day"),
-              ("safety", "Emergencies", "SOS and urgent blood requests. Always on.")]
+              ("safety", "Emergencies", "SOS and urgent blood requests. Always on."),
+              # WhatsApp (Dec 2026): both are opt-in, so they start off and only the person turns them on
+              ("wa", "WhatsApp updates", "Medicine reminders, reports ready and order updates on WhatsApp, to your verified mobile"),
+              ("offers", "Offers on WhatsApp", "Occasional offers and health camps near you. At most twice a month")]
+OPT_IN = {"wa", "offers"}
 
 
 def _visible(db: Session, u: User, n: Notice, people: dict) -> bool:
@@ -2156,7 +2160,8 @@ def inbox_clear(body: MarkIn, u: User = Depends(need_user), db: Session = Depend
 def get_prefs(u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
     pr = db.get(NoticePref, u.id)
     p = (pr.prefs if pr else {}) or {}
-    return [{"key": k, "title": t, "sub": d, "on": True if k == "safety" else p.get(k, True) is not False, "locked": k == "safety"} for k, t, d in CATEGORIES]
+    return [{"key": k, "title": t, "sub": d, "on": True if k == "safety" else (p.get(k) is True if k in OPT_IN else p.get(k, True) is not False),
+             "locked": k == "safety"} for k, t, d in CATEGORIES]
 
 
 class PrefIn(BaseModel):
@@ -2168,8 +2173,10 @@ class PrefIn(BaseModel):
 def set_prefs(body: PrefIn, u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
     if body.key not in {k for k, _, _ in CATEGORIES} or body.key == "safety":
         raise HTTPException(400, "This one cannot be changed")
+    if body.on and body.key in OPT_IN and not (u.phone and u.phone_verified):
+        raise HTTPException(400, "Add and verify your mobile number first (Sign-in and security), then turn this on.")
     pr = db.get(NoticePref, u.id) or NoticePref(user_id=u.id, prefs={})
-    pr.prefs = {**(pr.prefs or {}), body.key: bool(body.on)}
+    pr.prefs = {**(pr.prefs or {}), body.key: bool(body.on), **({f"{body.key}_at": int(_time.time())} if body.key in OPT_IN else {})}   # when consent was given or withdrawn
     db.merge(pr)
     db.commit()
     return {"ok": True}

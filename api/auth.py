@@ -384,8 +384,10 @@ def get_flow(db: Session, fid: str, kind: str) -> AuthFlow:
     return f
 
 
-def send_code(request: Request, db: Session, target: str, kind: str, purpose: str) -> dict:
-    """Create and deliver a code. Returns {'demo': code} only when OTP_DEMO=1."""
+def send_code(request: Request, db: Session, target: str, kind: str, purpose: str, email_to: str = "") -> dict:
+    """Create and deliver a code. Returns {'demo': code} only when OTP_DEMO=1.
+    A mobile code goes by WhatsApp (then SMS when there is one). email_to: deliver this mobile's code to that email instead
+    ("Didn't get it? Send it to my email"). If every mobile route fails and the account has an email, the code goes there."""
     limit(request, "otp:target", 8, 3600, subject=target)
     hour = db.scalar(select(func.count(OtpCode.id)).where(OtpCode.target == target, OtpCode.created > now() - 3600)) or 0
     last = db.scalar(select(func.max(OtpCode.created)).where(OtpCode.target == target)) or 0
@@ -393,7 +395,7 @@ def send_code(request: Request, db: Session, target: str, kind: str, purpose: st
         raise HTTPException(429, f"Please wait {45 - (now() - last)} seconds before asking for another code.")
     if hour >= 6:
         raise HTTPException(429, "Too many codes requested for this address. Try again in an hour.")
-    ready = messaging.email_ready() if kind == "email" else messaging.sms_ready()
+    ready = messaging.email_ready() if (kind == "email" or email_to) else messaging.sms_ready()
     if not ready and not messaging.demo():
         raise HTTPException(503, ("Email" if kind == "email" else "SMS") + " codes are not set up on this server yet. Use a passkey or password.")
     code = f"{secrets.randbelow(10 ** 6):06d}"
@@ -406,13 +408,30 @@ def send_code(request: Request, db: Session, target: str, kind: str, purpose: st
     via = ""
     if ready:
         try:
-            via = messaging.send_email(target, code, purpose) if kind == "email" else messaging.send_sms(target, code)
+            if email_to:
+                messaging.send_email(email_to, code, purpose)
+                via = "email"
+            else:
+                via = messaging.send_email(target, code, purpose) if kind == "email" else messaging.send_sms(target, code)
         except Exception as e:
             print("[auth] delivery failed:", str(e)[:200], flush=True)
-            if not messaging.demo():
-                raise HTTPException(502, "We could not send the code right now. Please try again shortly.")
-    out = {"wa": True} if via == "whatsapp" else {}
+            backup = _backup_email(db, target) if kind == "phone" and not email_to and messaging.email_ready() else ""
+            try:
+                if not backup:
+                    raise RuntimeError("no backup")
+                messaging.send_email(backup, code, purpose)   # the same code, so the mobile flow still checks it
+                via, email_to = "email", backup
+            except Exception:
+                if not messaging.demo():
+                    raise HTTPException(502, "We could not send the code right now. Please try again shortly, or use your email.")
+    out = {"wa": True} if via == "whatsapp" else {"viaEmail": True, "sentTo": masked("email", email_to)} if via == "email" and kind == "phone" else {}
     return {**out, "demo": code} if messaging.demo() else out
+
+
+def _backup_email(db: Session, phone: str) -> str:
+    """The verified-or-not email on the account that uses this mobile, for a code WhatsApp could not deliver."""
+    u = find_user(db, phone)
+    return (u.email or "") if u and not u.disabled else ""
 
 
 def check_code(db: Session, target: str, purpose: str, code: str) -> bool:
@@ -551,6 +570,7 @@ class FlowCode(BaseModel):
     code: str = ""
     firebaseToken: str = ""   # Firebase Phone Authentication: the browser's ID token stands in for the code
     rsms: str = ""            # reverse SMS: the id of a verified text the person sent us from this number
+    wa: bool = False          # ticked "Also send my reminders and updates on WhatsApp" (an opt-in; never assumed)
 
 
 @r.post("/signup/verify", dependencies=[Depends(csrf)])
@@ -718,6 +738,8 @@ def otp_verify(body: FlowCode, request: Request, response: Response, db: Session
         if find_user(db, d["target"]):
             raise HTTPException(409, "This number now has an account. Sign in instead.")
         f.kind, f.expires = "newacct", now() + 900
+        if body.wa and d["kind"] == "phone":
+            f.data = {**d, "wa": True}
         return {"newAccount": f.id, "channel": d["kind"], d["kind"]: masked(d["kind"], d["target"])}
     if not f.user_id:
         if body.rsms:
@@ -731,11 +753,21 @@ def otp_verify(body: FlowCode, request: Request, response: Response, db: Session
         u.email_verified = True
     else:
         u.phone_verified = True
+        if body.wa:
+            wa_opt_in(db, u.id)
     if d["purpose"] == "reset":
         f.kind, f.expires = "reset", now() + 600
         return {"reset": f.id}
     db.delete(f)
     return start_session(request, response, db, u, "otp")
+
+
+def wa_opt_in(db: Session, user_id: str) -> None:
+    """The person ticked WhatsApp updates while proving their mobile: reminders and updates may now go there (Settings turns it off)."""
+    from .models import NoticePref
+    pr = db.get(NoticePref, user_id) or NoticePref(user_id=user_id, prefs={})
+    pr.prefs = {**(pr.prefs or {}), "wa": True, "wa_at": now()}
+    db.merge(pr)
 
 
 class NewAcct(BaseModel):
@@ -788,6 +820,8 @@ def otp_create(body: NewAcct, request: Request, response: Response, db: Session 
     db.delete(f)
     db.flush()
     record_consent(db, request, u, "otp")
+    if f.data.get("wa"):
+        wa_opt_in(db, u.id)
     out = start_session(request, response, db, u, "otp")
     b = body.backup.strip()
     if b:
@@ -1487,6 +1521,7 @@ async def rsms_inbound(request: Request, db: Session = Depends(get_db, scope="fu
 class CodeSend(BaseModel):
     flow: str
     kind: str   # otp | signup | contact
+    to: str = ""   # "email": a mobile sign-in code goes to the account's email instead (WhatsApp did not arrive)
 
 
 @r.post("/code/send", dependencies=[Depends(csrf)])
@@ -1504,5 +1539,13 @@ def code_send(body: CodeSend, request: Request, db: Session = Depends(get_db, sc
         return {"sentTo": "the email on this account", "channel": "email", "viaEmail": True}
     if body.kind == "otp" and not pf.user_id and not d.get("new"):
         return {"sentTo": masked(d["kind"], d["target"]), "channel": d["kind"]}   # same answer whether or not the account exists
+    if body.to == "email" and d.get("kind") == "phone":
+        u = db.get(User, pf.user_id) if pf.user_id else None
+        mail = (u.email or "") if u and not u.disabled else ""
+        if not mail:
+            raise HTTPException(400, "There is no email on this account. Sign in with your email, or try WhatsApp again." if pf.user_id else
+                                "A new account by mobile needs the WhatsApp code. Or create your account with your email instead.")
+        out = send_code(request, db, d["target"], "phone", purpose, email_to=mail)
+        return {"sentTo": masked("email", mail), "channel": "phone", "viaEmail": True, **{k: v for k, v in out.items() if k == "demo"}}
     out = send_code(request, db, d["target"], d["kind"], purpose)
     return {"sentTo": masked(d["kind"], d["target"]), "channel": d["kind"], **out}

@@ -22,13 +22,38 @@ def ready() -> bool:
     return bool(os.getenv("WA_TOKEN") and os.getenv("WA_PHONE_ID"))
 
 
-def _post(payload: dict) -> dict:
+def _post_once(payload: dict) -> dict:
     req = urllib.request.Request(f"https://graph.facebook.com/v20.0/{os.getenv('WA_PHONE_ID')}/messages", method="POST", data=json.dumps(payload).encode(),
                                  headers={"Authorization": "Bearer " + os.getenv("WA_TOKEN", ""), "Content-Type": "application/json"})
     try:
         return json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"WhatsApp {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}") from e
+        raise Retry(e.code, f"WhatsApp {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}") if e.code >= 500 or e.code == 429 else \
+            RuntimeError(f"WhatsApp {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}") from e
+    except (urllib.error.URLError, TimeoutError, OSError) as e:   # network trouble: worth one more try
+        raise Retry(0, f"WhatsApp unreachable: {str(e)[:200]}") from e
+
+
+class Retry(RuntimeError):
+    """A failure that may pass on its own (Meta busy, rate limit, network): tried once more after a short wait."""
+    def __init__(self, code: int, msg: str):
+        super().__init__(msg)
+        self.code = code
+
+
+RETRY_WAIT = 1.5
+
+
+def _post(payload: dict) -> dict:
+    try:
+        return _post_once(payload)
+    except Retry:
+        import time as _t
+        _t.sleep(RETRY_WAIT)
+        try:
+            return _post_once(payload)
+        except Retry as e:
+            raise RuntimeError(str(e)) from e
 
 
 def _param(text: str, n: int) -> str:
@@ -95,3 +120,36 @@ def send_sos(phone: str, name: str, link: str, text: str) -> bool:
     except Exception as e:
         print("[whatsapp] sos failed:", str(e)[:200], flush=True)
         return send(phone, text)
+
+
+# ---- updates the person asked for on WhatsApp (Dec 2026) ----------------------------------------------------------------------------
+# Meta rejects one catch-all "notice" template, so each kind of update has its own approved utility template. Each sends only
+# what is safe on a lock screen: a first name, a time or a short status, never a test, medicine or diagnosis.
+TEMPLATES = {   # env name: what fills {{1}}, {{2}}
+    "WA_TEMPLATE_MED": "uh_med_reminder",       # whose ("your" / "Amma's"), the dose time ("8:00 AM")
+    "WA_TEMPLATE_REPORT": "uh_report_ready",    # whose ("your" / "Amma's")
+    "WA_TEMPLATE_ORDER": "uh_order_update",     # the status ("Technician on the way")
+}
+
+
+def template_ready(env: str) -> bool:
+    return ready() and bool(os.getenv(env))
+
+
+def send_template(phone: str, env: str, params: list[str]) -> bool:
+    """One approved template by its setting name, e.g. WA_TEMPLATE_MED. Best effort: False rather than an error."""
+    phone = (phone or "").strip()
+    if not phone.startswith("+"):
+        phone = "+91" + phone.lstrip("0") if len(phone.lstrip("0")) == 10 else phone
+    if not (template_ready(env) and phone.startswith("+") and len(phone) >= 11):
+        return False
+    try:
+        _post({"messaging_product": "whatsapp", "to": phone.lstrip("+"), "type": "template",
+               "template": {"name": os.getenv(env), "language": {"code": os.getenv("WA_TEMPLATE_LANG", "en")},
+                            "components": [{"type": "body", "parameters": [{"type": "text", "text": _param(v, 60)} for v in params]}]}})
+        SENT.append({"to": phone, "text": f"[{env}]"})
+        del SENT[:-200]
+        return True
+    except Exception as e:
+        print("[whatsapp] template failed:", env, str(e)[:200], flush=True)
+        return False

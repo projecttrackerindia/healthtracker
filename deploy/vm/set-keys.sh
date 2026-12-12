@@ -92,6 +92,13 @@ whatsapp() {
     read -r -p "  Is uh_code Active and a payment method added, so login codes can go by WhatsApp now? [y/N] " a
     [[ "$a" == [yY] ]] && { put WA_TEMPLATE_OTP uh_code; CHANGED=1; } || echo "  login codes stay off for now; run this again later"
   fi
+  # updates for people who opted in: each only once its template shows Active in WhatsApp Manager
+  for kv in WA_TEMPLATE_MED=uh_med_reminder WA_TEMPLATE_REPORT=uh_report_ready WA_TEMPLATE_ORDER=uh_order_update; do
+    n=${kv%%=*}; t=${kv#*=}
+    if has "$n"; then echo "  ✓ $n already set ($t)"; continue; fi
+    read -r -p "  Is $t Active in WhatsApp Manager? [y/N] " a
+    [[ "$a" == [yY] ]] && { put "$n" "$t"; CHANGED=1; } || echo "  $t stays off for now"
+  done
 }
 
 razorpay() {
