@@ -355,7 +355,7 @@ def _bag_return(o: Order):
 def order_json(o: Order):
     steps, i = _status(o)
     return {"id": o.id, "kind": o.kind, "store": store_json(o.store) if o.store else None, "items": o.items, "subtotal": o.subtotal, "fee": o.fee,
-            "discount": o.discount, "total": o.total, "address": o.address, "member": o.member, "rxShared": o.rx_shared, "slot": o.slot,
+            "discount": o.discount, "total": o.total, "address": o.address, "member": o.member, "memberId": o.member_id or "", "rxShared": o.rx_shared, "slot": o.slot,
             "status": "cancelled" if i < 0 else (o.status if o.status in ("return_requested", "returned", "refunded") else steps[i][0]), "step": i, "steps": [s[1] for s in steps], "created": o.created, "eta": o.eta,
             "payment": o.payment, "rating": o.rating, "ratingTags": o.rating_tags, "ratingNote": o.rating_note, "timeline": o.timeline, "addr": o.addr, "doorCode": o.door_code, "sampleId": o.sample_id, "cancelFee": o.cancel_fee, "live": _live(o),
             "visitRating": o.visit_rating, "visitTags": o.visit_tags, "ret": _bag_return(o),
@@ -694,12 +694,23 @@ def _slots(fasting: bool = False):
             when = base.replace(hour=hr) + __import__("datetime").timedelta(days=dayoff)
             if (when - t).total_seconds() > 3 * 3600:
                 out.append(when.strftime("%a %d %b · %I:%M %p").replace(" 0", " "))
-    return out[:10]
+    return out[:21]   # the next three days in full, so the app can lay them out as a grid (was the first 10)
 
 
 @r.get("/labs/tests")
-def lab_tests():
-    return {"tests": [{"code": c, "name": v[0], "typical": v[1], "tat": v[2], "fasting": v[3]} for c, v in TESTS.items()]}
+def lab_tests(db: Session = Depends(get_db, scope="function")):
+    """Every test with its typical price, and what the catalogue says about it (sample, how many values, a line about it)."""
+    from .models import CatalogTest
+    try:
+        cat = {t.code: t for t in db.scalars(select(CatalogTest)).all()}
+    except Exception:
+        cat = {}
+    out = []
+    for c, v in TESTS.items():
+        t = cat.get(c)
+        out.append({"code": c, "name": v[0], "typical": v[1], "tat": v[2], "fasting": v[3],
+                    "sample": (t.sample if t else "") or "Blood", "values": (t.values if t else 1) or 1, "about": (t.about if t else "") or ""})
+    return {"tests": out}
 
 
 # ---- AI -------------------------------------------------------------------------------------------------------------

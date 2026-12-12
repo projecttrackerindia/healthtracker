@@ -114,7 +114,7 @@ def late_of(db: Session, store_id: str, doctor_id: str, day: str) -> dict | None
 def token_json(db: Session, t: Token, *, counter: bool = False) -> dict:
     d = db.get(PartnerUser, t.doctor_id)
     out = {"id": t.id, "number": t.number, "state": t.state, "day": t.day, "kind": t.kind,
-           "member": t.member, "why": t.why, "created": t.created, "appointment": t.appt_id or "",
+           "member": t.member, "memberId": t.member_id or "", "why": t.why, "created": t.created, "appointment": t.appt_id or "",
            "doctor": (d.name or "") if d else "", "doctorId": t.doctor_id,
            "calledAt": t.called_at, "startedAt": t.started_at, "doneAt": t.done_at, "priority": t.priority or "",
            "prioritySrc": t.priority_src or ""}
@@ -228,11 +228,15 @@ def my_token(tid: str, db: Session = Depends(get_db, scope="function"), x_dokko_
 
 
 @r.get("/queue")
-def my_tokens(db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
+def my_tokens(request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
     h = household(db, x_dokko_key)
     rows = db.scalars(select(Token).where(Token.household_id == h.id, Token.day == today(),
                                           Token.state.in_(OPEN_STATES)).order_by(Token.created)).all()
-    return {"tokens": [token_json(db, t) for t in rows]}
+    # a token says who is at which clinic today: only for those who may read that person's records (as visits and orders)
+    from .auth import current_user
+    from .people import order_allowed
+    u = current_user(request, db)
+    return {"tokens": [token_json(db, t) for t in rows if order_allowed(db, u, t.member_id)]}
 
 
 @r.post("/queue/{tid}/leave")

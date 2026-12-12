@@ -232,7 +232,7 @@ def inbox(request: Request, since: int = 0, db: Session = Depends(get_db, scope=
     u = current_user(request, db)
     rows = [n for n in db.scalars(select(Notice).where(Notice.household_id == h.id, Notice.t > since).order_by(Notice.t.desc(), Notice.id.desc()).limit(100)).all()
             if (who := audience(db, h.id, n.member_id, n.to_user)) is None or (u is not None and u.id in who)]
-    ap = db.scalars(select(Appointment).where(Appointment.household_id == h.id).order_by(Appointment.created.desc()).limit(60)).all()
+    ap = _visible(db, u, db.scalars(select(Appointment).where(Appointment.household_id == h.id).order_by(Appointment.created.desc()).limit(60)).all())
     unread = db.scalar(select(func.count(Message.id)).where(Message.household_id == h.id, Message.sender == "partner", Message.read_family == False)) or 0  # noqa: E712
     return {"notices": [notice_json(n) for n in rows], "appointments": [appt_json(db, a) for a in ap], "unreadMessages": unread, "t": now()}
 
@@ -315,13 +315,22 @@ def appt_request(body: ApptIn, request: Request, db: Session = Depends(get_db, s
     return appt_json(db, a)
 
 
+def _visible(db: Session, u, rows: list) -> list:
+    """A hospital visit booked for a person is health information about them: like a lab booking, only the people who
+    may read that person's records see it (the household key alone is not enough). Visits for the old household-blob
+    members keep the household-wide behaviour (people.order_allowed)."""
+    from .people import order_allowed
+    return [a for a in rows if order_allowed(db, u, a.member_id)]
+
+
 @r.get("/appointments")
-def appt_list(db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
+def appt_list(request: Request, db: Session = Depends(get_db, scope="function"), x_dokko_key: str | None = Header(None)):
     h = household(db, x_dokko_key, create=False)
     if not h:
         return {"appointments": []}
+    from .auth import current_user
     rows = db.scalars(select(Appointment).where(Appointment.household_id == h.id).order_by(Appointment.created.desc()).limit(100)).all()
-    return {"appointments": [appt_json(db, a) for a in rows]}
+    return {"appointments": [appt_json(db, a) for a in _visible(db, current_user(request, db), rows)]}
 
 
 @r.post("/appointments/{aid}/cancel")

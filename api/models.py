@@ -2002,3 +2002,13 @@ class StoreInvoice(Base):
     by: Mapped[str] = mapped_column(String(160), default="")
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
     paid_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class UserSetup(Base):
+    """The guided first-time setup (family, first report, first medicine) for one account, so the app does not ask again
+    on every phone. Done-ness is worked out from the records themselves; only skips, the dismissal and the celebration
+    are kept here."""
+    __tablename__ = "user_setup"
+    user_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON, default=dict)     # {"skipped": [...], "dismissed": t, "celebrated": t, "started": t}
+    updated: Mapped[int] = mapped_column(Integer, default=now)

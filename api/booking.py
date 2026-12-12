@@ -468,13 +468,14 @@ def booked(db: Session, s: Store, slot: str, exclude: str = "") -> int:
 
 
 @r.get("/stores/{sid}/slots")
-def slots(sid: str, db: Session = Depends(get_db, scope="function")):
+def slots(sid: str, fasting: int = 0, db: Session = Depends(get_db, scope="function")):
+    """How many places are left in each home-collection slot of the next three days (the app greys out the full ones)."""
     from .routes import _slots
     s = db.get(Store, sid)
     if not s or not s.active:
         raise HTTPException(404)
     c = cap(s)
-    return {"rows": [{"slot": x, "left": max(0, c - booked(db, s, x))} for x in _slots()]}
+    return {"rows": [{"slot": x, "left": max(0, c - booked(db, s, x))} for x in _slots(bool(fasting))]}
 
 
 # ---- order hooks (called from routes.create_order) -------------------------------------------------------------------
