@@ -204,6 +204,8 @@ app.include_router(places_api.r)
 app.include_router(billing_api.r)
 app.include_router(inbox_api.r)
 app.include_router(partner_api.r)
+from api import pops as pops_api  # noqa: E402   partner Today, earnings ledger, bulk report matching
+app.include_router(pops_api.r)
 from api import consult as consult_api  # noqa: E402
 from api import eye as eye_api  # noqa: E402
 app.include_router(consult_api.r)
