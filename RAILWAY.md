@@ -1181,3 +1181,29 @@ only the Capacitor build can override that.)
 
 10 new tests, suite at **349**. `test_rx_transparency` pinned `dk-r38` exactly; loosened, since every later
 layer bumps it.
+
+## WhatsApp through Meta (12 Dec 2026)
+
+One Meta app, one phone number (not on the WhatsApp phone app), three approved templates. Server settings:
+
+| Setting | What |
+|---|---|
+| `WA_TOKEN` | Permanent token of a Meta Business **system user** with `whatsapp_business_messaging` |
+| `WA_PHONE_ID` | The *Phone number ID* from WhatsApp Manager (not the phone number) |
+| `WA_TEMPLATE_OTP` | Authentication template name, e.g. `uh_code`. Turns mobile sign-in codes on; tried before SMS |
+| `WA_TEMPLATE_SOS` | Utility template name, e.g. `uh_sos` (2 variables: name, live link) |
+| `WA_TEMPLATE_NOTICE` | Utility template name, e.g. `uh_notice` (1 variable: the notice text) |
+| `WA_TEMPLATE_LANG` | Template language code, default `en` |
+
+Templates to submit in WhatsApp Manager → Message templates:
+
+1. **`uh_code`** · Authentication · English. Meta writes the text ("*{{1}}* is your verification code"). Turn on
+   *Add security recommendation* and *Expiry 10 minutes*; button type **Copy code**.
+2. **`uh_sos`** · Utility · English. Body:
+   `Urgent: {{1}} has sent an SOS from Urban Health. See their live location here: {{2}} Call them now, or 112 if they are in danger.`
+   Samples: `Priya`, `https://urbanhealth.in/sos/abc123`.
+3. **`uh_notice`** · Utility · English. Body:
+   `Hello from Urban Health. {{1}} Open the app to see the details.`
+   Sample: `Your lab report from Apollo Diagnostics is ready.`
+
+Messages carry links and short notices only; reports and results stay in the app behind sign-in.

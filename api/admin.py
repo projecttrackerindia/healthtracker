@@ -140,7 +140,7 @@ def _device_check(db: Session, a: Admin, body: "Login", request: Request, respon
         known.last = now()
         return known
     has_trusted = db.scalar(select(AdminDevice).where(AdminDevice.admin_id == a.id, AdminDevice.trusted == True))  # noqa: E712
-    target, kind = (a.phone, "phone") if a.phone and messaging.sms_mode() in ("msg91", "twilio") else (a.email, "email")
+    target, kind = (a.phone, "phone") if a.phone and messaging.sms_mode() in ("whatsapp", "msg91", "twilio") else (a.email, "email")
     can_send = (messaging.email_ready() if kind == "email" else True) or messaging.demo()
     if has_trusted and can_send:
         if not body.code:

@@ -214,7 +214,7 @@ def messaging_status(a: Admin = Depends(admin_me), db: Session = Depends(get_db,
     wa = bool(os.getenv("WA_TOKEN") and os.getenv("WA_PHONE_ID"))
     return {"sms": {"mode": mode, "ready": messaging.sms_ready(), "alerts": messaging.alert_sms_ready()},
             "email": {"ready": messaging.email_ready()},
-            "whatsapp": {"ready": wa, "templates": {"notice": bool(os.getenv("WA_TEMPLATE_NOTICE")), "sos": bool(os.getenv("WA_TEMPLATE_SOS"))}},
+            "whatsapp": {"ready": wa, "templates": {"notice": bool(os.getenv("WA_TEMPLATE_NOTICE")), "sos": bool(os.getenv("WA_TEMPLATE_SOS")), "otp": bool(os.getenv("WA_TEMPLATE_OTP"))}},
             "dlt": _get(db, "dlt", {"entity": "", "header": "", "templates": {}})}
 
 

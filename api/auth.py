@@ -403,14 +403,16 @@ def send_code(request: Request, db: Session, target: str, kind: str, purpose: st
         # Firebase sends the SMS from the browser and checks the digits; the row above only carries the rate limits.
         # The browser comes back with an ID token instead of a code (verify_code below).
         return {"firebase": True, "phone": target}
+    via = ""
     if ready:
         try:
-            (messaging.send_email(target, code, purpose) if kind == "email" else messaging.send_sms(target, code))
+            via = messaging.send_email(target, code, purpose) if kind == "email" else messaging.send_sms(target, code)
         except Exception as e:
             print("[auth] delivery failed:", str(e)[:200], flush=True)
             if not messaging.demo():
                 raise HTTPException(502, "We could not send the code right now. Please try again shortly.")
-    return {"demo": code} if messaging.demo() else {}
+    out = {"wa": True} if via == "whatsapp" else {}
+    return {**out, "demo": code} if messaging.demo() else out
 
 
 def check_code(db: Session, target: str, purpose: str, code: str) -> bool:
