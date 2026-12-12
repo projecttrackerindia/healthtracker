@@ -36,7 +36,7 @@ B=$(key uh-maps-browser)
 if [ -z "$B" ]; then
   g services api-keys create --display-name=uh-maps-browser \
     --allowed-referrers='https://urbanhealth.in/*,https://www.urbanhealth.in/*' \
-    --api-target=service=maps-backend.googleapis.com >/dev/null
+    --api-target=service=maps-backend.googleapis.com >/dev/null 2>&1
   B=$(key uh-maps-browser)
 fi
 store "$B" GOOGLE_MAPS_KEY
@@ -48,7 +48,7 @@ if [ -z "$S" ]; then
   g services api-keys create --display-name=uh-maps-server --allowed-ips="$IP" \
     --api-target=service=geocoding-backend.googleapis.com \
     --api-target=service=places.googleapis.com \
-    --api-target=service=routes.googleapis.com >/dev/null
+    --api-target=service=routes.googleapis.com >/dev/null 2>&1
   S=$(key uh-maps-server)
 fi
 store "$S" GOOGLE_MAPS_SERVER_KEY
