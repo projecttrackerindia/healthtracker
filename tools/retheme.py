@@ -36,7 +36,10 @@ FULL = ["partner/index.html", "web/pdesk.js", "web/phost.js", "admin/index.html"
         "web/food.js", "web/geopick.js", "web/i18n.js", "site/index.html", "site/home/index.html", "site/home/bag.html",
         "site/home/policies.html", "site/privacy.html", "site/terms.html", "site/404.html", "site/delete-account.html",
         "site/report.html", "site/authfx.js", "web/tour/index.html"]
-SAFE = ["web/body.html", "web/eye.html", "web/baby.html", "web/kid.html"]
+SAFE = ["web/body.html", "web/eye.html", "web/baby.html", "web/kid.html", "web/organs2.js",
+        # pages the server writes itself (a shared report, an upload link, the public partner pages, labels)
+        # (not api/tech.py, api/labdesk.py or api/people.py: their colours are blood-tube caps and avatar colours)
+        "api/public_pages.py", "api/share2.py", "api/uplink.py", "api/booking.py"]
 WITH_THEME_BLOCK = ["partner/index.html", "admin/index.html", "tech/index.html", "web/uh.html", "site/index.html",
                     "site/home/index.html", "site/home/bag.html", "site/home/policies.html", "site/privacy.html",
                     "site/terms.html", "site/404.html", "site/delete-account.html", "site/report.html", "web/tour/index.html",
