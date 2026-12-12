@@ -231,6 +231,15 @@ code{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F1F
 /* sign-in: the hospital doodle behind the form card, its white version on the blue panel */
 .sl { background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8) }
 .sr2 { background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat }
+
+/* Phone: the bottom bar is a floating island, like the family app and the technician app (12 Dec 2026). */
+@media (max-width:900px){
+ nav.side{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:32px!important;
+  border:1px solid rgba(11,18,32,.07)!important;background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 12px 32px rgba(11,18,32,.16),0 2px 6px rgba(11,18,32,.06)!important;overflow:hidden}
+ nav.side .nav{border-radius:26px!important}
+ nav.side{overflow-x:auto!important;scrollbar-width:none}nav.side::-webkit-scrollbar{display:none}.view{padding-bottom:120px!important}
+}
 </style>
 </head>
 <body>
@@ -376,6 +385,8 @@ function navItems(){const n=S.today?S.today.kpi:null;
  const desk=[['desk','OP Desk','users',n?n.waiting:''],['arrivals','Arrivals','qr',n&&n.notArrived?n.notArrived:'','bad'],['new','New booking','plus'],['tv','Hall display','tv']];
  const doc=[['console',isDoc()?'My consultations':'Doctor console','steth']];
  const set=[['timings','Doctors and timings','clock'],['ai','AI and security','spark']];
+ /* Earnings, team, messages, plan and billing live in the partner portal: owners and managers need a way back. */
+ if(isOwn())set.push(['portal','Partner portal','ext']);
  return isDoc()?[['DOCTOR',doc],['FRONT DESK',desk.slice(0,2)],['SETUP',set]]:isOwn()?[['FRONT DESK',desk],['DOCTOR',doc],['SETUP',set]]:[['FRONT DESK',desk],['SETUP',set]]}
 function shell(){S._kd&&document.removeEventListener('keydown',S._kd);Object.assign(S,{today:null,sel:null,q:'',tm:null,ai:null,cdoc:'',cq:null,cv:null,rx:null});
  $('#root').innerHTML=`<div class="app"><nav class="side" aria-label="Main"><div class="org"><i>${UH_ICON}</i><div class="grow"><b class="wrap">${E(S.store.name)}</b><small>${E([S.store.area,S.store.city].filter(Boolean).join(', ')||'Hospital desk')}</small></div></div><div id="navs" style="display:contents"></div>
@@ -389,7 +400,7 @@ function shell(){S._kd&&document.removeEventListener('keydown',S._kd);Object.ass
 const ini=n=>{const p=String(n||'').replace(/^Dr\.?\s*/i,'').split(/[\s.]+/).filter(Boolean);return((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()};
 function drawNav(){const h=navItems().map(([sec,items])=>`<div class="sec"><h6>${sec}</h6>${items.map(([k,n,i,b,t])=>`<button class="nav${S.view===k?' on':''}" data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i,18,S.view===k?'#fff':'currentColor')}<span>${n}</span>${b!==''&&b!=null?`<em class="num ${t||''}">${b}</em>`:''}</button>`).join('')}</div>`).join('');
  patch('navs',h);$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
-function go(v){if(v==='new'){return newBooking()}location.hash='#/'+v}
+function go(v){if(v==='new'){return newBooking()}if(v==='portal'){location.href='/partner';return}location.hash='#/'+v}
 const TITLES={desk:['Front desk','OP Desk'],arrivals:['Front desk','Arrivals'],tv:['Front desk','Hall display'],console:['Doctor','Consultations'],timings:['Setup','Doctors and timings'],ai:['Setup','AI and security']};
 function route(){if(!S.me)return;let v=(location.hash.match(/^#\/(\w+)/)||[])[1]||'desk';if(v==='console'&&!isDoc()&&!isOwn())v='desk';S.view=TITLES[v]?v:'desk';const t=TITLES[S.view];$('#crumb').innerHTML=`${t[0]} <span style="color:#A3ABB8">/</span> <b>${t[1]}</b>`;drawNav();
  const view=$('#view');view._h='';stopPoll();typeof stopCam==='function'&&stopCam();({desk:viewDesk,arrivals:viewArrivals,tv:viewTv,console:viewConsole,timings:viewTimings,ai:viewAi}[S.view])()}

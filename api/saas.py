@@ -36,7 +36,7 @@ from .models import Admin, PartnerApplication, PartnerUser, Setting, Store, Stor
 IST = timezone(timedelta(hours=5, minutes=30))
 DAY = 86400
 PLANS = ("listed", "daily", "group")
-NAMES = {"listed": "Listed", "daily": "Daily", "group": "Group"}
+NAMES = {"listed": "Listed", "daily": "Pro", "group": "Enterprise"}
 KINDS = ("pharmacy", "lab", "hospital", "clinic", "bloodbank")   # a clinic is a hospital-kind store marked small
 KIND_WORD = {"pharmacy": "Pharmacy", "lab": "Diagnostic lab", "hospital": "Hospital", "clinic": "Clinic", "bloodbank": "Blood bank"}
 
@@ -287,9 +287,9 @@ def partner_router():
     def checkout(body: CheckoutIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
         _owner(u)
         if body.plan not in ("daily", "group"):
-            raise HTTPException(400, "Choose Daily or Group.")
+            raise HTTPException(400, "Choose Pro or Enterprise.")
         if body.plan == "group" and body.branches < 2:
-            raise HTTPException(400, "Group is for two or more branches. Choose Daily for one.")
+            raise HTTPException(400, "Enterprise is for two or more branches. Choose Pro for one.")
         s = _store(db, u)
         cfg = config(db)
         q = quote(cfg, price_kind(s), body.plan, body.period, body.branches)
@@ -339,7 +339,7 @@ def partner_router():
         """Moving down to Listed. Paid time is kept: the store moves at the end of it. Moving up goes through checkout."""
         _owner(u)
         if body.plan != "listed":
-            raise HTTPException(400, "Choose a period and pay to move to Daily or Group.")
+            raise HTTPException(400, "Choose a period and pay to move to Pro or Enterprise.")
         s = _store(db, u)
         r = row_for(db, s)
         t = now()
@@ -348,7 +348,7 @@ def partner_router():
             msg = "You stay on " + NAMES[r.plan] + " until the paid time ends, then move to Listed."
         else:
             r.plan, r.trial_until, r.cancel_at_end = "listed", None, False
-            msg = "You are on Listed. Orders from the app keep coming; the Daily tools stop."
+            msg = "You are on Listed. Orders from the app keep coming; the Pro tools stop."
         from .activity import act
         act(db, u, "plan", msg)
         return {"ok": True, "message": msg, "billing": state(db, s)}
@@ -455,7 +455,10 @@ def public_router():
 
     @pub.post("/partner/signup/code")
     def signup_code(body: CodeIn, request: Request, db: Session = Depends(get_db, scope="function")):
-        limit(request, "partner-signup", 6, 3600)
+        # One network can carry many businesses: a salesperson signing up shops from one phone, an office's Wi-Fi, a
+        # mobile carrier's shared address. send_code already caps each email (45 s apart, 6 an hour), so the address
+        # limit only has to stop a flood.
+        limit(request, "partner-signup-code", 30, 3600)
         email = body.email.strip().lower()
         if "@" not in email or "." not in email.split("@")[-1] or len(email) > 160:
             raise HTTPException(400, "Enter a working email address.")
@@ -467,7 +470,7 @@ def public_router():
 
     @pub.post("/partner/signup")
     def signup(body: SignupIn, request: Request, db: Session = Depends(get_db, scope="function")):
-        limit(request, "partner-signup", 6, 3600)
+        limit(request, "partner-signup", 30, 3600)
         from . import passwords
         from .auth import FlowCode, verify_code
         from .security import hash_pw
@@ -522,11 +525,11 @@ def public_router():
         # the partner team's queue: the licence is checked before families can see the store
         db.add(PartnerApplication(kind=s.kind, name=s.name, contact=u.name, email=email, phone=phone[:24],
                                   address=s.address, area=s.area, city=s.city, pin=s.pin, lat=s.lat, lng=s.lng, licence=s.licence, gstin=body.gstin.strip().upper()[:20],
-                                  services=KIND_WORD[kind], note="Self-serve sign-up: working on a Daily trial, hidden from families until verified.",
+                                  services=KIND_WORD[kind], note="Self-serve sign-up: working on a Pro trial, hidden from families until verified.",
                                   status="trial", store_id=s.id, ip=__import__("api.auth", fromlist=["client_ip"]).client_ip(request)[:48]))
         db.delete(f)
         _tell_team(f"[Admin] New partner sign-up · {s.name} ({KIND_WORD[kind]}, {s.city})",
-                   f"{s.name} signed up and is on a Daily trial. Licence {s.licence}. Check it and verify the store in Admin › Partners › Applications.")
+                   f"{s.name} signed up and is on a Pro trial. Licence {s.licence}. Check it and verify the store in Admin › Partners › Applications.")
         return {"ok": True, "storeId": s.id, "email": email, "trialUntil": t + int(cfg["trialDays"]) * DAY if offer else t + 14 * DAY}
 
     return pub
@@ -654,7 +657,7 @@ def admin_router():
         if not s:
             raise HTTPException(404)
         if body.plan not in ("daily", "group"):
-            raise HTTPException(400, "Daily or Group.")
+            raise HTTPException(400, "Pro or Enterprise.")
         inv = db.get(StoreInvoice, body.invoice) if body.invoice else None
         if inv and (inv.store_id != sid or inv.status != "pending"):
             raise HTTPException(400, "That invoice is not waiting for payment.")

@@ -939,13 +939,13 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
 
 
   // ========================================================================================= PLAN
-  const PLN = { listed: 'Listed', daily: 'Daily', group: 'Group' };
+  const PLN = { listed: 'Listed', daily: 'Pro', group: 'Enterprise' };
   VIEWS.plan = async () => {
     /* Plan & billing (11 Dec 2026): Urban Health is free for families and partners subscribe. The owner sees what they are on,
        how long the trial or paid time runs, the commission (with the launch offer's 0%), picks monthly or yearly and pays
        here; every payment is a GST invoice to download. Staff see the plan but cannot change it. */
     css();
-    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Profile · plan and billing</div><h1>Plan &amp; billing</h1></div></div><div class="dk-sk" style="height:460px"></div></div>`;
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Business · plan and billing</div><h1>Plan &amp; billing</h1></div></div><div class="dk-sk" style="height:460px"></div></div>`;
     let b; try { b = await api('/billing') } catch (e) { $('#main').querySelector('.dk-sk').outerHTML = `<div class="dk-c" style="padding:22px">${E(e.message)}</div>`; return }
     if (view !== 'plan') return;
     window.__bill = b; window.__billAt = Date.now();
@@ -953,17 +953,17 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
     const day = t => t ? new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     const gst = b.prices.gstIncluded ? 'incl. GST' : '+ GST';
-    const run = { pharmacy: ['Run the whole counter here', 'Counter bills and returns', 'Stock, expiry and purchases', 'GST, H1 register and reports'], lab: ['Run the whole lab here', 'Walk-ins and barcoded samples', 'Results, sign-off and PDF reports', 'Quality control and devices'], hospital: ['Run the whole OPD here', 'Tokens, queue, hall TV and kiosk', 'OP booking, doctors and follow-ups', 'Insurance claim files'], bloodbank: ['Run the blood bank here', 'Requests, stock and cross-match', 'Donors and camps', 'Reports'] }[k] || ['Run your daily work here', 'Daily tools', 'Reports', 'Team'];
+    const run = { pharmacy: ['Run the whole counter here', 'Counter bills and returns', 'Stock, expiry and purchases', 'GST, H1 register and reports'], lab: ['Run the whole lab here', 'Walk-ins and barcoded samples', 'Results, sign-off and PDF reports', 'Quality control and devices'], hospital: ['Run the whole OPD here', 'Tokens, queue, hall TV and kiosk', 'OP booking, doctors and follow-ups', 'Insurance claim files'], bloodbank: ['Run the blood bank here', 'Requests, stock and cross-match', 'Donors and camps', 'Reports'] }[k] || ['Run your daily work here', 'Pro tools', 'Reports', 'Team'];
     const per = PB === 'year' ? 'year' : 'month', pd = b.prices.daily, br = b.prices.branch;
     const groupBase = (per === 'year' ? pd.year : pd.month) + (per === 'year' ? br.year : br.month) * (BR - 1);
     const st = b.status, cur = b.plan;
-    const pill = { trial: `<span class="dk-pl t">Free trial · ${b.daysLeft} day${b.daysLeft === 1 ? '' : 's'} left</span>`, active: `<span class="dk-pl g">${E(b.name)} · paid</span>`, grace: '<span class="dk-pl a">Renew now</span>', lapsed: '<span class="dk-pl r">Daily tools paused</span>', free: '<span class="dk-pl n">Listed · free</span>' }[st] || '';
+    const pill = { trial: `<span class="dk-pl t">Free trial · ${b.daysLeft} day${b.daysLeft === 1 ? '' : 's'} left</span>`, active: `<span class="dk-pl g">${E(b.name)} · paid</span>`, grace: '<span class="dk-pl a">Renew now</span>', lapsed: '<span class="dk-pl r">Pro tools paused</span>', free: '<span class="dk-pl n">Listed · free</span>' }[st] || '';
     const lead = {
       trial: `<b>Your free trial runs until ${day(b.runsUntil)}.</b> Everything in ${E(b.name)} is on. Choose monthly or yearly any time before then; paying early never loses trial days.`,
       active: b.cancelAtEnd ? `<b>${E(b.name)} is paid until ${day(b.paidUntil)},</b> then you move to Listed as you asked.` : `<b>${E(b.name)} is paid until ${day(b.paidUntil)}</b> (${b.period === 'year' ? 'yearly' : 'monthly'}). Pay again any time to add another ${b.period === 'year' ? 'year' : 'month'}.`,
       grace: `<b>Your ${E(b.name)} time ended on ${day(b.runsUntil)}.</b> Renew within ${b.graceDays} days of that to keep billing, queue and reports running. Orders from the app keep coming either way.`,
-      lapsed: `<b>The Daily tools are paused.</b> Your bills, stock and reports are safe; renew to use them again. Orders and bookings from the app keep coming on Listed.`,
-      free: `<b>You are on Listed.</b> Families can order and book from you in the app. Add Daily to run your whole ${k === 'pharmacy' ? 'counter' : k === 'lab' ? 'lab' : 'desk'} here.` }[st];
+      lapsed: `<b>The Pro tools are paused.</b> Your bills, stock and reports are safe; renew to use them again. Orders and bookings from the app keep coming on Listed.`,
+      free: `<b>You are on Listed.</b> Families can order and book from you in the app. Add Pro to run your whole ${k === 'pharmacy' ? 'counter' : k === 'lab' ? 'lab' : 'desk'} here.` }[st];
     const com = b.agreedCommission != null ? `Your agreed rate: <b>${b.commission}%</b> on orders the app brings.` : b.commissionFreeUntil ? `<b>0% commission until ${day(b.commissionFreeUntil)}</b> (launch offer), then ${b.prices.platformCommission}% on orders the app brings.` : `<b>${b.commission}%</b> on orders the app brings.`;
     const owner = b.owner;
     const btn = (id, label, cls) => owner ? `<button class="dk-b ${cls || ''} w" data-go="${id}">${label}</button>` : '<div style="font-size:13.5px;color:#646D7E">Only the owner can change the plan or pay.</div>';
@@ -975,13 +975,13 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
         cur === 'listed' ? '' : (b.cancelAtEnd ? `<button class="dk-b w" data-go="resume">Keep ${E(b.name)}</button>` : btn('listed', 'Move to Listed', ''))],
       ['daily', run[0], priceBlock(per === 'year' ? pd.year : pd.month, per, per === 'year' ? `${gst} · about two months free` : `${gst} · or ${rs(pd.year)} a year`),
         ['Everything in Listed', run[1], run[2], run[3], 'Staff logins with their own roles'],
-        btn('daily', cur === 'daily' && st !== 'free' ? (st === 'trial' ? `Pay ${per === 'year' ? 'yearly' : 'monthly'} · keep trial days` : `Pay ${per === 'year' ? 'a year' : 'a month'}`) : 'Choose Daily', 'p')],
+        btn('daily', cur === 'daily' && st !== 'free' ? (st === 'trial' ? `Pay ${per === 'year' ? 'yearly' : 'monthly'} · keep trial days` : `Pay ${per === 'year' ? 'a year' : 'a month'}`) : 'Choose Pro', 'p')],
       ['group', 'More than one branch', priceBlock(groupBase, per, `${gst} · ${BR} branches · ${rs(per === 'year' ? br.year : br.month)} each after the first`),
-        ['Everything in Daily, at every branch', 'Every branch in one place', 'One report across branches', 'Unlimited people and roles'],
-        owner ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:14px;color:#3D4654;flex:1">Branches</span><button class="dk-b sm" data-br="-1" aria-label="One fewer">−</button><b class="num" style="min-width:24px;text-align:center">${BR}</b><button class="dk-b sm" data-br="1" aria-label="One more">+</button></div>` + btn('group', cur === 'group' && st !== 'free' ? 'Pay for Group' : 'Choose Group', '') : btn('group', '', '')]];
+        ['Everything in Pro, at every branch', 'Every branch in one place', 'One report across branches', 'Unlimited people and roles'],
+        owner ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:14px;color:#3D4654;flex:1">Branches</span><button class="dk-b sm" data-br="-1" aria-label="One fewer">−</button><b class="num" style="min-width:24px;text-align:center">${BR}</b><button class="dk-b sm" data-br="1" aria-label="One more">+</button></div>` + btn('group', cur === 'group' && st !== 'free' ? 'Pay for Enterprise' : 'Choose Enterprise', '') : btn('group', '', '')]];
     const invoices = b.invoices.filter(i => i.status === 'paid');
     const pend = b.invoices.filter(i => i.status === 'pending');
-    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Profile · plan and billing</div><h1>Plan &amp; billing</h1></div><div class="dk-chips">${pill}</div></div>
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Business · plan and billing</div><h1>Plan &amp; billing</h1></div><div class="dk-chips">${pill}</div></div>
       ${b.verified ? '' : `<div class="dk-ai" style="margin-bottom:14px"><i aria-hidden="true">✦</i><span style="flex:1 1 260px"><b>Families can't see you yet.</b> Our team is checking your licence, usually within 2 working days. You can use everything here meanwhile.</span></div>`}
       <div class="dk-c" style="padding:22px 24px;margin-bottom:16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div style="flex:1 1 380px;font-size:15.5px;line-height:1.5;color:#3D4654">${lead}<div style="margin-top:8px;font-size:14.5px;color:#5B6474">Commission: ${com} Walk-ins and your own customers: nothing.</div></div>
         <div class="seg" role="tablist" aria-label="Billing period" style="display:inline-flex;background:#EEF0F4;border-radius:12px;padding:4px;gap:4px"><button role="tab" data-per="month" class="${per === 'month' ? 'on' : ''}" style="height:36px;padding:0 16px;border:0;border-radius:9px;font-weight:600;${per === 'month' ? 'background:#fff;box-shadow:0 1px 2px rgba(11,18,32,.08)' : 'background:none;color:#5B6474'}">Monthly</button><button role="tab" data-per="year" class="${per === 'year' ? 'on' : ''}" style="height:36px;padding:0 16px;border:0;border-radius:9px;font-weight:600;${per === 'year' ? 'background:#fff;box-shadow:0 1px 2px rgba(11,18,32,.08)' : 'background:none;color:#5B6474'}">Yearly${yearSave ? ` <span style="color:#116634;font-size:12.5px">save ${rs(yearSave)}</span>` : ''}</button></div></div>
@@ -996,7 +996,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
       try {
         if (go === 'resume') { await api('/billing/resume', { method: 'POST' }); toast('You stay on ' + b.name); return VIEWS.plan() }
         if (go === 'listed') {
-          if (!await uhConfirm(b.paidUntil && b.paidUntil * 1000 > Date.now() ? `Move to Listed when your paid time ends on ${day(b.paidUntil)}? Nothing is refunded; you keep ${b.name} until then.` : 'Move to Listed now? The Daily tools stop; orders from the app keep coming.')) return;
+          if (!await uhConfirm(b.paidUntil && b.paidUntil * 1000 > Date.now() ? `Move to Listed when your paid time ends on ${day(b.paidUntil)}? Nothing is refunded; you keep ${b.name} until then.` : 'Move to Listed now? The Pro tools stop; orders from the app keep coming.')) return;
           const r = await api('/billing/plan', { method: 'POST', body: { plan: 'listed' } }); toast(r.message); return VIEWS.plan()
         }
         const q = go === 'group' ? { base: groupBase } : { base: per === 'year' ? pd.year : pd.month };
