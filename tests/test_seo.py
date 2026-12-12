@@ -116,14 +116,26 @@ def test_every_page_in_the_sitemap_actually_answers(live):
         assert live.get(path).status_code == 200, path
 
 
-def test_lastmod_is_a_real_date_from_the_file_not_the_clock(live):
-    """A lastmod that moves on every restart teaches Google to ignore the field."""
+def test_no_lastmod_that_would_just_be_the_build_date(live):
+    """Inside the image every file's mtime is the build day, so lastmod would move on every deploy and teach Google to
+    ignore the field. None is better than a wrong one (12 Dec 2026)."""
     body = live.get("/sitemap.xml").text
-    dates = re.findall(r"<lastmod>([^<]+)</lastmod>", body)
-    assert dates, "no lastmod at all"
-    for d in dates:
-        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", d), d
+    assert "<lastmod>" not in body
     assert live.get("/sitemap.xml").text == body     # stable across calls
+
+
+def test_robots_lets_google_fetch_what_public_pages_load(live):
+    body = live.get("/robots.txt").text
+    for p in ("/s/home/", "/s/img/", "/s/fonts/"):
+        assert f"Allow: {p}" in body or "Disallow: /\n" in body
+
+
+def test_hashed_files_are_cached_for_a_year(live):
+    import glob, os
+    name = os.path.basename(sorted(glob.glob(str(server.SITE / "home" / "m" / "*.glb")))[0])
+    r = live.get(f"/s/home/m/{name}")
+    assert r.status_code == 200 and "immutable" in r.headers["cache-control"]
+    assert "immutable" not in live.get("/s/home/index.html").headers.get("cache-control", "")
 
 
 def test_the_sitemap_never_advertises_a_blocked_path(live):
