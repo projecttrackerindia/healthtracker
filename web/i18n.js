@@ -35,7 +35,7 @@
     'Remove card': 'அட்டையை அகற்று', 'Cancelled': 'ரத்துசெய்யப்பட்டது', 'Enter a 10-digit mobile number': '10 இலக்க மொபைல் எண்ணை உள்ளிடுங்கள்',
     'Card saved': 'அட்டை சேமிக்கப்பட்டது', 'Send now': 'இப்போது அனுப்பு', 'From their own Settings': 'அவர்களின் அமைப்புகளிலிருந்து',
     'Taken': 'எடுத்தாயிற்று', 'Tap to see what it means': 'இதன் பொருளைக் காணத் தட்டுங்கள்', 'Recheck': 'மறுபரிசோதனை',
-    'Conditions': 'நோய் நிலைகள்', 'None added': 'எதுவும் சேர்க்கப்படவில்லை', 'Blood': 'இரத்த வகை', 'Allergies': 'ஒவ்வாமைகள்',
+    'Conditions': 'நோய் நிலைகள்', 'None added': 'எதுவும் சேர்க்கப்படவில்லை', 'Blood': 'இரத்தம்', 'Allergies': 'ஒவ்வாமைகள்',
     'Full Medical ID and conditions': 'முழு மருத்துவ அடையாளம் மற்றும் நோய் நிலைகள்', 'Share card with a doctor': 'அட்டையை மருத்துவருடன் பகிர்',
     'Due date': 'பிரசவ தேதி', 'Add your first report': 'உங்கள் முதல் அறிக்கையைச் சேர்க்கவும்', 'See what changed': 'என்ன மாறியது என்று பார்',
     'Highlights': 'முக்கியக் குறிப்புகள்', 'No medicines': 'மருந்துகள் இல்லை', 'Add them by hand or scan a prescription.': 'கையால் சேர்க்கவும் அல்லது மருந்துச் சீட்டை ஸ்கேன் செய்யவும்.',
@@ -904,7 +904,7 @@
   /* Language packs (/i18n/ta.js, te.js, hi.js): the rest of the app's words, loaded only for the language in use so
      English users download nothing extra. While the page is still being read the pack is written in as a normal
      script, so the first paint is already translated; a language switched later loads it and repaints. */
-  var PACKV = '8', PACKS = {};
+  var PACKV = '9', PACKS = {};
   var me = document.currentScript && document.currentScript.src || '';
   var base = me ? me.replace(/i18n\.js(\?.*)?$/, '') : '/';
   window.UHL_PACK = function (l, d, rules) {
@@ -968,10 +968,11 @@
 
   function tr(s) {
     if (lang === 'en' || !s) return null;
-    var key = s.trim();
-    if (!key || !/[A-Za-z]/.test(key)) return null;
+    var raw = s.trim();
+    if (!raw || !/[A-Za-z]/.test(raw)) return null;
+    var key = raw.replace(/\s+/g, ' ');                 // markup written over several lines reads as one line
     var t = find(key, 0);
-    return t == null ? null : s.replace(key, t);
+    return t == null ? null : s.replace(raw, function () { return t; });
   }
 
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, NOSCRIPT: 1 };
@@ -1040,8 +1041,26 @@
     }).catch(function () { merged = false; });
   }
 
+  // Letter-spacing pulls Tamil, Telugu and Devanagari clusters apart (and turns off their ligatures): none in those scripts
+  function scriptCss() {
+    if (document.getElementById('uhl-script')) return;
+    var st = document.createElement('style'); st.id = 'uhl-script';
+    // Headings use Inter Tight / Inter / Geist with no Indic font after them, so a phone falls back to whatever it finds
+    // (often a font without proper Tamil/Telugu shaping). These faces send only those letters to the phone's own Noto fonts.
+    var R = { Tamil: 'U+0B80-0BFF', Telugu: 'U+0C00-0C7F', Devanagari: 'U+0900-097F' }, f = '';
+    ['Inter Tight', 'Inter', 'Geist'].forEach(function (fam) {
+      Object.keys(R).forEach(function (sc) {
+        f += '@font-face{font-family:"' + fam + '";src:local("Noto Sans ' + sc + '"),local("NotoSans' + sc + '-Regular"),local("Noto Sans ' + sc + ' UI");font-weight:100 550;unicode-range:' + R[sc] + '}'
+          + '@font-face{font-family:"' + fam + '";src:local("Noto Sans ' + sc + ' Bold"),local("NotoSans' + sc + '-Bold"),local("Noto Sans ' + sc + ' UI Bold"),local("Noto Sans ' + sc + '");font-weight:551 900;unicode-range:' + R[sc] + '}';
+      });
+    });
+    st.textContent = f + ':lang(ta) *,:lang(te) *,:lang(hi) *{letter-spacing:normal!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function start() {
     document.documentElement.lang = BCP[lang];
+    scriptCss();
     walk(document.body);
     mergeShared();
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
@@ -1158,7 +1177,7 @@
     get: function () { return lang; }, name: function (l) { return NAMES[l || lang]; }, names: NAMES,
     chosen: function () { try { return !!localStorage.getItem(CHOSEN); } catch (_) { return true; } },
     adopt: function (serverLang) { if (serverLang && serverLang !== 'en' && NAMES[serverLang] && serverLang !== lang) { set(serverLang); try { localStorage.setItem(CHOSEN, '1'); } catch (_) {} } },
-    set: set, t: function (s) { return tr(s) || s; }, picker: picker, css: css,
+    set: set, t: function (s) { return tr(s) || s; }, has: function (s) { return tr(s) != null; }, picker: picker, css: css,
     speak: speak, hasVoice: hasVoice, personPref: personPref, setPersonPref: setPersonPref, doseLine: doseLine
   };
 

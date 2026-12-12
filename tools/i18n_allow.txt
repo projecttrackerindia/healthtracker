@@ -1,0 +1,170 @@
+# Strings that stay in English (Latin script) in every language. Used by tools/i18n_check.py and
+# tests/test_i18n_coverage.py. Keep this list short: only brand and product names, demo data, codes and units.
+#
+# A plain line is a whole string that is never translated.
+# A line starting with ~ lists words that may stay in Latin script inside any translated text
+# (medical test names families say in English, units, brands). Text made only of such words,
+# names, numbers and symbols needs no translation.
+
+# brand and product names
+Urban Health
+URBAN HEALTH
+Apple Health
+Health Connect
+Google Fit
+Fitbit
+Oura
+Garmin
+WhatsApp
+Chrome
+Safari
+Firefox
+Edge
+Mac
+Kauvery Hospital
+# medicine and demo names
+Dolo
+Amma
+Appa
+# codes
+SHA-256
+AB+
+AB-
+A+
+A-
+B+
+B-
+O+
+O-
+Rx
+PDF
+
+~ UH WhatsApp UPI Paytm PhonePe GPay Razorpay Aadhaar ABHA DigiLocker PM-JAY CGHS ECHS ESI ESIC TPA OTP PIN SMS QR ID PDF JPG PNG GST MRP OP IP ICU OPD NABL NABH DPDP CSV iPhone Android Chrome Safari Firefox Edge Mac Windows Wi-Fi Bluetooth Fitbit Garmin Oura Mi
+~ Dr Dr. Rx SOS BP HbA1c A1c LDL HDL VLDL TSH T3 T4 FT3 FT4 Hb HGB ESR CRP CBC LFT KFT RFT SGPT SGOT ALT AST ALP GGT PSA PCOS PCOD ECG EKG ECHO MRI CT USG X-ray Xray NT HCG hCG TT Td BCG DTP DTaP DTwP IPV OPV Hib PCV MMR HPV MR JE Hep Rotavirus Typhoid Varicella Influenza COVID-19 COVID Vit D B12 D3 SpO₂ SpO2 eGFR UACR INR APTT PT GTT OGTT RBS FBS PPBS FBG PPBG IgE IgG IgM HIV HBsAg HCV VDRL CA-125 AFP CEA Pap NIPT NST CTG BMI BMR
+~ IST GMT A B mg mL ml dL g kg cm mm km m h min mins hr hrs kcal mmHg bpm IU mIU µIU ng pg µg mcg mmol mEq fL pmol nmol µmol cells mm³ AM PM
+
+# sample names and examples shown inside sentences (demo people, medicines, hospitals)
+Arjun
+Meera
+Prasanna
+Penicillin
+Metformin
+Thyroxine
+Dr. Priya Menon
+Rainbow Hospital
+Mee Mee
+SuperBottoms
+Pee Safe
+# phone and browser menu names, quoted as they appear on the phone
+Save to Photos
+Use as Wallpaper
+Use as wallpaper
+Lock Screen
+Lock screen
+Show When Locked
+Safety & emergency
+Medical information
+Google Authenticator
+Microsoft Authenticator
+Samsung Internet
+The Database Center for Life Science
+Anthropic PBC
+Google LLC
+~ Pixel Noise boAt Fire-Boltt Amazfit Mi Garmin Play Photos Share Edit Settings Safari Location Messages Downloads Linux Samsung SIM Store Tele-MANAS AI CPR AES-256-GCM HTTPS YouTube USA IRDAI PAN AC MB GB KB DELETE Grievance BodyParts3D CC BY Fetus gelmi.com.br Google Apple Microsoft iOS macOS Instagram Facebook
+# code that reads like words
+app2:{}
+Unhandled: {}
+HTTP {} {}
+ref-{}
+{}px
+X-DoKKo-Key
+lab rpin ktg
+{}ms
+'organ:{}'
+Urban
+Face ID
+uh-bag-{}
+rd {}
+void 0
+{}-IN
+window.open('
+','_blank','noopener')
+|diabet
+$1-$2 set
+and $1
+color:#E5484D
+uh-said-{}{}
+background:#F5F9FF
+pmfull {}
+opacity .2s,transform .2s
+uh-dad-{}
+{}:run
+Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif,sans-serif
+Medical-ID-
+vax-{}-{}
+scan-{}-{}
+low-{}
+re-{}-{}
+sms:/open?addresses=
+^/app/{}/?$
+Withings
+opacity .28s
+Cardiolog
+Nephrolog
+Gastro
+General physician,Physician
+[data-cam]
+[data-pick]
+[data-doc]
+[data-type]
+background-image:url(/api/v2/schemes/cards/{}/file/{})
+color:#C4281C
+password passw0rd password1 password123 p@ssw0rd 123456 12345678 123456789 qwerty qwerty123 iloveyou admin admin123 welcome welcome123 letmein monkey dragon sunshine princess football cricket abc123 india india123 hyderabad krishna sairam health healthy doctor changeme secret test123 urbanhealth healthtracker
+mango river kite amber cedar falcon harbor lotus meadow orbit pepper quartz saffron tulip velvet willow zephyr basil comet ember
+mango river kite 82
+ufx-bar {}
+Leave out $1. It’s part of your name or email.
+L–XL
+XL–XXL
+UH-{}
+Listed
+Pro
+Enterprise
+Anvika
+Anvika, 5
+© 2026 Urban Health · urbanhealth.in
+~ BPM Listed Pro Enterprise Apollo Rh IAP WHO FAST Telma MCP Tdap/Td Tdap Td abcd qwer pH Z-Anatomy CC BY-SA DBCLS HuBMAP St John Ambulance Maps Files
+Dr. Anitha Rao
+Dr. Suresh Kumar
+Apollo Clinic, Velachery
+Kauvery, Alwarpet
+Rainbow Hospital, Adyar
+Thyroxine 50 mcg
+Atorvastatin 10 mg
+{}_skin
+{}_organs
+model {}
+rad)
+msg on {}
+msg demo on
+Health app
+Google Maps
+~ Anthropic Rao Typhoid conjugate booster STD pylori H. penicillin metformin https Vault TV PC Windows
+Greams Road
+Anvika Rao
+Health app › your photo › Medical ID › Edit › Show When Locked.
+IST · GMT+5:30
+Settings › Safari › Location › Allow
+High, Low
+City Diagnostics
+Pure Love
+Human Reference Atlas
+Data Fiduciary
+~ gelmi com br
+DPDP Act
+# font names
+Devanagari
+window.open('{}','_blank','noopener')
+uh-said-{}{}{}{}
+{}deg
+Lakshmi Raman

@@ -1995,7 +1995,7 @@ button.cfst{cursor:pointer}
 <nav class="dock" id="dock"></nav>
 <div id="layer"></div>
 <script src="/a/three.9274bbce.js"></script><script src="/a/gltfloader.5c15967b.js" defer></script><script src="/a/meshopt.0de67743.js" defer></script><script src="/fetal.js?v=1" defer></script>
-<script src="/i18n.js?v=14"></script>
+<script src="/i18n.js?v=15"></script>
 <script src="/food.js?v=2"></script>
 <script>
 /* Calm in-app dialogs in place of the browser's prompt() and confirm(): same words, rounded sheet, 44 px buttons. */
@@ -3239,8 +3239,9 @@ async function tokenLeave(id){if(!await uhConfirm('Leave the queue? Your number 
    One screen on the parent's own phone: the next tablet with one big "I've taken it", today's doses, two big call
    buttons and SOS. Turned on from Settings on that phone; the family sees every tap in the normal app as usual. */
 const SM_T={en:{hi:'Hello',taken:'I’ve taken it',again:'Hear again',today:'Today',done:'All done for today',none:'No tablets today',m:'Morning',a:'Afternoon',n:'Night',call:'Call',exit:'Normal app',tab:'tablet'},
- ta:{hi:'வணக்கம்',taken:'சாப்பிட்டேன்',again:'மீண்டும் கேளுங்கள்',today:'இன்று',done:'இன்றைய மாத்திரைகள் முடிந்தது',none:'இன்று மாத்திரை இல்லை',m:'காலை',a:'மதியம்',n:'இரவு',call:'அழை',exit:'Normal app',tab:'மாத்திரை'},
- te:{hi:'నమస్కారం',taken:'వేసుకున్నాను',again:'మళ్ళీ వినండి',today:'ఈరోజు',done:'ఈరోజు మాత్రలు అయిపోయాయి',none:'ఈరోజు మాత్రలు లేవు',m:'ఉదయం',a:'మధ్యాహ్నం',n:'రాత్రి',call:'కాల్',exit:'Normal app',tab:'మాత్ర'}};
+ ta:{hi:'வணக்கம்',taken:'சாப்பிட்டேன்',again:'மீண்டும் கேளுங்கள்',today:'இன்று',done:'இன்றைய மாத்திரைகள் முடிந்தது',none:'இன்று மாத்திரை இல்லை',m:'காலை',a:'மதியம்',n:'இரவு',call:'அழை',exit:'வழக்கமான ஆப்',tab:'மாத்திரை'},
+ te:{hi:'నమస్కారం',taken:'వేసుకున్నాను',again:'మళ్ళీ వినండి',today:'ఈరోజు',done:'ఈరోజు మాత్రలు అయిపోయాయి',none:'ఈరోజు మాత్రలు లేవు',m:'ఉదయం',a:'మధ్యాహ్నం',n:'రాత్రి',call:'కాల్',exit:'సాధారణ యాప్',tab:'మాత్ర'},
+ hi:{hi:'नमस्ते',taken:'ले ली',again:'फिर से सुनें',today:'आज',done:'आज की सारी गोलियाँ हो गईं',none:'आज कोई गोली नहीं',m:'सुबह',a:'दोपहर',n:'रात',call:'कॉल',exit:'सामान्य ऐप',tab:'गोली'}};
 const smLang=()=>{try{return localStorage.getItem('uh-simple')||''}catch(_){return''}};
 const smPart=t=>+t.slice(0,2)<12?'m':+t.slice(0,2)<17?'a':'n';
 let SM_SAID='';
@@ -3249,7 +3250,7 @@ function renderSimple(){const kid=(()=>{try{return localStorage.getItem('uh-kidm
  const plan=dosePlan(me.id),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),next=plan.find(x=>!x.done&&x.t<=hm)||plan.find(x=>!x.done);
  const h12=t=>{const[a,b]=t.split(':');return`${(+a%12)||12}:${b}`},c=(me.medicalId.contacts||[]).filter(x=>x.phone);
  const parts=['m','a','n'].map(k=>{const xs=plan.filter(x=>smPart(x.t)===k);return{k,st:!xs.length?'':xs.every(x=>x.done)?'✓':xs.some(x=>!x.done&&x.t<hm)?'!':'·'}});
- const tl=L==='en'?'':` style="font-family:'Noto Sans ${L==='ta'?'Tamil':'Telugu'}',Geist,sans-serif"`;
+ const tl=L==='en'?'':` style="font-family:'Noto Sans ${L==='ta'?'Tamil':L==='hi'?'Devanagari':'Telugu'}',Geist,sans-serif"`;
  el.innerHTML=`<div class="smw"${tl}><div class="smh"><span>${now.toLocaleDateString(L==='en'?'en-IN':L+'-IN',{weekday:'long',day:'numeric',month:'long'})}</span><button class="sms" onclick="sosConfirm()">SOS</button></div>
  <h1>${T.hi}, ${esc(me.name.split(' ')[0])}</h1>
  ${next?`<div class="smc"><div class="smp">${T[smPart(next.t)]} · ${h12(next.t)}</div><div class="smr"><div class="smi"><i></i></div><div style="flex:1;min-width:0"><b>${esc(next.m.name)}</b><div class="smd">${esc([next.m.dose,next.m.note].filter(Boolean).join(' · '))}</div></div></div>
@@ -3314,7 +3315,7 @@ function smSay(){if(window.UHL&&UHL.speak)UHL.speak(smLine(),smLang())}
 async function smTake(med,t){const me=P(ME.me);try{await API(`/api/v2/people/${me.id}/records`,{json:{kind:'dose',day:today(),data:{med,time:t,at:Date.now()}}});if(navigator.vibrate)navigator.vibrate(60);await loadRecords(me.id);renderSimple()}catch(e){toast(e.message)}}
 async function smOff(){if(!await uhConfirm('Switch back to the normal app?'))return;try{localStorage.removeItem('uh-simple')}catch(_){}renderSimple();renderAll()}
 function openSimple(){const cur=smLang();page('Simple mode',`<p class="line">For parents and elders: one big screen with the next tablet, one button to say it’s taken, today’s doses, two call buttons and SOS. Reminders are read aloud. Turn it on here, on their phone.</p>
- <div class="sect">TAP A LANGUAGE TO TURN IT ON</div><div class="list">${[['ta','தமிழ்','Tamil'],['te','తెలుగు','Telugu'],['en','English','English']].map(([k,n,e])=>`<button class="li" onclick="smOn('${k}')"><div style="flex:1;text-align:left"><div style="font-weight:600;font-size:18px">${n}</div><div class="sub">${e}</div></div>${cur===k?`<span class="sub" style="color:#116634;font-weight:600;margin-right:6px">On</span>`+ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#1D5BD8',22):`<span class="tpill">Turn on</span>`}</button>`).join('')}</div>
+ <div class="sect">TAP A LANGUAGE TO TURN IT ON</div><div class="list">${[['ta','தமிழ்','Tamil'],['te','తెలుగు','Telugu'],['hi','हिन्दी','Hindi'],['en','English','English']].map(([k,n,e])=>`<button class="li" onclick="smOn('${k}')"><div style="flex:1;text-align:left"><div style="font-weight:600;font-size:18px">${n}</div><div class="sub">${e}</div></div>${cur===k?`<span class="sub" style="color:#116634;font-weight:600;margin-right:6px">On</span>`+ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#1D5BD8',22):`<span class="tpill">Turn on</span>`}</button>`).join('')}</div>
  <p class="cap" style="margin-top:12px">To switch back, tap “Normal app” at the bottom of the simple screen.</p>${ME.people.filter(q=>!q.self&&isKid(q)&&ageOf(q)>=3).length?`<div class="sect">KID MODE · ON A PHONE YOUR CHILD USES</div><div class="list">${ME.people.filter(q=>!q.self&&isKid(q)&&ageOf(q)>=3).map(q=>`<button class="li" onclick="kidOn('${q.id}')"><span class="av" style="background:${q.color}">${esc(ini(q))}</span><div style="flex:1;text-align:left"><div style="font-weight:600">${esc(q.name)}</div><div class="sub">${ageOf(q)} years · games, first aid, brushing timer, call you</div></div>${ic(I.chev,'#B9C0CC',18)}</button>`).join('')}</div>`:''}`,'YOU')}
 function smOn(l){try{localStorage.setItem('uh-simple',l)}catch(_){}closeL();renderSimple();smSay()}
 
@@ -7461,7 +7462,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
 }
 </style>
 <style id="u18css">.u18{position:fixed;inset:0;z-index:9999;background:rgba(15,20,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}.u18c{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:28px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}.u18i{width:56px;height:56px;border-radius:50%;background:#E8EFFD;color:#1D5BD8;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}.u18c h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}.u18c p{margin:0 0 18px;color:#555;line-height:1.5;font-size:15px}.u18b{display:flex;flex-direction:column;gap:10px}.u18b .btn{width:100%;min-height:48px;border-radius:999px;white-space:normal}.u18b .btn:focus{outline:none;box-shadow:0 0 0 4px rgba(29,91,216,.25)}</style>
-<style id="i18nfit">.mi5{flex-wrap:wrap;row-gap:10px}.mi5 .t{flex:1 1 120px}.mi5 .sg5{margin-left:auto}</style>
+<style id="i18nfit">.mi5{flex-wrap:wrap;row-gap:10px}.mi5 .t{flex:1 1 120px}.mi5 .sg5{margin-left:auto}:lang(ta) .gbdi .t,:lang(te) .gbdi .t,:lang(hi) .gbdi .t{white-space:normal;text-align:center;line-height:1.15;font-size:10.5px;max-width:66px}:lang(ta) .gbsn,:lang(te) .gbsn,:lang(hi) .gbsn{display:block;max-width:calc(100% - 70px);height:auto;min-height:30px;padding:6px 12px;line-height:1.35}:lang(ta) .gbsn>i,:lang(te) .gbsn>i,:lang(hi) .gbsn>i{display:inline-block;vertical-align:middle;margin-right:6px}</style>
 <script id="cfjs">
 /* Stage 1 · chat-first shell (approved mockups, 6 Dec). Phone: the header is the person's name, a menu button and SOS;
    the tab bar becomes one bar (add, ask, speak) and the five places open from the menu. Laptop: the places sit in a
