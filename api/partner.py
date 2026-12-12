@@ -1193,7 +1193,10 @@ def appt_set(aid: str, body: ApptAct, db: Session = Depends(get_db, scope="funct
     when = f"{a.slot_date} {a.slot_time}".strip()
     msg = {"confirmed": f"Confirmed for {when}" + (f" with {a.doctor}" if a.doctor else ""), "rescheduled": f"New time offered: {when}. Open Appointments to accept or cancel.",
            "declined": body.note or "No slot available; please call the hospital.", "done": "Thank you for visiting. Add the prescription or report through the assistant."}[body.status]
-    notify(db, a.household_id, "appointment", f"{s.name}: visit {body.status}", msg, {"appointment": a.id, "status": a.status, "store": s.name}, a.member_id, "/app")
+    wa_say = {"confirmed": f"it is confirmed for {when}", "rescheduled": f"a new time is offered, {when}. Accept or cancel it in the app",
+              "declined": "the hospital could not give a slot. Please book another time"}.get(body.status)
+    notify(db, a.household_id, "appointment", f"{s.name}: visit {body.status}", msg, {"appointment": a.id, "status": a.status, "store": s.name}, a.member_id, "/app",
+           wa=("WA_TEMPLATE_VISIT", [wa_say]) if wa_say else ())
     return appt_json(db, a)
 
 
@@ -1553,7 +1556,8 @@ def refills_remind(db: Session = Depends(get_db, scope="function"), u: PartnerUs
         names = ", ".join(x["items"][:2])
         notify(db, x["household"], "refill", "Time to refill?",
                f"{names} from {s.name} may run out in the next few days. You can reorder in one tap, or ignore this if you have enough.",
-               {"order": o.id, "kind": "refill", "store": s.name}, o.member_id or "", "/app")
+               {"order": o.id, "kind": "refill", "store": s.name}, o.member_id or "", "/app",
+               wa=("WA_TEMPLATE_REFILL", ["{whose}", "in the next few days"]))
         o.timeline = (o.timeline or []) + [{"s": "refill_reminded", "t": now(), "by": u.email}]
         n += 1
     return {"sent": n}

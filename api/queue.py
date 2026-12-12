@@ -13,6 +13,7 @@ the screen and crowd the door.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -73,6 +74,38 @@ def ahead_of(db: Session, t: Token) -> int:
     return sum(1 for x in rows if x.state in ("called", "in") or (_rank(x.priority), x.number) < me)
 
 
+NEAR = 3     # "your turn is close" once this many or fewer are in front
+
+
+def tell(db: Session, t: Token, title: str, body: str, wa_text: str, state: str = "") -> None:
+    """One queue update: to the family's phones (and their WhatsApp, if they opted in), or, for a walk-in who said
+    yes at the counter, straight to the mobile they gave. Never a name, doctor or reason: only the number."""
+    from . import whatsapp as WA
+    wa = ("WA_TEMPLATE_QUEUE", [str(t.number), wa_text])
+    if t.household_id:
+        notify(db, t.household_id, "appointment", title, body, {"token": t.id, "number": t.number, **({"state": state} if state else {})},
+               t.member_id or "", "/app", wa=wa)
+    elif t.wa and t.phone:
+        WA.send_template(t.phone, wa[0], wa[1])
+
+
+def near(db: Session, store_id: str, doctor_id: str, day: str) -> int:
+    """After the queue moves: tell each person once when NEAR or fewer are left in front, so they can wait outside
+    or step out for tea without missing their turn."""
+    from .models import ReminderSent
+    n = 0
+    for x in db.scalars(select(Token).where(Token.store_id == store_id, Token.doctor_id == doctor_id, Token.day == day, Token.state == "waiting")).all():
+        a = ahead_of(db, x)
+        if a > NEAR or db.get(ReminderSent, f"qnear:{x.id}"):
+            continue
+        db.add(ReminderSent(key=f"qnear:{x.id}"))
+        say = "you are next. Please be ready near the consulting room" if a == 0 else \
+              f"{a} {'person is' if a == 1 else 'people are'} ahead of you. Please come back to the waiting area"
+        tell(db, x, f"Token {x.number}: your turn is close", say[0].upper() + say[1:] + ".", say)
+        n += 1
+    return n
+
+
 def late_of(db: Session, store_id: str, doctor_id: str, day: str) -> dict | None:
     x = db.scalar(select(QueueLate).where(QueueLate.store_id == store_id, QueueLate.doctor_id == doctor_id, QueueLate.day == day))
     return {"min": x.minutes, "t": x.t} if x and x.minutes > 0 else None
@@ -125,6 +158,7 @@ class JoinIn(BaseModel):
     why: str = ""
     appointment: str = ""
     priority: str = ""
+    wa: bool = False      # the counter asked the walk-in, and they said yes to token updates on WhatsApp
 
 
 def household(db: Session, key: str | None) -> Household:
@@ -283,9 +317,10 @@ def set_late(body: LateIn, db: Session = Depends(get_db, scope="function"), u: P
     if m:
         s = db.get(Store, u.store_id)
         for t in db.scalars(select(Token).where(Token.store_id == u.store_id, Token.doctor_id == d.id, Token.day == day, Token.state == "waiting")).all():
-            if t.household_id:
-                notify(db, t.household_id, "appointment", f"{d.name or 'The doctor'} is running {m} min late",
-                       f"{s.name if s else 'The clinic'} · token {t.number}. Your turn moves by about {m} minutes.", ref={"token": t.id})
+            if t.household_id or (t.wa and t.phone):
+                tell(db, t, f"{d.name or 'The doctor'} is running {m} min late",
+                     f"{s.name if s else 'The clinic'} · token {t.number}. Your turn moves by about {m} minutes.",
+                     f"the doctor is running about {m} minutes late, so your turn moves by about that much")
                 told += 1
     return {"late": late_of(db, u.store_id, d.id, day), "told": told}
 
@@ -294,7 +329,7 @@ NEXT_STATE = {"waiting": "called", "called": "in", "in": "done"}
 MOVE_LABEL = {"called": "Called", "in": "With the doctor", "done": "Seen", "skipped": "Skipped"}
 
 
-def _move(db: Session, t: Token, to: str, u: PartnerUser) -> dict:
+def _move(db: Session, t: Token, to: str, u: PartnerUser, check_near: bool = True) -> dict:
     s = db.get(Store, t.store_id)
     if t.state == to:
         return token_json(db, t, counter=True)
@@ -302,9 +337,8 @@ def _move(db: Session, t: Token, to: str, u: PartnerUser) -> dict:
     stamp = now()
     if to == "called":
         t.called_at = stamp
-        notify(db, t.household_id, "appointment", f"{s.name if s else 'Clinic'}: token {t.number} called",
-               "Please come to the consulting room.", {"token": t.id, "number": t.number, "state": to},
-               t.member_id or "", "/app")
+        tell(db, t, f"{s.name if s else 'Clinic'}: token {t.number} called", "Please come to the consulting room.",
+             "it is your turn now. Please go to the consulting room", to)
     elif to == "in":
         t.started_at = stamp
     elif to == "done":
@@ -317,9 +351,12 @@ def _move(db: Session, t: Token, to: str, u: PartnerUser) -> dict:
         t.done_at = stamp
         from .visit import drop_share
         drop_share(db, t.id)
-        notify(db, t.household_id, "appointment", f"{s.name if s else 'Clinic'}: token {t.number} was passed over",
-               "You were not at the room when your number came up. Ask at the counter to be put back in.",
-               {"token": t.id, "number": t.number, "state": to}, t.member_id or "", "/app")
+        tell(db, t, f"{s.name if s else 'Clinic'}: token {t.number} was passed over",
+             "You were not at the room when your number came up. Ask at the counter to be put back in.",
+             "you were not at the room when it was called. Ask at the counter to be put back in", to)
+    if check_near:
+        db.flush()
+        near(db, t.store_id, t.doctor_id, t.day)
     return token_json(db, t, counter=True)
 
 
@@ -363,7 +400,7 @@ def call_next(doctor: str = "", db: Session = Depends(get_db, scope="function"),
     cur = db.scalar(select(Token).where(Token.doctor_id == d.id, Token.day == day,
                                         Token.state.in_(("called", "in"))).order_by(Token.number))
     if cur:
-        _move(db, cur, "done", u)
+        _move(db, cur, "done", u, check_near=False)   # the next number is called just below; one message, not "you're next" then "your turn"
     waiting = db.scalars(select(Token).where(Token.doctor_id == d.id, Token.day == day, Token.state == "waiting")).all()
     nxt = min(waiting, key=lambda x: (_rank(x.priority), x.number)) if waiting else None
     if not nxt:
@@ -379,8 +416,9 @@ def call_next(doctor: str = "", db: Session = Depends(get_db, scope="function"),
 def counter_add(body: JoinIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(_counter)):
     """Somebody who walked in and is not on the app. Most of a morning's queue, in most clinics.
 
-    No household is attached, so nothing is sent to a phone — the number is written on a slip and called in
-    the room, which is how it already works."""
+    No household is attached. The number is written on a slip and called in the room, which is how it already
+    works; if the person gives a mobile and says yes when the counter asks, their token updates (your turn is
+    close, called, doctor late) also go to that number on WhatsApp."""
     d = doctor_of(db, u.store_id, body.doctor or "")
     if not (body.member or "").strip():
         raise HTTPException(400, "A name, so the room can call them by it.")
@@ -391,9 +429,14 @@ def counter_add(body: JoinIn, db: Session = Depends(get_db, scope="function"), u
               phone=(body.phone or "")[:20], why=(body.why or "")[:160], day=day, number=last + 1,
               kind="walkin", state="waiting", created=now(),
               priority=body.priority if body.priority in ("emergency", "senior", "pregnant", "disability") else "",
-              priority_src="desk" if body.priority in ("emergency", "senior", "pregnant", "disability") else "")
+              priority_src="desk" if body.priority in ("emergency", "senior", "pregnant", "disability") else "",
+              wa=bool(body.wa and len(re.sub(r"\D", "", body.phone or "")) >= 10))
     db.add(t)
     db.flush()
+    if t.wa:
+        a = ahead_of(db, t)
+        tell(db, t, "", "", "you are next in the queue" if a == 0 else
+             f"you are in the queue with {a} {'person' if a == 1 else 'people'} ahead. We will message you when your turn is close")
     return token_json(db, t, counter=True)
 
 

@@ -716,6 +716,7 @@ class Token(Base):
     vitals: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
     paid: Mapped[str] = mapped_column(String(12), default="")               # cash | upi | card | online | "" (at the desk)
     priority: Mapped[str] = mapped_column(String(12), default="")           # "" | senior | pregnant | disability | emergency: called first
+    wa: Mapped[bool] = mapped_column(Boolean, default=False)             # a walk-in said yes at the counter to token updates on WhatsApp
     priority_src: Mapped[str] = mapped_column(String(8), default="")        # "self": the patient said so (app, kiosk) · "desk": staff set or checked it
 
 

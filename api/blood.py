@@ -423,7 +423,8 @@ def notify_donors(db: Session, q: BloodRequest, only: set[str] | None = None) ->
         seen_h.add(d.household_id)
         urg = {"now": "needed now", "24h": "needed within 24 hours", "72h": "needed this week"}.get(q.urgency, "")
         notify(db, d.household_id, "blood", f"{q.group} blood {urg} · {q.hospital}", f"{q.units} unit{'s' if q.units > 1 else ''} of {q.component} blood, {dist:.1f} km away. You match. Open Safety → Medical ID → Donor to respond.",
-               {"request": q.id, "group": q.group, "km": round(dist, 1), "hospital": q.hospital}, d.member_id, "/app#page=mid")
+               {"request": q.id, "group": q.group, "km": round(dist, 1), "hospital": q.hospital}, d.member_id, "/app#page=mid",
+               wa=("WA_TEMPLATE_BLOOD", [q.group, (q.hospital or "a hospital near you")[:60], f"{dist:.1f}"]))
         n += 1
     return n
 
