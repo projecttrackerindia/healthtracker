@@ -3,6 +3,8 @@ requests at partner hospitals, and messages with partner stores. Everything here
 /inbox and merges it into its notification centre, Lab results and Appointments."""
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -129,6 +131,43 @@ def wants_push(db: Session, user_id: str, kind: str) -> bool:
     return True
 
 
+WA_BY_CAT = {"reports": "WA_TEMPLATE_REPORT", "orders": "WA_TEMPLATE_ORDER"}
+
+
+def wa_wanted(db: Session, user_id: str) -> bool:
+    """Only people who turned on WhatsApp updates (at sign-in or in Settings) are messaged there."""
+    from .models import NoticePref
+    pr = db.get(NoticePref, user_id)
+    return bool(pr and (pr.prefs or {}).get("wa") is True)
+
+
+def wa_notify(db: Session, household_id: str, kind: str, title: str, member_id: str = "", who: set | None = None) -> int:
+    """A report-ready or order update on WhatsApp, for accounts that opted in, with that kind's approved template.
+    It carries a first name or a short status, never a test, medicine or result (anyone may see a phone's screen)."""
+    from . import whatsapp as WA
+    cat = CATEGORY.get(kind, "other")
+    env = WA_BY_CAT.get(cat)
+    if not household_id or not env or not WA.template_ready(env):
+        return 0
+    from .models import Person, User
+    p = db.get(Person, member_id) if member_id else None
+    first = ((p.name if p else "") or "").split(" ")[0]
+    n = 0
+    for u in db.scalars(select(User).where(User.household_id == household_id, User.phone_verified == True)).all():  # noqa: E712
+        if who is not None and u.id not in who:
+            continue
+        if not (u.phone and wa_wanted(db, u.id) and wants_push(db, u.id, kind)):
+            continue
+        own = not member_id or u.member_id == member_id or (p is not None and p.owner_user == u.id)
+        if env == "WA_TEMPLATE_REPORT":
+            params = ["your" if own or not first else f"{first}'s"]
+        else:
+            # a lab reminder's title names the test ("HbA1c is due"), so WhatsApp gets a neutral line instead
+            params = ["A recheck is due soon" if kind == "lab" else re.sub(r"\s+", " ", title or "Your order was updated").strip()[:60]]
+        n += 1 if WA.send_template(u.phone, env, params) else 0
+    return n
+
+
 def notify(db: Session, household_id: str, kind: str, title: str, body: str = "", ref: dict | None = None, member_id: str = "", url: str = "/app", to_user: str = "") -> Notice:
     """One notice row + a push to the phones allowed to see it (when push is configured)."""
     try:
@@ -141,14 +180,7 @@ def notify(db: Session, household_id: str, kind: str, title: str, body: str = ""
     db.add(n)
     who = audience(db, household_id, member_id or "", to_user or "")
     try:
-        from . import whatsapp as WA
-        if WA.ready() and kind in WA.KINDS:
-            from .models import User
-            for u in db.scalars(select(User).where(User.household_id == household_id, User.phone_verified == True)).all():  # noqa: E712
-                if who is not None and u.id not in who:
-                    continue
-                if u.phone and (who is not None or not member_id or not u.member_id or u.member_id == member_id):
-                    WA.send(u.phone, f"{title}\n{body}\n\nurbanhealth.in/app")
+        wa_notify(db, household_id, kind, title, member_id, who)
     except Exception as e:
         print("[inbox] whatsapp failed:", str(e)[:120], flush=True)
     if PUSH.ready():

@@ -1202,8 +1202,15 @@ Templates to submit in WhatsApp Manager → Message templates:
 2. **`uh_sos`** · Utility · English. Body:
    `Urgent: {{1}} has sent an SOS from Urban Health. See their live location here: {{2}} Call them now, or 112 if they are in danger.`
    Samples: `Priya`, `https://urbanhealth.in/sos/abc123`.
-3. **`uh_notice`** · Utility · English. Body:
-   `Hello from Urban Health. {{1}} Open the app to see the details.`
-   Sample: `Your lab report from Apollo Diagnostics is ready.`
+3. Updates for people who opted in (Settings → WhatsApp updates, or the tick at mobile sign-in). Meta rejected one
+   catch-all notice template, so each kind has its own Utility template, carrying no test, medicine or result:
+   - **`uh_med_reminder`** (`WA_TEMPLATE_MED`): `Medicine reminder from Urban Health: it is time for {{1}} medicines, due at {{2}}. Open the app to mark them as taken.` Samples: `your`, `8:00 AM`.
+   - **`uh_report_ready`** (`WA_TEMPLATE_REPORT`): `A new report for {{1}} account is ready in Urban Health. Sign in to the app to see it.` Sample: `your`.
+   - **`uh_order_update`** (`WA_TEMPLATE_ORDER`): `Update on your Urban Health order: {{1}}. Sign in to the app for the details.` Sample: `Technician on the way`.
+   Offers (Settings → Offers on WhatsApp) are a separate opt-in for a Marketing template; nothing sends them yet.
+
+Login codes: WhatsApp first (one retry on a Meta or network error), then SMS if one is set up, then the account's email.
+The code screen also offers "Didn't get it on WhatsApp? Send it to my email" (Meta accepts a message before it knows the
+phone has WhatsApp, so a silent miss is only seen by the person).
 
 Messages carry links and short notices only; reports and results stay in the app behind sign-in.

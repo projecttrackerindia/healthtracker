@@ -104,7 +104,15 @@ def tick(now_dt: datetime | None = None) -> int:
     except Exception as e:  # a daily check must never stop the dose reminders
         print("[reminders] daily:", type(e).__name__, str(e)[:120], flush=True)
     if not PUSH.ready():
-        return 0
+        # no phone notifications on this server, but WhatsApp may still remind the people who asked for it
+        try:
+            with session() as db:
+                n = tick_people(db, now_dt)
+                db.commit()
+                return n
+        except Exception as e:
+            print("[reminders] whatsapp-only:", type(e).__name__, str(e)[:120], flush=True)
+            return 0
     day = now_dt.strftime("%Y-%m-%d")
     minute = now_dt.hour * 60 + now_dt.minute
     sent = 0
@@ -237,6 +245,29 @@ def lang_of(db, uid: str) -> str:
     return (getattr(u, "lang", "") or "en") if u else "en"
 
 
+def wa_reminder_users(db) -> dict[str, str]:
+    """{user id: verified mobile} for accounts that opted in to WhatsApp updates, when the reminder template is approved."""
+    from . import whatsapp as WA
+    if not WA.template_ready("WA_TEMPLATE_MED"):
+        return {}
+    from .models import NoticePref
+    out = {}
+    for pr in db.scalars(select(NoticePref)).all():
+        if (pr.prefs or {}).get("wa") is True and (pr.prefs or {}).get("meds", True) is not False:
+            u = db.get(User, pr.user_id)
+            if u and u.phone and u.phone_verified and not getattr(u, "disabled", False):
+                out[u.id] = u.phone
+    return out
+
+
+def _ampm(t: str) -> str:
+    try:
+        hh, mm = (int(x) for x in t.split(":"))
+        return f"{(hh % 12) or 12}:{mm:02d} {'AM' if hh < 12 else 'PM'}"
+    except ValueError:
+        return t
+
+
 def tick_people(db, now_dt: datetime) -> int:
     """Reminders for Phase 0 per-person medicines (/api/v2).
 
@@ -250,7 +281,8 @@ def tick_people(db, now_dt: datetime) -> int:
     subs_by_user: dict[str, list] = {}
     for s in db.scalars(select(PushSub)).all():
         subs_by_user.setdefault(s.user_id, []).append(s)
-    if not subs_by_user:
+    wa_users = wa_reminder_users(db)   # people who turned on WhatsApp updates (Dec 2026)
+    if not subs_by_user and not wa_users:
         return 0
     sent = 0
     meds = db.scalars(select(HealthRecord).where(HealthRecord.kind == "med")).all()
@@ -280,7 +312,7 @@ def tick_people(db, now_dt: datetime) -> int:
                 pass
         guardians = db.scalars(select(Guardian.user_id).where(Guardian.person_id == pid)).all() if p.owner_user is None else []
         owner = [p.owner_user] if p.owner_user else []
-        if not any(u in subs_by_user for u in owner + list(guardians)):
+        if not any(u in subs_by_user or u in wa_users for u in owner + list(guardians)):
             continue
         taken = set()
         for d in db.scalars(select(HealthRecord).where(HealthRecord.person_id == pid, HealthRecord.kind == "dose", HealthRecord.day == day)):
@@ -338,6 +370,10 @@ def tick_people(db, now_dt: datetime) -> int:
                 for uid in to:
                     if not wants_push(db, uid, "reminder"):
                         continue
+                    if kind == "due" and uid in wa_users:   # the dose time only: "Amma's 8:00 AM medicines", never their names
+                        from . import whatsapp as WA
+                        if WA.send_template(wa_users[uid], "WA_TEMPLATE_MED", ["your" if uid == p.owner_user else f"{first}'s", _ampm(t)]):
+                            sent += 1
                     for s in subs_by_user.get(uid, []):
                         ok, status, _ = _send_private(db, s, msg(uid == p.owner_user, lang_of(db, uid)), "meds", lang_of(db, uid))
                         if ok:

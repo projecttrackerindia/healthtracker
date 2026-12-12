@@ -587,14 +587,19 @@ def test_partner_csv_import_and_whatsapp_channel_logging(monkeypatch):
     out = p.post("/api/partner/prices/import", headers={"content-type": "text/csv"}, content=csv).json()
     assert out["updated"] == 2 and out["skipped"] == ["notatest"]
     assert any(t["code"] == "hba1c" and t["price"] == 399 for t in p.get("/api/partner/prices").json()["tests"])
-    # a notice to a family with a verified phone is queued for WhatsApp (logged; no transport in tests)
+    # an order update goes on WhatsApp only to a verified phone that opted in, with the approved template (Dec 2026:
+    # Meta refuses free text from a business, so the old plain message is gone)
+    monkeypatch.setenv("WA_TEMPLATE_ORDER", "uh_order_update")
     with DB.session() as db:
-        from api.models import User
+        from api.models import User, NoticePref
         u = db.scalar(select_user(db, f)); u.phone_verified = True; ph = u.phone
+        db.merge(NoticePref(user_id=u.id, prefs={"wa": True}))
     f.post("/api/v1/orders", json={"store": lid, "kind": "lab", "items": [{"code": "hba1c"}], "address": "12 Road", "member": "P", "memberId": "m1", "slot": "Mon 08:00"})
     p_orders = p.get("/api/partner/orders").json()["orders"]
     p.post(f"/api/partner/orders/{p_orders[0]['id']}/status", json={"status": "confirmed"})
-    assert any(x["to"] == ph for x in WA.SENT) and posted and posted[-1]["to"] == ph.lstrip("+") and "quick labs" in posted[-1]["text"]["body"].lower()
+    assert any(x["to"] == ph for x in WA.SENT) and posted and posted[-1]["to"] == ph.lstrip("+")
+    tpl = posted[-1]["template"]
+    assert tpl["name"] == "uh_order_update" and "quick labs" in str(tpl["components"]).lower()
 
 
 def test_demo_keys_are_read_only_and_hello_reports_claimed():
