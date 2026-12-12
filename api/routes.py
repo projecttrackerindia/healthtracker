@@ -18,7 +18,7 @@ from . import ai as AI
 CATALOG_RX = {x["id"]: bool(x.get("rx")) for x in AI.CATALOG}
 from .db import get_db
 from .models import AiCache, AiJob, Household, User, LabTest, Order, PartnerUser, Plan, Seasonal, Store, StoreItem, Subscription, Video, now
-from .launch import free_now, plan_of, state as launch_state
+from .launch import fair_use, free_now, plan_of, state as launch_state
 from .security import valid_key
 from .seed import CITIES, TESTS
 
@@ -161,7 +161,7 @@ def hello(body: Hello, request: Request, db: Session = Depends(get_db, scope="fu
         h.city = nearest_city(body.lat, body.lng)[0] or h.city
     used = db.scalar(select(func.count(AiJob.id)).where(AiJob.household_id == h.id, AiJob.t > now() - 30 * 86400)) or 0
     claimed = bool(u) or bool(db.scalar(select(User.id).where(User.household_id == h.id).limit(1)))
-    return {"id": h.id, "account": ({"name": u.name, "email": u.email, "phone": u.phone} if u else None), "claimed": claimed, "plan": plan_of(h), "planUntil": None if free_now() else h.plan_until, "launch": launch_state(), "city": h.city, "ai": {"used": used, "cap": AI_CAP.get(plan_of(h), 3), "today": docs_today(db, h), "dayCap": AI_DAY_DOCS}, "orders": db.scalar(select(func.count(Order.id)).where(Order.household_id == h.id)) or 0}
+    return {"id": h.id, "account": ({"name": u.name, "email": u.email, "phone": u.phone} if u else None), "claimed": claimed, "plan": plan_of(h), "planUntil": None if free_now() else h.plan_until, "launch": launch_state(), "city": h.city, "ai": {"used": used, "cap": fair_use() if free_now() else AI_CAP.get(plan_of(h), 3), "today": docs_today(db, h), "dayCap": AI_DAY_DOCS}, "orders": db.scalar(select(func.count(Order.id)).where(Order.household_id == h.id)) or 0}
 
 
 # ---- partners -------------------------------------------------------------------------------------------------------
@@ -456,8 +456,13 @@ def create_order(body: OrderReq, request: Request, db: Session = Depends(get_db,
               timeline=[{"s": "placed", "t": now()}], eta=now() + s.eta_min * 60)
     db.add(o)
     db.flush()
-    booking.after_order(db, o, s)
     o.store = s
+    if kind in ("medicine", "lab"):
+        # Host mode: ring the partner the family chose if they are taking orders, otherwise the best one nearby.
+        from .host import first_ring
+        first_ring(db, o, s)
+        s = o.store or s
+    booking.after_order(db, o, s)
     try:
         from .partner import alert_store
         what = ", ".join(f"{l.get('name', '')}" + (f" ×{l.get('qty')}" if l.get("qty") else "") for l in lines[:5])
@@ -707,7 +712,7 @@ async def analyze(request: Request, kind: str = Form("report"), text: str = Form
     h = household(db, x_dokko_key)
     if not h:
         raise HTTPException(400, "missing household key")
-    cap = AI_CAP.get(plan_of(h), 3)
+    cap = fair_use() if free_now() else AI_CAP.get(plan_of(h), 3)   # free for families: a fair-use allowance, not unlimited
     used = db.scalar(select(func.count(AiJob.id)).where(AiJob.household_id == h.id, AiJob.t > now() - 30 * 86400, AiJob.engine == "claude")) or 0
     data, mime = None, ""
     if file is not None:
@@ -1176,8 +1181,8 @@ def subscribe(body: SubReq, db: Session = Depends(get_db, scope="function"), x_d
     if not p or not p.active:
         raise HTTPException(404, "plan not found")
     if free_now():
-        from .launch import label
-        raise HTTPException(400, f"Every feature is free for your family until {label()} — there is nothing to pay for.")
+        from .launch import free_words
+        raise HTTPException(400, free_words())
     amount = p.price_year if body.period == "year" else p.price_month
     provider = "demo"
     ref = ""

@@ -35,9 +35,15 @@ def signup(c):
 STATE = {"members": [{"id": "m1", "name": "Owner", "rel": "You", "sex": "male", "age": 30}], "meds": {"m1": [{"id": "x", "n": "A"}]}}
 
 
-def test_encrypt_roundtrip():
+def test_encrypt_roundtrip(monkeypatch):
+    # v1 by default: the release before this one cannot read q1, so q1 is written only once PQC_AT_REST=1 is set
+    # (family.pqc_writes). Both formats read back either way.
     blob = family.encrypt(STATE)
     assert blob[:2] == b"v1" and b"Owner" not in blob
+    assert family.decrypt(blob) == STATE
+    monkeypatch.setenv("PQC_AT_REST", "1")
+    blob = family.encrypt(STATE)
+    assert blob[:2] == b"q1" and b"Owner" not in blob      # post-quantum envelope (api/pqc.py)
     assert family.decrypt(blob) == STATE
 
 

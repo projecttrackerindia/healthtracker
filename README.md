@@ -15,6 +15,23 @@ railway.json         health check + restart policy
 tools/               build scripts that produced web/ (not needed to run or deploy)
 ```
 
+## Urban Health for hospitals (11 Dec 2026)
+
+* **`/desk` — the hospital front desk.** The owner approves a desk PC once; after that staff sign in with their own
+  6-digit PIN (5 wrong tries lock it for 15 minutes, PINs work only on approved PCs, every sign-in is logged, the desk
+  locks after 5 idle minutes). OP Desk shows every doctor's queue at once with live token chips, payments, vitals,
+  arrivals check-in, walk-in tokens and a "needs you" list. Doctors get a consultation console (queue, shared summary,
+  vitals, spoken or typed prescription drafted into lines, sign and send, finish and call next). Doctors' timings,
+  rooms and leave, AI switches and security status live under Setup. API: `api/hosdesk.py`.
+* **Hall TV (`/counter`)** now shows the room number and reads the latest call in English, Tamil, Telugu and Hindi in turn.
+* **Post-quantum protection (`api/pqc.py`).** Household records and files can be sealed with a per-record key agreed by
+  X25519 + ML-KEM-768 (FIPS 203), then AES-256-GCM. This build reads that format; writing it is off until `PQC_AT_REST=1`,
+  which should be set only once no rollback to an earlier build is possible (see `family.pqc_writes`); signed lab reports and AI-switch changes carry Ed25519 + ML-DSA-65
+  (FIPS 204) signatures; Caddy negotiates X25519MLKEM768 for TLS. Older `v1`/`f1` blobs still read. Public key info:
+  `/api/v1/pqc`. This is software post-quantum cryptography, not quantum key distribution.
+* **AI off switches (`api/aiswitch.py`).** Platform (admin), organisation, role and person. Checked inside
+  `api/ai.py` before every model call; off at any level wins and callers fall back to the rules readers.
+
 ## Deploy on Railway
 
 Step-by-step with the exact variables: see **RAILWAY.md** (and `.env.example`). Brand and logo rules: **BRAND.md**; files in `web/brand/`.

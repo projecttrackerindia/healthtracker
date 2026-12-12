@@ -24,7 +24,7 @@ def test_every_tab_has_the_logo_and_a_small_line_above_the_headline():
 
 
 def test_pink_stays_on_the_pregnancy_home_only():
-    assert "S.person===me.id&&S.tab==='summary'))" in UH and "body.preg #bg{background:#F2F2EF!important}" in UH
+    assert "S.person===me.id&&S.tab==='summary'))" in UH and "body.preg #bg{background:#F1F3F7!important}" in UH
 
 
 def test_home_is_stage_next_step_results_family_and_medical_id():

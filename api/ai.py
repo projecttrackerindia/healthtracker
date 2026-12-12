@@ -57,7 +57,10 @@ GEMINI_FALLBACK = [m for m in [GEMINI_MODEL, "gemini-3.8-flash", "gemini-flash-l
 
 
 def available() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("GEMINI_API_KEY"))
+    if not (os.getenv("ANTHROPIC_API_KEY") or os.getenv("GEMINI_API_KEY")):
+        return False
+    from .aiswitch import allowed           # an AI switch that is off anywhere above this person reads as "no AI"
+    return allowed()
 
 
 def provider_order() -> list[str]:
@@ -134,6 +137,8 @@ def _gemini_create(max_tokens: int = 2000, system: str = "", messages: list | No
 
 def create(**kw):
     """One call, whichever provider is configured; the other provider is tried when the first fails."""
+    from .aiswitch import check
+    check()                                   # AI off switches: platform, organisation, role, person (api/aiswitch.py)
     order = provider_order()
     if not order:
         raise RuntimeError("No AI key configured (GEMINI_API_KEY or ANTHROPIC_API_KEY).")
@@ -154,6 +159,8 @@ def create_stream(meter: dict | None = None, **kw):
     """Like create(), but yields the reply text as it is written, so an answer can appear word by word. The other provider
     is tried only when the first fails before any text arrived. Token counts land in `meter` (in, out) at the end: a
     generator is resumed from different threads, so the per-request usage counter cannot be relied on here."""
+    from .aiswitch import check
+    check()
     order = provider_order()
     if not order:
         raise RuntimeError("No AI key configured (GEMINI_API_KEY or ANTHROPIC_API_KEY).")

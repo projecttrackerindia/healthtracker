@@ -14,6 +14,13 @@
 {$DOMAINS} {
 	# say nothing about the software behind the site
 	header -Server
+	# Post-quantum key exchange (Urban Health, 11 Dec 2026): hybrid X25519 + ML-KEM-768 first, so a recording of
+	# today's traffic cannot be decrypted by a future quantum computer. Browsers without it fall back to X25519.
+	# release.sh validates this file before installing it, so a Caddy too old to know the name keeps the old file.
+	tls {
+		curves x25519mlkem768 x25519 secp256r1
+		protocols tls1.2 tls1.3
+	}
 	# Releases without downtime (7 Dec 2026): the app is on 8080. During a release the new build first starts on
 	# 8081 (see release.sh), and while 8080 restarts every request goes to the first one that answers. A request
 	# that cannot connect is tried again for up to 15 seconds, whatever its method, so nobody sees an error page.

@@ -1,0 +1,111 @@
+/* layout: the hospital desk's shell (side bar in sections, top bar, cards) on every partner page (11 Dec 2026) */
+@media (min-width:901px){
+.app{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;min-height:100vh}
+.app>aside{position:sticky!important;top:0!important;height:100vh!important;width:248px!important;display:flex!important;flex-direction:column!important;grid-template-columns:none!important;align-items:stretch!important;gap:16px!important;padding:18px 14px!important;background:#FBFBFD!important;border-right:1px solid rgba(15,23,42,.07)!important;border-bottom:0!important;box-shadow:none!important;overflow-y:auto;z-index:20}
+.app>aside .plg,.app>aside .mark,.app>aside .logo{display:none!important}
+.app>aside .porg{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(15,23,42,.05)}
+.app>aside .porg img{flex:none;border-radius:11px}.app>aside .porg div{min-width:0}
+.app>aside .porg b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app>aside .porg small{display:block;font-size:12px;color:#5B6474;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app>aside nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:2px!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+.app>aside nav .nsec{display:block;margin:12px 0 4px;padding:0 10px;font:700 11px/1.2 var(--uh-f);letter-spacing:.06em;color:#646D7E}
+.app>aside nav .nsec:first-child{margin-top:0}
+.app>aside nav button,.app>aside nav button.nx{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-height:40px!important;height:40px!important;padding:0 12px!important;margin:0!important;border-radius:14px!important;font-size:14px!important;font-weight:500!important;color:#3D4654!important;background:none!important;box-shadow:none!important;position:static!important}
+.app>aside nav button svg{display:block!important;width:18px!important;height:18px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app>aside nav button .nl{display:inline!important;flex:1;text-align:left}.app>aside nav button .ns{display:none!important}
+.app>aside nav button:not(.on):hover{background:#F1F3F7!important;color:#0B1220!important}
+.app>aside nav button.on,.app>aside nav button.on:hover{background:linear-gradient(180deg,#2E6BF0,#1A4FC4)!important;color:#fff!important;font-weight:700!important;box-shadow:0 8px 18px rgba(29,91,216,.28)!important;padding:0 12px!important}
+.app>aside nav button em{position:static!important;margin-left:auto!important;min-width:0;height:auto;line-height:1.5;padding:0 8px!important;border-radius:999px;background:#EEF0F4!important;color:#3D4654!important;font:700 12px/1.5 var(--uh-f)!important}
+.app>aside nav button.on em{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.app>aside nav .pmore{display:none!important}
+.app>aside .me{margin:auto 0 0!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;width:auto!important;height:auto!important;padding:10px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(15,23,42,.05)!important;text-align:left}
+.app>aside .me .av{order:0!important;width:34px!important;height:34px!important;border-radius:999px;background:#E8EFFD!important;color:#1D4FB8!important;display:grid;place-items:center;font-weight:700;flex:none}
+.app>aside .me .mt{display:block!important;text-align:left!important;min-width:0}
+.app>aside .me .mt b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
+.app>aside .me .mt small{display:block;font-size:12px;color:#5B6474}
+.app>aside .memenu{position:fixed!important;left:14px!important;right:auto!important;top:auto!important;bottom:84px!important;width:236px}
+.app>main{max-width:none!important;margin:0!important;padding:0 0 60px!important;min-width:0;display:flex;flex-direction:column}
+.app>main>.ptabs{margin:18px 28px 0}
+.app>main>#main{padding:24px 28px 40px;max-width:1400px;width:100%}
+.ptop{position:sticky;top:0;z-index:15;height:64px;padding:0 28px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(15,23,42,.06)}
+.ptop .crumb{font-size:13px;color:#5B6474;white-space:nowrap}.ptop .crumb span{color:#A3ABB8}.ptop .crumb b{color:#0B1220;font-weight:600}
+.ptop .pask{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;flex:1;max-width:440px;margin:0 auto!important;height:40px!important;min-height:0!important;border-radius:12px!important;background:#EEF0F4!important;box-shadow:none!important;border:0!important;padding:0 6px 0 14px!important;width:auto!important}
+.ptop .pask input{background:none!important;font-size:14px!important;height:38px}
+.ptop .pask button{width:30px!important;height:30px!important;min-height:0!important;border-radius:9px!important;background:linear-gradient(180deg,#2E6BF0,#1A4FC4)!important;color:#fff!important}
+.ptop .grow{flex:1}
+.ptop .plive{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#116634;white-space:nowrap}
+.ptop .plive i{width:8px;height:8px;border-radius:999px;background:#16A34A}
+.ptop .pclk{font-size:14px;font-weight:700;white-space:nowrap;color:#0B1220}
+}
+@media (max-width:900px){
+.app>main{padding:0 16px 120px!important}
+.ptop{margin:0 -16px 14px;position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(15,23,42,.06)}
+.ptop .crumb{font-size:15px;color:#0B1220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.ptop .crumb span,.ptop .crumb>:not(b){display:none}.ptop .crumb{font-size:0}.ptop .crumb b{font-size:16px;font-weight:700}
+.ptop .pask,.ptop .pclk,.ptop .grow{display:none!important}
+.ptop .plive{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#116634}.ptop .plive i{width:8px;height:8px;border-radius:999px;background:#16A34A}
+.app>aside .porg,.app>aside nav .nsec{display:none!important}
+.app>aside{background:rgba(251,251,253,.96)!important;border-top:1px solid rgba(15,23,42,.07)!important}
+.app>aside nav button.on,.app>aside nav button.on:hover{background:linear-gradient(180deg,#2E6BF0,#1A4FC4)!important;color:#fff!important;border-radius:14px!important}
+}
+/* page tabs: the desk's segmented control (white on soft grey), never the old black pill */
+.ptb,.ptabs{background:#EEF0F4!important;border-radius:14px!important;padding:4px!important;box-shadow:none!important}
+.ptb button,.ptabs button{border-radius:11px!important;color:#5B6474!important;background:none!important;box-shadow:none!important;font-weight:600!important}
+.ptb button[aria-selected=true],.ptabs button[aria-selected=true]{background:#fff!important;color:#0B1220!important;box-shadow:0 1px 2px rgba(16,24,40,.1),0 0 0 1px rgba(15,23,42,.05)!important}
+.seg button.on{background:#fff!important;color:#0B1220!important}
+
+/* Sign-in: the hospital desk's split screen. Blue brand panel with the time on the left, the form on the right. */
+.login .lstage.pdl{width:540px;background:linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8);color:#fff;padding:44px;display:flex;flex-direction:column;gap:22px;overflow:hidden;box-sizing:border-box;z-index:1}
+.login .lstage.pdl::after{content:"";position:absolute;right:-200px;bottom:-200px;width:520px;height:520px;border-radius:999px;background:rgba(255,255,255,.06);pointer-events:none}
+.login .pdlb{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.login .pdlb>span{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center}
+.login .pdlb b{display:block;font-size:17px;color:#fff}.login .pdlb small{font-size:13px;color:#DCE6FF}
+.login .pdlc{font:800 88px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:12px}
+.login .pdlc small{font-size:28px;margin-left:8px;letter-spacing:0}
+.login .pdl h2{margin:14px 0 0;font:800 34px/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.035em;color:#fff;max-width:420px}
+.login .pdl p{color:#DCE6FF;font-size:15px;line-height:1.5;max-width:380px;margin:12px 0 0}
+.login .pdlf{margin-top:auto;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.login .pdlf div{display:flex;align-items:center;gap:10px;border-radius:14px;background:rgba(255,255,255,.12);padding:10px 14px;font-size:14px}
+.login:has(.pdl){background:#F3F5F9}
+.login:has(.pdl)>.card{margin-left:540px;background:#F3F5F9;align-items:center}
+.login:has(.pdl)>.card>*{width:100%;max-width:440px}
+@media (max-width:1100px){.login .lstage.pdl{width:420px}.login:has(.pdl)>.card{margin-left:420px}}
+@media (max-width:899px){
+ .login .lstage.pdl{width:100%;height:auto;padding:22px 22px 44px;gap:14px}
+ .login .pdlc{font-size:52px;margin-top:4px}.login .pdlc small{font-size:20px}
+ .login .pdl h2{font-size:24px;margin-top:8px}.login .pdl p,.login .pdlf{display:none}
+ .login:has(.pdl)>.card{margin-left:0;background:#fff}
+}
+.login .pdl h2{font-size:34px!important;margin:14px 0 0!important;text-align:left;line-height:1.1}
+@media (max-width:899px){.login .pdl h2{font-size:24px!important;margin-top:8px!important}}
+.login .lapps{text-align:center;font-size:14px}
+.login .lapps .pdla{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:12px;background:#F1F3F7;color:#1D4FB8!important;font-weight:600;text-decoration:none}
+.login .lapps .pdli{display:block;margin-top:8px;color:#646D7E}
+
+/* Sign-in and apply-to-join: a hospital doodle behind everything (like a chat wallpaper), the form in a white card */
+.login:has(.pdl){display:flex;align-items:flex-start;min-height:100dvh;padding:40px 0!important;box-sizing:border-box;background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat!important}
+.login .lstage.pdl{background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8)}
+.login:has(.pdl)>.card{margin:auto 0 auto calc(540px + max(24px,(100% - 1060px)/2))!important;width:520px!important;max-width:calc(100% - 588px)!important;min-height:0!important;
+ background:#fff!important;border-radius:28px!important;padding:36px 40px 32px!important;box-shadow:0 1px 2px rgba(11,18,32,.04),0 16px 40px -16px rgba(11,18,32,.16)!important;box-sizing:border-box}
+.login:has(.pdl)>.card[style*="640"]{width:680px!important}
+.login:has(.pdl)>.card>*{max-width:none}
+@media (max-width:1100px){.login:has(.pdl)>.card{margin-left:calc(420px + max(24px,(100% - 940px)/2))!important;max-width:calc(100% - 468px)!important}}
+@media (max-width:899px){
+ .login:has(.pdl){display:block;padding:0!important}
+ .login:has(.pdl)>.card,.login:has(.pdl)>.card[style*="640"]{margin:-26px 12px 24px!important;width:auto!important;max-width:none!important;border-radius:24px!important;padding:26px 20px 24px!important;position:relative;z-index:2}
+}
+/* apply to join: its own heading, since the logo row it used to carry is hidden on the split sign-in */
+/* the start-free card carries its own heading (11 Dec 2026) */
+
+/* Plan & billing line above every page when the owner needs it (trial ending, renew, paused, not visible yet) */
+.pbill{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:10px 12px 10px 16px;border-radius:14px;font-size:14px;line-height:1.4;background:#E8EFFD;color:#1D4FB8}
+.pbill span{flex:1}
+.pbill button{height:36px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:#1D4FB8;font-weight:600;font-size:13.5px;cursor:pointer;flex:none}
+.pbill.a{background:#FFF4E0;color:#8A4B00}.pbill.a button{color:#8A4B00}
+.pbill.r{background:#FDECEA;color:#B42318}.pbill.r button{color:#B42318}
+.pbill.n{background:#F1F3F7;color:#3D4654}
+@media (min-width:901px){.pbill{margin:16px 28px 0}}
+
+/* Start free on a phone: the three-field rows wrap instead of squeezing city, PIN and licence */
+.login .card .row{flex-wrap:wrap}
+.login .card .row>label{min-width:140px}
+@media (max-width:520px){.login .card .row>label{flex:1 1 100%!important}}

@@ -253,7 +253,7 @@ function o2NervMode(k){O2.nmode=k;if(O2.nv){O2.nv.forEach(m=>body.remove(m));O2.
  if(!k){CAM(HOME0.z*1.25,HOME0.y+.2);o2NTags([[/^Spinal cord|spinal cord/i,'Spinal cord'],[/^Right sciatic nerve/i,'Sciatic nerve'],[/^Right median nerve/i,'Nerves to the arm'],[/cerebr|brain/i,'Brain']]);
   const n=(LAY[5]&&LAY[5].userData.ranges||[]).filter(rg=>/nerve|plexus|cord|ganglion/i.test(SET.names[rg[2]])).length;
   sheet(`<div class="o2stat"><div><b>${n||'–'}</b><small>named nerve parts</small></div><div><b>31</b><small>pairs leave the spine</small></div><div><b>120 m/s</b><small>fastest signals</small></div></div>
-  <p class="cd" style="color:#1D1D1F">The brain and spinal cord send and receive messages through nerves to every part of the body. Tap a nerve to see what it does.</p><button class="btn pri" style="width:100%;margin-top:10px" onclick="o2NervMode('signal')">Follow a signal</button>`)}
+  <p class="cd" style="color:#0B1220">The brain and spinal cord send and receive messages through nerves to every part of the body. Tap a nerve to see what it does.</p><button class="btn pri" style="width:100%;margin-top:10px" onclick="o2NervMode('signal')">Follow a signal</button>`)}
  else if(k==='signal'){const h=o2NervMesh(O2NS.signal.re);O2.nv=h?[h]:[];const S=O2NS.signal.steps,pts=S.map(s=>o2NervPt(s[0]));let i=0;
   if(h)o2FrameMesh(h,1.15);
   const show=()=>{const st=S[i];o2NTags([[st[0],st[1]]],pts[i]);sheet(`<div class="o2step"><div class="o2n">STEP ${i+1} OF ${S.length}</div><div class="o2t">${esc(st[2])}</div><div class="o2d">${S.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div></div><div class="ova"><button class="btn pri" onclick="o2NervMode('signal')">Replay</button></div>`);
@@ -286,24 +286,24 @@ const _vBody=vBody;vBody=function(){_vBody();if(KID)return;const c=$('#card');if
 body.orgv.o2lab #h3tags{display:block}body.orgv.o2lab #ogpin{display:none!important}
 #o2bar{position:fixed;z-index:9;left:14px;right:14px;top:calc(max(14px,env(safe-area-inset-top)) + 50px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;pointer-events:none}
 #o2bar>*{pointer-events:auto}#o2bar .h3seg{background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.1);border:0;height:38px}
-#o2bar .chip,.o2chips .chip{height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.08);font:600 13.5px Geist,Inter,sans-serif;color:#1D1D1F;padding:0 14px}
-#o2bar .chip.on,.o2chips .chip.on{background:#1D1D1F;color:#fff}
+#o2bar .chip,.o2chips .chip{height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.08);font:600 13.5px Geist,Inter,sans-serif;color:#0B1220;padding:0 14px}
+#o2bar .chip.on,.o2chips .chip.on{background:#0B1220;color:#fff}
 .o2chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:2px}.o2chips::-webkit-scrollbar{display:none}
 .o2sl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border-radius:22px;padding:0 16px;height:44px;box-shadow:0 2px 10px rgba(0,0,0,.08);font:600 12.5px Geist,Inter,sans-serif;color:var(--ink2);width:min(360px,100%);box-sizing:border-box}
-.o2sl input{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#E5E5EA;outline:none}
+.o2sl input{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#E6E9EF;outline:none}
 .o2sl input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:14px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.3);border:0}
 .o2sl input::-moz-range-thumb{width:28px;height:28px;border-radius:14px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.3);border:0}
-#o2cap{position:fixed;z-index:7;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#o2cap[hidden]{display:none}#o2cap:not([hidden]){display:block;width:max-content;max-width:calc(calc(100vw/var(--uz,1)) - 48px);box-sizing:border-box;background:rgba(255,255,255,.92);border-radius:16px;padding:7px 14px;font:600 13px Geist,Inter,sans-serif;color:#1D1D1F;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.o2seg button{white-space:nowrap}.o2cell{border:0;background:none;border-radius:15px;padding:0 14px;font:600 14px Geist,Inter,sans-serif;color:#3A3A3C;white-space:nowrap}
+#o2cap{position:fixed;z-index:7;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#o2cap[hidden]{display:none}#o2cap:not([hidden]){display:block;width:max-content;max-width:calc(calc(100vw/var(--uz,1)) - 48px);box-sizing:border-box;background:rgba(255,255,255,.92);border-radius:16px;padding:7px 14px;font:600 13px Geist,Inter,sans-serif;color:#0B1220;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.o2seg button{white-space:nowrap}.o2cell{border:0;background:none;border-radius:15px;padding:0 14px;font:600 14px Geist,Inter,sans-serif;color:#3D4654;white-space:nowrap}
 .o2step .o2n{font-size:12px;font-weight:700;letter-spacing:.06em;color:#0062C4}.o2step .o2t{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:4px;line-height:1.3}
-.o2d{display:flex;gap:5px;margin-top:12px}.o2d i{flex:1;height:4px;border-radius:2px;background:#E5E5EA}.o2d i.d{background:#7FB5F0}.o2d i.on{background:#2F5BFF}
+.o2d{display:flex;gap:5px;margin-top:12px}.o2d i{flex:1;height:4px;border-radius:2px;background:#E6E9EF}.o2d i.d{background:#7FB5F0}.o2d i.on{background:#1D5BD8}
 .o2s{font-size:13.5px;color:var(--ink2);line-height:1.45;margin:10px 0 0}
-.o2box{background:#F2F2EF;border-radius:18px;padding:12px 14px;margin-top:12px}.o2r{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:15px}.o2r b{font-size:17px}.o2r em{font-style:normal;font-weight:500;font-size:13px;color:var(--ink3)}
+.o2box{background:#F1F3F7;border-radius:18px;padding:12px 14px;margin-top:12px}.o2r{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:15px}.o2r b{font-size:17px}.o2r em{font-style:normal;font-weight:500;font-size:13px;color:var(--ink3)}
 .o2lock{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#1A7F37;background:#E8F8EE;border-radius:14px;padding:5px 11px;margin:4px 0 8px}
-.o2stat{display:flex;gap:8px}.o2stat div{flex:1;background:#F2F2EF;border-radius:16px;padding:10px 12px}.o2stat b{display:block;font-size:19px;letter-spacing:-.02em;white-space:nowrap}.o2stat small{font-size:11.5px;color:var(--ink2)}
-.o2grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.o2grid button{border:0;background:#F2F2EF;border-radius:16px;min-height:52px;font:600 15px Geist,Inter,sans-serif;color:#1D1D1F;text-align:left;padding:0 14px}
+.o2stat{display:flex;gap:8px}.o2stat div{flex:1;background:#F1F3F7;border-radius:16px;padding:10px 12px}.o2stat b{display:block;font-size:19px;letter-spacing:-.02em;white-space:nowrap}.o2stat small{font-size:11.5px;color:var(--ink2)}
+.o2grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.o2grid button{border:0;background:#F1F3F7;border-radius:16px;min-height:52px;font:600 15px Geist,Inter,sans-serif;color:#0B1220;text-align:left;padding:0 14px}
 #o2tags{position:fixed;inset:0;pointer-events:none;z-index:4}#o2tags .h3t{pointer-events:none}
-body.dk #o2bar .h3seg,body.dk #o2bar .chip,body.dk .o2sl,body.dk #o2cap{background:rgba(44,44,46,.92);color:#fff}body.dk .o2box,body.dk .o2stat div,body.dk .o2grid button{background:#2C2C2E;color:#fff}
+body.dk #o2bar .h3seg,body.dk #o2bar .chip,body.dk .o2sl,body.dk #o2cap{background:rgba(44,44,46,.92);color:#fff}body.dk .o2box,body.dk .o2stat div,body.dk .o2grid button{background:#1F2937;color:#fff}
 `;document.head.appendChild(st)})();
 
 /* ===================== Callouts (19 Nov): a dot on the part, a thin line, the name and what it does at the side ===================== */
@@ -350,27 +350,27 @@ const _o2Call=o2Call;o2Call=function(items){if(O2.cs==='card')return _o2Call(ite
 /* the names strip scrolls sideways: a name that runs past the edge fades out instead of being sliced mid-word (7 Dec 2026) */
 function o2LegFade(lg){const m=lg.scrollWidth-lg.clientWidth;lg.classList.toggle('fr',m>2&&lg.scrollLeft<m-2);lg.classList.toggle('fl',lg.scrollLeft>2)}
 (()=>{const st=document.createElement('style');st.textContent=`
-#o2call.num circle.nd{fill:#1D1D1F;stroke:none}#o2call.num circle.nd.s{fill:#2F5BFF}
-.o2num{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:11px;border:0;padding:0;background:rgba(255,255,255,.94);color:#1D1D1F;font:700 11.5px/22px Geist,Inter,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.06);transition:opacity .2s}
+#o2call.num circle.nd{fill:#0B1220;stroke:none}#o2call.num circle.nd.s{fill:#1D5BD8}
+.o2num{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:11px;border:0;padding:0;background:rgba(255,255,255,.94);color:#0B1220;font:700 11.5px/22px Geist,Inter,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.06);transition:opacity .2s}
 .o2num::before{content:'';position:absolute;inset:-11px}
-.o2num.sel{background:#2F5BFF;color:#fff;transform-origin:center;box-shadow:0 0 0 4px rgba(47,91,255,.22)}
+.o2num.sel{background:#1D5BD8;color:#fff;transform-origin:center;box-shadow:0 0 0 4px rgba(29,91,216,.22)}
 #o2leg{position:fixed;left:0;right:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 #o2leg[hidden]{display:none}#o2leg::-webkit-scrollbar{display:none}
 #o2leg.fr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
 #o2leg.fl{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent)}
 #o2leg.fl.fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
-#o2leg button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 6px;border:0;border-radius:18px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 4px rgba(0,0,0,.08);font:600 13px Geist,Inter,sans-serif;color:#1D1D1F;white-space:nowrap}
-#o2leg i{font-style:normal;width:24px;height:24px;border-radius:12px;background:#F2F2EF;font:700 11.5px/24px Geist,Inter,sans-serif;text-align:center}
-#o2leg button.sel{background:#2F5BFF;color:#fff}#o2leg button.sel i{background:rgba(255,255,255,.25);color:#fff}
+#o2leg button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 6px;border:0;border-radius:18px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 4px rgba(0,0,0,.08);font:600 13px Geist,Inter,sans-serif;color:#0B1220;white-space:nowrap}
+#o2leg i{font-style:normal;width:24px;height:24px;border-radius:12px;background:#F1F3F7;font:700 11.5px/24px Geist,Inter,sans-serif;text-align:center}
+#o2leg button.sel{background:#1D5BD8;color:#fff}#o2leg button.sel i{background:rgba(255,255,255,.25);color:#fff}
 #o2call.edge .o2lab2{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 0}
-#o2call.edge .o2lab2 b{font-size:12px;font-weight:600;line-height:1.25;text-shadow:0 0 3px #F2F2EF,0 0 6px #F2F2EF}
-#o2call.edge .o2lab2.sel{background:none;color:#2F5BFF}#o2call.edge .o2lab2.sel small{display:none}
-body.dk .o2num{background:rgba(44,44,46,.94);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12)}body.dk #o2leg button{background:rgba(44,44,46,.9);color:#fff}body.dk #o2leg i{background:#3A3A3C;color:#fff}body.dk #o2leg button.sel,body.dk .o2num.sel{background:#2F5BFF;color:#fff}
-body.dk #orgbar span,body.dk #orgbar button{background:rgba(44,44,46,.92);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}body.dk #orgbar svg[stroke]{stroke:#fff}body.dk #orgbar svg[fill='#1D1D1F']{fill:#fff}body.dk .h3seg{background:rgba(44,44,46,.92);border-color:transparent}body.dk .h3seg button{color:#EBEBF5}body.dk .h3seg .on{background:#F2F2EF;color:#1D1D1F}body.dk .fx[style*='EEF0FF']{background:#2A2A3C!important;color:#F2F2EF}
+#o2call.edge .o2lab2 b{font-size:12px;font-weight:600;line-height:1.25;text-shadow:0 0 3px #F1F3F7,0 0 6px #F1F3F7}
+#o2call.edge .o2lab2.sel{background:none;color:#1D5BD8}#o2call.edge .o2lab2.sel small{display:none}
+body.dk .o2num{background:rgba(44,44,46,.94);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12)}body.dk #o2leg button{background:rgba(44,44,46,.9);color:#fff}body.dk #o2leg i{background:#3D4654;color:#fff}body.dk #o2leg button.sel,body.dk .o2num.sel{background:#1D5BD8;color:#fff}
+body.dk #orgbar span,body.dk #orgbar button{background:rgba(44,44,46,.92);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}body.dk #orgbar svg[stroke]{stroke:#fff}body.dk #orgbar svg[fill='#0B1220']{fill:#fff}body.dk .h3seg{background:rgba(44,44,46,.92);border-color:transparent}body.dk .h3seg button{color:#EBEBF5}body.dk .h3seg .on{background:#F1F3F7;color:#0B1220}body.dk .fx[style*='EEF0FF']{background:#2A2A3C!important;color:#F1F3F7}
 @media (min-width:900px){#o2bar{right:calc(min(420px,calc(38vw/var(--uz,1))) + 32px)}}
 @media (max-width:699px){body.h3 #card{max-height:calc(40vh/var(--uz,1))!important}}/* phone heart: the sheet takes less so the heart has room (7 Dec 2026) */
 @media (max-height:740px){#card.og,body.h3 #card,body.ov #card{max-height:calc(38vh/var(--uz,1))!important}}@media (min-width:900px){#card.og,body.h3 #card,body.ov #card{max-height:calc(calc(100vh/var(--uz,1)) - 150px)!important}}/* laptop: the side card runs to the bottom of the window, not cut short */
-#o2hint{position:fixed;left:50%;transform:translateX(-50%);z-index:5;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:8px 14px;font:600 13px Geist,Inter,sans-serif;color:#3A3A3C;box-shadow:0 1px 4px rgba(0,0,0,.08);pointer-events:none}#o2hint[hidden]{display:none}
+#o2hint{position:fixed;left:50%;transform:translateX(-50%);z-index:5;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:8px 14px;font:600 13px Geist,Inter,sans-serif;color:#3D4654;box-shadow:0 1px 4px rgba(0,0,0,.08);pointer-events:none}#o2hint[hidden]{display:none}
 `;document.head.appendChild(st)})();
 const O2P=new THREE.Vector3();
 function o2Scr(v){const r=$('#gl').getBoundingClientRect();O2P.copy(v).project(cam);return{x:r.left+(O2P.x+1)/2*r.width,y:r.top+(1-O2P.y)/2*r.height,ok:O2P.z<1}}
@@ -408,7 +408,7 @@ ogPick=function(n){if(!OG||!n)return;OG.sel=n;o2Ghost(OG.root,n);const u=n.userD
  sheet(`<div class="row" style="justify-content:space-between"><button class="lk" onclick="ogClear()">‹ ${esc((ORGI[OG.o]||[OG.o,OG.o])[1])}</button><button class="x" onclick="ogClear()" aria-label="Close">✕</button></div>
  <div class="cn" style="font-size:22px;margin-top:4px">${esc(lab||t.n.replace(/\s*\((reconstructed surface|parenchyma)\)/i,''))}</div>${lab&&lab!==t.n?`<div class="o2tn">${esc(u.display_name||'')}</div>`:''}
  ${fx.length?`<div class="o2fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
- <p class="cd" style="color:#1D1D1F">${esc(String(lab&&O2D[lab]?O2D[lab]:t.d).replace(/^[^:]{0,60}:\s*/,'').replace(/^./,c=>c.toUpperCase()))}</p>
+ <p class="cd" style="color:#0B1220">${esc(String(lab&&O2D[lab]?O2D[lab]:t.d).replace(/^[^:]{0,60}:\s*/,'').replace(/^./,c=>c.toUpperCase()))}</p>
  <div class="ova"><button class="btn sec" onclick="o2Atlas()">All parts</button><button class="btn pri" onclick="send('ask',{q:'Explain the ${esc((lab||t.n).toLowerCase().replace(/'/g,''))}: what it does and what can go wrong'})">${T('ask')}</button></div>`)};
 ogClear=function(){if(!OG)return;OG.sel=null;o2Ghost(OG.root,null);vshow(VIEW,true)};
 /* every part of the model, grouped and searchable */
@@ -485,7 +485,7 @@ if(typeof h3Sub==='function'){const _h3SubC=h3Sub;h3Sub=function(){_h3SubC();con
 const _vshowCnd=vshow;vshow=function(){o2CondOff();O2.cond={};return _vshowCnd.apply(this,arguments)};
 (()=>{const st=document.createElement('style');st.textContent=`#o2bar .o2crow,#sub .o2crow{flex-basis:100%;display:flex;justify-content:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px;pointer-events:auto}#o2bar .o2crow::-webkit-scrollbar,#sub .o2crow::-webkit-scrollbar{display:none}
 #o2bar .o2cp,#sub .o2cp{flex:none;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff;font:600 13.5px Geist,Inter,sans-serif;padding:0 13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto}
-#o2bar .chip.cnd.on,#sub .chip.cnd.on{background:#2F6BFF;color:#fff}#sub .o2cp.on,#o2bar .o2cp.on{background:#fff;color:#1D1D1F;border-color:#fff}body:not(.dk) #o2bar .o2cp:not(.on),body:not(.dk) #sub .o2cp:not(.on){background:rgba(29,29,31,.55)}
+#o2bar .chip.cnd.on,#sub .chip.cnd.on{background:#2F6BFF;color:#fff}#sub .o2cp.on,#o2bar .o2cp.on{background:#fff;color:#0B1220;border-color:#fff}body:not(.dk) #o2bar .o2cp:not(.on),body:not(.dk) #sub .o2cp:not(.on){background:rgba(11,18,32,.55)}
 body.o2cnd #tags,body.o2cnd #lines,body.o2cnd #o2cap,body.o2cnd #chips,body.o2cnd:not(.o2cmp) #o2tags,body.o2cnd:not(.o2cmp) #o2call,body.o2cnd:not(.o2cmp) #o2leg,body.o2cnd:not(.o2cmp) .o2chips,body.o2cnd:not(.o2cmp) #h3tags,body.o2cnd:not(.o2cmp) .o2cs{display:none!important}`;document.head.appendChild(st)})();
 
 
@@ -525,18 +525,18 @@ const _vMed=vMed;vMed=function(name){const d=(DRUGS.find(x=>x[0].test(name))||[]
 (function(){const st=document.createElement('style');st.textContent=`
 #h3tags{display:none!important}
 #o2call{position:fixed;inset:0;pointer-events:none;z-index:5}#o2call[hidden]{display:none}#o2call svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#o2call path{fill:none;stroke:rgba(29,29,31,.55);stroke-width:1}#o2call path.s{stroke:#2F5BFF;stroke-width:1.5}
-#o2call circle{fill:#fff;stroke:#1D1D1F;stroke-width:1.5}#o2call circle.s{fill:#2F5BFF;stroke:#fff;stroke-width:2}
-.o2lab2{position:absolute;left:0;top:0;border:0;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:12px;padding:5px 9px 6px;font-family:Manrope,Geist,Inter,sans-serif;color:#1D1D1F;box-shadow:0 1px 6px rgba(0,0,0,.08);transition:opacity .2s;box-sizing:border-box;min-height:32px}
+#o2call path{fill:none;stroke:rgba(11,18,32,.55);stroke-width:1}#o2call path.s{stroke:#1D5BD8;stroke-width:1.5}
+#o2call circle{fill:#fff;stroke:#0B1220;stroke-width:1.5}#o2call circle.s{fill:#1D5BD8;stroke:#fff;stroke-width:2}
+.o2lab2{position:absolute;left:0;top:0;border:0;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:12px;padding:5px 9px 6px;font-family:Inter,Geist,Inter,sans-serif;color:#0B1220;box-shadow:0 1px 6px rgba(0,0,0,.08);transition:opacity .2s;box-sizing:border-box;min-height:32px}
 .o2lab2 b{display:block;font-size:12.5px;font-weight:700;line-height:1.25}.o2lab2 small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.3;color:#5A5A5F;margin-top:1px}
-.o2lab2.sel{background:#2F5BFF;color:#fff}.o2lab2.sel small{color:rgba(255,255,255,.88)}
-body.dk .o2lab2{background:rgba(44,44,46,.88);color:#fff}body.dk .o2lab2 small{color:#C7C7CC}body.dk #o2call path{stroke:rgba(255,255,255,.55)}body.dk #o2call circle{fill:#1C1C1E;stroke:#fff}
-.o2tn{font-size:13px;color:var(--ink2);margin-top:2px}.o2fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.o2fx span{background:#F2F2EF;border-radius:10px;padding:3px 9px;font-size:12px;font-weight:600;color:#3A3A3C}
-.o2q{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:0;background:#F2F2EF;padding:0 16px;font:500 15px Geist,Inter,sans-serif;margin-top:10px;outline:none}
-.o2hd{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px;font-weight:600;color:#3A3A3C}.o2hd .h3seg{background:#F2F2EF;border:0}
+.o2lab2.sel{background:#1D5BD8;color:#fff}.o2lab2.sel small{color:rgba(255,255,255,.88)}
+body.dk .o2lab2{background:rgba(44,44,46,.88);color:#fff}body.dk .o2lab2 small{color:#B9C0CC}body.dk #o2call path{stroke:rgba(255,255,255,.55)}body.dk #o2call circle{fill:#0B1220;stroke:#fff}
+.o2tn{font-size:13px;color:var(--ink2);margin-top:2px}.o2fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.o2fx span{background:#F1F3F7;border-radius:10px;padding:3px 9px;font-size:12px;font-weight:600;color:#3D4654}
+.o2q{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:0;background:#F1F3F7;padding:0 16px;font:500 15px Geist,Inter,sans-serif;margin-top:10px;outline:none}
+.o2hd{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px;font-weight:600;color:#3D4654}.o2hd .h3seg{background:#F1F3F7;border:0}
 .o2ak{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--ink3);text-transform:uppercase;margin:16px 2px 6px}
-.o2ar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;border-bottom:1px solid #F2F2EF;min-height:44px;padding:0 2px;font:500 15px Geist,Inter,sans-serif;color:#1D1D1F;text-align:left}.o2ar small{color:var(--ink3);font-size:12px;flex:none}
-body.dk .o2fx span,body.dk .o2q,body.dk .o2hd .h3seg{background:#2C2C2E;color:#fff}body.dk .o2ar{color:#fff;border-color:#2C2C2E}
+.o2ar{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;border-bottom:1px solid #F1F3F7;min-height:44px;padding:0 2px;font:500 15px Geist,Inter,sans-serif;color:#0B1220;text-align:left}.o2ar small{color:var(--ink3);font-size:12px;flex:none}
+body.dk .o2fx span,body.dk .o2q,body.dk .o2hd .h3seg{background:#1F2937;color:#fff}body.dk .o2ar{color:#fff;border-color:#1F2937}
 `;document.head.appendChild(st)})();
 
 /* ===================== Body close-ups (thyroid, ears, skin…): callouts on a point of the part itself ===================== */
@@ -571,7 +571,7 @@ function o2Lymph(){shape();if(VIEW)VIEW.o='lymph';head(who()+' · LYMPHATIC SYST
  let b=$('#o2bar');if(!b){b=document.createElement('div');b.id='o2bar';document.body.appendChild(b)}b.hidden=false;b.innerHTML=o2Seg([['','Whole body'],['in','Inside a node']],'','o2LymphMode');
  const nn=(LAY[3]&&LAY[3].userData.ranges||[]).filter(rg=>/\bnodes?\b/i.test(SET.names[rg[2]])).length,wbc=o2Find(/^wbc|white (blood )?cell|total leu/i),ly=o2Find(/lymphocyte/i),crp=o2Find(/^crp|c.?reactive/i);
  sheet(`<div class="o2stat"><div><b>~600</b><small>lymph nodes in the body</small></div><div><b>${nn||'–'}</b><small>node groups shown</small></div><div><b>1 in 4</b><small>white cells are lymphocytes</small></div></div>
-  <p class="cd" style="color:#1D1D1F">Lymph drains from the tissues through the nodes, where immune cells check it for germs, and returns to the blood near the heart. Swollen nodes usually mean the body is fighting an infection nearby.</p>
+  <p class="cd" style="color:#0B1220">Lymph drains from the tissues through the nodes, where immune cells check it for germs, and returns to the blood near the heart. Swollen nodes usually mean the body is fighting an infection nearby.</p>
   <div class="o2box">${o2Row('White blood cells',wbc)}${o2Row('Lymphocytes',ly)}${o2Row('CRP (inflammation)',crp)}</div>
   <button class="btn pri" style="width:100%;margin-top:12px" onclick="o2LymphMode('in')">Inside a lymph node</button>`);
  let el=$('#o2tags');if(!el){el=document.createElement('div');el.id='o2tags';document.body.appendChild(el)}
@@ -671,7 +671,7 @@ const _o2SheetC=o2Sheet;o2Sheet=function(o){_o2SheetC(o);const k=o2CtKey(o);if(!
  card.insertAdjacentHTML('beforeend',`<button class="btn sec o2cbtn" style="width:100%;margin-top:10px" onclick="o2CellsPanel('${o}')">Cells and markers · ${n} entries</button>`)};if(O2CTD)add(O2CTD);else o2Cells().then(add)};
 const _ogPickC=ogPick;ogPick=function(n){_ogPickC(n);if(!OG||!n)return;const k=o2CtKey(OG.o);if(!k)return;o2Cells().then(D=>{if(!D||!D.organs[k]||!OG||OG.sel!==n)return;const u=n.userData||{},lab=(OG.labels.find(l=>l.n===n)||{}).lab;const s=o2Match(D.organs[k],lab||u.display_name)||o2Match(D.organs[k],u.display_name);if(!s)return;
  const card=$('#card');if(!card||card.querySelector('.o2cbox'))return;card.insertAdjacentHTML('beforeend',`<div class="o2box o2cbox"><div class="ove" style="color:var(--ink3)">CELLS HERE · ${esc(s.as.toUpperCase())}</div>${o2CellList(s.cells,5)}${o2Cite(D.organs[k])}</div>`)})};
-(()=>{const st=document.createElement('style');st.textContent=`.o2cl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.o2cl li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.o2cl b{font-size:14px;font-weight:600}.o2id{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3)}.o2mk{display:flex;flex-wrap:wrap;gap:4px;width:100%}.o2mk i{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;padding:2px 8px;border-radius:10px;background:rgba(94,92,230,.14);color:#BFBDFF}.o2src{font-size:12px;line-height:16px;color:var(--ink3);margin:10px 0 0}.o2src a{color:#64D2FF}.o2cs{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:calc(52vh/var(--uz,1));overflow-y:auto}.o2cs details{border-radius:14px;background:rgba(255,255,255,.06);padding:10px 12px}.o2cs summary{display:flex;flex-direction:column;gap:2px;cursor:pointer;list-style:none}.o2cs summary span{font-size:12px;color:var(--ink3)}`;document.head.appendChild(st)})();
+(()=>{const st=document.createElement('style');st.textContent=`.o2cl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.o2cl li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.o2cl b{font-size:14px;font-weight:600}.o2id{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3)}.o2mk{display:flex;flex-wrap:wrap;gap:4px;width:100%}.o2mk i{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;padding:2px 8px;border-radius:10px;background:rgba(29,91,216,.14);color:#BFBDFF}.o2src{font-size:12px;line-height:16px;color:var(--ink3);margin:10px 0 0}.o2src a{color:#64D2FF}.o2cs{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:calc(52vh/var(--uz,1));overflow-y:auto}.o2cs details{border-radius:14px;background:rgba(255,255,255,.06);padding:10px 12px}.o2cs summary{display:flex;flex-direction:column;gap:2px;cursor:pointer;list-style:none}.o2cs summary span{font-size:12px;color:var(--ink3)}`;document.head.appendChild(st)})();
 
 /* ===================== Research-team review (23 Nov 2026): close-ups with parts we built ourselves say whether the
    research team has checked them (Admin → Library → Anatomy review, api/anatomy_review.py). The line is placed at
@@ -739,7 +739,7 @@ const _o2RvIdIn=o2RvId;o2RvId=function(o){return O2INF[o]?'inside':_o2RvIdIn(o)}
 const _h3SubIn=h3Sub;h3Sub=function(){_h3SubIn();const s=$('#sub .h3seg');if(s&&!s.querySelector('.o2valv')){const c=s.querySelector('.o2cell'),h=`<button class="o2valv" onclick="vgo({k:'organ',o:'heart_in'},'Heart')">Valves</button>`;c?c.insertAdjacentHTML('beforebegin',h):s.insertAdjacentHTML('beforeend',h)}};
 /* the placenta, for anyone expecting */
 const _o2ExploreIn=o2Explore;o2Explore=function(){_o2ExploreIn();const P=DATA.person||{};if(!(STATE.base==='female'&&P.pregnancy))return;const g=$('#card .o2grid');if(g&&!g.querySelector('.o2plac'))g.insertAdjacentHTML('beforeend',`<button class="o2plac" onclick="vgo({k:'organ',o:'placenta'},'Explore')">Placenta and cord</button>`)};
-(()=>{const st=document.createElement('style');st.textContent='#o2bar .o2seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}#o2bar .o2seg::-webkit-scrollbar{display:none}@media (max-width:400px){#o2bar .o2seg button,#sub .h3seg button{padding:0 10px}}.o2valv{border:0;background:none;border-radius:15px;padding:0 14px;font:600 14px Geist,Inter,sans-serif;color:#3A3A3C;white-space:nowrap}';document.head.appendChild(st)})();
+(()=>{const st=document.createElement('style');st.textContent='#o2bar .o2seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}#o2bar .o2seg::-webkit-scrollbar{display:none}@media (max-width:400px){#o2bar .o2seg button,#sub .h3seg button{padding:0 10px}}.o2valv{border:0;background:none;border-radius:15px;padding:0 14px;font:600 14px Geist,Inter,sans-serif;color:#3D4654;white-space:nowrap}';document.head.appendChild(st)})();
 const _o2NoLabIn=o2NoLab;o2NoLab=function(o){return O2INF[o]?[ORGI[o][1],ORGI[o][2]]:_o2NoLabIn(o)};
 /* a tap on a cut face picks the part that was cut (its inside is drawn as the cut face), not what lies behind it */
 const _ogTapIn=ogTap;ogTap=function(x,y){if(!OG||!O2INF[OG.o])return _ogTapIn(x,y);const ch=[];OG.root.traverse(m=>{if(m.isMesh&&m.material&&!m.material.isMeshBasicMaterial&&m.material.side!==THREE.DoubleSide){ch.push([m.material,m.material.side]);m.material.side=THREE.DoubleSide}});try{return _ogTapIn(x,y)}finally{ch.forEach(([mt,s])=>mt.side=s)}};

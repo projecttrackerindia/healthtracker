@@ -91,6 +91,10 @@ class Store(Base):
     pin_by: Mapped[str] = mapped_column(String(80), default="")
     pin_acc: Mapped[int] = mapped_column(Integer, default=0)            # metres, as the phone reported it
     step: Mapped[int] = mapped_column(Integer, default=1)               # onboarding step 1..6; 7 = live
+    # Host mode (api/host.py): whether the shop or lab is taking orders right now, Uber-style. Settings and the
+    # pause live in `host`; `seen_at` is the last heartbeat from an open partner screen.
+    host: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    seen_at: Mapped[int] = mapped_column(Integer, default=0)
     items: Mapped[list["StoreItem"]] = relationship(back_populates="store", cascade="all, delete-orphan")
     tests: Mapped[list["LabTest"]] = relationship(back_populates="store", cascade="all, delete-orphan")
 
@@ -621,6 +625,11 @@ class PartnerUser(Base):
     reg_doc: Mapped[str] = mapped_column(String(64), default="")      # stored file key of the registration certificate
     reg_expiry: Mapped[str] = mapped_column(String(10), default="")   # YYYY-MM-DD; verification lapses after it
     verify_by: Mapped[str] = mapped_column(String(120), default="")   # first admin who approved; a second, different one completes it
+    pin_hash: Mapped[str] = mapped_column(String(200), default="")    # hospital desk: 6-digit PIN on a shared counter screen (api/hosdesk.py)
+    pin_fails: Mapped[int] = mapped_column(Integer, default=0)
+    pin_locked: Mapped[int] = mapped_column(Integer, default=0)
+    staff_no: Mapped[str] = mapped_column(String(12), default="")     # the number on the staff badge, typed before the PIN
+    timings: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # doctors: {"mon": [["09:00","13:00"]], ..., "leave": ["YYYY-MM-DD"]}
 
 
 class Payout(Base):
@@ -652,6 +661,26 @@ class Payout(Base):
     note: Mapped[str] = mapped_column(String(300), default="")
     paid_at: Mapped[int] = mapped_column(Integer, default=now)
     paid_by: Mapped[str] = mapped_column(String(160), default="")
+
+
+class HostOffer(Base):
+    """One ring of one order at one partner: when it rang, how long they had, and what happened.
+
+    The ranking that decides who rings first reads these (answer time, accept rate), and so does the partner's
+    own "answer time today". Nothing about the patient is kept here."""
+
+    __tablename__ = "host_offers"
+    __table_args__ = (Index("ix_host_offers_store", "store_id", "offered_at"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[str] = mapped_column(String(32), index=True)
+    store_id: Mapped[str] = mapped_column(String(32))
+    kind: Mapped[str] = mapped_column(String(16), default="medicine")
+    offered_at: Mapped[int] = mapped_column(Integer, default=now)
+    window: Mapped[int] = mapped_column(Integer, default=45)
+    answered_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    outcome: Mapped[str] = mapped_column(String(12), default="ringing")   # ringing|accepted|auto|declined|missed|closed
+    reason: Mapped[str] = mapped_column(String(40), default="")
+    km: Mapped[float] = mapped_column(Float, default=0)
 
 
 class Token(Base):
@@ -686,6 +715,8 @@ class Token(Base):
     done_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     vitals: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
     paid: Mapped[str] = mapped_column(String(12), default="")               # cash | upi | card | online | "" (at the desk)
+    priority: Mapped[str] = mapped_column(String(12), default="")           # "" | senior | pregnant | disability | emergency: called first
+    priority_src: Mapped[str] = mapped_column(String(8), default="")        # "self": the patient said so (app, kiosk) · "desk": staff set or checked it
 
 
 class RateHit(Base):
@@ -731,6 +762,19 @@ class Appointment(Base):
     call_ended: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created: Mapped[int] = mapped_column(Integer, default=now)
     updated: Mapped[int] = mapped_column(Integer, default=now)
+    # OP slot booking (api/opbook.py): the doctor by id, the fee, paying ahead, the pass shown at the kiosk.
+    doctor_id: Mapped[str] = mapped_column(String(32), default="", index=True)
+    fee: Mapped[int] = mapped_column(Integer, default=0)
+    pay: Mapped[str] = mapped_column(String(16), default="")          # "" | desk | due | paid | refund_pending | refunded
+    pay_ref: Mapped[str] = mapped_column(String(48), default="")      # Razorpay payment id
+    refund: Mapped[int] = mapped_column(Integer, default=0)           # rupees refunded
+    held_until: Mapped[int] = mapped_column(Integer, default=0)       # a slot held while the family pays
+    pass_code: Mapped[str] = mapped_column(String(8), default="", index=True)
+    priority: Mapped[str] = mapped_column(String(12), default="")     # "" | senior | pregnant | disability | emergency
+    checked_in: Mapped[int] = mapped_column(Integer, default=0)
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rating_tags: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    rating_note: Mapped[str] = mapped_column(String(400), default="")
 
 
 class Surprise(Base):
@@ -974,6 +1018,21 @@ class QueueLate(Base):
     day: Mapped[str] = mapped_column(String(10), index=True)
     minutes: Mapped[int] = mapped_column(Integer, default=0)
     t: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class DeskDevice(Base):
+    """A PC the hospital owner approved for the shared desk (api/hosdesk.py). The signed device token names this row;
+    a token whose row is missing or revoked is refused, so a stolen or retired PC can be removed at once."""
+    __tablename__ = "desk_devices"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)              # the "d" in the device token
+    store_id: Mapped[str] = mapped_column(String(32), index=True)
+    name: Mapped[str] = mapped_column(String(40), default="Front desk")
+    approved_by: Mapped[str] = mapped_column(String(32), default="")
+    created: Mapped[int] = mapped_column(Integer, default=now)
+    last_seen: Mapped[int] = mapped_column(Integer, default=0)
+    last_user: Mapped[str] = mapped_column(String(32), default="")
+    revoked: Mapped[int] = mapped_column(Integer, default=0)                   # when it was removed, 0 while approved
+    revoked_by: Mapped[str] = mapped_column(String(32), default="")
 
 
 class UnitRequest(Base):
@@ -1712,6 +1771,7 @@ class LabVisit(Base):
     signed_by: Mapped[str] = mapped_column(String(32), default="")
     signed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     by: Mapped[str] = mapped_column(String(32), default="")
+    pq_sig: Mapped[dict | None] = mapped_column(JSON, nullable=True)    # Ed25519 + ML-DSA-65 over the signed content (api/pqc.py)
     collected_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
 
@@ -1846,3 +1906,82 @@ class StoreEvent(Base):
     ref: Mapped[str] = mapped_column(String(40), default="")
     amount: Mapped[float] = mapped_column(Float, default=0)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
+class AiSwitch(Base):
+    """One AI off switch (api/aiswitch.py). No row means on: AI is switched OFF by a row with on=False.
+
+    scope: platform (scope_id "")         — Urban Health admin, for everyone
+           org      (scope_id store id)   — a hospital, lab or shop, for all its staff
+           role     (scope_id "store:role") — one role inside that organisation (doctor, staff, owner…)
+           person   (scope_id "u:<user id>" for a family member, "p:<partner user id>" for staff)
+    feature: "*" for all AI, or one of aiswitch.FEATURES."""
+
+    __tablename__ = "ai_switches"
+    __table_args__ = (Index("ix_ai_switch_key", "scope", "scope_id", "feature", unique=True),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("ai"))
+    scope: Mapped[str] = mapped_column(String(10))
+    scope_id: Mapped[str] = mapped_column(String(80), default="")
+    feature: Mapped[str] = mapped_column(String(20), default="*")
+    on: Mapped[bool] = mapped_column(Boolean, default=True)
+    by: Mapped[str] = mapped_column(String(160), default="")
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    at: Mapped[int] = mapped_column(Integer, default=now)
+
+
+class AiSwitchLog(Base):
+    """Every change to an AI switch, signed with Ed25519 + ML-DSA-65 so the history cannot be quietly edited."""
+
+    __tablename__ = "ai_switch_log"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("al"))
+    scope: Mapped[str] = mapped_column(String(10), index=True)
+    scope_id: Mapped[str] = mapped_column(String(80), default="", index=True)
+    feature: Mapped[str] = mapped_column(String(20), default="*")
+    on: Mapped[bool] = mapped_column(Boolean, default=True)
+    by: Mapped[str] = mapped_column(String(160), default="")
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    at: Mapped[int] = mapped_column(Integer, default=now, index=True)
+    sig: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+class StorePlan(Base):
+    """A partner's software subscription (api/saas.py, 11 Dec 2026). One row per store; a store without a row is on Listed.
+
+    plan:   listed (free, commission only) · daily (the software) · group (daily for several branches)
+    status is worked out from the dates, not stored: trial while trial_until is ahead, active while paid_until is ahead,
+    grace for a few days after that, then lapsed (Daily tools ask to renew; orders from the app keep coming)."""
+    __tablename__ = "store_plans"
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    plan: Mapped[str] = mapped_column(String(12), default="listed")
+    period: Mapped[str] = mapped_column(String(8), default="month")        # month | year: what they last paid for
+    branches: Mapped[int] = mapped_column(Integer, default=1)               # group: branches paid for, this one included
+    trial_until: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    paid_until: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    commission_free_until: Mapped[int | None] = mapped_column(Integer, nullable=True)   # launch offer: 0% until then
+    cancel_at_end: Mapped[bool] = mapped_column(Boolean, default=False)    # moves to Listed when the paid time ends
+    source: Mapped[str] = mapped_column(String(16), default="")            # signup | admin | existing
+    created: Mapped[int] = mapped_column(Integer, default=now)
+    updated: Mapped[int] = mapped_column(Integer, default=now, onupdate=now)
+
+
+class StoreInvoice(Base):
+    """One payment for a partner's plan: a GST invoice the owner can download. Amounts in whole rupees."""
+    __tablename__ = "store_invoices"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("si"))
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
+    number: Mapped[str] = mapped_column(String(24), default="", index=True)    # UHP-202612-00001, given when paid
+    plan: Mapped[str] = mapped_column(String(12))
+    period: Mapped[str] = mapped_column(String(8))                          # month | year
+    branches: Mapped[int] = mapped_column(Integer, default=1)
+    base: Mapped[int] = mapped_column(Integer, default=0)                   # before GST
+    gst: Mapped[int] = mapped_column(Integer, default=0)
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), default="pending")      # pending | paid | void
+    provider: Mapped[str] = mapped_column(String(16), default="")           # razorpay | manual | demo
+    ref: Mapped[str] = mapped_column(String(80), default="")                # payment id, UTR or note
+    order_ref: Mapped[str] = mapped_column(String(64), default="", index=True)   # the Razorpay order this pays
+    covers_from: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    covers_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    by: Mapped[str] = mapped_column(String(160), default="")
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+    paid_at: Mapped[int | None] = mapped_column(Integer, nullable=True)

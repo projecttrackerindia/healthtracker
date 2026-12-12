@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Urban Health · Sign in</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A0C12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/brand/png/user-icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/s/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Manrope,Geist;src:url(/s/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter,Geist;src:url(/s/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url(/s/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--bg:#F2F2EF;--bg2:#ECECE8;--card:#fff;--ink:#0F1220;--ink2:#2B2F3D;--mute:#646B7E;--line:rgba(15,18,32,.08);--line2:rgba(15,18,32,.14);--blue:#2F5BFF;--blue2:#1E46E6;--teal:#0B8A7C;--red:#EF3B4F;--amber:#D98A00;--glass:rgba(255,255,255,.72);--sh:0 1px 2px rgba(15,18,32,.06),0 20px 50px -24px rgba(15,18,32,.28);--r:22px;--font:Geist,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0A0C12;--bg2:#10131C;--card:#141824;--ink:#EEF1FA;--ink2:#C9CFDE;--mute:#8A92A8;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(20,24,36,.72);--sh:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -24px rgba(0,0,0,.7);--blue:#5B7CFF}}
+:root{--bg:#F1F3F7;--bg2:#E6E9EF;--card:#fff;--ink:#0B1220;--ink2:#3D4654;--mute:#5B6474;--line:rgba(15,18,32,.08);--line2:rgba(15,18,32,.14);--blue:#1D5BD8;--blue2:#1E46E6;--teal:#1D5BD8;--red:#EF3B4F;--amber:#D98A00;--glass:rgba(255,255,255,.72);--sh:0 1px 2px rgba(15,18,32,.06),0 20px 50px -24px rgba(15,18,32,.28);--r:22px;--font:Geist,Inter,system-ui,Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1220;--bg2:#10131C;--card:#141824;--ink:#E8EFFD;--ink2:#C9CFDE;--mute:#8A92A8;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(20,24,36,.72);--sh:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -24px rgba(0,0,0,.7);--blue:#5B8CFF}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
@@ -111,7 +111,7 @@ section{position:relative}
 .sec .lead{color:color-mix(in srgb,var(--bg) 70%,transparent);max-width:620px;font-size:17px;margin:16px 0 42px;position:relative;z-index:1}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:color-mix(in srgb,var(--bg) 12%,transparent);border-radius:20px;overflow:hidden;position:relative;z-index:1}
 .sgrid div{background:var(--ink);padding:26px}.sgrid b{display:block;font-size:17px;margin:10px 0 6px}.sgrid p{margin:0;font-size:14px;color:color-mix(in srgb,var(--bg) 62%,transparent)}.sgrid svg{width:26px;height:26px;color:#8FA6FF}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec{background:#EEF1FA;color:#0F1220}:root:not([data-theme=light]) .sec .lead,:root:not([data-theme=light]) .sgrid p{color:#4b5266}:root:not([data-theme=light]) .sgrid div{background:#EEF1FA}:root:not([data-theme=light]) .sgrid{background:rgba(15,18,32,.1)}:root:not([data-theme=light]) .sgrid svg{color:#2F5BFF}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec{background:#E8EFFD;color:#0B1220}:root:not([data-theme=light]) .sec .lead,:root:not([data-theme=light]) .sgrid p{color:#4b5266}:root:not([data-theme=light]) .sgrid div{background:#E8EFFD}:root:not([data-theme=light]) .sgrid{background:rgba(15,18,32,.1)}:root:not([data-theme=light]) .sgrid svg{color:#1D5BD8}}
 @media (max-width:820px){.sec{padding:56px 24px;border-radius:26px}.sgrid{grid-template-columns:1fr}}
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -180,22 +180,22 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--mute);fo
 .v[hidden]{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo svg path[transform],:root:not([data-theme=light]) footer svg path[transform]{fill:#E8EDFF}}
 .vsel{display:flex;flex-direction:column;gap:6px}.vsel .ck small{color:var(--mute,#6b7280)}
-.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.appcard{border:1px solid var(--line,#e5e7eb);border-radius:24px;padding:26px 24px;background:var(--card,#fff)}.appic{font-size:30px;margin-bottom:8px}.appcard h3{margin:0 0 8px;font-size:20px}.appcard p{color:var(--mute,#5f6577);margin:0;font-size:15px;line-height:1.5}.appmeta{display:block;color:var(--mute,#5f6577);font-size:12px;margin-top:10px}@media(max-width:900px){.appgrid{grid-template-columns:1fr}}
+.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.appcard{border:1px solid var(--line,#e5e7eb);border-radius:24px;padding:26px 24px;background:var(--card,#fff)}.appic{font-size:30px;margin-bottom:8px}.appcard h3{margin:0 0 8px;font-size:20px}.appcard p{color:var(--mute,#5b6474);margin:0;font-size:15px;line-height:1.5}.appmeta{display:block;color:var(--mute,#5b6474);font-size:12px;margin-top:10px}@media(max-width:900px){.appgrid{grid-template-columns:1fr}}
 
 /* ===== standalone sign-in page: stage on the left, the form on the right; phones: stage banner above a sheet */
-body{background:#F2F2EF}
+body{background:#F1F3F7}
 body .ustage{position:fixed;left:0;top:0;bottom:0;width:50%;margin:0}
 .ov,.ov.on{position:static;display:flex;align-items:center;justify-content:center;min-height:100dvh;margin-left:50%;padding:48px clamp(28px,6vw,96px);background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:1;pointer-events:auto}
-.sheet{width:100%;max-width:400px;max-height:none;overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;transform:none!important;color:#1D1D1F}
+.sheet{width:100%;max-width:400px;max-height:none;overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;transform:none!important;color:#0B1220}
 .sheet .mk,.sheet .x{display:none}
 .sheet h2{font-size:clamp(30px,2.6vw,38px);letter-spacing:-.035em;line-height:1.08;font-weight:700}
-.sheet .sub{font-size:16.5px;color:#6E6E73}
+.sheet .sub{font-size:16.5px;color:#646D7E}
 .sheet .inp input{height:54px;border-radius:14px;font-size:17px}
 .sheet .btn{height:54px;font-size:17px}
-.sheet .btn.b{background:#2F5BFF}.sheet .btn.p{background:#1D1D1F;color:#fff}
-.gen2{display:inline-block;margin:10px 2px 4px;color:#2F5BFF;font-weight:600;font-size:14px;cursor:pointer}
+.sheet .btn.b{background:#1D5BD8}.sheet .btn.p{background:#0B1220;color:#fff}
+.gen2{display:inline-block;margin:10px 2px 4px;color:#1D5BD8;font-weight:600;font-size:14px;cursor:pointer}
 /* verify-with choices */
-.sheet .vsel{display:flex;flex-direction:column;gap:8px}.sheet .vsel .ck{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;padding:12px 14px;border-radius:14px;background:#F2F2EF;font-size:14.5px;text-align:left}
+.sheet .vsel{display:flex;flex-direction:column;gap:8px}.sheet .vsel .ck{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;padding:12px 14px;border-radius:14px;background:#F1F3F7;font-size:14.5px;text-align:left}
 @media (max-width:899px){
  body .ustage{position:relative;width:auto;height:clamp(230px,34vh,310px)}
  .ov,.ov.on{margin:-26px 0 0;position:relative;z-index:2;min-height:0;align-items:flex-start;border-radius:26px 26px 0 0;padding:28px 22px max(28px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(0,0,0,.5)}
@@ -288,7 +288,7 @@ body .ustage{position:fixed;left:0;top:0;bottom:0;width:50%;margin:0}
 </div></div>
 
 <script src="/s/auth.js?v=20"></script>
-<script src="/s/authfx.js?v=13"></script>
+<script src="/s/authfx.js?v=14"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -359,7 +359,15 @@ function paintRules(pw,box,_m,c){const R=THT.pw.rules(pw,c),S=THT.pw.score(pw,c)
 function upPaint(){paintRules($('#upw').value,'rules','',ctx())}
 ['upw','un','ue','up'].forEach(id=>document.getElementById(id).addEventListener('input',upPaint));
 $('#npw').addEventListener('input',()=>paintRules($('#npw').value,'rules2','',{}));
-addEventListener('load',()=>{upPaint();paintRules('','rules2','',{});if(window.UHFX)UHFX.stage($('#stage'),'user')});
+function signinPanel(){const h=$('#stage');if(!h||h.dataset.on)return;h.dataset.on=1;h.classList.add('spl');
+ /* The same blue panel as every Urban Health sign-in (hospital desk, partner portal, admin): brand, the time, one line */
+ const tm=()=>new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).toUpperCase().replace(/ ?(AM|PM)$/,'<small>$1</small>');
+ const app=window.UHFX&&UHFX.inApp&&UHFX.inApp()?'':'<a class="spla" href="/download/urbanhealth.apk" download>Get the Android app</a><span class="spli">iPhone app coming soon</span>';
+ h.innerHTML=`<a class="splb" href="/" aria-label="Urban Health home"><span><img src="/brand/svg/user-icon.svg" width="30" height="30" alt=""></span><div><b>Urban Health</b><small>For every family in India</small></div></a>
+ <div class="splm"><div class="splc" id="splc">${tm()}</div><h2>Your family's health, in one secure place.</h2><p>Reports explained, medicines on time, and help one tap away.</p><div class="splp">${app}</div></div>
+ <div class="splf"><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Encrypted · your records are stored in India</div><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Nothing is shared unless you switch it on</div></div>`;
+ setInterval(()=>{const c=document.getElementById('splc');if(c)c.innerHTML=tm()},10000)}
+addEventListener('load',()=>{upPaint();paintRules('','rules2','',{});signinPanel()});
 function gen(a,b){const p=window.UHFX?UHFX.suggest():THT.pw.generate();[a,b].forEach(id=>{if(!id)return;const i=document.getElementById(id);i.value=p;i.type='text';const e=document.querySelector(`[data-eye="${id}"]`);if(e)e.textContent='Hide'});return p}
 $('#genPw').onclick=()=>{gen('upw','upw2');upPaint();say('A strong password was filled in. Save it in your password manager — or create a passkey next and you will rarely need it.','ok')};
 $('#genPw2').onclick=()=>{gen('npw');paintRules($('#npw').value,'rules2','',{})};
@@ -389,5 +397,41 @@ if(JOINM){fetch('/api/v1/family/invite/'+INVITE).then(r=>r.json().then(j=>({ok:r
 <!--live-p0-->
 <!--live-p2-->
 <!--live-p3-->
+<style id="uh-theme">/* theme: hospital desk design, one look on every screen (tools/retheme.py) */
+@font-face{font-family:Inter;src:url(/a/inter.3100e775.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(/a/intertight.77fefe8c.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--uh-f:Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif;--uh-ft:"Inter Tight",Inter,ui-sans-serif,system-ui,sans-serif;--uh-brand:#1D5BD8;--uh-grad:linear-gradient(180deg,#2E6BF0,#1A4FC4)}
+body{font-family:var(--uh-f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{font-family:var(--uh-ft);letter-spacing:-.02em}
+:focus-visible{outline:3px solid rgba(29,91,216,.45);outline-offset:2px}
+.btn{border-radius:14px!important}.btn.b,.sheet .btn.b{background:var(--uh-grad)!important;color:#fff!important;box-shadow:0 8px 18px rgba(29,91,216,.28)}
+/* Website sign-in and create account: the hospital desk's blue panel on the left, the hospital doodle behind the form card */
+body{background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat!important}
+body .ustage.spl{width:540px;background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8);color:#fff;padding:44px;display:flex;flex-direction:column;gap:22px;overflow:hidden;box-sizing:border-box;z-index:1}
+body .ustage.spl::after{content:"";position:absolute;right:-200px;bottom:-200px;width:520px;height:520px;border-radius:999px;background:rgba(255,255,255,.06);pointer-events:none}
+.spl .splb{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;position:relative;z-index:1}
+.spl .splb>span{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center}
+.spl .splb b{display:block;font-size:17px}.spl .splb small{font-size:13px;color:#DCE6FF}
+.spl .splc{font:800 88px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:12px}
+.spl .splc small{font-size:28px;margin-left:8px;letter-spacing:0}
+.spl h2{margin:14px 0 0;font:800 34px/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.035em;color:#fff;max-width:420px}
+.spl p{color:#DCE6FF;font-size:15px;line-height:1.5;max-width:380px;margin:12px 0 0}
+.spl .splp{margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+.spl .spla{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:12px;background:#fff;color:#1D4FB8;font-weight:700;font-size:14px;text-decoration:none}
+.spl .spli{font-size:13px;color:#DCE6FF}
+.spl .splf{margin-top:auto;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.spl .splf div{display:flex;align-items:center;gap:10px;border-radius:14px;background:rgba(255,255,255,.12);padding:10px 14px;font-size:14px}
+.ov,.ov.on{margin-left:540px!important;background:transparent!important}
+.sheet{background:#fff!important;border-radius:28px!important;padding:36px 36px 30px!important;max-width:460px!important;box-shadow:0 1px 2px rgba(11,18,32,.04),0 16px 40px -16px rgba(11,18,32,.16)!important}
+.sheet .btn.p{background:var(--uh-grad,linear-gradient(180deg,#2E6BF0,#1A4FC4))!important;color:#fff!important;box-shadow:0 8px 18px rgba(29,91,216,.28)!important}
+@media (max-width:1100px){body .ustage.spl{width:420px}.ov,.ov.on{margin-left:420px!important}}
+@media (max-width:899px){
+ body .ustage.spl{width:auto;height:auto;padding:22px 22px 44px;gap:14px}
+ .spl .splc{font-size:52px;margin-top:4px}.spl .splc small{font-size:20px}
+ .spl h2{font-size:24px;margin-top:8px}.spl p,.spl .splp,.spl .splf{display:none}
+ .ov,.ov.on{margin:-26px 12px 24px!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+ .sheet{padding:26px 20px 24px!important;border-radius:24px!important;max-width:none!important}
+}
+</style>
 </body>
 </html>

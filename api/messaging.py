@@ -100,7 +100,7 @@ def demo() -> bool:
 
 
 def _html(code: str, purpose: str) -> str:
-    what = {"signup": "finish creating your account", "reset": "reset your password", "step": "finish signing in", "verify": "verify this address"}.get(purpose, "sign in")
+    what = {"signup": "finish creating your account", "reset": "reset your password", "step": "finish signing in", "verify": "verify this address", "partner": "set up your Urban Health partner account"}.get(purpose, "sign in")
     return f"""<div style="font-family:Inter,Segoe UI,Arial,sans-serif;max-width:460px;margin:auto;padding:28px;color:#14151b">
 <p style="font-weight:700;font-size:18px;margin:0 0 18px">Urban <span style="color:#2F5BFF">Health</span></p>
 <p style="margin:0 0 10px">Use this code to {what}:</p>

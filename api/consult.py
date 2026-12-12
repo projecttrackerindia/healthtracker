@@ -103,40 +103,44 @@ def _taken(db: Session, store: str, doctor: str, day: str) -> set[str]:
 
 
 def day_slots(db: Session, store: str, doctor: str, day: str, now_hm: str = "", is_today: bool = False) -> dict:
-    taken = _taken(db, store, doctor, day)
-    def row(t):
-        return {"t": t, "free": t not in taken and not (is_today and t <= now_hm)}
-    m, e = [row(t) for t in MORNING], [row(t) for t in EVENING]
-    return {"date": day, "morning": m, "evening": e, "left": sum(x["free"] for x in m + e)}
+    """Kept for older callers: slots by doctor name. The real rules are in opbook.py."""
+    from .opbook import day_slots as op_day, doctor_for
+    s = db.get(Store, store)
+    d = doctor_for(db, s, doctor) if s else None
+    if not d:
+        return {"date": day, "morning": [], "evening": [], "left": 0}
+    return op_day(db, s, d, day)
 
 
 @r.get("/doctors/{did}/slots")
 def doctor_slots(did: str, store: str, days: int = 7, db: Session = Depends(get_db, scope="function")):
+    """The doctor's real slots: their sessions on the desk, the hospital's slot length, leave days, walk-in share."""
     from datetime import datetime, timedelta
-    from .queue import IST
+    from .opbook import IST, day_slots as op_day, op_cfg
     d = db.get(PartnerUser, did)
-    if not d or d.store_id != store or d.role != "doctor" or not d.active:
+    s = db.get(Store, store)
+    if not d or not s or d.store_id != store or d.role != "doctor" or not d.active:
         raise HTTPException(404, "doctor not found")
     t0 = datetime.now(IST)
-    now_hm = (t0 + timedelta(minutes=30)).strftime("%H:%M")   # nothing in the next half hour: nobody makes it in time
-    out = [day_slots(db, store, d.name, (t0 + timedelta(days=i)).strftime("%Y-%m-%d"), now_hm, i == 0) for i in range(max(1, min(days, 14)))]
-    return {"doctor": doctor_json(d), "days": out}
+    n = max(1, min(days, int(op_cfg(s)["aheadDays"]) + 1, 30))
+    out = [op_day(db, s, d, (t0 + timedelta(days=i)).strftime("%Y-%m-%d")) for i in range(n)]
+    return {"doctor": doctor_json(d), "days": out, "instant": True}
 
 
 def next_free(db: Session, store: str) -> dict | None:
-    """The earliest slot anyone at this hospital can still ask for, for the hospital list."""
+    """The earliest slot anyone at this hospital can still book, for the hospital list."""
     from datetime import datetime, timedelta
-    from .queue import IST
+    from .opbook import IST, day_slots as op_day
+    s = db.get(Store, store)
     docs = db.scalars(select(PartnerUser).where(PartnerUser.store_id == store, PartnerUser.role == "doctor", PartnerUser.active == True, PartnerUser.verified == True)).all()  # noqa: E712
-    if not docs:
+    if not docs or not s:
         return None
     t0 = datetime.now(IST)
-    now_hm = (t0 + timedelta(minutes=30)).strftime("%H:%M")
     for i in range(7):
         day = (t0 + timedelta(days=i)).strftime("%Y-%m-%d")
         best = None
         for d in docs:
-            ds = day_slots(db, store, d.name, day, now_hm, i == 0)
+            ds = op_day(db, s, d, day)
             f = next((x["t"] for x in ds["morning"] + ds["evening"] if x["free"]), None)
             if f and (best is None or f < best):
                 best = f

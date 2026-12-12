@@ -223,8 +223,8 @@ def test_the_technician_app_is_its_own_installable_app():
     assert m.status_code == 200
     j = m.json()
     assert j["short_name"] == "Collect" and j["start_url"] == "/tech"
-    assert j["theme_color"] == "#0B8A7C", "the partner colour is set in BRAND.md, not invented per app"
-    assert "partner-icon" in j["icons"][0]["src"], "use the brand partner icon, not a one-off"
+    assert j["theme_color"] == "#F3F5F9", "one look on every screen (BRAND.md): the page colour, not a per-app colour"
+    assert "user-icon" in j["icons"][0]["src"], "one logo for every audience (BRAND.md), not a one-off"
 
 
 # ---------------------------------------------------------------- board 9: route, doorstep checks, tubes, notes, pay

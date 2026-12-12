@@ -1,0 +1,27 @@
+/* Website sign-in and create account: the hospital desk's blue panel on the left, the hospital doodle behind the form card */
+body{background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat!important}
+body .ustage.spl{width:540px;background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8);color:#fff;padding:44px;display:flex;flex-direction:column;gap:22px;overflow:hidden;box-sizing:border-box;z-index:1}
+body .ustage.spl::after{content:"";position:absolute;right:-200px;bottom:-200px;width:520px;height:520px;border-radius:999px;background:rgba(255,255,255,.06);pointer-events:none}
+.spl .splb{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;position:relative;z-index:1}
+.spl .splb>span{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center}
+.spl .splb b{display:block;font-size:17px}.spl .splb small{font-size:13px;color:#DCE6FF}
+.spl .splc{font:800 88px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:12px}
+.spl .splc small{font-size:28px;margin-left:8px;letter-spacing:0}
+.spl h2{margin:14px 0 0;font:800 34px/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.035em;color:#fff;max-width:420px}
+.spl p{color:#DCE6FF;font-size:15px;line-height:1.5;max-width:380px;margin:12px 0 0}
+.spl .splp{margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+.spl .spla{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:12px;background:#fff;color:#1D4FB8;font-weight:700;font-size:14px;text-decoration:none}
+.spl .spli{font-size:13px;color:#DCE6FF}
+.spl .splf{margin-top:auto;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.spl .splf div{display:flex;align-items:center;gap:10px;border-radius:14px;background:rgba(255,255,255,.12);padding:10px 14px;font-size:14px}
+.ov,.ov.on{margin-left:540px!important;background:transparent!important}
+.sheet{background:#fff!important;border-radius:28px!important;padding:36px 36px 30px!important;max-width:460px!important;box-shadow:0 1px 2px rgba(11,18,32,.04),0 16px 40px -16px rgba(11,18,32,.16)!important}
+.sheet .btn.p{background:var(--uh-grad,linear-gradient(180deg,#2E6BF0,#1A4FC4))!important;color:#fff!important;box-shadow:0 8px 18px rgba(29,91,216,.28)!important}
+@media (max-width:1100px){body .ustage.spl{width:420px}.ov,.ov.on{margin-left:420px!important}}
+@media (max-width:899px){
+ body .ustage.spl{width:auto;height:auto;padding:22px 22px 44px;gap:14px}
+ .spl .splc{font-size:52px;margin-top:4px}.spl .splc small{font-size:20px}
+ .spl h2{font-size:24px;margin-top:8px}.spl p,.spl .splp,.spl .splf{display:none}
+ .ov,.ov.on{margin:-26px 12px 24px!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+ .sheet{padding:26px 20px 24px!important;border-radius:24px!important;max-width:none!important}
+}

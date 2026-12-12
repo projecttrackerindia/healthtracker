@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Now serving · Urban Health</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="/brand/svg/partner-icon.svg"><meta name="theme-color" content="#0b0f0e">
+<link rel="preload" href="/a/inter.3100e775.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/brand/svg/user-icon.svg"><meta name="theme-color" content="#0B1220">
 <style>
+@font-face{font-family:Inter;src:url(/a/inter.3100e775.woff2) format('woff2');font-weight:100 900;font-display:optional}
+@font-face{font-family:"Inter Tight";src:url(/a/intertight.77fefe8c.woff2) format('woff2');font-weight:100 900;font-display:optional}
+@font-face{font-family:"Noto Sans Tamil";src:url(/a/notosans-taml-700.2ec87bed.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Telugu";src:url(/a/notosans-telu-700.cdffe388.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url(/a/notosans-deva-700.6a68069c.woff2) format('woff2');font-weight:700;font-display:swap}
 /* A television on a wall, read from across a room. Dark by default because that is what a screen left on
    all day should be, and because a white wall of light in a waiting room is unkind to people who are ill. */
-:root{--bg:#0b0f0e;--card:#141c1b;--line:rgba(255,255,255,.09);--ink:#f2f6f5;--mute:#8e9aa0;
-  --teal:#4FD1C5;--amber:#f59e0b;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+:root{--bg:#0B1220;--card:#131C2E;--line:rgba(255,255,255,.09);--ink:#F3F5F9;--mute:#A3ABB8;
+  --teal:#8FB4FF;--amber:#f59e0b;--font:"Inter Tight",Inter,"Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari",-apple-system,BlinkMacSystemFont,"SF Pro Display",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Inter Tight",Inter,ui-sans-serif,system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(90% 70% at 30% 20%,#12324A,#0B1220);color:var(--ink);font-family:var(--font);
   -webkit-font-smoothing:antialiased;overflow:hidden}
 .wrap{height:100%;display:flex;flex-direction:column;padding:2.2vh 2.4vw}
@@ -61,12 +67,22 @@ footer .dot.off{background:var(--amber)}
 .now b{color:var(--teal)}
 .next i{border-radius:2.8vh!important;background:rgba(255,255,255,.08)!important;color:#fff!important}
 header{border-bottom:0!important}footer{border-top:0!important}
+/* Urban Health (11 Dec 2026): the call just made, read out in four languages in turn, and the room to go to. */
+.call{display:none;align-items:center;gap:2.4vw;margin-top:1.4vh;padding:2.2vh 2.4vw;border-radius:4vh;background:linear-gradient(100deg,#2E6BF0,#1A4FC4);box-shadow:0 2vh 5vh rgba(29,91,216,.35)}
+.call.on{display:flex}.call b{font:800 11vh/0.9 var(--font);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.call .say{flex:1;min-width:0;font-size:4.2vh;font-weight:700;line-height:1.25;letter-spacing:-.01em;transition:opacity .4s}
+.call .say small{display:block;font-size:2.2vh;font-weight:600;color:#D6E2FF;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6vh}
+.call .rm{text-align:center;padding:1.4vh 2vw;border-radius:3vh;background:rgba(255,255,255,.14)}.call .rm small{display:block;font-size:2vh;color:#D6E2FF;font-weight:600}.call .rm b{font-size:7vh}
+.wrap:has(.call.on) .now b{font-size:8.5vh}.wrap:has(.call.on) .room{padding:1.6vh 2vw}.wrap:has(.call.on) .now{margin:.8vh 0 .3vh}.wrap:has(.call.on) .next{padding-top:1vh}.wrap:has(.call.on) .next i{padding:.7vh 1.2vw}
+.wrap:has(.call.on) .room:only-child .now b{font-size:22vh}
+.room .rmn{display:inline-block;margin-left:.8vw;padding:.3vh 1vw;border-radius:2vh;background:rgba(255,255,255,.1);font-size:1.8vh;font-weight:700;color:#D6E2FF;vertical-align:middle}
 .late{font-size:2.6vh;color:#F5C26B;font-weight:600;margin:.4vh 0 1vh}.room:only-child .late{font-size:3.4vh}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><img src="/brand/svg/partner-logo.svg" alt="Urban Health"><h1 id="store">…</h1><span class="clk" id="clk"></span></header>
+  <header><img src="/brand/svg/user-logo-white.svg" alt="Urban Health"><h1 id="store">…</h1><span class="clk" id="clk"></span></header>
+  <div class="call" id="call" aria-live="polite"><b id="cn"></b><div class="say" id="say"></div><div class="rm" id="crm"></div></div>
   <div class="rooms" id="rooms"></div>
   <footer><span class="dot" id="dot"></span><span id="foot">Connecting…</span></footer>
 </div>
@@ -84,7 +100,7 @@ setInterval(clock, 1000); clock();
 
 function room(r) {
   return `<div class="room">
-    <h2>${E(r.doctor)}</h2>${r.specialty ? `<small>${E(r.specialty)}</small>` : ''}
+    <h2>${E(r.doctor)}${r.room ? `<span class="rmn">Room ${E(r.room)}</span>` : ''}</h2>${r.specialty ? `<small>${E(r.specialty)}</small>` : ''}
     ${r.now != null
       ? `<div class="now ${r.calling ? 'calling' : ''}"><b>${r.now}</b><span>${r.calling ? 'please come in' : 'with the doctor'}</span></div>`
       : `<div class="none">Next patient, please</div>`}
@@ -118,6 +134,10 @@ async function tick() {
       : `<div class="empty">No one is waiting at the moment.<br>Please take a number at the counter.</div>`;
     $('#dot').className = 'dot';
     $('#foot').textContent = 'Updated just now';
+    // the newest call goes up top, for two minutes
+    const c = d.rooms.filter(r => r.calling && r.calledAt).sort((a, b) => b.calledAt - a.calledAt)[0];
+    CALL = c && (d.t - c.calledAt) < 120 ? c : null;
+    sayCall();
   } catch (e) {
     // A screen that silently freezes is worse than one that admits it: people stand up at the wrong number.
     misses++;
@@ -128,6 +148,25 @@ async function tick() {
       : 'Reconnecting…';
   }
 }
+// "Token 12, please go to Room 204" in English, Tamil, Telugu and Hindi, one after another.
+const SAY = [
+  ['Now calling', (n, r) => r ? `Token ${n}, please go to Room ${r}` : `Token ${n}, please come in`],
+  ['இப்போது அழைக்கப்படுகிறது', (n, r) => r ? `டோக்கன் ${n}, அறை ${r}-க்கு செல்லவும்` : `டோக்கன் ${n}, உள்ளே வரவும்`],
+  ['ఇప్పుడు పిలుస్తున్నాం', (n, r) => r ? `టోకెన్ ${n}, దయచేసి గది ${r} కి వెళ్ళండి` : `టోకెన్ ${n}, దయచేసి లోపలికి రండి`],
+  ['अभी बुलाया जा रहा है', (n, r) => r ? `टोकन ${n}, कृपया कमरा ${r} में जाएँ` : `टोकन ${n}, कृपया अंदर आएँ`],
+];
+let CALL = null, lang = 0;
+function sayCall() {
+  const box = $('#call');
+  if (!CALL) { box.className = 'call'; return; }
+  box.className = 'call on';
+  const [h, f] = SAY[lang % SAY.length];
+  $('#cn').textContent = String(CALL.now).padStart(2, '0');
+  $('#say').innerHTML = `<small>${E(h)}</small>${E(f(CALL.now, CALL.room))}<div style="font-size:2.4vh;color:#D6E2FF;font-weight:600;margin-top:.6vh">${E(CALL.doctor)}</div>`;
+  $('#crm').innerHTML = CALL.room ? `<small>Room</small><b>${E(CALL.room)}</b>` : '';
+  $('#crm').style.display = CALL.room ? '' : 'none';
+}
+setInterval(() => { lang++; sayCall(); }, 6000);
 tick();
 setInterval(tick, 5000);
 // Televisions and tablets sleep. Catch up the moment the screen comes back rather than waiting for the tick.

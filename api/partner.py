@@ -64,7 +64,22 @@ def me(request: Request, db: Session = Depends(get_db, scope="function")) -> Par
     u = db.get(PartnerUser, p.get("id"))
     if not u or not u.active or int(p.get("e") or 0) != int(u.session_epoch or 0):
         raise HTTPException(401, "login required")
+    if p.get("pin"):
+        # A PIN session from the hospital desk: only the APIs the desk uses, and only from the approved PC it
+        # started on (the desk sends that PC's token on every call). Everything else needs the password.
+        path = request.url.path
+        if not (path in DESK_EXACT or path.startswith(DESK_PATHS)):
+            raise HTTPException(401, "Sign in with your password to use the partner portal.")
+        from .hosdesk import device_ok
+        if not device_ok(db, request.headers.get("x-desk-device"), u, p.get("d")):
+            raise HTTPException(401, "This desk sign-in works only on the PC it was made on.")
     return u
+
+
+# What a desk PIN session may call: the desk itself, the queue and doctor's console, token payments and vitals,
+# the AI switches screen and the hall TV link. Keep this in step with the api() calls in desk/index.html.
+DESK_PATHS = ("/api/partner/hos/", "/api/partner/queue", "/api/partner/clinic/tokens/", "/api/partner/ai")
+DESK_EXACT = ("/api/partner/me", "/api/partner/board-token")
 
 
 def my_store(db: Session, u: PartnerUser) -> Store:
@@ -181,12 +196,20 @@ def me_json(db: Session, u: PartnerUser) -> dict:
                      "verified": bool(u.verified), "regDoc": bool(u.reg_doc), "regExpiry": u.reg_expiry or "", "totp": bool(u.totp_secret)},
             "store": {"id": s.id, "kind": s.kind, "name": s.name, "verified": s.verified, "active": s.active, "address": s.address, "area": s.area, "city": s.city, "phone": s.phone,
                       "hours": s.hours, "open24": s.open_24h, "licence": s.licence, "rating": s.rating, "ratingN": s.rating_n, "homeCollection": s.home_collection,
-                      "collectionFee": s.collection_fee, "delivery": s.delivery, "deliveryFee": s.delivery_fee, "freeAbove": s.free_above, "etaMin": s.eta_min, "discount": s.discount_pct, "distributor": (s.profile or {}).get("distributor", ""), "sos": (s.profile or {}).get("sos", True) is not False} if s else None,
+                      "collectionFee": s.collection_fee, "delivery": s.delivery, "deliveryFee": s.delivery_fee, "freeAbove": s.free_above, "etaMin": s.eta_min, "discount": s.discount_pct, "distributor": (s.profile or {}).get("distributor", ""), "sos": (s.profile or {}).get("sos", True) is not False,
+                      "hostState": _host_state(db, s)} if s else None,
             "counts": {"openOrders": open_orders, "pendingAppointments": pending_appts, "unreadMessages": unread,
                        # samples in the lab still waiting for their report (the lab's Reports badge)
                        "reportsDue": (db.scalar(select(func.count(Order.id)).where(Order.store_id == u.store_id, Order.kind == "lab",
                                                                                Order.status.in_(("collected", "processing")))) or 0) if s and s.kind == "lab" else 0,
                        "unitRequests": _unit_new(db, s) if s and s.kind == "bloodbank" else 0}}
+
+
+def _host_state(db: Session, s: Store) -> str:
+    if s.kind not in ("pharmacy", "lab"):
+        return ""
+    from .host import state
+    return state(db, s)
 
 
 def _unit_new(db: Session, s: Store) -> int:
@@ -362,8 +385,8 @@ def rx_edit_signals(db: Session, o: Order) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def _order(db: Session, u: PartnerUser, oid: str) -> Order:
-    o = db.get(Order, oid)
+def _order(db: Session, u: PartnerUser, oid: str, lock: bool = False) -> Order:
+    o = db.get(Order, oid, with_for_update=True, populate_existing=True) if lock else db.get(Order, oid)
     if not o or o.store_id != u.store_id:
         raise HTTPException(404, "order not found")
     return o
@@ -404,7 +427,8 @@ def porder(db: Session, o: Order) -> dict:
         j["newFor"] = [i.get("name") for i in (o.items or []) if prev and i.get("sku") not in prev]
         j["checks"] = next((t.get("checks") for t in reversed(o.timeline or []) if t.get("checks")), None)
     j["hasReport"] = bool(db.get(StoredFile, (o.household_id, f"labrep_{o.id}")))
-    j["offerLeft"] = max(0, 180 - (now() - (o.offered_at or o.created or now()))) if o.status == "placed" else 0
+    from .host import left as _left, window as _window
+    j["offerLeft"], j["offerWindow"] = _left(o), _window(o.kind)
     j["courier"], j["pack"] = o.courier or "", o.pack or None
     from .booking import partner_view
     partner_view(o, j)
@@ -440,7 +464,8 @@ class StatusIn(BaseModel):
 
 @r.post("/orders/{oid}/status")
 def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
-    o = _order(db, u, oid)
+    # locked: a shop accepting in the last second of its ring and host.tick moving the order on must not interleave
+    o = _order(db, u, oid, lock=True)
     cur = order_json(o)["status"]
     allowed = (NEXT_LAB if o.kind == "lab" else NEXT_MED).get(cur, [])
     if body.status == "assigned":
@@ -471,6 +496,8 @@ def set_status(oid: str, body: StatusIn, db: Session = Depends(get_db, scope="fu
         check_door(o, body.code, body.sample)
     if body.status in ("checking", "confirmed") and not o.accepted_at:
         o.accepted_at = now()
+        from .host import close as _close
+        _close(db, o, "accepted")
     if body.status == "out" and o.kind == "medicine":
         o.started_at = o.started_at or now()
     if body.status == "delivered":
@@ -1389,13 +1416,13 @@ class PassIn(BaseModel):
 @r.post("/orders/{oid}/pass")
 def pass_order(oid: str, body: PassIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     """Can't take it: it goes to the next nearest pharmacy at once instead of waiting out the three minutes."""
-    o = _order(db, u, oid)
-    if o.kind != "medicine" or o.status != "placed":
+    o = _order(db, u, oid, lock=True)
+    if o.kind not in ("medicine", "lab") or o.status != "placed" or o.accepted_at:
         raise HTTPException(409, "Only a new order can be passed on.")
-    o.offered_at = 0
+    from .host import close as _close, move_on
+    _close(db, o, "declined", body.reason[:40])
     o.timeline = (o.timeline or []) + [{"s": "passed", "t": now(), "by": u.email, "note": body.reason[:40]}]
-    from .dispatch import tick
-    tick(db)
+    move_on(db, o)
     return {"ok": True}
 
 

@@ -164,6 +164,17 @@ def task_proactive(x_task_token: str | None = Header(None)):
     return _run("proactive", 570, proactive.tick)
 
 
+@r.post("/tasks/dispatch", include_in_schema=False)
+def task_dispatch(x_task_token: str | None = Header(None)):
+    """Every minute, and it runs for most of it: host-mode rings move on every 5 seconds (they last 45-60 s), and the
+    OP clock releases unpaid holds, marks no-shows, asks for ratings and retries refunds. Without this, setting
+    IN_PROCESS_LOOPS=0 would leave orders ringing one shop forever."""
+    _auth(x_task_token)
+    from api import dispatch
+
+    return _run("dispatch", 58, dispatch.run_minute)
+
+
 @r.post("/tasks/i18n", include_in_schema=False)
 def task_i18n(x_task_token: str | None = Header(None)):
     """Every quarter of an hour. Translating is slow and entirely background work; it held a database
@@ -201,7 +212,7 @@ def task_health(x_task_token: str | None = Header(None)):
 # host) nothing fails loudly: medicines simply stop being reminded. The standby watches when each task last ran and
 # runs it itself when it is overdue. While the scheduler is healthy it does nothing; sends are de-duplicated by
 # ReminderSent keys, so a race between the two can never notify anyone twice.
-STANDBY = (("reminders", 150, 55), ("proactive", 1500, 300))
+STANDBY = (("reminders", 150, 55), ("proactive", 1500, 300), ("dispatch", 150, 58))
 
 
 def _last_ran(name: str) -> int:
@@ -224,8 +235,9 @@ def standby_start() -> None:
 
     def fns():
         from api import proactive, reminders
+        from api import dispatch
         return {"reminders": lambda: {"sent": reminders.tick()} if reminders.PUSH.ready() else {"skipped": "no push key"},
-                "proactive": proactive.tick}
+                "proactive": proactive.tick, "dispatch": dispatch.run_minute}
 
     def loop():
         time.sleep(90)          # let a scheduler that is working claim its slot first

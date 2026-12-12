@@ -71,34 +71,34 @@
   }
   async function resolve(x) { return { lat: x.lat, lng: x.lng }; }
 
-  const CSS = `.gp{position:fixed;inset:0;z-index:2000;background:#fff;display:flex;justify-content:center;font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:#1D1D1F}
+  const CSS = `.gp{position:fixed;inset:0;z-index:2000;background:#fff;display:flex;justify-content:center;font:15px/1.4 Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif,sans-serif;color:#0B1220}
 .gp *{box-sizing:border-box}.gp-w{position:relative;width:100%;max-width:560px;height:100%;overflow:hidden;background:#EEF1F5}
 .gp-map,.gp-pinbox{position:absolute;left:0;right:0;top:0;bottom:calc(var(--gp-ch,200px) - 22px)}.gp-map{z-index:0}.gp-pinbox{pointer-events:none;z-index:2}
 .gp-bar{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;z-index:4}
-.gp-rb{width:46px;height:46px;flex:none;border-radius:23px;border:0;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);display:grid;place-items:center;cursor:pointer;color:#1D1D1F}
+.gp-rb{width:46px;height:46px;flex:none;border-radius:23px;border:0;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);display:grid;place-items:center;cursor:pointer;color:#0B1220}
 .gp-sw{position:relative;flex:1;min-width:0}.gp-sw svg{position:absolute;left:15px;top:14px}
-.gp-q{display:block;width:100%;height:46px;border-radius:23px;border:0;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);padding:0 40px 0 42px;font:inherit;font-size:16px;outline:0;color:#1D1D1F}
-.gp-qx{position:absolute;right:8px;top:9px;width:28px;height:28px;border-radius:14px;border:0;background:#E5E5EA;color:#6E6E73;display:none;cursor:pointer}
+.gp-q{display:block;width:100%;height:46px;border-radius:23px;border:0;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);padding:0 40px 0 42px;font:inherit;font-size:16px;outline:0;color:#0B1220}
+.gp-qx{position:absolute;right:8px;top:9px;width:28px;height:28px;border-radius:14px;border:0;background:#E6E9EF;color:#646D7E;display:none;cursor:pointer}
 .gp-res{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;left:12px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 54px);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:5;max-height:min(60vh,420px);overflow:auto;display:none}
-.gp-res button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:12px 16px;border-top:1px solid #F0F0F2;font:inherit;cursor:pointer;color:#1D1D1F}.gp-res button:first-child{border-top:0}
-.gp-res button:hover{background:#F2F2EF}.gp-res b{display:block;font-weight:600}.gp-res small{display:block;color:#86868B;font-size:13px;margin-top:1px}.gp-res .gp-ic{flex:none;width:30px;height:30px;border-radius:15px;background:#F2F2EF;display:grid;place-items:center;margin-top:1px}
-.gp-empty{padding:14px 16px;color:#86868B;font-size:14px}
+.gp-res button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:12px 16px;border-top:1px solid #F0F0F2;font:inherit;cursor:pointer;color:#0B1220}.gp-res button:first-child{border-top:0}
+.gp-res button:hover{background:#F1F3F7}.gp-res b{display:block;font-weight:600}.gp-res small{display:block;color:#646D7E;font-size:13px;margin-top:1px}.gp-res .gp-ic{flex:none;width:30px;height:30px;border-radius:15px;background:#F1F3F7;display:grid;place-items:center;margin-top:1px}
+.gp-empty{padding:14px 16px;color:#646D7E;font-size:14px}
 .gp-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;line-height:0;transition:transform .15s}.gp-pin.up{transform:translate(-50%,calc(-100% - 12px))}
-.gp-tip{background:#1D1D1F;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.3;text-align:center;margin-bottom:9px;white-space:nowrap;position:relative;transition:opacity .15s}.gp-pin.up .gp-tip{opacity:0}
-.gp-tip:after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#1D1D1F;transform:translateX(-50%) rotate(45deg)}
+.gp-tip{background:#0B1220;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.3;text-align:center;margin-bottom:9px;white-space:nowrap;position:relative;transition:opacity .15s}.gp-pin.up .gp-tip{opacity:0}
+.gp-tip:after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#0B1220;transform:translateX(-50%) rotate(45deg)}
 .gp-sh{position:absolute;left:50%;top:50%;width:14px;height:5px;border-radius:50%;background:rgba(0,0,0,.35);transform:translate(-50%,-2px)}
-.gp-me{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gp-ch,200px) + 12px);z-index:3;border:1px solid #2F5BFF;color:#2F5BFF;background:#fff;border-radius:20px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+.gp-me{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gp-ch,200px) + 12px);z-index:3;border:1px solid #1D5BD8;color:#1D5BD8;background:#fff;border-radius:20px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
 .gp-card{position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:18px 18px max(18px,env(safe-area-inset-bottom));z-index:3}
-.gp-k{font-size:12px;font-weight:600;letter-spacing:.4px;color:#86868B}.gp-t{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.3px;display:flex;gap:8px;align-items:center}
-.gp-s{margin:3px 0 0;color:#6E6E73;font-size:14px}.gp-v{margin-top:9px;font-size:13.5px}.gp-warn{margin-top:9px;font-size:13px;color:#B25000}
-.gp-ok{display:block;width:100%;margin-top:14px;height:52px;border:0;border-radius:26px;background:#2F5BFF;color:#fff;font:inherit;font-weight:600;font-size:17px;cursor:pointer}.gp-ok:disabled{opacity:.5}
+.gp-k{font-size:12px;font-weight:600;letter-spacing:.4px;color:#646D7E}.gp-t{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.3px;display:flex;gap:8px;align-items:center}
+.gp-s{margin:3px 0 0;color:#646D7E;font-size:14px}.gp-v{margin-top:9px;font-size:13.5px}.gp-warn{margin-top:9px;font-size:13px;color:#B45309}
+.gp-ok{display:block;width:100%;margin-top:14px;height:52px;border:0;border-radius:26px;background:#1D5BD8;color:#fff;font:inherit;font-weight:600;font-size:17px;cursor:pointer}.gp-ok:disabled{opacity:.5}
 .gp-zoom{position:absolute;right:12px;bottom:34px;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);overflow:hidden;z-index:1}.gp-zoom button{width:40px;height:40px;border:0;background:#fff;font-size:20px;cursor:pointer}.gp-zoom button+button{border-top:1px solid #EEE}
 .gp-osm{position:absolute;left:8px;bottom:28px;font-size:10px;background:rgba(255,255,255,.75);padding:1px 4px;border-radius:4px}
 @media (min-width:700px){.gp{background:rgba(0,0,0,.45);align-items:center}.gp-w{height:min(92vh,860px);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}}`;
 
-  const PIN = '<svg width="42" height="54" viewBox="0 0 34 46"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="#FF3B30"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>';
-  const LOOK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#86868B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
-  const DOT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2"><path d="M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+  const PIN = '<svg width="42" height="54" viewBox="0 0 34 46"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="#E5484D"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>';
+  const LOOK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#646D7E" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  const DOT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646D7E" stroke-width="2"><path d="M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
 
   function open(o) {
     o = o || {};
@@ -110,7 +110,7 @@
        <div class="gp-sw">${LOOK}<input class="gp-q" placeholder="Search area, street, building…" autocomplete="off" enterkeyhint="search"><button type="button" class="gp-qx" aria-label="Clear">✕</button></div></div>
       <div class="gp-res"></div>
       ${o.gps === false ? "" : '<button type="button" class="gp-me">◎ Use current location</button>'}
-      <div class="gp-card"><div class="gp-k">${esc(o.heading || "SELECT LOCATION")}</div><div class="gp-t">${DOT.replace('stroke="#6E6E73"', 'stroke="#FF3B30"').replace('width="16" height="16"', 'width="22" height="22"')}<span>Finding the place…</span></div><div class="gp-s">&nbsp;</div><div class="gp-v"></div><div class="gp-warn" hidden></div>
+      <div class="gp-card"><div class="gp-k">${esc(o.heading || "SELECT LOCATION")}</div><div class="gp-t">${DOT.replace('stroke="#646D7E"', 'stroke="#E5484D"').replace('width="16" height="16"', 'width="22" height="22"')}<span>Finding the place…</span></div><div class="gp-s">&nbsp;</div><div class="gp-v"></div><div class="gp-warn" hidden></div>
        <button type="button" class="gp-ok" disabled>${esc(o.confirm || "Confirm location")}</button></div></div>`;
     document.body.appendChild(d);
     const $ = (s) => d.querySelector(s), card = $(".gp-card");
@@ -125,7 +125,7 @@
       $(".gp-t span").textContent = t;
       $(".gp-s").textContent = [geo.area && geo.area !== t ? geo.area : "", geo.city, geo.pin].filter(Boolean).join(", ") || "You can fill in the PIN next";
       const s = geo.serve, k = o.serve;
-      $(".gp-v").innerHTML = !k || !s ? "" : (k === "pharmacy" ? s.pharmacies : s.labs) ? `<span style="color:#1A7F37;font-weight:600">● ${k === "pharmacy" ? "Delivery" : "Home collection"} available here</span>${s.homeHours ? ` <span style="color:#86868B">· ${esc(s.homeHours)}</span>` : ""}` : `<span style="color:#B25000;font-weight:600">● Not served here yet</span> <span style="color:#86868B">— you can still save it${s.nearestLab ? "; nearest lab " + s.nearestLab.km + " km" : ""}</span>`;
+      $(".gp-v").innerHTML = !k || !s ? "" : (k === "pharmacy" ? s.pharmacies : s.labs) ? `<span style="color:#116634;font-weight:600">● ${k === "pharmacy" ? "Delivery" : "Home collection"} available here</span>${s.homeHours ? ` <span style="color:#646D7E">· ${esc(s.homeHours)}</span>` : ""}` : `<span style="color:#B45309;font-weight:600">● Not served here yet</span> <span style="color:#646D7E">— you can still save it${s.nearestLab ? "; nearest lab " + s.nearestLab.km + " km" : ""}</span>`;
       const far = fix && pos ? Math.round(km(fix, pos) * 1000) : 0, w = $(".gp-warn");
       if (approx && far < 50) { w.hidden = false; w.textContent = `This device only knows roughly where you are (within ${approx >= 1000 ? (approx / 1000).toFixed(1) + " km" : approx + " m"}). Search your building or street above, then move the map onto your door.`; }
       else if (o.maxMove && fix && !approx && far > o.maxMove) { w.hidden = false; w.textContent = `The pin is ${far} m from where your phone is. Put it on the ${o.what || "door"} itself.`; } else w.hidden = true;

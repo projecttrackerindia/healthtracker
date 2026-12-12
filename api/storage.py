@@ -57,6 +57,10 @@ def backend() -> str:
 def seal(data: bytes) -> bytes:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+    from .family import pqc_writes
+    if pqc_writes():                                # hybrid X25519 + ML-KEM-768 envelope (api/pqc.py); f1 still reads; see family.pqc_writes
+        from . import pqc
+        return pqc.seal(data, b"tht-file-v1")
     nonce = secrets.token_bytes(12)
     return b"f1" + nonce + AESGCM(_key()).encrypt(nonce, data, b"tht-file-v1")
 
@@ -64,6 +68,9 @@ def seal(data: bytes) -> bytes:
 def unseal(blob: bytes) -> bytes:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+    if blob[:2] == b"q1":
+        from . import pqc
+        return pqc.open_(blob, b"tht-file-v1")
     if blob[:2] != b"f1":
         raise ValueError("unknown file blob")
     return open_with_keys(blob[14:], blob[2:14], b"tht-file-v1")

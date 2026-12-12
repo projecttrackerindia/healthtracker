@@ -47,10 +47,21 @@ def _key() -> bytes:
     return _legacy_key()
 
 
+def pqc_writes() -> bool:
+    """Whether new records are written in the q1 (post-quantum) format. Off by default on purpose: this release can
+    READ q1, the one before it cannot. Turn PQC_AT_REST=1 on only once a release that reads q1 has been live for a
+    while, so rolling back (release.sh does it by itself when a release fails) never meets a record it cannot open,
+    and the old and new containers that serve side by side during a release both read everything either writes."""
+    return os.getenv("PQC_AT_REST", "0") == "1"
+
+
 def encrypt(obj: dict) -> bytes:
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     raw = zlib.compress(json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode(), 6)
+    if pqc_writes():                                # hybrid X25519 + ML-KEM-768 envelope (api/pqc.py); v1 still reads
+        from . import pqc
+        return pqc.seal(raw, b"tht-state-v1")
     nonce = secrets.token_bytes(12)
     return b"v1" + nonce + AESGCM(_key()).encrypt(nonce, raw, b"tht-state-v1")
 
@@ -89,6 +100,9 @@ def open_with_keys(blob: bytes, nonce: bytes, aad: bytes) -> bytes:
 
 
 def decrypt(blob: bytes) -> dict:
+    if blob[:2] == b"q1":
+        from . import pqc
+        return json.loads(zlib.decompress(pqc.open_(blob, b"tht-state-v1")).decode())
     if blob[:2] != b"v1":
         raise ValueError("unknown blob version")
     raw = open_with_keys(blob[14:], blob[2:14], b"tht-state-v1")

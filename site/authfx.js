@@ -32,23 +32,23 @@
   /* ---------------------------------------------------------------- styles (injected once) */
   const css = `
 /* Brand blue sign-in card */
-.ub2host{background:#FBFBFA!important;padding:20px!important;box-sizing:border-box}
+.ub2host{background:#FBFBFD!important;padding:20px!important;box-sizing:border-box}
 .ub2host:after{display:none!important}
 .ub2{position:relative;height:100%;border-radius:36px;overflow:hidden;color:#fff;font-family:inherit;
- background:radial-gradient(70% 55% at 50% 36%,#2C54EC 0%,#2C54EC 45%,rgba(44,84,236,0) 75%),linear-gradient(165deg,#3B66FF 0%,#2C54EC 50%,#1C32B0 100%)}
+ background:radial-gradient(70% 55% at 50% 36%,#1D5BD8 0%,#1D5BD8 45%,rgba(44,84,236,0) 75%),linear-gradient(165deg,#3B66FF 0%,#1D5BD8 50%,#1C32B0 100%)}
 .ub2-logo{position:absolute;left:36px;top:32px;z-index:4;display:flex;align-items:center;gap:10px;color:#fff!important;font:600 18px/1 inherit;font-size:18px;font-weight:600;text-decoration:none!important}
-.ub2-logo svg{width:32px;height:32px;color:#fff}.ub2-logo svg path,.ub2-logo svg circle{fill:#2F5BFF}.ub2-logo svg path[stroke]{fill:none;stroke:#2F5BFF}
+.ub2-logo svg{width:32px;height:32px;color:#fff}.ub2-logo svg path,.ub2-logo svg circle{fill:#1D5BD8}.ub2-logo svg path[stroke]{fill:none;stroke:#1D5BD8}
 .ub2-img{position:absolute;left:50%;transform:translateX(-50%);top:76px;height:58%;aspect-ratio:900/1140;
  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 38%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 38%,#000 62%,transparent 100%)}
 .ub2-img img{width:100%;height:100%;display:block}
 .ub2-glow,.ub2-shadow{display:none}
-.ub2-chip{position:absolute;z-index:3;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.93);color:#1D1D1F;min-width:132px;
+.ub2-chip{position:absolute;z-index:3;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.93);color:#0B1220;min-width:132px;
  box-shadow:0 16px 40px -12px rgba(10,20,80,.45)}
-.ub2-chip small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8E8E93;text-transform:uppercase}
-.ub2-chip div{display:flex;align-items:baseline;gap:5px;margin-top:4px}.ub2-chip b{font-size:24px;font-weight:700;letter-spacing:-.03em}.ub2-chip span{font-size:13px;color:#6E6E73}
-.ub2-chip em{display:block;font-style:normal;font-size:12.5px;color:#6E6E73}
-.ub2-chip i{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 9px 3px 7px;border-radius:999px;background:#E8F5EC;color:#1A7F37;font-style:normal;font-size:12px;font-weight:600}
-.ub2-chip i:before{content:'';width:6px;height:6px;border-radius:3px;background:#1A7F37}
+.ub2-chip small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:#7A8394;text-transform:uppercase}
+.ub2-chip div{display:flex;align-items:baseline;gap:5px;margin-top:4px}.ub2-chip b{font-size:24px;font-weight:700;letter-spacing:-.03em}.ub2-chip span{font-size:13px;color:#646D7E}
+.ub2-chip em{display:block;font-style:normal;font-size:12.5px;color:#646D7E}
+.ub2-chip i{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 9px 3px 7px;border-radius:999px;background:#E7F6EC;color:#116634;font-style:normal;font-size:12px;font-weight:600}
+.ub2-chip i:before{content:'';width:6px;height:6px;border-radius:3px;background:#116634}
 .ub2-ln{position:absolute;height:1px;z-index:2;pointer-events:none}
 .ub2-dot{position:absolute;width:12px;height:12px;border-radius:6px;background:#fff;box-shadow:0 0 0 9px rgba(255,255,255,.22);z-index:2;pointer-events:none}
 .ub2-copy{position:absolute;left:44px;right:44px;bottom:40px;z-index:4}
@@ -58,7 +58,7 @@
 .ub2-foot{display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap}
 .ub2-foot .ufx-apps{display:flex;align-items:center;gap:16px;margin:0}
 .ub2-foot .ufx-dl{background:#fff!important;color:#14161F!important;border-radius:23px!important;box-shadow:none!important}
-.ub2-foot .ufx-dl small{color:#6E6E73!important}
+.ub2-foot .ufx-dl small{color:#646D7E!important}
 .ub2-foot .ufx-ios{display:none}
 .ub2-trust{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#D6E0FF}
 @media (max-width:979px){
@@ -67,26 +67,26 @@
  .ub2-logo,.ub2-copy,.ub2-chip{display:none!important}
  .ub2-img{top:8px;height:calc(100% + 30px)}
 }
-.ubody{position:relative;overflow:hidden;color:#F2F2EF;background:radial-gradient(70% 55% at 50% 40%,#173A52 0%,#0C1F2E 55%,#07121B 100%);font-family:inherit}.ubody:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#8FE3FF 50%,transparent 51%),radial-gradient(1px 1px at 78% 31%,#8FE3FF 50%,transparent 51%),radial-gradient(1.2px 1.2px at 64% 72%,#8FE3FF 50%,transparent 51%),radial-gradient(1px 1px at 28% 66%,#8FE3FF 50%,transparent 51%),radial-gradient(1.4px 1.4px at 88% 84%,#8FE3FF 50%,transparent 51%)}
-.ubody .ufx-logo{color:#F2F2EF;z-index:2}.ubody .ufx-logo svg{color:#8FE3FF}
+.ubody{position:relative;overflow:hidden;color:#F1F3F7;background:radial-gradient(70% 55% at 50% 40%,#173A52 0%,#0C1F2E 55%,#07121B 100%);font-family:inherit}.ubody:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#8FE3FF 50%,transparent 51%),radial-gradient(1px 1px at 78% 31%,#8FE3FF 50%,transparent 51%),radial-gradient(1.2px 1.2px at 64% 72%,#8FE3FF 50%,transparent 51%),radial-gradient(1px 1px at 28% 66%,#8FE3FF 50%,transparent 51%),radial-gradient(1.4px 1.4px at 88% 84%,#8FE3FF 50%,transparent 51%)}
+.ubody .ufx-logo{color:#F1F3F7;z-index:2}.ubody .ufx-logo svg{color:#8FE3FF}
 .ub-fig{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;justify-content:center;pointer-events:none}
 .ub-fig img{height:112%;width:auto;margin-top:max(64px,9%)}
-.ub-c{position:absolute;padding:8px 12px;border-radius:14px;background:rgba(12,30,44,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(143,227,255,.2);font-size:13px;line-height:1.3;color:#F2F2EF}
+.ub-c{position:absolute;padding:8px 12px;border-radius:14px;background:rgba(12,30,44,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(143,227,255,.2);font-size:13px;line-height:1.3;color:#F1F3F7}
 .ub-c b{display:block;font-weight:600}.ub-c i{font-style:normal;color:#7BE3A6}
 /* chips sit in the open space beside the head, never on the body; the phone banner is too narrow for them */
 .ub-c{max-width:calc(50% - 60px);white-space:normal}
 .ub-c.l{left:max(16px,5%);top:21%}.ub-c.r{right:max(16px,5%);top:30%}
 @media (max-width:979px){.ub-c{display:none}}
-.ubody .ufx-copy{background:linear-gradient(180deg,transparent,rgba(7,18,27,.9) 34%,#07121B);color:#F2F2EF;z-index:2}
+.ubody .ufx-copy{background:linear-gradient(180deg,transparent,rgba(7,18,27,.9) 34%,#07121B);color:#F1F3F7;z-index:2}
 .ubody .ufx-copy p{color:#AEB8C2;opacity:1}
 .ubody .ufx-copy h2{color:#fff}
-.ubody .ufx-apps a,.ubody .ufx-dl{background:#fff!important;color:#111214!important}
-.ufx-apps a small,.ubody .ufx-dl small{color:#6E6E73!important}
+.ubody .ufx-apps a,.ubody .ufx-dl{background:#fff!important;color:#0B1220!important}
+.ufx-apps a small,.ubody .ufx-dl small{color:#646D7E!important}
 .ubody .ufx-ios{color:#AEB8C2!important}
-.ufx{position:relative;overflow:hidden;color:#F5F5F7;background:#000;isolation:isolate;font-family:inherit}
+.ufx{position:relative;overflow:hidden;color:#F3F5F9;background:#000;isolation:isolate;font-family:inherit}
 .ufx::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(42% 38% at 50% 44%,var(--ufx-a) 0%,transparent 70%),radial-gradient(40% 40% at 70% 70%,var(--ufx-b) 0%,transparent 72%);opacity:.55;animation:ufxBreath 9s ease-in-out infinite}
-.ufx.user{--ufx-a:rgba(47,91,255,.55);--ufx-b:rgba(19,181,163,.28)}
-.ufx.partner{--ufx-a:rgba(14,155,140,.55);--ufx-b:rgba(47,91,255,.25)}
+.ufx.user{--ufx-a:rgba(29,91,216,.55);--ufx-b:rgba(19,181,163,.28)}
+.ufx.partner{--ufx-a:rgba(29,91,216,.55);--ufx-b:rgba(29,91,216,.25)}
 @keyframes ufxBreath{50%{transform:scale(1.06);opacity:.7}}
 .ufx-cv{position:absolute;inset:0;z-index:0}
 .ufx-cv canvas{display:block;width:100%;height:100%;touch-action:pan-y}
@@ -94,7 +94,7 @@
  background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 38%,rgba(0,0,0,.85))}
 .ufx-copy a,.ufx-copy button{pointer-events:auto}
 .ufx-logo{position:absolute;z-index:2;left:clamp(28px,6vw,88px);top:clamp(24px,5vh,48px);display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;font-size:18px;letter-spacing:-.01em}
-.ufx-logo svg{width:30px;height:30px;color:#2F5BFF}.ufx.partner .ufx-logo svg{color:#0E9B8C}
+.ufx-logo svg{width:30px;height:30px;color:#1D5BD8}.ufx.partner .ufx-logo svg{color:#1D5BD8}
 .ufx-logo small{font-weight:500;color:rgba(255,255,255,.55);font-size:13px;margin-left:2px;padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
 .ufx-copy h2{margin:0 0 12px;font-size:clamp(30px,3.3vw,46px);line-height:1.06;letter-spacing:-.035em;font-weight:700;color:#fff}
 .ufx-copy p{margin:0 0 26px;max-width:420px;font-size:16.5px;line-height:1.5;color:rgba(235,235,245,.72)}
@@ -108,10 +108,10 @@
 .ufx-bar{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:2147483000;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:20px;
  background:rgba(28,28,30,.92);color:#fff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 40px -16px rgba(0,0,0,.6);animation:ufxDrop .5s cubic-bezier(.2,.8,.2,1) both;font:inherit}
 @keyframes ufxDrop{from{transform:translateY(-120%);opacity:0}}
-.ufx-bar i{width:38px;height:38px;flex:none;display:grid;place-items:center}.ufx-bar i svg{width:38px;height:38px;color:#2F5BFF}.ufx-bar.partner i svg{color:#0E9B8C}
+.ufx-bar i{width:38px;height:38px;flex:none;display:grid;place-items:center}.ufx-bar i svg{width:38px;height:38px;color:#1D5BD8}.ufx-bar.partner i svg{color:#1D5BD8}
 .ufx-bar b{display:block;font-size:14.5px}.ufx-bar span{flex:1;font-size:12.5px;color:rgba(235,235,245,.65);line-height:1.3}
-.ufx-bar a{height:34px;padding:0 16px;border-radius:17px;background:#2F5BFF;color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
-.ufx-bar.partner a{background:#0E9B8C}
+.ufx-bar a{height:34px;padding:0 16px;border-radius:17px;background:#1D5BD8;color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
+.ufx-bar.partner a{background:#1D5BD8}
 .ufx-bar button{width:30px;height:30px;border:0;border-radius:15px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer}
 @media (max-width:899px){
  .ufx-logo{left:22px;top:calc(18px + env(safe-area-inset-top))}
@@ -262,7 +262,7 @@
     signin: { eb: 'For every family in India', h: "Your family's health,<br>on one body.", p: 'Every report, medicine and doctor visit for everyone you look after, in one secure place.', chips: 1 },
     s1: { eb: 'Step 1 · Your number', h: 'One number for<br>the whole family.', p: 'Your mobile number is your account. We check it with a one-time code.' },
     s2: { eb: 'Step 2 · Your health card', h: 'Your body is<br>taking shape.', p: 'It fills in as you add your details and your first report.' },
-    s3: { eb: 'Step 3 · Your choices', h: 'You decide<br>who sees what.', p: 'Nothing is shared unless you switch it on. Your data stays in India.' },
+    s3: { eb: 'Step 3 · Your choices', h: 'You decide<br>who sees what.', p: 'Nothing is shared unless you switch it on. Your records are stored in India.' },
     s4: { eb: 'Step 4 · SOS', h: 'Help reaches the<br>right people.', p: 'One hold on SOS calls them and shares where you are.' },
     s5: { eb: 'Almost done', h: 'Bring your<br>family in.', p: 'Add the people you look after. Each one gets their own body and records.' }
   };
@@ -303,7 +303,7 @@
       `<div class="ub2-img"><img src="/brand/auth-blue.webp" alt="" width="900" height="1140" decoding="async"></div>` +
       (a.chips ? chip('heart', 'Heart', '98', 'mg/dL', 'LDL cholesterol') + chip('liver', 'Liver', '28', 'U/L', 'ALT (SGPT)') : '') +
       `<div class="ub2-copy"><div class="ub2-eb">${a.eb}</div><h2>${a.h}</h2><p>${a.p}</p>` +
-      `<div class="ub2-foot">${apps('user')}<span class="ub2-trust">${LOCK}Encrypted · your data stays in India</span></div></div></div>`;
+      `<div class="ub2-foot">${apps('user')}<span class="ub2-trust">${LOCK}Encrypted · your records are stored in India</span></div></div></div>`;
     const im = host.querySelector('.ub2-img img'), go = () => placeChips(host);
     /* a phone waking from sleep can drop the first request: try once more, then show the clean blue card, never a broken-image "?" (10 Dec 2026) */
     let tries = 0;
@@ -339,18 +339,18 @@
     return strong ? { pct: 100, tone: 'ok', text: 'Strong password. You’re all set.' } : { pct: 82, tone: 'ok', text: 'Good password. A few more characters make it even stronger.' };
   }
   const GCSS = `.uguide{margin:10px 2px 0}.uguide .ubar{height:4px;border-radius:2px;background:rgba(120,120,128,.18);overflow:hidden}
-.uguide .ubar i{display:block;height:100%;width:0;border-radius:2px;background:#FF9F0A;transition:width .45s cubic-bezier(.2,.8,.2,1),background .3s}
-.uguide[data-t=low] .ubar i{background:#FF453A}.uguide[data-t=ok] .ubar i{background:#30D158}
-.uguide p{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#6E6E73}
-.uguide p b{color:#1D1D1F;font-weight:600}
-.uguide[data-t=ok] p{color:#1A7F37}.uguide p svg{width:16px;height:16px;flex:none;margin-top:1px}
+.uguide .ubar i{display:block;height:100%;width:0;border-radius:2px;background:#F59E0B;transition:width .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.uguide[data-t=low] .ubar i{background:#E5484D}.uguide[data-t=ok] .ubar i{background:#16A34A}
+.uguide p{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#646D7E}
+.uguide p b{color:#0B1220;font-weight:600}
+.uguide[data-t=ok] p{color:#116634}.uguide p svg{width:16px;height:16px;flex:none;margin-top:1px}
 .uguide p .ug{animation:ugIn .3s ease both}@keyframes ugIn{from{opacity:0;transform:translateY(3px)}}`;
   function paint(box, g) {
     if (!document.getElementById('ufx-g')) { const s = document.createElement('style'); s.id = 'ufx-g'; s.textContent = GCSS; document.head.appendChild(s); }
     box.classList.add('uguide'); box.dataset.t = g.tone; box.setAttribute('aria-live', 'polite');
     if (!box.querySelector('.ubar')) box.innerHTML = '<div class="ubar"><i></i></div><p></p>';
     box.querySelector('.ubar i').style.width = g.pct + '%';
-    const p = box.querySelector('p'), icon = g.tone === 'ok' ? '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#30D158"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '';
+    const p = box.querySelector('p'), icon = g.tone === 'ok' ? '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#16A34A"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '';
     const html = icon + `<span class="ug">${g.text}</span>`;
     if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
   }

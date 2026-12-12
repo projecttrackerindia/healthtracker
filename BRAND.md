@@ -15,16 +15,32 @@ The wordmark is **Urban Health** — "Urban" in Regular, "Health" in Bold — se
 outlines, so it looks the same everywhere and needs no font file. Do not re-type it in another face, and do not
 letterspace it.
 
-## One colour per audience
-| Audience | Colour | Files | Where it is used |
-| --- | --- | --- | --- |
-| **Users** (people and families) | Signal Blue `#2F5BFF` | `user-*` | App, app icon, store listings, social, consumer marketing |
-| **Partners** (doctors, hospitals, pharmacies, labs, insurers) | Care Teal `#0B8A7C` | `partner-*` | Partner onboarding, "verified partner" badges, partner documents and shop stickers |
-| **Admin** (internal) | Graphite `#1C1E26` | `admin-*` | Admin console, internal tools, invoices |
-| Print / fax / stamps | Black or white | `mono-*` | One-colour printing, embossing, dark photos |
+## One look on every screen (11 Dec 2026)
+Every screen — the family app, the website, the partner portal (shop, lab, hospital), the hospital desk, the hall TV and
+kiosk, the technician app and admin — uses one design: the hospital desk's. There are no audience colours any more.
 
-Each logo uses a single colour: the tile and wordmark in the audience colour and the glyph knocked out in white (or the reverse
-on a coloured background: `*-logo-white`). Never mix two audience colours in one logo.
+| Token | Value | Use |
+| --- | --- | --- |
+| Logo | Signal Blue `#2F5BFF`, `user-*` files | The logo tile on every screen, icon and listing, for every audience |
+| Blue | `#1D5BD8` · gradient `#2E6BF0 → #1A4FC4` · darker `#1A4FC4` · text on tint `#1D4FB8` · tint `#E8EFFD` | Primary buttons (gradient), links, selected states, focus rings |
+| Ink | `#0B1220` · `#3D4654` · muted `#5B6474` / `#646D7E` · faint `#A3ABB8` | Text, from headings to hints |
+| Surfaces | page `#F3F5F9` (a soft blue glow top right on large screens) · fields and secondary buttons `#F1F3F7` · hover `#E6E9EF` · chips `#EEF0F4` · cards white | Backgrounds |
+| Status | ok `#E7F6EC`/`#116634` (dot `#16A34A`) · warn `#FFF4E0`/`#8A4B00` (dot `#F59E0B`) · bad `#FDECEA`/`#B42318` (dot `#E5484D`) | Pills, alerts, live dots |
+| Type | Inter for text, Inter Tight for headings (−0.02em) · Noto Sans Tamil, Telugu, Devanagari for those scripts | Everything |
+| Shape | buttons 14 px corners (12 px small) · cards 24 px · chips and tags are pills · avatars round | Everything |
+
+Colours that mean something keep their meaning and are not brand colours: violet for AI and vitals, pink for pregnancy,
+chart categories, and the anatomy models' own colours.
+
+`tools/retheme.py` moved the older pages onto this design and can be run again safely; new screens should start from
+`desk/index.html`'s stylesheet. The `partner-*` and `admin-*` logo files are kept only for printed material already in use;
+screens and icons use `user-*`.
+
+| Print / fax / stamps | Black or white | `mono-*` | One-colour printing, embossing, dark photos |
+| --- | --- | --- | --- |
+
+The logo is always one colour: the tile and wordmark in Signal Blue with the glyph knocked out in white (or the reverse on a
+coloured background: `*-logo-white`).
 
 ## Files (`web/brand/`, also served at `https://urbanhealth.in/brand/…`)
 * `svg/{user,partner,admin}-icon.svg` – app icon tile · `*-icon-maskable.svg` – Android adaptive icon (full bleed, safe zone)
@@ -36,7 +52,7 @@ on a coloured background: `*-logo-white`). Never mix two audience colours in one
 ## Rules
 * Clear space around the logo: at least half the tile height on every side. Minimum size: icon 16 px, lock-up 96 px wide.
 * Do not stretch, rotate, outline, add shadows or gradients, recolour outside the palette, or re-type the wordmark in another font.
-* Partners may show the partner logo only while they are verified in the admin panel.
+* Partners may show the "verified partner" badge only while they are verified in the admin panel.
 
 ## Protecting it (India) — practical steps
 *General information, not legal advice; a registered trademark agent or IP lawyer should file and check the details.*

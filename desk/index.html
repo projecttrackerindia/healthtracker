@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hospital desk · Urban Health</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1D5BD8">
+<link rel="icon" href="/brand/svg/user-icon.svg">
+<link rel="preload" href="/a/inter.3100e775.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/a/intertight.77fefe8c.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Urban Health hospital desk (11 Dec 2026) — built to the v3 designs: OP Desk, Staff sign-in, Doctor console.
+   Layout rules that keep it from jumping: every region is drawn at its final size before data arrives
+   (skeletons), fonts are preloaded with font-display:optional, numbers are tabular, token rows are cut to what
+   fits their width (measured, not guessed), and a refresh only rewrites the regions whose data changed. */
+@font-face{font-family:Inter;src:url(/a/inter.3100e775.woff2) format('woff2');font-weight:100 900;font-display:optional}
+@font-face{font-family:"Inter Tight";src:url(/a/intertight.77fefe8c.woff2) format('woff2');font-weight:100 900;font-display:optional}
+@font-face{font-family:"Noto Sans Tamil";src:url(/a/notosans-taml-500.aab78933.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"Noto Sans Tamil";src:url(/a/notosans-taml-700.2ec87bed.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Telugu";src:url(/a/notosans-telu-500.62a597a2.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"Noto Sans Telugu";src:url(/a/notosans-telu-700.cdffe388.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url(/a/notosans-deva-500.c9e45ff2.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url(/a/notosans-deva-700.6a68069c.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--brand:#1D5BD8;--brand2:#1A4FC4;--ink:#0B1220;--ink2:#3D4654;--mute:#5B6474;--mute2:#646D7E;--faint:#A3ABB8;--line:rgba(15,23,42,.07);
+--grad:linear-gradient(180deg,#2E6BF0,#1A4FC4);--hero:radial-gradient(120% 140% at 0% 0%,#1F3B7A,#0F1A36 55%,#0B1220);
+--card:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05),0 0 0 1px rgba(15,23,42,.04);--pop:0 24px 64px rgba(16,24,40,.22),0 0 0 1px rgba(15,23,42,.06);
+--ok:#E7F6EC;--okf:#116634;--warn:#FFF4E0;--warnf:#8A4B00;--bad:#FDECEA;--badf:#B42318;--vit:#F2ECFF;--vitf:#5B2EC4;--soft:#EEF0F4;--softf:#3D4654;--blue:#E8EFFD;--bluef:#1D4FB8;
+--f:Inter,"Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ft:"Inter Tight",Inter,ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 var(--f);color:var(--ink);background:radial-gradient(900px 420px at 100% -8%,#E4ECFF,transparent 70%),#F3F5F9;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--bluef);text-decoration:none}a:hover{color:#163E92}
+:focus-visible{outline:3px solid rgba(29,91,216,.45);outline-offset:2px;border-radius:10px}
+.num{font-variant-numeric:tabular-nums}.t{font-family:var(--ft);letter-spacing:-.025em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{overflow-wrap:anywhere}
+button,a,.chip{transition:transform .15s ease-out,box-shadow .2s,background .2s,color .2s}button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.in{animation:in .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}100%{box-shadow:0 0 0 8px rgba(22,163,74,0)}}
+@keyframes sh{to{background-position:-200% 0}}
+.sk{background:linear-gradient(90deg,#EEF0F4 25%,#F6F7FA 50%,#EEF0F4 75%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:#FBFBFD;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:16px}
+.org{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(15,23,42,.05)}
+.org i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;overflow:hidden}
+.org b{display:block;font-size:14px}.org small{display:block;font-size:12px;color:var(--mute)}
+.sec{display:flex;flex-direction:column;gap:2px}.sec h6{margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute2);padding:0 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:14px;font-size:14px;color:var(--ink2);font-weight:500;width:100%;text-align:left}
+.nav:hover{background:#F1F3F7;color:var(--ink)}
+.nav.on{background:var(--grad);box-shadow:0 8px 18px rgba(29,91,216,.28);color:#fff;font-weight:700}
+.nav span{flex:1}.nav em{font-style:normal;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--softf);font-size:12px;font-weight:700}
+.nav.on em{background:rgba(255,255,255,.22);color:#fff}.nav em.bad{background:var(--bad);color:var(--badf)}.nav em.warn{background:var(--warn);color:var(--warnf)}
+.who{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.05)}
+.av{flex:none;width:34px;height:34px;border-radius:999px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.av.lg{width:46px;height:46px;font-size:16px;background:var(--blue);color:var(--bluef)}
+.who b{display:block;font-size:13px}.who small{display:block;font-size:12px;color:var(--mute)}
+.round{flex:none;width:36px;height:36px;border-radius:999px;background:#F1F3F7;display:grid;place-items:center}
+.round:hover{background:#E6E9EF}
+main{min-width:0;display:flex;flex-direction:column}
+header.top{position:sticky;top:0;z-index:5;height:64px;padding:0 28px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(15,23,42,.06)}
+.crumb{font-size:13px;color:var(--mute);white-space:nowrap}.crumb b{color:var(--ink);font-weight:600}
+.search{flex:1;max-width:440px;margin:0 auto;height:40px;border-radius:12px;background:#EEF0F4;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mute)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:14px;color:var(--ink)}
+.search kbd{padding:2px 7px;border-radius:6px;background:#fff;font:600 12px var(--f);color:var(--ink2)}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--okf);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:999px;background:#16A34A;animation:pulse 1.6s infinite}.live.off{color:var(--badf)}.live.off i{background:#D92D20;animation:none}
+.clock{font-size:14px;font-weight:700;white-space:nowrap}
+.view{padding:24px 28px 40px;min-width:0}
+.ph{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{margin:0;font:800 30px/1.1 var(--ft);letter-spacing:-.035em}.ph p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.ph .act{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+
+/* parts */
+.card{background:#fff;border-radius:24px;box-shadow:var(--card);padding:20px 22px;min-width:0}
+.card h2{margin:0;font:700 18px/1.25 var(--ft);letter-spacing:-.02em}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;font-weight:700;font-size:14px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(15,23,42,.1);white-space:nowrap}
+.btn:hover{box-shadow:0 0 0 1px rgba(15,23,42,.18),0 4px 12px rgba(16,24,40,.06)}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(29,91,216,.28)}.btn.p:hover{box-shadow:0 10px 22px rgba(29,91,216,.36)}
+.btn.s{background:#F1F3F7;box-shadow:none}.btn.s:hover{background:#E6E9EF}
+.btn.d{background:var(--bad);color:var(--badf);box-shadow:none}
+.btn.sm{min-height:36px;padding:0 14px;border-radius:12px;font-size:13px}
+.btn.w{width:100%}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--soft);color:var(--softf)}
+.pill.ok{background:var(--ok);color:var(--okf)}.pill.warn{background:var(--warn);color:var(--warnf)}.pill.bad{background:var(--bad);color:var(--badf)}.pill.vit{background:var(--vit);color:var(--vitf)}.pill.blue{background:var(--blue);color:var(--bluef)}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:#EEF0F4;gap:2px}
+.seg button{min-height:34px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.mute{color:var(--mute)}.sm{font-size:12.5px}
+.tog{position:relative;flex:none;width:52px;height:32px;border-radius:999px;background:#D5D9E1;transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(16,24,40,.2);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.tog[aria-checked=true]{background:#16A34A}.tog[aria-checked=true]::after{transform:translateX(20px)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.in1{height:46px;border-radius:14px;border:0;background:#F1F3F7;padding:0 14px;font-size:15px;outline:0;width:100%}
+.in1:focus{background:#fff;box-shadow:0 0 0 2px var(--brand)}
+textarea.in1{height:auto;min-height:96px;padding:12px 14px;resize:vertical;line-height:1.5}
+select.in1{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B6474' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.err{color:var(--badf);font-size:13px;font-weight:600;min-height:18px}
+.empty{padding:28px;text-align:center;color:var(--mute);font-size:14px}
+
+/* OP desk */
+.deskgrid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:18px;align-items:start}
+.colr{display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero{background:var(--hero);border-radius:26px;color:#fff;padding:22px;display:grid;grid-template-columns:minmax(0,1.1fr) 190px minmax(0,1fr);gap:14px;min-height:248px;box-shadow:0 18px 40px rgba(11,18,32,.25)}
+.hero .lbl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#7EE2A8}
+.hero .lbl i{width:8px;height:8px;border-radius:999px;background:#22C55E;animation:pulse 1.6s infinite}
+.big{font:800 64px/1 var(--ft);letter-spacing:-.04em}
+.hbar{display:flex;align-items:flex-end;gap:6px;height:86px;margin-top:14px}
+.hbar div{flex:1;min-width:10px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#5B8CFF,#2E5BD8);position:relative}
+.hbar div.late{background:linear-gradient(180deg,#F59E0B,#B45309)}
+.hbar small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:#9FB0D6;white-space:nowrap}
+.mini{border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);padding:10px 14px}
+.mini small{display:block;font-size:12px;color:#B8C4DE}.mini b{font:800 24px/1.15 var(--ft);letter-spacing:-.03em}
+.sugg{border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:16px;display:flex;flex-direction:column;gap:8px}
+.sugg .h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#C7B8FF}
+.sugg .h i{width:24px;height:24px;border-radius:8px;background:linear-gradient(180deg,#8B5CF6,#6D28D9);display:grid;place-items:center}
+.sugg b{font-size:16px;line-height:1.3}.sugg p{margin:0;font-size:13px;color:#C9D3E8}
+.wbtn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
+.gbtn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);font-weight:500}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px}
+.drow{display:grid;grid-template-columns:196px minmax(0,1fr) 64px;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);min-height:62px}
+.drow:last-child{border-bottom:0}
+.dname{display:flex;align-items:center;gap:12px;min-width:0}.dname b{display:block;font-size:14px}.dname small{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:2px}
+.dav{flex:none;width:40px;height:40px;border-radius:999px;background:var(--blue);color:var(--bluef);display:grid;place-items:center;font-weight:800;font-size:13px}
+.chips{display:flex;gap:5px;min-width:0;overflow:hidden}
+.chip{flex:none;width:35px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 13px var(--f);font-variant-numeric:tabular-nums;position:relative}
+.chip.done{background:var(--ok);color:var(--okf)}.chip.waiting{background:var(--brand);color:#fff}.chip.called,.chip.in{background:var(--ink);color:#fff}
+.opg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 16px;margin-top:14px}
+.chip .pr{position:absolute;left:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#F5A524;box-shadow:0 0 0 2px #fff}.chip .pr.em{background:#E5484D}
+.prio{display:flex;flex-wrap:wrap;gap:8px}.prio label{position:relative}.prio input{position:absolute;opacity:0;pointer-events:none}.prio span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;background:#F1F3F7;font-weight:600;font-size:13.5px;color:var(--ink2);cursor:pointer}.prio input:checked+span{background:#1D5BD8;color:#fff}.prio input[value=emergency]:checked+span{background:#E5484D}.prio input:focus-visible+span{outline:2px solid #1D5BD8;outline-offset:2px}
+.scan{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.scan .in1{flex:1;min-width:200px;font:700 20px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.cam{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:4/3;margin-top:12px}.cam video{width:100%;height:100%;object-fit:cover}.cam i{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:22px}
+.chip.skipped{background:#fff;color:var(--badf);box-shadow:inset 0 0 0 2px #E5484D}.chip.more{background:#F1F3F7;color:var(--ink2);width:42px}
+.chip.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px #F5A524}.chip:hover:not(.more){transform:translateY(-1px)}
+.chip .v{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:999px;background:#8B5CF6;box-shadow:0 0 0 2px #fff}
+.seen{text-align:right}.seen b{font:800 18px var(--ft);letter-spacing:-.02em}.seen small{display:block;font-size:12px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{border-radius:16px;background:#F6F7FA;padding:12px 14px;min-height:64px}.tile small{display:block;font-size:12px;color:var(--mute)}.tile b{font:800 20px var(--ft);letter-spacing:-.02em}
+.donut{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
+.lgd{display:flex;flex-direction:column;gap:8px}.lgd div{display:flex;align-items:center;gap:8px;font-size:13px}.lgd i{width:10px;height:10px;border-radius:3px}.lgd b{margin-left:auto}
+.tok h3{margin:0;font:800 22px var(--ft);letter-spacing:-.03em}.tok .no{font:800 30px var(--ft);letter-spacing:-.03em;text-align:right}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.fact{border-radius:14px;background:#F6F7FA;padding:10px 12px}.fact small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}.fact b{font-size:15px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.need{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.need:last-child{border-bottom:0}
+.need .ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
+.need b{display:block;font-size:14px}.need small{display:block;font-size:12.5px;color:var(--mute)}
+
+/* modal + toast */
+.back{position:fixed;inset:0;z-index:40;background:rgba(11,18,32,.42);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;animation:in .2s both}
+.modal{width:min(560px,100%);max-height:88vh;overflow-y:auto;background:#fff;border-radius:26px;box-shadow:var(--pop);padding:24px}
+.modal h2{margin:0 0 4px;font:800 22px var(--ft);letter-spacing:-.03em}.modal .x{float:right}
+.form{display:grid;gap:14px;margin-top:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bigno{font:800 72px/1 var(--ft);letter-spacing:-.04em;text-align:center;margin:10px 0}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{max-width:420px;padding:12px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;box-shadow:var(--pop);animation:in .3s both}.toast.bad{background:#B42318}
+
+/* sign-in */
+.signin{display:grid;grid-template-columns:540px minmax(0,1fr);min-height:100vh}
+.sl{background:linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8);color:#fff;padding:44px;display:flex;flex-direction:column;gap:22px;position:relative;overflow:hidden}
+.sl::after{content:"";position:absolute;right:-200px;bottom:-200px;width:520px;height:520px;border-radius:999px;background:rgba(255,255,255,.06)}
+.sl .clk{font:800 88px/1 var(--ft);letter-spacing:-.05em}.sl h2{margin:0;font:800 34px/1.1 var(--ft);letter-spacing:-.035em}
+.sstat{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sstat div{border-radius:18px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);padding:14px 16px}
+.sstat b{display:block;font:800 28px/1.1 var(--ft);letter-spacing:-.03em}.sstat small{font-size:13px;color:#DCE6FF}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.sfoot div{display:flex;align-items:center;gap:10px;border-radius:14px;background:rgba(255,255,255,.12);padding:10px 14px;font-size:14px}
+.sr2{padding:40px 48px;display:flex;flex-direction:column;align-items:center}
+.sbar{width:100%;max-width:820px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sbox{width:100%;max-width:820px;margin-top:40px;background:#fff;border-radius:28px;box-shadow:var(--card);padding:32px 36px 28px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.sbox h1{margin:0;font:800 30px var(--ft);letter-spacing:-.035em;text-align:center}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;width:100%}
+.person{border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 0 0 1px rgba(15,23,42,.08);background:#fff}
+.person:hover{box-shadow:0 0 0 1px rgba(29,91,216,.4),0 6px 16px rgba(16,24,40,.06)}
+.person.on{box-shadow:0 0 0 2px var(--brand),0 8px 20px rgba(29,91,216,.12)}.person.on .av{background:var(--brand);color:#fff}
+.person b{font-size:14px;text-align:center}.person small{font-size:12px;color:var(--mute)}
+.person .av{width:46px;height:46px;background:var(--blue);color:var(--bluef);font-size:15px}
+.dots{display:flex;gap:14px;height:20px;align-items:center}.dots i{width:16px;height:16px;border-radius:999px;box-shadow:inset 0 0 0 2px #B9C0CC;transition:background .15s,box-shadow .15s}
+.dots i.f{background:var(--brand);box-shadow:none}.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px}
+.pad button{width:76px;height:76px;border-radius:999px;background:#F1F3F7;font:600 28px var(--ft)}.pad button:hover{background:#E6E9EF}
+.pad .t2{background:none;font:700 15px var(--f);color:var(--bluef)}
+.rules{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:24px;font-size:13px;color:var(--mute)}
+.rules span{display:inline-flex;align-items:center;gap:6px}
+
+/* console */
+.cgrid{display:grid;grid-template-columns:272px minmax(0,1fr) 364px;gap:18px;align-items:start}
+.cbar{background:var(--hero);color:#fff;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.cbar .seg{background:rgba(255,255,255,.08)}.cbar .seg button{color:#C9D3E8}.cbar .seg button.on{background:#fff;color:var(--ink)}
+.inroom{background:var(--ink);color:#fff;border-radius:22px;padding:16px 18px;min-height:96px}
+.inroom small{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#7EE2A8}
+.inroom b{font:800 30px var(--ft);letter-spacing:-.03em}
+.qitem{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:var(--card);min-height:58px}
+.qitem .n{font:800 15px var(--ft);color:var(--bluef);width:44px}.qitem b{display:block;font-size:14px}.qitem small{display:block;font-size:12px;color:var(--mute)}
+.vt{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.vtile{border-radius:18px;background:#fff;box-shadow:var(--card);padding:12px 14px;min-height:92px}.vtile small{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;color:var(--ink2)}
+.vtile b{display:block;font:800 26px/1.2 var(--ft);letter-spacing:-.03em;margin-top:4px}.vtile b i{font:600 12px var(--f);color:var(--mute);font-style:normal}
+.rxi{display:grid;grid-template-columns:minmax(0,1fr) 104px 32px;gap:8px;align-items:center;padding:10px 12px;border-radius:16px;background:#F6F7FA}
+.rxi input,.rxi select{height:36px;border:0;border-radius:10px;background:#fff;padding:0 10px;min-width:0;outline:0;box-shadow:0 0 0 1px rgba(15,23,42,.08)}
+.rxi .sub{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tagin{display:flex;gap:8px;flex-wrap:wrap}
+
+/* timings, AI */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) 36px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:0}.day>b{font-size:13px}
+.spans{display:flex;gap:6px;flex-wrap:wrap}.span{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:10px;background:var(--blue);color:var(--bluef);font-weight:700;font-size:13px}
+.span button{width:22px;height:22px;border-radius:999px;display:grid;place-items:center}.span button:hover{background:rgba(29,79,184,.12)}
+.swrow{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.swrow:last-child{border-bottom:0}
+.swrow b{display:block;font-size:14px}.swrow small{display:block;font-size:12.5px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:13.5px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+code{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F1F3F7;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+
+/* smaller screens */
+@media (max-width:1360px){.deskgrid{grid-template-columns:minmax(0,1fr) 380px}.hero{grid-template-columns:minmax(0,1fr) 170px}.hero .sugg{grid-column:1/-1}.cgrid{grid-template-columns:260px minmax(0,1fr) 340px}}
+@media (max-width:1180px){.acts .btn{white-space:normal;text-align:center;padding:0 10px}.deskgrid{grid-template-columns:minmax(0,1fr)}.cgrid{grid-template-columns:minmax(0,1fr)}.colr{display:grid;grid-template-columns:1fr 1fr}.signin{grid-template-columns:400px minmax(0,1fr)}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav.side{position:fixed;z-index:20;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);overflow-x:auto;gap:4px;background:rgba(251,251,253,.96);backdrop-filter:blur(12px)}
+ nav.side .org,nav.side .who,.sec h6{display:none}.sec{flex-direction:row}.nav{flex-direction:column;gap:2px;min-height:52px;min-width:72px;padding:6px 8px;font-size:11px;justify-content:center;text-align:center}.nav span{flex:none}.nav em{position:absolute;margin:-30px 0 0 30px;font-size:10px;padding:0 5px}.nav{position:relative}
+ .view{padding:18px 16px 96px}header.top{padding:0 16px;gap:10px}.crumb,.clock,.search kbd{display:none}.search{max-width:none}.live span{display:none}.ph .act{margin-left:0;width:100%}.ph .act .btn{flex:1}.acts .btn{white-space:normal;text-align:center;padding:0 10px}
+ .colr{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.drow{grid-template-columns:minmax(0,1fr) 64px}.drow .chips{grid-column:1/-1;grid-row:2}.tiles{grid-template-columns:1fr 1fr}
+ .signin{grid-template-columns:1fr}.people{grid-template-columns:1fr 1fr}.hero>div:nth-child(2){flex-direction:row}.hero .mini{flex:1;min-width:0}.hero .mini b{font-size:20px}.sl{padding:24px}.sl .clk{font-size:56px}.sl .sstat,.sl .today{display:none}.sr2{padding:20px 16px}.sbox{padding:22px 16px;margin-top:18px}.pad{grid-template-columns:repeat(3,68px);gap:12px 22px}.pad button{width:68px;height:68px}
+ .g2{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.ph h1{font-size:26px}.big{font-size:52px}}
+
+/* sign-in: the hospital doodle behind the form card, its white version on the blue panel */
+.sl { background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8) }
+.sr2 { background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat }
+</style>
+</head>
+<body>
+<div id="root"><div style="min-height:100vh;display:grid;place-items:center"><div class="sk" style="width:220px;height:20px"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+'use strict';
+(function(){
+/* ---------------------------------------------------------------------------------------------- basics */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>'₹'+Math.round(Number(n||0)).toLocaleString('en-IN');
+const PRIO={senior:'Senior citizen',pregnant:'Pregnant',disability:'Person with disability',emergency:'Emergency'};
+const prioPick=(name,cur)=>`<div class="prio" role="radiogroup" aria-label="Priority">${[['','No priority'],['senior','Senior 60+'],['pregnant','Pregnant'],['disability','Disability'],['emergency','Emergency']].map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}" ${v===(cur||'')?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const P=['M12 5v14M5 12h14'];
+const I={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+qr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',vital:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',user:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21c.7-4 3.5-6.5 7-6.5s6.3 2.5 7 6.5"/>',
+tv:'<rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+card:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
+steth:'<path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+back:'<path d="M15 6l-6 6 6 6"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',del:'<path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
+const UH_ICON='<svg width="36" height="36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#fff"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h0.4" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#fff"/></svg>',UH_MARK='<svg width="34" height="34" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#2F5BFF"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h0.4" fill="none" stroke="#2F5BFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#2F5BFF"/></svg>';
+const ic=(n,s=18,c='currentColor',w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const S={dev:LS.get('uh_desk_dev',''),lang:LS.get('uh_desk_lang','en'),me:null,store:null,today:null,sel:null,q:'',tm:null,ai:null,view:'desk',cdoc:'',cq:null,cv:null,rx:null,live:true,last:0};
+function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),bad?5200:3200)}
+async function api(p,o={}){const h={'x-tht':'1'};if(o.body!==undefined)h['content-type']='application/json';if(S.dev)h['x-desk-device']=S.dev;
+ let r;try{r=await fetch('/api'+p,{method:o.method||'GET',headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body),credentials:'same-origin',cache:'no-store'})}catch(e){setLive(false);const x=new Error('No connection. Your work is safe; try again.');x.net=1;throw x}
+ setLive(true);let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&!o.quiet&&!p.startsWith('/partner/hos/pin')&&!p.startsWith('/partner/login')){S.me=null;stopPoll();boot();throw new Error('Signed out')}
+ if(!r.ok){const x=new Error(typeof j.detail==='string'?j.detail:Array.isArray(j.detail)?'Please check the details.':'Something went wrong. Try again.');x.status=r.status;throw x}return j}
+function setLive(v){if(S.live===v)return;S.live=v;const l=$('#live');if(l){l.className='live'+(v?'':' off');l.innerHTML=`<i></i><span>${v?'Live':'Offline · retrying'}</span>`}}
+const patch=(el,html)=>{if(typeof el==='string')el=document.getElementById(el);if(el&&el._h!==html){el._h=html;el.innerHTML=html}};
+const istNow=()=>new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);
+const hm=d=>d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).replace(/\s?(am|pm)$/i,(m,a)=>' '+a.toUpperCase());
+const greet=()=>{const h=istNow().getHours();return h<12?'morning':h<17?'afternoon':'evening'};
+
+/* ---------------------------------------------------------------------------------------------- words (sign-in screen) */
+const W={en:{title:'Sign in to the OP Desk',pick:'Pick your name, then type your PIN',pin:'Enter your PIN',pw:'Sign in with password',forgot:'Forgot PIN?',morning:'Good morning.',afternoon:'Good afternoon.',evening:'Good evening.',idle:'Locks after 5 minutes idle',tries:'5 wrong tries lock the PIN for 15 minutes',logged:'Every sign-in is logged'},
+ta:{title:'OP மேசையில் உள்நுழையவும்',pick:'உங்கள் பெயரைத் தேர்ந்தெடுத்து PIN-ஐ உள்ளிடவும்',pin:'உங்கள் PIN-ஐ உள்ளிடவும்',pw:'கடவுச்சொல்லுடன் உள்நுழையவும்',forgot:'PIN மறந்துவிட்டதா?',morning:'காலை வணக்கம்.',afternoon:'மதிய வணக்கம்.',evening:'மாலை வணக்கம்.',idle:'5 நிமிடம் பயன்படுத்தாவிட்டால் பூட்டும்',tries:'5 தவறான முயற்சிகள் PIN-ஐ 15 நிமிடம் பூட்டும்',logged:'ஒவ்வொரு உள்நுழைவும் பதிவு செய்யப்படும்'},
+te:{title:'OP డెస్క్‌లోకి సైన్ ఇన్ చేయండి',pick:'మీ పేరును ఎంచుకుని, PIN ఎంటర్ చేయండి',pin:'మీ PIN ఎంటర్ చేయండి',pw:'పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి',forgot:'PIN మర్చిపోయారా?',morning:'శుభోదయం.',afternoon:'శుభ మధ్యాహ్నం.',evening:'శుభ సాయంత్రం.',idle:'5 నిమిషాలు ఉపయోగించకపోతే లాక్ అవుతుంది',tries:'5 తప్పు ప్రయత్నాలు PIN ను 15 నిమిషాలు లాక్ చేస్తాయి',logged:'ప్రతి సైన్ ఇన్ నమోదు అవుతుంది'},
+hi:{title:'OP डेस्क में साइन इन करें',pick:'अपना नाम चुनें, फिर PIN डालें',pin:'अपना PIN डालें',pw:'पासवर्ड से साइन इन करें',forgot:'PIN भूल गए?',morning:'सुप्रभात।',afternoon:'नमस्कार।',evening:'शुभ संध्या।',idle:'5 मिनट खाली रहने पर लॉक हो जाता है',tries:'5 गलत कोशिशें PIN को 15 मिनट लॉक करती हैं',logged:'हर साइन इन दर्ज होता है'}};
+const w=k=>(W[S.lang]||W.en)[k]||W.en[k];
+
+/* ---------------------------------------------------------------------------------------------- boot */
+async function boot(){
+ stopPoll();
+ try{const m=await api('/partner/me',{quiet:true});if(m.store&&m.store.kind==='hospital'){S.me=m.user;S.store=m.store;return shell()}
+  if(m.store){return notHospital(m.store)}}catch(e){if(e.net)return offline()}
+ if(S.dev)return signinPin();return setupPc();
+}
+function offline(){$('#root').innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="card" style="max-width:420px;text-align:center"><h2>No connection</h2><p class="mute">The desk will open as soon as the internet is back.</p><button class="btn p" id="rt">Try again</button></div></div>`;$('#rt').onclick=boot;setTimeout(boot,5000)}
+function notHospital(s){$('#root').innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="card" style="max-width:460px;text-align:center"><h2>This desk is for hospitals</h2><p class="mute">You are signed in to ${E(s.name)}. Labs and medical shops work in the partner portal.</p><a class="btn p" href="/partner">Open the partner portal</a></div></div>`}
+
+/* setting up a PC: the owner signs in once and approves it */
+function setupPc(err){
+ $('#root').innerHTML=`<div class="signin"><section class="sl">${brandBlock('Hospital desk')}<div><div class="clk num" id="sclk">${hm(istNow()).replace(/ (AM|PM)$/,'<small style="font-size:28px;margin-left:8px;letter-spacing:0">$1</small>')}</div><h2 style="margin-top:14px">Set up this desk PC</h2><p style="color:#DCE6FF;font-size:15px;max-width:380px">The hospital owner or a manager signs in once to approve this PC. After that, staff sign in here with their own 6-digit PIN.</p></div>
+ <div class="sfoot"><div>${ic('shield',18,'#fff')}Post-quantum protected connection</div><div>${ic('lock',18,'#fff')}PINs work only on approved PCs</div></div></section>
+ <section class="sr2"><div class="sbox in" style="max-width:520px;align-items:stretch"><h1>Approve this PC</h1><p class="mute" style="margin:-8px 0 0;text-align:center">Sign in with the owner's email or mobile and password.</p>
+ <form id="sf" class="form" autocomplete="on"><label class="f">Email or mobile<input class="in1" name="email" autocomplete="username" required></label><label class="f">Password<input class="in1" type="password" name="password" autocomplete="current-password" required></label>
+ <label class="f" id="tf" hidden>Code from your authenticator app<input class="in1 num" name="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+ <label class="f">Name for this PC<input class="in1" name="pc" value="Front desk 1" maxlength="40" required></label><div class="err" id="se">${E(err||'')}</div><button class="btn p w">Approve this PC</button></form>
+ <p class="mute sm" style="text-align:center;margin:4px 0 0">Staff who are not owners can still <a href="#" id="pwonly">sign in with a password</a>.</p></div></section></div>`;
+ $('#sf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;$('#se').textContent='';
+  try{const m=await api('/partner/login',{method:'POST',body:{email:f.get('email'),password:f.get('password'),totp:f.get('totp')||''}});
+   if(!m.store||m.store.kind!=='hospital'){$('#se').textContent='This sign-in is not for a hospital.';b.disabled=false;return}
+   if(!['owner','manager'].includes(m.user.role)){S.me=m.user;S.store=m.store;toast('Signed in. Ask the owner to approve this PC for PIN sign-in.');return shell()}
+   const d=await api('/partner/hos/device',{method:'POST',body:{name:f.get('pc')}});S.dev=d.device;LS.set('uh_desk_dev',d.device);S.me=m.user;S.store=m.store;toast(`${d.name} is approved`);shell();
+  }catch(x){if(/authenticator|code/i.test(x.message))$('#tf').hidden=false;$('#se').textContent=x.message;b.disabled=false}};
+ $('#pwonly').onclick=e=>{e.preventDefault();pwSheet()};tickClock('#sclk');
+}
+function brandBlock(sub){return `<div class="row" style="gap:12px;position:relative;z-index:1"><span style="width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center">${UH_MARK}</span><div><b style="font-size:17px;display:block">${E(S.store?S.store.name:'Urban Health')}</b><span style="font-size:13px;color:#DCE6FF">${E(sub)}</span></div></div>`}
+let clockT=0;function tickClock(sel){clearInterval(clockT);clockT=setInterval(()=>{const c=$(sel);if(!c)return clearInterval(clockT);const t=hm(istNow());c.innerHTML=c.classList.contains('clk')?t.replace(/ (AM|PM)$/,'<small style="font-size:28px;margin-left:8px;letter-spacing:0">$1</small>'):t},10000)}
+
+/* PIN sign-in */
+async function signinPin(){
+ let info;try{info=await api('/partner/hos/device',{quiet:true})}catch(e){if(e.net)return offline();if(e.status===401){LS.del('uh_desk_dev');S.dev='';return setupPc('This PC needs to be approved again.')}return setupPc(e.message)}
+ S.store=info.store;let who=info.staff.length===1?info.staff[0].id:LS.get('uh_desk_last','');if(!info.staff.find(s=>s.id===who))who='';let pin='';
+ const ord={staff:0,nurse:1,manager:2,owner:3,doctor:4};
+ const tiles=()=>{const rec=LS.get('uh_desk_recent',[]);const by=id=>info.staff.find(x=>x.id===id);let out=rec.map(by).filter(Boolean);if(who&&!out.find(x=>x.id===who)&&by(who))out.unshift(by(who));
+  for(const x of [...info.staff].sort((a,b)=>(ord[a.role]??5)-(ord[b.role]??5)))if(out.length<(info.staff.length>3?3:4)&&!out.includes(x))out.push(x);return out.slice(0,info.staff.length>3?3:4)};
+ const draw=()=>{const t=info.today,day=istNow().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  $('#root').innerHTML=`<div class="signin"><section class="sl">${brandBlock('Urban Health · '+[info.store.area,info.store.city].filter(Boolean).join(', '))}
+  <div><div class="clk num" id="sclk">${hm(istNow()).replace(/ (AM|PM)$/,'<small style="font-size:28px;margin-left:8px;letter-spacing:0">$1</small>')}</div><div style="font-size:17px;color:#DCE6FF;margin-top:10px">${E(day)}</div><h2 style="margin-top:6px">${E(w(greet()))}</h2></div>
+  <div class="sstat"><div><b class="num">${t.booked}</b><small>OP bookings today</small></div><div><b class="num">${t.tokens}</b><small>tokens so far</small></div><div><b class="num">${t.doctors}</b><small>doctors here</small></div><div><b class="num">${info.staff.length}</b><small>staff with a PIN</small></div></div>
+  <div class="sfoot"><div>${ic('shield',18,'#fff')}Approved PC · ${E(info.pc)} · post-quantum protected</div><div><span style="width:8px;height:8px;border-radius:9px;background:#4ADE80"></span>All systems running</div></div></section>
+  <section class="sr2"><div class="sbar"><span class="mute">${E(info.pc)}</span><div class="seg" role="radiogroup" aria-label="Language">${[['en','English'],['ta','தமிழ்'],['te','తెలుగు'],['hi','हिंदी']].map(([k,n])=>`<button role="radio" aria-checked="${S.lang===k}" class="${S.lang===k?'on':''}" data-lang="${k}">${n}</button>`).join('')}</div></div>
+  <div class="sbox in"><h1>${E(w('title'))}</h1>
+  ${info.staff.length?`<div class="people" role="radiogroup" aria-label="Who is signing in">${tiles().map(s=>`<button class="person${s.id===who?' on':''}" role="radio" aria-checked="${s.id===who}" data-who="${s.id}"><span class="av">${E(s.initials)}</span><b>${E(s.name)}</b><small>${E(roleName(s.role))}</small></button>`).join('')}${info.staff.length>3?`<button class="person" id="else"><span class="av">${ic('plus',18,'#1D4FB8',2.6)}</span><b>Someone else</b><small>All ${info.staff.length} staff</small></button>`:''}</div>`
+   :`<p class="mute" style="text-align:center;margin:0">Nobody has set a PIN on this PC yet. Sign in with your password once and set one.</p>`}
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%">
+  <div class="mute sm" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">${E(who?w('pin'):w('pick'))}</div>
+  <div class="dots" id="dots" aria-label="PIN, ${pin.length} of 6 digits">${[0,1,2,3,4,5].map(i=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}</div>
+  <div class="err" id="pe" role="alert"></div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" aria-label="${n}">${n}</button>`).join('')}<button class="t2" id="pwb">${ic('key',18,'#1D4FB8')}</button><button data-k="0" aria-label="0">0</button><button data-k="bk" aria-label="Delete">${ic('del',26,'#0B1220',2)}</button></div>
+  <div class="row" style="gap:18px;flex-wrap:wrap;justify-content:center"><a href="#" id="pwl">${E(w('pw'))}</a><a href="#" id="fg">${E(w('forgot'))}</a></div></div></div>
+  <div class="rules"><span>${ic('lock',14)}${E(w('idle'))}</span><span>${ic('alert',14)}${E(w('tries'))}</span><span>${ic('shield',14)}${E(w('logged'))}</span></div></section></div>`;
+  $$('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;LS.set('uh_desk_lang',S.lang);draw()});
+  $$('[data-who]').forEach(b=>b.onclick=()=>{who=b.dataset.who;pin='';draw()});
+  const el=$('#else');el&&(el.onclick=()=>{const groups={};info.staff.forEach(x=>(groups[roleName(x.role)]=groups[roleName(x.role)]||[]).push(x));
+   modal(`<button class="round x" data-close aria-label="Close">${ic('x',16)}</button><h2>Who is signing in?</h2><label class="search" style="max-width:none;margin:14px 0 6px">${ic('search',16)}<input id="fs" placeholder="Type a name" autocomplete="off"></label><div id="fl"></div>`,m=>{
+    const list=q=>{m.querySelector('#fl').innerHTML=Object.entries(groups).map(([g,xs])=>{xs=xs.filter(x=>!q||x.name.toLowerCase().includes(q));return xs.length?`<div class="mute sm" style="font-weight:700;letter-spacing:.06em;margin:14px 0 4px">${E(g.toUpperCase())}</div>`+xs.map(x=>`<button class="need" style="width:100%;text-align:left" data-p="${x.id}"><span class="av" style="background:var(--blue);color:var(--bluef)">${E(x.initials)}</span><div class="grow"><b class="wrap">${E(x.name)}</b><small>${E(x.specialty||roleName(x.role))}</small></div></button>`).join(''):''}).join('')||'<div class="empty">No one by that name</div>';
+     m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{who=b.dataset.p;pin='';const r=LS.get('uh_desk_recent',[]).filter(x=>x!==who);r.unshift(who);LS.set('uh_desk_recent',r.slice(0,3));closeModal();draw()})};
+    list('');m.querySelector('#fs').oninput=e=>list(e.target.value.trim().toLowerCase())})});
+  $$('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));
+  $('#pwb').onclick=$('#pwl').onclick=e=>{e.preventDefault();pwSheet()};
+  $('#fg').onclick=e=>{e.preventDefault();modal(`<h2>Forgot your PIN?</h2><p class="mute">Sign in with your password and set a new PIN in Settings, or ask the hospital owner to clear it. If you have forgotten your password too, use <a href="/partner">Forgot password</a> in the partner portal: the link goes to your email.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn p" data-close>OK</button></div>`)};
+  tickClock('#sclk');
+ };
+ const dots=()=>{const d=$('#dots');if(!d)return;d.setAttribute('aria-label',`PIN, ${pin.length} of 6 digits`);[...d.children].forEach((x,i)=>x.className=i<pin.length?'f':'')};
+ let busy=false;
+ async function key(k){if(busy)return;if(!who){$('#pe').textContent=w('pick');return}
+  if(k==='bk'){pin=pin.slice(0,-1);return dots()}if(pin.length>=6)return;pin+=k;dots();$('#pe').textContent='';
+  if(pin.length===6){busy=true;try{const r=await api('/partner/hos/pin',{method:'POST',body:{staff:who,pin}});LS.set('uh_desk_last',who);{const r=LS.get('uh_desk_recent',[]).filter(x=>x!==who);r.unshift(who);LS.set('uh_desk_recent',r.slice(0,3))}document.removeEventListener('keydown',kd);const m=await api('/partner/me');S.me=m.user;S.store=m.store;shell();toast(`Welcome, ${r.me.role==='doctor'?r.me.name:r.me.name.replace(/^Dr\.?\s*/i,'').split(' ')[0]}`)}
+   catch(e){pin='';dots();const d=$('#dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('#pe').textContent=e.message}finally{busy=false}}}
+ function kd(e){if($('.back'))return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('bk')}
+ document.addEventListener('keydown',kd);S._kd&&document.removeEventListener('keydown',S._kd);S._kd=kd;
+ draw();
+}
+function pwSheet(){modal(`<h2>Sign in with password</h2><p class="mute" style="margin:0">Use this the first time, or if you have no PIN yet.</p><form id="pf" class="form"><label class="f">Email or mobile<input class="in1" name="email" autocomplete="username" required></label><label class="f">Password<input class="in1" type="password" name="password" autocomplete="current-password" required></label><label class="f" id="ptf" hidden>Authenticator code<input class="in1 num" name="totp" inputmode="numeric" maxlength="6"></label><div class="err" id="pfe"></div><button class="btn p w">Sign in</button></form>`,m=>{
+ m.querySelector('#pf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
+  try{const r=await api('/partner/login',{method:'POST',body:{email:f.get('email'),password:f.get('password'),totp:f.get('totp')||''}});if(!r.store||r.store.kind!=='hospital'){m.querySelector('#pfe').textContent='This sign-in is not for a hospital.';b.disabled=false;return}
+   closeModal();S._kd&&document.removeEventListener('keydown',S._kd);S.me=r.user;S.store=r.store;shell();if(S.dev)setTimeout(()=>pinSheet(true),400)}
+  catch(x){if(/authenticator|code/i.test(x.message))m.querySelector('#ptf').hidden=false;m.querySelector('#pfe').textContent=x.message;b.disabled=false}}})}
+function pinSheet(first){modal(`<h2>${first?'Set your desk PIN':'Change your PIN'}</h2><p class="mute" style="margin:0">Six digits, used only on approved desk PCs. Avoid runs like 123456 or repeats.</p><form id="nf" class="form"><label class="f">New PIN<input class="in1 num" name="pin" inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="new-password" required></label><label class="f">Your password<input class="in1" type="password" name="password" autocomplete="current-password" required></label><div class="err" id="nfe"></div><div class="row"><button type="button" class="btn s grow" data-close>${first?'Later':'Cancel'}</button><button class="btn p grow">Save PIN</button></div></form>`,m=>{
+ m.querySelector('#nf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/partner/hos/pin',{method:'PUT',body:{pin:f.get('pin'),password:f.get('password')}});closeModal();toast('PIN saved. Use it on this PC next time.')}catch(x){m.querySelector('#nfe').textContent=x.message}}})}
+
+/* ---------------------------------------------------------------------------------------------- modal */
+function modal(html,mount){closeModal();const b=document.createElement('div');b.className='back';b.innerHTML=`<div class="modal in" role="dialog" aria-modal="true">${html}</div>`;document.body.append(b);
+ b.onclick=e=>{if(e.target===b||e.target.closest('[data-close]'))closeModal()};const m=b.firstChild;mount&&mount(m);const f=m.querySelector('input,select,textarea,button.p');f&&setTimeout(()=>f.focus(),30);return m}
+function closeModal(){const b=$('.back');b&&b.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){const s=$('#q');if(s){e.preventDefault();s.focus()}}});
+
+/* ---------------------------------------------------------------------------------------------- shell */
+const roleName=r=>({owner:'Hospital admin',manager:'Manager',staff:'Front desk',doctor:'Doctor',nurse:'Nurse'})[r]||r;
+const isDoc=()=>S.me&&S.me.role==='doctor',isOwn=()=>S.me&&['owner','manager'].includes(S.me.role);
+function navItems(){const n=S.today?S.today.kpi:null;
+ const desk=[['desk','OP Desk','users',n?n.waiting:''],['arrivals','Arrivals','qr',n&&n.notArrived?n.notArrived:'','bad'],['new','New booking','plus'],['tv','Hall display','tv']];
+ const doc=[['console',isDoc()?'My consultations':'Doctor console','steth']];
+ const set=[['timings','Doctors and timings','clock'],['ai','AI and security','spark']];
+ return isDoc()?[['DOCTOR',doc],['FRONT DESK',desk.slice(0,2)],['SETUP',set]]:isOwn()?[['FRONT DESK',desk],['DOCTOR',doc],['SETUP',set]]:[['FRONT DESK',desk],['SETUP',set]]}
+function shell(){S._kd&&document.removeEventListener('keydown',S._kd);Object.assign(S,{today:null,sel:null,q:'',tm:null,ai:null,cdoc:'',cq:null,cv:null,rx:null});
+ $('#root').innerHTML=`<div class="app"><nav class="side" aria-label="Main"><div class="org"><i>${UH_ICON}</i><div class="grow"><b class="wrap">${E(S.store.name)}</b><small>${E([S.store.area,S.store.city].filter(Boolean).join(', ')||'Hospital desk')}</small></div></div><div id="navs" style="display:contents"></div>
+ <div class="who"><span class="av">${E(ini(S.me.name))}</span><div class="grow"><b class="wrap">${E(S.me.name||'Me')}</b><small>${E(roleName(S.me.role))}</small></div><button class="round" id="lockb" aria-label="Lock this desk" title="Lock">${ic('lock',15,'#0B1220',2.2)}</button></div></nav>
+ <main><header class="top"><div class="crumb" id="crumb"></div><label class="search">${ic('search',16)}<input id="q" placeholder="Search patient, mobile or token" aria-label="Search patient, mobile or token" autocomplete="off"><kbd>Ctrl K</kbd></label>
+ <span class="live" id="live"><i></i><span>Live</span></span><span class="clock num" id="clk">${hm(istNow())}</span></header><div class="view" id="view"></div></main></div>`;
+ $('#lockb').onclick=lockDesk;$('#q').oninput=e=>{S.q=e.target.value.trim().toLowerCase();if(S.view!=='desk')go('desk');else drawDesk(true)};
+ tickClock('#clk');window.onhashchange=route;idleWatch();
+ if(!location.hash)location.hash=isDoc()?'#/console':'#/desk';route();
+}
+const ini=n=>{const p=String(n||'').replace(/^Dr\.?\s*/i,'').split(/[\s.]+/).filter(Boolean);return((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()};
+function drawNav(){const h=navItems().map(([sec,items])=>`<div class="sec"><h6>${sec}</h6>${items.map(([k,n,i,b,t])=>`<button class="nav${S.view===k?' on':''}" data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ic(i,18,S.view===k?'#fff':'currentColor')}<span>${n}</span>${b!==''&&b!=null?`<em class="num ${t||''}">${b}</em>`:''}</button>`).join('')}</div>`).join('');
+ patch('navs',h);$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+function go(v){if(v==='new'){return newBooking()}location.hash='#/'+v}
+const TITLES={desk:['Front desk','OP Desk'],arrivals:['Front desk','Arrivals'],tv:['Front desk','Hall display'],console:['Doctor','Consultations'],timings:['Setup','Doctors and timings'],ai:['Setup','AI and security']};
+function route(){if(!S.me)return;let v=(location.hash.match(/^#\/(\w+)/)||[])[1]||'desk';if(v==='console'&&!isDoc()&&!isOwn())v='desk';S.view=TITLES[v]?v:'desk';const t=TITLES[S.view];$('#crumb').innerHTML=`${t[0]} <span style="color:#A3ABB8">/</span> <b>${t[1]}</b>`;drawNav();
+ const view=$('#view');view._h='';stopPoll();typeof stopCam==='function'&&stopCam();({desk:viewDesk,arrivals:viewArrivals,tv:viewTv,console:viewConsole,timings:viewTimings,ai:viewAi}[S.view])()}
+async function lockDesk(){stopPoll();window.onhashchange=null;clearTimeout(idleT);try{await api('/partner/hos/lock',{method:'POST',body:{}})}catch(e){}S.me=null;location.hash='';S.dev?signinPin():setupPc()}
+let idleT=0;function idleWatch(){const reset=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(S.me&&S.dev)lockDesk()},5*60*1000)};['pointerdown','keydown','wheel','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));reset()}
+
+/* polling: one loop, paused when the tab is hidden */
+let pollT=0,pollF=null;
+function poll(fn,ms=5000){stopPoll();pollF=fn;const run=async()=>{if(!pollF)return;if(!document.hidden){try{await pollF()}catch(e){}}pollT=setTimeout(run,ms)};pollT=setTimeout(run,ms)}
+function stopPoll(){clearTimeout(pollT);pollF=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pollF)pollF().catch(()=>{})});
+
+/* ---------------------------------------------------------------------------------------------- OP desk */
+async function loadToday(){const t=await api('/partner/hos/today');S.today=t;S.last=Date.now();drawNav();return t}
+function viewDesk(){
+ const first=(S.me.name||'').replace(/^Dr\.?\s*/i,'').split(' ')[0];
+ $('#view').innerHTML=`<div class="ph"><div><h1 class="t">Good ${greet()}, ${E(first)}</h1><p id="dsub" class="num">&nbsp;</p></div><div class="act"><button class="btn" id="chk">${ic('qr',18)}Check in</button><button class="btn p" id="nb">${ic('plus',18,'#fff',2.4)}New booking</button></div></div>
+ <div class="deskgrid"><div class="colr" style="display:flex">
+  <section class="hero" id="hero" aria-label="Right now"><div class="sk" style="background:rgba(255,255,255,.06);grid-column:1/-1;height:200px"></div></section>
+  <section class="card" id="docs" aria-label="Doctors today"><div class="row" style="flex-wrap:wrap;gap:12px"><h2 class="grow">Doctors today</h2><div class="legend"><span><i style="background:#0B1220"></i>With doctor</span><span><i style="background:#1D5BD8"></i>Waiting</span><span><i style="box-shadow:inset 0 0 0 2px #E5484D"></i>Passed over</span><span><i style="background:#E7F6EC"></i>Seen</span><span><i style="background:#8B5CF6;border-radius:9px"></i>Vitals in</span></div></div>
+   <div id="drows">${[1,2,3,4].map(()=>`<div class="drow"><div class="sk" style="height:40px"></div><div class="sk" style="height:34px"></div><div class="sk" style="height:34px"></div></div>`).join('')}</div><div class="tiles" id="dtiles">${[1,2,3,4].map(()=>'<div class="tile sk"></div>').join('')}</div></section></div>
+ <div class="colr"><section class="card" id="pay" style="min-height:232px"><div class="sk" style="height:190px"></div></section><section class="card" id="seltok" style="min-height:300px"><div class="sk" style="height:258px"></div></section><section class="card" id="needs" style="min-height:120px"><div class="sk" style="height:80px"></div></section></div></div>`;
+ $('#nb').onclick=()=>newBooking();$('#chk').onclick=()=>go('arrivals');
+ const ro=new ResizeObserver(()=>drawDesk(true));ro.observe($('#docs'));S._ro&&S._ro.disconnect();S._ro=ro;
+ if(S.today)drawDesk();loadToday().then(()=>drawDesk()).catch(e=>toast(e.message,1));poll(()=>loadToday().then(()=>drawDesk()));
+}
+function capFor(){const c=$('#drows');if(!c)return 10;const row=c.querySelector('.chips');const wdt=row?row.clientWidth:c.clientWidth-340;return Math.max(3,Math.floor((wdt+5-47)/40))}
+function windowOf(toks,cap){if(toks.length<=cap)return{show:toks,more:0};const i=Math.max(0,toks.findIndex(t=>t.state!=='done'&&t.state!=='skipped'));let s=Math.max(0,Math.min(i-2,toks.length-cap+1));const show=toks.slice(s,s+cap-1);return{show,more:toks.length-show.length}}
+function drawDesk(onlyRows){const t=S.today;if(!t||!$('#hero'))return;const k=t.kpi;
+ const q=S.q;const match=x=>!q||String(x.n)===q.replace(/^\D+/,'')||String(x.member||'').toLowerCase().includes(q);
+ // rows
+ const cap=capFor();
+ patch('drows',t.doctors.length?t.doctors.map(d=>{const toks=q?d.tokens.filter(match):d.tokens;const {show,more}=windowOf(toks,cap);
+  const st=d.leave?'<span class="pill bad">On leave</span>':d.late?`<span class="pill warn">${d.late.min} min late</span>`:d.withNow?'<span class="pill ok">Seeing patients</span>':d.waiting?'<span class="pill blue">Waiting to start</span>':'<span class="pill">No queue yet</span>';
+  return `<div class="drow"><div class="dname"><span class="dav">${E(d.initials)}</span><div class="grow"><b class="wrap">${E(d.name)}</b><small>${st}${d.room?`<span>Room ${E(d.room)}</span>`:''}${d.paceMin?`<span>${d.paceMin} min each</span>`:''}</small></div></div>
+  <div class="chips" role="list">${show.map(x=>`<button role="listitem" class="chip ${x.state}${S.sel===x.id?' sel':''}" data-tok="${x.id}" aria-label="Token ${x.n}, ${E(x.member)}, ${x.state}">${String(x.n).padStart(2,'0')}${x.vitals?'<i class="v"></i>':''}${x.priority?`<i class="pr ${x.priority==='emergency'?'em':''}" title="${E(PRIO[x.priority]||'')}"></i>`:''}</button>`).join('')}${more?`<button class="chip more" data-more="${d.id}" aria-label="${more} more tokens">+${more}</button>`:''}${!toks.length?`<span class="mute sm" style="align-self:center">${q?'No match':'No tokens yet'}</span>`:''}</div>
+  <div class="seen"><b class="num">${d.seen} / ${d.total}</b><small>seen</small></div></div>`}).join(''):`<div class="empty">No doctors are set up yet. Add doctors in the partner portal, then set their timings here.</div>`);
+ $$('[data-tok]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.tok;drawDesk()});$$('[data-more]').forEach(b=>b.onclick=()=>doctorList(b.dataset.more));
+ if(onlyRows)return;
+ const day=istNow().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+ patch('dsub',`${E(day)} · ${k.booked} booked, ${k.arrived} arrived, ${k.tokens} tokens · ${k.rooms} doctor${k.rooms===1?'':'s'} in`);
+ // hero
+ const mx=Math.max(1,...t.doctors.map(d=>d.waiting));const live=t.doctors.filter(d=>!d.leave);
+ const busiest=[...live].sort((a,b)=>b.waiting-a.waiting)[0],quiet=[...live].sort((a,b)=>a.waiting-b.waiting)[0];
+ const sug=busiest&&quiet&&busiest.waiting-quiet.waiting>=5&&busiest.specialty===quiet.specialty?{t:`Send new walk-ins to ${quiet.name}`,p:`${busiest.name} has ${busiest.waiting} waiting and ${quiet.name} has ${quiet.waiting}. Same specialty, so waits even out.`,d:quiet.id}
+  :t.doctors.find(d=>d.late)?{t:`Tell families about ${t.doctors.find(d=>d.late).name}`,p:'Everyone still waiting was told the new time. Offer walk-ins another doctor.',d:''}
+  :k.notArrived?{t:`${k.notArrived} booked patient${k.notArrived===1?' has':'s have'} not arrived`,p:'Call the ones whose slot has passed, or move them to a later slot.',d:'',go:'arrivals'}
+  :{t:'All calm',p:'No queue is much longer than the others. New walk-ins can go to any doctor.',d:''};
+ patch('hero',`<div style="min-width:0"><div class="lbl"><i></i>RIGHT NOW</div><div class="row" style="align-items:flex-end;gap:12px;margin-top:6px;flex-wrap:wrap"><span class="big num">${k.waiting}</span><span style="font-size:17px;color:#C9D3E8;padding-bottom:8px">waiting</span>${k.avgWait!=null?`<span class="pill ${k.avgWait>20?'warn':'ok'}" style="margin:0 0 10px auto">Avg ${k.avgWait} min · target 20</span>`:''}</div>
+  <div class="hbar" aria-label="Waiting per doctor">${live.slice(0,10).map(d=>`<div class="${d.late?'late':''}" style="height:${Math.max(6,Math.round(d.waiting/mx*100))}%" title="${E(d.name)}: ${d.waiting} waiting"><small>${E(d.initials)}</small></div>`).join('')||'<span style="color:#9FB0D6;font-size:13px">No doctors in today</span>'}</div></div>
+  <div style="display:flex;flex-direction:column;gap:10px"><div class="mini"><small>Rooms busy</small><b class="num">${k.roomsBusy} of ${k.rooms}</b></div><div class="mini"><small>Booked, not here</small><b class="num">${k.notArrived}</b></div><div class="mini"><small>Seen today</small><b class="num">${k.seen}</b></div></div>
+  <div class="sugg"><div class="h"><i>${ic('spark',14,'#fff',2.4)}</i>SUGGESTION</div><b>${E(sug.t)}</b><p>${E(sug.p)}</p><div class="row" style="margin-top:auto;flex-wrap:wrap">${sug.d?`<button class="wbtn" data-nbd="${sug.d}">New walk-in there</button>`:sug.go?'<button class="wbtn" data-goa>Open arrivals</button>':''}</div><span style="font-size:11.5px;color:#9FB0D6">Worked out from today's queue, not AI</span></div>`);
+ const nbd=$('[data-nbd]');nbd&&(nbd.onclick=()=>newBooking(nbd.dataset.nbd));const ga=$('[data-goa]');ga&&(ga.onclick=()=>go('arrivals'));
+ // payments
+ const pd=k.paid,tot=pd.upi+pd.card+pd.cash+pd.online,parts=[['UPI',pd.upi+pd.online,'#1D5BD8'],['Card',pd.card,'#0E9F8E'],['Cash',pd.cash,'#C2410C']];
+ let acc=0;const C=2*Math.PI*48;const arcs=tot?parts.map(([n,v,c])=>{const len=v/tot*C;const s=`<circle r="48" cx="64" cy="64" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${Math.max(0,len-3)} ${C}" stroke-dashoffset="${-acc}" stroke-linecap="round" transform="rotate(-90 64 64)"/>`;acc+=len;return s}).join(''):'';
+ patch('pay',`<div class="row"><b class="grow" style="font-size:14px;color:var(--ink2)">Collected today</b><span class="pill ${k.unpaid?'warn':'ok'}">${k.unpaid?k.unpaid+' to pay':'All paid'}</span></div><div class="t num" style="font:800 34px var(--ft);letter-spacing:-.03em;margin-top:4px">${R(k.collected)}</div>
+  <div class="donut"><svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Payments by method"><circle r="48" cx="64" cy="64" fill="none" stroke="#EEF0F4" stroke-width="14"/>${arcs}<text x="64" y="70" text-anchor="middle" font-size="18" font-weight="800" fill="#0B1220" font-family="Inter Tight,Inter,sans-serif">${tot}</text></svg>
+  <div class="lgd">${parts.map(([n,v,c])=>`<div><i style="background:${c}"></i>${n}<b class="num">${tot?Math.round(v/tot*100):0}%</b></div>`).join('')}<div style="color:var(--badf);font-weight:600">${k.due?`${R(k.due)} still to collect`:'Nothing due'}</div></div></div>`);
+ // tiles
+ patch('dtiles',`<div class="tile"><small>Walk-ins so far</small><b class="num">${k.walkins}</b></div><div class="tile"><small>Passed over</small><b class="num">${k.noShows}</b></div><div class="tile"><small>Average wait</small><b class="num">${k.avgWait!=null?k.avgWait+' min':'—'}</b></div><div class="tile"><small>Not paid yet</small><b class="num">${k.unpaid}</b></div>`);
+ drawSel();drawNeeds();
+}
+function tokById(id){for(const d of S.today.doctors){const x=d.tokens.find(t=>t.id===id);if(x)return{t:x,d}}return null}
+const STATE={waiting:['Waiting','blue'],called:['Called','vit'],in:['With doctor','ok'],done:['Seen','ok'],skipped:['Passed over','bad']};
+function drawSel(){let f=S.sel&&tokById(S.sel);if(!f){const d=S.today.doctors.find(d=>d.tokens.some(t=>t.state==='waiting'));if(d){const t=d.tokens.find(t=>t.state==='waiting');f={t,d};S.sel=t.id}}
+ if(!f)return patch('seltok',`<h2>Patient</h2><div class="empty" style="padding:70px 10px">Tap a token to see the patient, take vitals or collect payment.</div>`);
+ const {t,d}=f,s=STATE[t.state]||['',''];const nxt={waiting:['called','Call to the room'],called:['in','With the doctor now'],in:['done','Mark seen']}[t.state];
+ patch('seltok',`<div class="row tok" style="align-items:flex-start"><span class="av lg">${E(ini(t.member))}</span><div class="grow"><h3 class="wrap">${E(t.member||'Patient')}</h3><div class="mute sm">${t.kind==='appointment'?'Booked':'Walk-in'} · waited ${t.waitedMin} min</div></div><div><div class="no num">${String(t.n).padStart(2,'0')}</div><span class="pill ${s[1]}">${s[0]}</span></div></div>
+ <div class="facts"><div class="fact"><small>DOCTOR</small><b class="wrap">${E(d.name)}</b></div><div class="fact"><small>PAYMENT</small><b>${t.paid?`Paid · ${t.paid.toUpperCase()}`:d.fee?`${R(d.fee)} due at desk`:'Due at desk'}</b></div></div>
+ ${t.priority||['waiting','called'].includes(t.state)?`<div class="need" style="margin-top:12px;${t.prioritySrc==='self'?'background:#FFF4E0;border-radius:14px;padding:12px 14px':''}"><div class="grow"><b class="wrap">${t.priority?E(PRIO[t.priority]||t.priority)+' · called first':'No priority'}</b><small class="wrap">${t.prioritySrc==='self'?'The patient said so when booking or at the kiosk. Check, then confirm or clear.':t.priority?'Set or checked at the desk.':'Give priority to a senior, a pregnant patient, a person with a disability or an emergency.'}</small></div>${t.prioritySrc==='self'?`<button class="btn sm p" data-pc="${E(t.priority)}">Confirm</button>`:''}<button class="btn sm s" id="prb">${t.priority?'Change':'Give priority'}</button></div>`:''}
+ <div class="acts">${nxt?`<button class="btn p" data-mv="${nxt[0]}">${nxt[1]}</button>`:'<span></span>'}${['waiting','called','in'].includes(t.state)?'<button class="btn s" data-mv="skipped">Pass over</button>':'<span></span>'}
+ <button class="btn s" id="vb">${ic('vital',16)}${t.vitals?'Vitals again':'Take vitals'}</button><button class="btn s" id="pb">${ic('card',16)}${t.paid?'Change payment':'Collect payment'}</button></div>`);
+ $$('[data-mv]').forEach(b=>b.onclick=()=>move(t.id,b.dataset.mv,b));$('#vb').onclick=()=>vitalsSheet(t);$('#pb').onclick=()=>paySheet(t,d);
+ const pc=document.querySelector('[data-pc]');pc&&(pc.onclick=()=>setPrio(t,pc.dataset.pc));const pb=$('#prb');pb&&(pb.onclick=()=>prioSheet(t))}
+async function setPrio(t,p){try{await api(`/partner/hos/tokens/${t.id}/priority`,{method:'POST',body:{priority:p}});closeModal();toast(p?`${PRIO[p]} · checked`:'Priority cleared');await loadToday();drawDesk()}catch(x){toast(x.message,1)}}
+function prioSheet(t){modal(`<h2>Priority · ${E(t.member)}</h2><p class="mute" style="margin:0 0 12px">Token ${t.n}. Priority patients are called before others; an emergency before everyone.</p><form id="prf" class="form">${prioPick('pr',t.priority)}<div class="row" style="margin-top:14px"><button type="button" class="btn s grow" data-close>Cancel</button><button class="btn p grow">Save</button></div></form>`,m=>{
+ m.querySelector('#prf').onsubmit=e=>{e.preventDefault();setPrio(t,(m.querySelector('[name=pr]:checked')||{}).value||'')}})}
+function drawNeeds(){const n=S.today.needs;const icn={late:['alert','#FDECEA','#B42318'],pay:['card','#FFF4E0','#8A4B00'],doctor:['clock','#E8EFFD','#1D4FB8'],refund:['card','#FDECEA','#B42318']};
+ patch('needs',`<div class="row"><h2 class="grow">Needs you</h2>${n.length?`<span class="pill bad num">${n.length}</span>`:''}</div>${n.length?n.map((x,i)=>{const [i2,bg,fg]=icn[x.kind]||icn.doctor;return `<div class="need"><span class="ic" style="background:${bg}">${ic(i2,18,fg)}</span><div class="grow"><b class="wrap">${E(x.title)}</b><small class="wrap">${E(x.sub)}</small></div>${x.kind==='refund'?'<span class="pill bad">Retrying</span>':`<button class="btn sm s" data-need="${i}">${x.kind==='late'?'Check in':x.kind==='pay'?'Collect':'Open'}</button>`}</div>`}).join(''):'<div class="empty" style="padding:18px">Nothing needs you right now.</div>'}`);
+ $$('[data-need]').forEach(b=>b.onclick=()=>{const x=n[+b.dataset.need];if(x.token){S.sel=x.token;drawSel();const f=tokById(x.token);f&&paySheet(f.t,f.d)}else if(x.appt)go('arrivals');else if(x.doctor)lateSheet(x.doctor)})}
+async function move(id,to,b){b&&(b.disabled=true);try{await api(`/partner/queue/${id}/move`,{method:'POST',body:{to}});await loadToday();drawDesk()}catch(e){toast(e.message,1);b&&(b.disabled=false)}}
+function doctorList(did){const d=S.today.doctors.find(x=>x.id===did);modal(`<button class="round x" data-close aria-label="Close">${ic('x',16)}</button><h2>${E(d.name)}</h2><p class="mute" style="margin:0">${d.seen} seen of ${d.total} · ${d.waiting} waiting</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${d.tokens.map(t=>`<button class="need" style="text-align:left;width:100%" data-pick="${t.id}"><span class="chip ${t.state}">${String(t.n).padStart(2,'0')}</span><div class="grow"><b class="wrap">${E(t.member)}</b><small>${(STATE[t.state]||[''])[0]} · ${t.kind==='appointment'?'booked':'walk-in'}${t.paid?' · paid':''}${t.vitals?' · vitals in':''}</small></div></button>`).join('')}</div>`,m=>m.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.pick;closeModal();drawDesk()}))}
+function vitalsSheet(t){modal(`<h2>Vitals · ${E(t.member)}</h2><p class="mute" style="margin:0">Token ${t.n}. Leave out anything you did not measure.</p><form id="vf" class="form"><div class="two"><label class="f">BP (mmHg)<input class="in1 num" name="bp" placeholder="120/80" inputmode="numeric" pattern="\\d{2,3}/\\d{2,3}"></label><label class="f">Pulse (bpm)<input class="in1 num" name="pulse" type="number" min="20" max="250"></label><label class="f">SpO2 (%)<input class="in1 num" name="spo2" type="number" min="50" max="100"></label><label class="f">Temperature (°F)<input class="in1 num" name="temp" type="number" step="0.1" min="90" max="110"></label><label class="f">Weight (kg)<input class="in1 num" name="weight" type="number" step="0.1" min="1" max="300"></label></div><div class="err" id="vfe"></div><div class="row"><button type="button" class="btn s grow" data-close>Cancel</button><button class="btn p grow">Save vitals</button></div></form>`,m=>{
+ m.querySelector('#vf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),num=k=>f.get(k)===''?null:Number(f.get(k));try{await api(`/partner/clinic/tokens/${t.id}/vitals`,{method:'POST',body:{bp:f.get('bp')||'',pulse:num('pulse'),spo2:num('spo2'),temp:num('temp'),weight:num('weight')}});closeModal();toast('Vitals saved. The doctor sees them now.');await loadToday();drawDesk()}catch(x){m.querySelector('#vfe').textContent=x.message}}})}
+function paySheet(t,d){modal(`<h2>Payment · ${E(t.member)}</h2><p class="mute" style="margin:0">Token ${t.n} · ${E(d.name)}${d.fee?` · consultation ${R(d.fee)}`:''}</p><div class="form">${[['upi','UPI'],['card','Card'],['cash','Cash']].map(([k,n])=>`<button class="btn ${t.paid===k?'p':'s'} w" data-how="${k}" style="min-height:56px;font-size:16px">${n}</button>`).join('')}${t.paid?'<button class="btn d w" data-how="">Mark not paid</button>':''}<div class="err" id="pye"></div></div>`,m=>m.querySelectorAll('[data-how]').forEach(b=>b.onclick=async()=>{try{await api(`/partner/clinic/tokens/${t.id}/paid`,{method:'POST',body:{how:b.dataset.how}});closeModal();toast(b.dataset.how?`Paid by ${b.dataset.how.toUpperCase()}`:'Marked as not paid');await loadToday();drawDesk()}catch(x){m.querySelector('#pye').textContent=x.message}}))}
+function lateSheet(did){const d=(S.today?S.today.doctors:[]).find(x=>x.id===did)||{name:'the doctor',late:null};modal(`<h2>${E(d.name)} is running late</h2><p class="mute" style="margin:0">Everyone still waiting is told the new time on their phone, once.</p><div class="form"><div class="seg" style="justify-content:space-between">${[0,10,15,30,45,60].map(m=>`<button class="${(d.late?d.late.min:0)===m?'on':''}" data-min="${m}">${m?m+' min':'On time'}</button>`).join('')}</div><div class="err" id="le"></div></div>`,m=>m.querySelectorAll('[data-min]').forEach(b=>b.onclick=async()=>{try{const r=await api('/partner/queue/late',{method:'POST',body:{doctor:did,minutes:+b.dataset.min}});closeModal();toast(+b.dataset.min?`${r.told} famil${r.told===1?'y':'ies'} told`:'Back on time');S.view==='desk'&&loadToday().then(()=>drawDesk());S.view==='console'&&loadConsole()}catch(x){m.querySelector('#le').textContent=x.message}}))}
+
+/* new booking (walk-in) */
+async function newBooking(did){if(!S.today)try{await loadToday()}catch(e){}const docs=(S.today?S.today.doctors:[]).filter(d=>!d.leave);
+ if(!docs.length)return toast('No doctor is in today. Set timings first.',1);const pick=did||[...docs].sort((a,b)=>a.waiting-b.waiting)[0].id;
+ modal(`<button class="round x" data-close aria-label="Close">${ic('x',16)}</button><h2>New walk-in</h2><p class="mute" style="margin:0">They get the next token for the doctor you pick.</p><form id="bf" class="form"><label class="f">Patient's name<input class="in1" name="member" required maxlength="80" autocomplete="off"></label><div class="two"><label class="f">Mobile (for reminders)<input class="in1 num" name="phone" inputmode="tel" maxlength="14" autocomplete="off"></label><label class="f">Reason<input class="in1" name="why" maxlength="160" placeholder="Fever, review…"></label></div>
+ <div class="f" style="font-size:13px;font-weight:600;color:var(--ink2)">Doctor</div><div style="display:grid;gap:8px">${docs.map(d=>`<label class="need" style="cursor:pointer;padding:10px 12px;border-radius:14px;box-shadow:0 0 0 1px rgba(15,23,42,.08)"><input type="radio" name="doctor" value="${d.id}" ${d.id===pick?'checked':''} style="width:20px;height:20px;accent-color:#1D5BD8"><div class="grow"><b class="wrap">${E(d.name)}</b><small>${E(d.specialty||'')}${d.specialty?' · ':''}${d.waiting} waiting${d.late?` · ${d.late.min} min late`:''}${d.fee?` · ${R(d.fee)}`:''}</small></div></label>`).join('')}</div>
+ <div class="f" style="font-size:13px;font-weight:600;color:var(--ink2)">Priority · called before others</div>${prioPick('priority','')}
+ <div class="err" id="bfe"></div><button class="btn p w">Give token</button></form>`,m=>{m.querySelector('#bf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('.btn.p');b.disabled=true;
+  try{const t=await api('/partner/queue/add',{method:'POST',body:{store:S.store.id,doctor:f.get('doctor'),member:f.get('member'),phone:f.get('phone')||'',why:f.get('why')||'',priority:f.get('priority')||''}});
+   modal(`<h2 style="text-align:center">Token for ${E(t.member)}</h2><div class="bigno num">${String(t.number).padStart(2,'0')}</div><p class="mute" style="text-align:center;margin:0">${E(t.doctor)} · write this number on the slip. The hall screen calls it.</p><div class="row" style="margin-top:18px"><button class="btn s grow" id="again">Another walk-in</button><button class="btn p grow" data-close>Done</button></div>`,m2=>m2.querySelector('#again').onclick=()=>newBooking(f.get('doctor')));
+   S.sel=t.id;if(S.view==='desk'){await loadToday();drawDesk()}}catch(x){m.querySelector('#bfe').textContent=x.message;b.disabled=false}}})}
+
+/* ---------------------------------------------------------------------------------------------- arrivals */
+function viewArrivals(){$('#view').innerHTML=`<div class="ph"><div><h1 class="t">Arrivals</h1><p>Today's booked patients who have not checked in yet. Check them in when they reach the desk.</p></div><div class="act"><button class="btn p" id="nb2">${ic('plus',18,'#fff',2.4)}New walk-in</button></div></div><section class="card" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Scan a pass</h3><p class="mute sm" style="margin:0 0 12px">Scan the QR on the patient's phone, or type the six-letter code. A USB scanner works here too.</p>
+  <form class="scan" id="scf"><input class="in1" id="scc" maxlength="80" placeholder="K7MPQ2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Pass code"><button class="btn p">Check in</button>${'BarcodeDetector' in window?`<button type="button" class="btn s" id="camb">${ic('qr',18)}Use camera</button>`:''}</form>
+  <div style="margin-top:12px">${prioPick('scp','')}</div><div id="camw"></div></section>
+  <section class="card" id="arr" style="min-height:220px"><div class="sk" style="height:180px"></div></section>`;
+ $('#nb2').onclick=()=>newBooking();wireScan();const draw=()=>{const a=S.today.arrivals;patch('arr',a.length?a.map(x=>`<div class="need"><span class="ic" style="background:${x.late?'#FDECEA':'#E8EFFD'}">${ic(x.late?'alert':'cal',18,x.late?'#B42318':'#1D4FB8')}</span><div class="grow"><b class="wrap">${E(x.name)} · ${E(x.time||'any time')}</b><small class="wrap">${E(x.doctor||'Any doctor')}${x.why?' · '+E(x.why):''}${x.late?' · slot passed':''}${x.fee?(x.paid?' · fee paid online':' · fee '+R(x.fee)+' at desk'):''}${x.priority?' · '+E(PRIO[x.priority]||''):''}</small></div><button class="btn sm p" data-ci="${x.id}">Check in</button></div>`).join(''):'<div class="empty" style="padding:70px 10px">Everyone booked for today has arrived.</div>');
+  $$('[data-ci]').forEach(b=>b.onclick=()=>checkin(b.dataset.ci,b))};
+ loadToday().then(draw).catch(e=>toast(e.message,1));poll(()=>loadToday().then(draw))}
+function wireScan(){const f=$('#scf'),inp=$('#scc');if(!f)return;setTimeout(()=>inp.focus(),50);
+ const go=async code=>{code=(code||'').trim();if(code.length<4)return;const pr=(document.querySelector('input[name=scp]:checked')||{}).value||'';try{const t=await api('/partner/hos/pass',{method:'POST',body:{code,priority:pr}});inp.value='';stopCam();
+   modal(`<h2 style="text-align:center">${E(t.member)} is checked in</h2><div class="bigno num">${String(t.number).padStart(2,'0')}</div><p class="mute" style="text-align:center;margin:0">${E(t.doctor)}${t.priority?' · '+E(PRIO[t.priority]||''):''} · ${t.appointment&&t.appointment.paid?'fee paid online':t.appointment&&t.appointment.fee?'collect '+R(t.appointment.fee)+' at the desk':'no fee'}</p><button class="btn p w" data-close style="margin-top:18px">Done</button>`);
+   await loadToday();S.view==='arrivals'&&viewArrivals()}catch(e){toast(e.message,1);inp.select()}};
+ f.onsubmit=e=>{e.preventDefault();go(inp.value)};
+ const cb=$('#camb');cb&&(cb.onclick=async()=>{if(S.cam)return stopCam();try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const w=$('#camw');w.innerHTML='<div class="cam"><video playsinline muted autoplay></video><i></i></div>';const v=w.querySelector('video');v.srcObject=st;S.cam=st;cb.textContent='Stop camera';
+  const det=new BarcodeDetector({formats:['qr_code']});const loop=async()=>{if(!S.cam)return;try{const c=await det.detect(v);if(c&&c[0]){return go(c[0].rawValue)}}catch(_){}setTimeout(loop,250)};v.onloadedmetadata=()=>loop()}catch(e){toast('The camera is not available here. Type the code instead.',1)}})}
+function stopCam(){if(S.cam){S.cam.getTracks().forEach(t=>t.stop());S.cam=null}const w=$('#camw');if(w)w.innerHTML='';const cb=$('#camb');if(cb)cb.innerHTML=ic('qr',18)+'Use camera'}
+async function checkin(aid,b,doctor){b&&(b.disabled=true);try{const t=await api(`/partner/hos/appointments/${aid}/checkin`,{method:'POST',body:{doctor:doctor||''}});toast(`${t.member} checked in · token ${t.number} for ${t.doctor}`);await loadToday();S.view==='arrivals'&&viewArrivals()}
+ catch(e){b&&(b.disabled=false);if(/Choose the doctor/.test(e.message)){const docs=S.today.doctors.filter(d=>!d.leave);modal(`<h2>Which doctor?</h2><p class="mute" style="margin:0">The booking does not name a doctor who is in today.</p><div class="form">${docs.map(d=>`<button class="btn s w" data-d="${d.id}">${E(d.name)} · ${d.waiting} waiting</button>`).join('')}</div>`,m=>m.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{closeModal();checkin(aid,null,x.dataset.d)}))}else toast(e.message,1)}}
+
+/* ---------------------------------------------------------------------------------------------- hall display */
+async function viewTv(){$('#view').innerHTML=`<div class="ph"><div><h1 class="t">Hall display</h1><p>The waiting-room TV shows token numbers and doctors, never patient names. Open the link once on the TV's browser and leave it.</p></div></div><section class="card" id="tvc" style="min-height:180px"><div class="sk" style="height:140px"></div></section>`;
+ const draw=async()=>{let r;try{r=await api('/partner/board-token')}catch(e){return patch('tvc',`<div class="empty">${E(e.message)}</div>`)}
+  const url=r.url?location.origin+r.url:'';patch('tvc',url?`<div class="row" style="flex-wrap:wrap;gap:14px"><span class="ic" style="width:54px;height:54px;border-radius:16px;background:var(--blue);display:grid;place-items:center">${ic('tv',26,'#1D4FB8')}</span><div class="grow"><b>Screen link</b><div><code>${E(url)}</code></div></div><a class="btn p" href="${E(r.url)}" target="_blank" rel="noopener">${ic('ext',16,'#fff')}Open the screen</a><button class="btn s" id="cp">Copy link</button>${isOwn()?'<button class="btn d" id="rn">Replace link</button>':''}</div><div class="row" style="flex-wrap:wrap;gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid rgba(15,23,42,.08)"><span class="ic" style="width:54px;height:54px;border-radius:16px;background:var(--blue);display:grid;place-items:center">${ic('qr',26,'#1D4FB8')}</span><div class="grow"><b>Check-in kiosk</b><div class="mute sm">A tablet at the entrance. Patients scan their pass and get a token without queueing at the desk.</div></div><a class="btn s" href="${E(r.url.replace('/counter?','/kiosk?'))}" target="_blank" rel="noopener">${ic('ext',16)}Open the kiosk</a></div>
+   <p class="mute sm" style="margin:14px 0 0">Replacing the link blanks any screen or kiosk still using the old one.</p>`
+   :`<div class="empty">${isOwn()?'<button class="btn p" id="rn">Create the screen link</button>':'The hospital admin has not set up the hall screen yet.'}</div>`);
+  const cp=$('#cp');cp&&(cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast('Link copied'))});const rn=$('#rn');rn&&(rn.onclick=async()=>{try{await api('/partner/board-token',{method:'POST',body:{}});$('#tvc')._h='';draw()}catch(e){toast(e.message,1)}})};draw()}
+
+/* ---------------------------------------------------------------------------------------------- doctor console */
+const FREQ=[['od','1× a day'],['bd','2× a day'],['tds','3× a day'],['qid','4× a day'],['hs','Bedtime'],['sos','If needed'],['weekly','Weekly']];
+function viewConsole(){S.rx=null;S.cv=null;
+ $('#view').innerHTML=`<div class="cbar" id="cbar" style="min-height:72px"><div class="sk" style="background:rgba(255,255,255,.08);height:44px;flex:1"></div></div><div class="cgrid"><div style="display:flex;flex-direction:column;gap:12px" id="cl"><div class="sk" style="height:96px"></div><div class="sk" style="height:300px"></div></div><div id="cm" style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="sk" style="height:120px"></div><div class="sk" style="height:110px"></div><div class="sk" style="height:200px"></div></div><section class="card" id="cr" style="min-height:520px"><div class="sk" style="height:480px"></div></section></div>`;
+ loadConsole().catch(e=>toast(e.message,1));poll(()=>loadConsole(true),6000)}
+async function loadConsole(quiet){if(!S.today)await loadToday();if(!S.cdoc)S.cdoc=isDoc()?S.me.id:(S.today.doctors[0]||{}).id||'';
+ if(!S.cdoc){patch('cbar','<div class="grow">No doctors yet</div>');patch('cl','');patch('cm','<div class="card empty">Add doctors in the partner portal first.</div>');patch('cr','');return}
+ const [q,ai]=await Promise.all([api('/partner/queue?doctor='+encodeURIComponent(S.cdoc)),S.ai?Promise.resolve(S.ai):api('/partner/ai').catch(()=>null)]);S.cq=q;S.ai=ai;
+ const cur=q.tokens.find(t=>t.state==='called'||t.state==='in');if(cur&&(!S.cv||!S.cv.token||S.cv.token.id!==cur.id)){try{S.cv=await api(`/partner/queue/${cur.id}/visit`)}catch(e){S.cv={token:{id:cur.id},ctx:null}}S.rx=S.cv.rx?{...S.cv.rx,items:(S.cv.rx.items||[]).map(x=>({...x})),signed:true}:{items:[],diagnosis:'',advice:'',tests:[],nextVisit:''}}if(!cur){S.cv=null;S.rx=null}
+ drawConsole(quiet)}
+function drawConsole(){const q=S.cq,d=q.doctor,cur=q.tokens.find(t=>t.state==='called'||t.state==='in'),wait=q.tokens.filter(t=>t.state==='waiting'),late=q.late?q.late.min:0;
+ const aiOn=S.ai?(S.ai.me.all&&S.ai.org.all&&S.ai.platformOn&&S.ai.org.features.consult!==false):true;
+ const sel=!isDoc()&&S.today.doctors.length>1?`<select class="in1" id="cdoc" style="width:auto;height:40px;background-color:rgba(255,255,255,.1);color:#fff;box-shadow:none" aria-label="Doctor">${S.today.doctors.map(x=>`<option value="${x.id}" ${x.id===S.cdoc?'selected':''} style="color:#0B1220">${E(x.name)}</option>`).join('')}</select>`:'';
+ patch('cbar',`<span class="av lg" style="background:#fff;color:#1D4FB8">${E(ini(d.name))}</span><div style="min-width:0"><b class="t" style="font-size:20px;display:block">${E(d.name)}</b><span style="font-size:13px;color:#C9D3E8">${E(d.specialty||'Doctor')} · ${q.seen} seen · ${q.waiting} waiting${q.paceMin?` · ${q.paceMin} min each`:''}</span></div>${sel}
+  <div class="seg" style="margin-left:auto" role="radiogroup" aria-label="Status">${[[0,'On time'],[15,'15 min late'],[30,'30 min late']].map(([m,n])=>`<button role="radio" aria-checked="${late===m}" class="${late===m?'on':''}" data-late="${m}">${n}</button>`).join('')}</div>
+  <button class="gbtn" id="aib" aria-pressed="${aiOn}" title="Your AI switch">${ic('spark',15,'#C7B8FF',2.4)}&nbsp;AI ${aiOn?'on':'off'}</button>`);
+ const cd=$('#cdoc');cd&&(cd.onchange=()=>{S.cdoc=cd.value;S.cv=null;loadConsole()});
+ $$('[data-late]').forEach(b=>b.onclick=async()=>{try{const r=await api('/partner/queue/late',{method:'POST',body:{doctor:S.cdoc,minutes:+b.dataset.late}});toast(+b.dataset.late?`${r.told} waiting famil${r.told===1?'y':'ies'} told`:'Back on time');loadConsole()}catch(e){toast(e.message,1)}});
+ $('#aib').onclick=async()=>{try{S.ai=await api('/partner/ai/person',{method:'PUT',body:{person:S.me.id,on:!(S.ai&&S.ai.me.all)}});drawConsole();toast(S.ai.me.all?'Your AI is on':'Your AI is off. Drafts use the rules reader.')}catch(e){toast(e.message,1)}};
+ const fin=wait.length&&q.paceMin?hm(new Date(istNow().getTime()+wait.length*q.paceMin*60000+late*60000)):'';
+ patch('cl',`<div class="inroom">${cur?`<small><span style="width:8px;height:8px;border-radius:9px;background:#22C55E"></span>${cur.state==='in'?'IN THE ROOM':'CALLED'}<span style="margin-left:auto;color:#9FB0D6;letter-spacing:0">${cur.calledAt?Math.max(0,Math.round((Date.now()/1000-cur.calledAt)/60))+' min':''}</span></small><div class="row" style="margin-top:6px"><b class="num">${String(cur.number).padStart(2,'0')}</b><span style="font-weight:700;font-size:16px" class="wrap">${E(cur.member)}</span></div>`:`<small>NOBODY IN THE ROOM</small><div style="margin-top:10px"><button class="wbtn" id="callf">${wait.length?'Call the next patient':'No one waiting'}</button></div>`}</div>
+  <div class="row" style="padding:4px 4px 0"><b class="grow">Up next</b><span class="mute sm num">${wait.length} waiting</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px">${wait.slice(0,8).map(t=>`<div class="qitem"><span class="n num">${String(t.number).padStart(2,'0')}</span><div class="grow"><b class="wrap">${E(t.member)}</b><small class="wrap">${E(t.why||(t.kind==='appointment'?'Booked':'Walk-in'))}${t.vitals?' · vitals in':''}</small></div><span class="pill ${t.waitedMin>30?'warn':''}">${t.waitedMin} min</span></div>`).join('')||'<div class="empty" style="padding:20px">The queue is empty.</div>'}${wait.length>8?`<div class="mute sm" style="padding:0 6px">and ${wait.length-8} more</div>`:''}</div>
+  ${fin?`<div class="card sm" style="padding:14px 16px">At this pace you finish around <b>${fin}</b>.</div>`:''}`);
+ const cf=$('#callf');cf&&(cf.disabled=!wait.length,cf.onclick=()=>callNext());
+ if(!cur){patch('cm',`<section class="card" style="min-height:330px;display:grid;place-items:center;text-align:center"><div><span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--blue)">${ic('steth',30,'#1D4FB8')}</span><h2 style="margin-top:14px">${wait.length?'Ready when you are':'No patients waiting'}</h2><p class="mute">${wait.length?`${E(wait[0].member)} is next, token ${wait[0].number}.`:'New tokens appear here as the desk adds them.'}</p>${wait.length?'<button class="btn p" id="callm">Call the next patient</button>':''}</div></section>`);const cm=$('#callm');cm&&(cm.onclick=()=>callNext());patch('cr',`<h2>Prescription</h2><div class="empty" style="padding:120px 10px">Call a patient to start writing.</div>`);return}
+ drawPatient(cur);drawRx(cur,aiOn)}
+function drawPatient(cur){const v=S.cv||{},c=v.ctx||null,vt=cur.vitals||{};
+ const alg=c&&(c.allergies||[]).length?(c.allergies||[]).map(a=>typeof a==='string'?a:a.name||'').filter(Boolean):[];
+ const tile=(n,val,unit,flag)=>`<div class="vtile"><small>${n}${flag?`<span class="pill ${flag[0]}">${flag[1]}</span>`:''}</small><b class="num">${val??'—'}${val!=null&&unit?` <i>${unit}</i>`:''}</b></div>`;
+ const bpf=vt.bp?(()=>{const [a,b]=vt.bp.split('/').map(Number);return a>=140||b>=90?['bad','High']:a<90?['warn','Low']:['ok','Normal']})():null;
+ const meds=c?(c.medicines||c.meds||[]).filter(m=>m&&(m.name||typeof m==='string')).slice(0,8):[];const conds=c?(c.conditions||[]).map(x=>typeof x==='string'?x:x.name||'').filter(Boolean).slice(0,6):[];
+ patch('cm',`<section class="card"><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><span class="av lg" style="width:64px;height:64px;font-size:20px">${E(ini(cur.member))}</span><div class="grow" style="min-width:200px"><h2 class="t" style="font-size:28px">${E(cur.member)}</h2><div class="row" style="flex-wrap:wrap;margin-top:6px">${alg.map(a=>`<span class="pill bad">${ic('alert',13,'#B42318',2.4)}Allergic to ${E(a)}</span>`).join('')}${cur.kind==='appointment'?'<span class="pill blue">Booked</span>':'<span class="pill">Walk-in</span>'}${v.pastVisits?`<span class="pill">${v.pastVisits} past visit${v.pastVisits===1?'':'s'} here</span>`:'<span class="pill">First visit here</span>'}</div></div><div style="text-align:right;max-width:280px"><div class="mute sm" style="font-weight:700;letter-spacing:.06em">REASON FOR VISIT</div><b class="wrap">${E(cur.why||'Not given')}</b></div></div></section>
+ <div class="vt">${tile('BP',vt.bp||null,'mmHg',bpf)}${tile('Pulse',vt.pulse,'bpm',vt.pulse?(vt.pulse>100||vt.pulse<50?['warn','Check']:['ok','Normal']):null)}${tile('SpO2',vt.spo2,'%',vt.spo2?(vt.spo2<94?['bad','Low']:['ok','Normal']):null)}${tile('Weight',vt.weight,'kg')}${tile('Temp',vt.temp,'°F',vt.temp?(vt.temp>=100.4?['bad','Fever']:['ok','Normal']):null)}</div>
+ <section class="card"><div class="row"><h2 class="grow">Shared by the patient</h2><span class="mute sm">${c?'With consent · this visit only':'Nothing shared'}</span></div>${c?`<div class="g2" style="margin-top:12px"><div><div class="mute sm" style="font-weight:700">Current medicines</div>${meds.length?meds.map(m=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)" class="wrap">${E(typeof m==='string'?m:[m.name,m.strength,m.dose||m.frequency].filter(Boolean).join(' · '))}</div>`).join(''):'<div class="mute" style="padding:6px 0">None listed</div>'}</div><div><div class="mute sm" style="font-weight:700">Conditions</div>${conds.length?conds.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)" class="wrap">${E(x)}</div>`).join(''):'<div class="mute" style="padding:6px 0">None listed</div>'}</div></div>`:'<p class="mute" style="margin:10px 0 0">The family can share their summary from the app while they wait. It opens here for this visit only.</p>'}${v.lastVisit&&v.lastVisit.diagnosis?`<p class="sm" style="margin:12px 0 0"><b>Last visit:</b> ${E(v.lastVisit.diagnosis)}${v.lastVisit.doctor?' · '+E(v.lastVisit.doctor):''}</p>`:''}</section>`)}
+function drawRx(cur,aiOn){const rx=S.rx;if(!isDoc()){const it=(rx.items||[]);return patch('cr',`<div class="row"><h2 class="grow">Prescription</h2>${rx.signed?'<span class="pill ok">Signed</span>':'<span class="pill">Not written yet</span>'}</div>${it.length?it.map(x=>`<div class="rxi" style="grid-template-columns:1fr;margin-top:8px"><b class="wrap">${E([x.name,x.strength].filter(Boolean).join(' '))}</b><span class="mute sm">${E((FREQ.find(f=>f[0]===x.frequency)||['',x.frequency])[1])}${x.duration?' · '+E(x.duration):''}</span></div>`).join(''):'<div class="empty" style="padding:60px 10px">Only the doctor writes and signs the prescription.</div>'}<button class="btn p w" id="fin" style="min-height:56px;font-size:16px;margin-top:16px">Finish and call next</button>`),$('#fin').onclick=()=>callNext(true)}const lines=rx.items.map((x,i)=>`<div class="rxi"><input aria-label="Medicine" value="${E(x.name)}" data-f="name" data-i="${i}" placeholder="Medicine"><select aria-label="How often" data-f="frequency" data-i="${i}"><option value="">How often</option>${FREQ.map(([k,n])=>`<option value="${k}" ${x.frequency===k?'selected':''}>${n}</option>`).join('')}</select><button class="round" style="width:32px;height:32px" data-rm="${i}" aria-label="Remove">${ic('x',14)}</button><div class="sub"><input aria-label="Strength" value="${E(x.strength||'')}" data-f="strength" data-i="${i}" placeholder="Strength, e.g. 500 mg"><input aria-label="For how long" value="${E(x.duration||'')}" data-f="duration" data-i="${i}" placeholder="For how long"></div></div>`).join('');
+ patch('cr',`<div class="row"><h2 class="grow">Prescription</h2>${rx.signed?'<span class="pill ok">Signed and sent</span>':''}</div>
+ <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px"><label class="sr" for="say">Say or type the prescription</label><textarea class="in1" id="say" placeholder="Say or type: metformin 500 twice a day for 30 days, HbA1c in 3 months…" style="min-height:84px"></textarea><div class="row"><button class="btn s sm" id="mic">${ic('mic',16)}Speak</button><button class="btn sm p" id="draft">${ic('spark',15,'#fff',2.4)}Draft lines</button></div><span class="mute sm">${aiOn?'AI helps read what you said, in any language. You check every line.':'AI is off: lines are read by rules.'}</span></div>
+ <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${lines||'<div class="mute sm" style="padding:6px 2px">No medicines yet. Draft from what you said, or add a line.</div>'}<button class="btn s sm" id="addl">${ic('plus',15)}Add a medicine</button></div>
+ <div class="form" style="margin-top:14px"><label class="f">Diagnosis<input class="in1" id="dx" value="${E(rx.diagnosis||'')}" maxlength="160"></label><label class="f">Advice for the patient<input class="in1" id="adv" value="${E(rx.advice||'')}" maxlength="800" placeholder="Walk 30 min a day, less salt…"></label>
+ <div class="two"><label class="f">Tests to do<input class="in1" id="tst" value="${E((rx.tests||[]).map(t=>t.name+(t.when?' in '+t.when:'')).join(', '))}" placeholder="HbA1c in 3 months"></label><label class="f">Next visit<input class="in1 num" type="date" id="nv" value="${E(rx.nextVisit||'')}"></label></div></div>
+ <div class="err" id="rxe" style="margin-top:8px"></div><div style="display:grid;gap:10px;margin-top:6px"><button class="btn w" id="sign">${rx.signed?'Sign the changes':'Sign and send to the patient'}</button><button class="btn p w" id="fin" style="min-height:56px;font-size:16px">Finish and call next</button><p class="mute sm" style="text-align:center;margin:0">The prescription goes to the family's phone as a PDF. The hall screen calls the next token.</p></div>`);
+ const keep=()=>{rx.diagnosis=$('#dx').value;rx.advice=$('#adv').value;rx.nextVisit=$('#nv').value;rx.tests=$('#tst').value.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s+in\s+(.+)$/i);return m?{name:m[1],when:m[2]}:{name:s,when:''}})};
+ $$('#cr [data-f]').forEach(el=>el.oninput=el.onchange=()=>{rx.items[+el.dataset.i][el.dataset.f]=el.value});
+ $$('#cr [data-rm]').forEach(b=>b.onclick=()=>{keep();rx.items.splice(+b.dataset.rm,1);$('#cr')._h='';drawRx(cur,aiOn)});
+ $('#addl').onclick=()=>{keep();rx.items.push({name:'',frequency:'',strength:'',duration:''});$('#cr')._h='';drawRx(cur,aiOn);const ins=$$('#cr [data-f=name]');ins.length&&ins[ins.length-1].focus()};
+ $('#draft').onclick=async e=>{const b=e.currentTarget,txt=$('#say').value.trim();if(txt.length<3)return $('#rxe').textContent='Say or type the prescription first.';keep();b.disabled=true;$('#rxe').textContent='';
+  try{const d=await api(`/partner/queue/${cur.id}/rx-draft`,{method:'POST',body:{text:txt}});rx.items=rx.items.filter(x=>x.name).concat(d.items.map(x=>({name:x.name,strength:x.strength||'',frequency:x.frequency||'',duration:x.duration||'',form:x.form||'',instructions:x.instructions||''})));
+   if(d.tests&&d.tests.length)rx.tests=(rx.tests||[]).concat(d.tests);if(d.advice&&d.advice.length)rx.advice=[rx.advice,...(Array.isArray(d.advice)?d.advice:[d.advice])].filter(Boolean).join('. ');$('#cr')._h='';drawRx(cur,aiOn);toast(d.note||'Drafted. Check every line.')}catch(x){$('#rxe').textContent=x.message;b.disabled=false}};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$('#mic');if(!SR){mic.disabled=true;mic.title='Speech needs Chrome or Edge'}else mic.onclick=()=>{const r=new SR();r.lang='en-IN';r.interimResults=false;mic.disabled=true;mic.innerHTML=ic('mic',16,'#B42318')+'Listening…';r.onresult=e=>{$('#say').value=($('#say').value+' '+e.results[0][0].transcript).trim()};r.onend=()=>{mic.disabled=false;mic.innerHTML=ic('mic',16)+'Speak'};r.onerror=()=>{};r.start()};
+ const sign=async()=>{keep();const items=rx.items.filter(x=>x.name.trim());if(!items.length)throw new Error('Add at least one medicine, or finish without a prescription.');const miss=items.find(x=>!x.frequency);if(miss)throw new Error(`How often should ${miss.name} be taken?`);
+  await api(`/partner/queue/${cur.id}/rx`,{method:'PUT',body:{items:items.map(x=>({name:x.name,strength:x.strength||'',form:x.form||'',frequency:x.frequency,duration:x.duration||'',instructions:x.instructions||''})),diagnosis:rx.diagnosis||'',advice:rx.advice||'',tests:rx.tests||[],nextVisit:rx.nextVisit||''}});rx.signed=true};
+ $('#sign').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#rxe').textContent='';try{await sign();toast('Signed. The family has it on their phone.');$('#cr')._h='';drawRx(cur,aiOn)}catch(x){$('#rxe').textContent=x.message;b.disabled=false}};
+ $('#fin').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#rxe').textContent='';try{if(rx.items.some(x=>x.name.trim())&&!rx.signed)await sign();await callNext(true)}catch(x){$('#rxe').textContent=x.message;b.disabled=false}};
+}
+async function callNext(fin){try{const r=await api('/partner/queue/next?doctor='+encodeURIComponent(S.cdoc),{method:'POST',body:{}});S.cv=null;toast(r.called?`Calling ${String(r.called.number).padStart(2,'0')} · ${r.called.member}`:fin?'Finished. No one else is waiting.':'No one is waiting.');await loadConsole()}catch(e){toast(e.message,1)}}
+
+/* ---------------------------------------------------------------------------------------------- timings */
+const DN={mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat',sun:'Sun'};
+async function leaveMoves(d){const day=new Date().toISOString().slice(0,10);for(const x of d.leave.filter(x=>x>=day)){let c;try{c=await api(`/partner/hos/leave/${d.id}/${x}`)}catch(e){continue}if(!c.bookings.length)continue;
+  const when=new Date(x+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),paid=c.bookings.filter(b=>b.paid).length;
+  return modal(`<h2>${c.bookings.length} patient${c.bookings.length>1?'s are':' is'} booked with ${E(d.name)} on ${E(when)}</h2><p class="mute" style="margin:0">Move them to another doctor at the same time, or cancel. Anyone who can't be moved is cancelled with a full refund${paid?` (${paid} paid online)`:''}, and every family is told at once.</p>
+   <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${c.doctors.map(o=>`<button class="need" style="text-align:left;cursor:pointer" data-to="${o.id}"><span class="dav" style="width:38px;height:38px;font-size:13px">${E((o.name||'').replace(/^Dr\.?\s*/,'').split(' ').map(w=>w[0]).join('').slice(0,2))}</span><div class="grow"><b class="wrap">${E(o.name)}</b><small>${E(o.specialty||'Doctor')} · free for ${o.fits} of ${c.bookings.length}</small></div>${ic('chev',16)}</button>`).join('')||'<p class="mute">No other doctor is in that day.</p>'}</div>
+   <div class="row" style="margin-top:16px"><button class="btn s grow" data-close>Decide later</button><button class="btn d grow" data-to="">Cancel all and refund</button></div>`,m=>m.querySelectorAll('[data-to]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api(`/partner/hos/leave/${d.id}`,{method:'POST',body:{date:x,to:b.dataset.to}});closeModal();toast(`${r.moved} moved · ${r.cancelled} cancelled and refunded`)}catch(e){toast(e.message,1);b.disabled=false}}))}}
+async function opRules(){let o;try{o=await api('/partner/hos/op')}catch(e){return}const ro=o.canChange?'':'disabled';
+ patch('opr',`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h2 style="margin:0">Online booking rules</h2><span class="mute sm">Families book real slots from these timings and are confirmed at once.</span></div>${o.canChange?'<button class="btn p sm" id="ops">Save rules</button>':''}</div>
+  <div class="opg">${[['slotMin','Slot length','min',5,60],['perSlot','Patients per slot','',1,10],['walkinPct','Kept for walk-ins','%',0,90],['freeCancelH','Free cancel until','h before',0,48],['lateRefundPct','Refund after that','%',0,100],['noShowMin','Missed after','min',10,180],['aheadDays','Book ahead','days',1,60]].map(([k,t,u,mn,mx])=>`<label class="f">${t}<span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in1 num" type="number" data-op="${k}" min="${mn}" max="${mx}" value="${o[k]}" ${ro} style="width:90px"><span class="mute sm" style="white-space:nowrap">${u}</span></span></label>`).join('')}
+  <label class="f" style="grid-column:span 2;min-width:0">Doctor's fee<select class="in1" data-op="pay" ${ro} style="width:100%;max-width:340px">${[['off','Pay at the desk only'],['optional','Pay now or at the desk'],['required','Pay when booking']].map(([v,t])=>`<option value="${v}" ${o.pay===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  ${o.online?'':'<p class="mute sm" style="margin:10px 0 0">Online payment switches on once Razorpay is connected; until then every fee is paid at the desk.</p>'}`);
+ const sb=$('#ops');sb&&(sb.onclick=async()=>{const b={};$$('[data-op]').forEach(i=>b[i.dataset.op]=i.tagName==='SELECT'?i.value:+i.value);sb.disabled=true;try{await api('/partner/hos/op',{method:'PUT',body:b});toast('Booking rules saved')}catch(e){toast(e.message,1)}sb.disabled=false})}
+async function viewTimings(){$('#view').innerHTML=`<div class="ph"><div><h1 class="t">Doctors and timings</h1><p>Sessions, rooms and leave. The desk, the hall screen and the family app all use these.</p></div></div><section class="card" id="opr" style="min-height:150px;margin-bottom:16px"><div class="sk" style="height:120px"></div></section><div class="tgrid" id="tg">${[1,2].map(()=>'<div class="sk" style="height:420px;border-radius:24px"></div>').join('')}</div>`;
+ opRules();let r;try{r=await api('/partner/hos/timings')}catch(e){return toast(e.message,1)}S.tm=r;drawTimings()}
+function drawTimings(){const r=S.tm;const can=d=>r.canChange||d.id===S.me.id;
+ patch('tg',r.doctors.length?r.doctors.map((d,di)=>`<section class="card" data-doc="${di}"><div class="row" style="gap:12px"><span class="dav">${E(d.initials)}</span><div class="grow"><h2 class="wrap">${E(d.name)}</h2><span class="mute sm">${E(d.specialty||'Doctor')}</span></div><label class="f" style="width:110px">Room<input class="in1" data-room value="${E(d.room)}" maxlength="12" ${can(d)?'':'disabled'}></label></div>
+  <div style="margin-top:10px">${r.days.map(k=>`<div class="day"><b>${DN[k]}</b><div class="spans">${(d.week[k]||[]).map((s,si)=>`<span class="span num">${s[0]}–${s[1]}${can(d)?`<button aria-label="Remove ${DN[k]} ${s[0]} to ${s[1]}" data-rs="${k}:${si}">${ic('x',12,'#1D4FB8',2.6)}</button>`:''}</span>`).join('')||'<span class="mute sm">Off</span>'}</div>${can(d)?`<button class="round" style="width:32px;height:32px" data-as="${k}" aria-label="Add a session on ${DN[k]}">${ic('plus',15)}</button>`:'<span></span>'}</div>`).join('')}</div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap"><b class="grow">Leave</b>${can(d)?`<input type="date" class="in1 num" data-leave style="width:auto;height:38px"><button class="btn sm s" data-al>Add</button>`:''}</div><div class="spans" style="margin-top:8px">${d.leave.map((x,li)=>`<span class="span num" style="background:var(--bad);color:var(--badf)">${new Date(x+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}${can(d)?`<button aria-label="Remove leave" data-rl="${li}">${ic('x',12,'#B42318',2.6)}</button>`:''}</span>`).join('')||'<span class="mute sm">No leave planned</span>'}</div>
+  ${can(d)?`<div class="row" style="margin-top:14px"><span class="err grow" data-err></span><button class="btn p sm" data-save>Save</button></div>`:''}</section>`).join(''):'<div class="card empty">No doctors yet.</div>');
+ $$('[data-doc]').forEach(sec=>{const d=r.doctors[+sec.dataset.doc];const redraw=()=>{$('#tg')._h='';drawTimings()};
+  sec.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.rs.split(':');d.week[k].splice(+i,1);redraw()});
+  sec.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{const k=b.dataset.as;modal(`<h2>Add a session · ${DN[k]}</h2><form id="sf2" class="form"><div class="two"><label class="f">Starts<input class="in1 num" type="time" name="a" value="09:00" required></label><label class="f">Ends<input class="in1 num" type="time" name="b" value="13:00" required></label></div><label class="row" style="gap:8px;font-size:14px"><input type="checkbox" name="all" style="width:18px;height:18px;accent-color:#1D5BD8">Same on every weekday (Mon–Fri)</label><div class="err" id="sfe"></div><button class="btn p w">Add</button></form>`,m=>m.querySelector('#sf2').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),a=f.get('a'),bb=f.get('b');if(a>=bb)return m.querySelector('#sfe').textContent='The end must be after the start.';(f.get('all')?['mon','tue','wed','thu','fri']:[k]).forEach(x=>{d.week[x]=(d.week[x]||[]).concat([[a,bb]]).sort()});closeModal();redraw()})});
+  const al=sec.querySelector('[data-al]');al&&(al.onclick=()=>{const v=sec.querySelector('[data-leave]').value;if(v&&!d.leave.includes(v)){d.leave.push(v);d.leave.sort();redraw()}});
+  sec.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{d.leave.splice(+b.dataset.rl,1);redraw()});
+  const rm=sec.querySelector('[data-room]');rm&&(rm.oninput=()=>d.room=rm.value);
+  const sv=sec.querySelector('[data-save]');sv&&(sv.onclick=async()=>{sv.disabled=true;try{S.tm=await api(`/partner/hos/timings/${d.id}`,{method:'PUT',body:{room:d.room,week:d.week,leave:d.leave}});toast(`${d.name}'s timings saved`);redraw();leaveMoves(d)}catch(e){sec.querySelector('[data-err]').textContent=e.message;sv.disabled=false}})})}
+
+/* ---------------------------------------------------------------------------------------------- AI and security */
+async function viewAi(){$('#view').innerHTML=`<div class="ph"><div><h1 class="t">AI and security</h1><p>AI only helps; it never decides. Switch it off for the whole hospital, one feature, a role or one person. Off at any level wins.</p></div></div><div class="g2"><div style="display:flex;flex-direction:column;gap:18px"><section class="card" id="aio" style="min-height:300px"><div class="sk" style="height:260px"></div></section><section class="card" id="aip" style="min-height:160px"><div class="sk" style="height:120px"></div></section></div><div style="display:flex;flex-direction:column;gap:18px"><section class="card" id="sec" style="min-height:300px"><div class="sk" style="height:260px"></div></section><section class="card" id="pcs" style="display:none"></section><section class="card" id="pins" style="display:none"></section><section class="card" id="aiw" style="min-height:120px"><div class="sk" style="height:80px"></div></section></div></div>`;
+ try{const [ai,sec]=await Promise.all([api('/partner/ai'),api('/partner/hos/security')]);S.ai=ai;drawAi(sec);if(isOwn()){drawPcs();drawPins()}}catch(e){toast(e.message,1)}}
+/* approved desk PCs: the owner or a manager removes one that is lost, replaced or retired; it stops at once */
+function devId(){try{return JSON.parse(atob(S.dev.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).d||''}catch(e){return ''}}
+async function drawPcs(){const el=$('#pcs');if(!el)return;let j;try{j=await api('/partner/hos/devices')}catch(e){return}
+ const mine=S.dev?devId():'',dt=t=>new Date(t*1000).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});el.style.display='';
+ el.innerHTML=`<h2>Approved desk PCs</h2><p class="mute sm" style="margin:4px 0 8px">Remove a PC that is lost, replaced or no longer at a desk. It stops working at once, and anyone signed in on it with a PIN is signed out.</p>`+(j.devices.length?j.devices.map(d=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line)"><div class="grow"><b class="wrap">${E(d.name)}</b>${d.id===mine?' <span class="pill ok">This PC</span>':''}<br><small class="mute">Approved by ${E(d.approvedBy||'someone')} on ${E(new Date(d.created*1000).toLocaleDateString('en-IN',{dateStyle:'medium'}))}${d.lastSeen?' · last PIN sign-in '+E(dt(d.lastSeen))+(d.lastUser?' by '+E(d.lastUser):''):''}</small></div><button class="btn d" data-rv="${E(d.id)}">Remove</button></div>`).join(''):'<div class="empty">No approved PCs</div>');
+ el.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent=b.dataset.rv===mine?'Remove this PC?':'Remove now?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove'}},4000);return}
+  b.disabled=true;try{await api(`/partner/hos/devices/${encodeURIComponent(b.dataset.rv)}`,{method:'DELETE'});toast('PC removed');if(b.dataset.rv===mine){LS.del('uh_desk_dev');S.dev='';S.me=null;stopPoll();boot()}else drawPcs()}catch(e){toast(e.message,1);b.disabled=false}})}
+/* desk PINs: who has one, who is locked out; the owner or a manager clears a PIN that leaked (needs their password sign-in) */
+async function drawPins(){const el=$('#pins');if(!el)return;let j;try{j=await api('/partner/hos/staff')}catch(e){return}
+ const set=j.staff.filter(x=>x.hasPin).length;el.style.display='';
+ el.innerHTML=`<div class="row"><div class="grow"><h2>Desk PINs</h2><span class="mute sm">${set} of ${j.staff.length} people have a PIN</span></div></div><p class="mute sm" style="margin:8px 0 4px">Clear a PIN that someone else may know. The person sets a new one after signing in with their password. Clearing needs your password sign-in, not a PIN.</p>`+j.staff.map(x=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line)"><span class="av" style="background:var(--blue);color:var(--bluef)">${E(x.initials)}</span><div class="grow"><b class="wrap">${E(x.name)}</b><br><small class="mute">${E(x.specialty||roleName(x.role))}${x.lastLogin?' · last sign-in '+E(new Date(x.lastLogin*1000).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})):''}</small></div>${x.locked?'<span class="pill bad">Locked 15 min</span>':x.hasPin?'<span class="pill ok">PIN set</span>':'<span class="pill">No PIN</span>'}${x.hasPin&&x.id!==S.me.id?`<button class="btn d" data-cp="${E(x.id)}" data-nm="${E(x.name)}">Clear PIN</button>`:''}</div>`).join('');
+ el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Clear now?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Clear PIN'}},4000);return}
+  b.disabled=true;try{await api(`/partner/hos/staff/${encodeURIComponent(b.dataset.cp)}/pin-reset`,{method:'POST'});toast(`${b.dataset.nm}'s PIN is cleared`);drawPins()}catch(e){toast(e.message,1);b.disabled=false}})}
+function tg(on,attrs,label){return `<button class="tog" role="switch" aria-checked="${!!on}" aria-label="${E(label)}" ${attrs}></button>`}
+function drawAi(sec){const a=S.ai,can=a.canChange;
+ patch('aio',`<div class="row"><div class="grow"><h2>AI for ${E(a.store)}</h2><span class="mute sm">${a.platformOn?'Urban Health has AI on for everyone':'Urban Health has switched AI off for everyone'}</span></div>${tg(a.org.all,`data-org="*" ${can?'':'disabled'}`,'AI for the whole hospital')}</div>
+  <div style="margin-top:8px">${a.features.filter(f=>['consult','staff_ask','reports','invoices'].includes(f.id)||!a.org.features[f.id]).map(f=>`<div class="swrow"><div class="grow"><b>${E(f.name)}</b><small>${E(f.about)}</small></div>${tg(a.org.features[f.id]!==false,`data-org="${f.id}" ${can&&a.org.all?'':'disabled'}`,f.name)}</div>`).join('')}</div>`);
+ patch('aip',can?`<h2>By role and person</h2><div style="margin-top:6px">${(a.roles||[]).map(r=>`<div class="swrow"><div class="grow"><b>${E(r.name)}</b><small>${r.people} ${r.people===1?'person':'people'}</small></div>${tg(r.on,`data-role="${r.role}"`,'AI for '+r.name)}</div>`).join('')}${(a.people||[]).map(p=>`<div class="swrow"><span class="av" style="background:var(--blue);color:var(--bluef)">${E(ini(p.name))}</span><div class="grow"><b class="wrap">${E(p.name)}</b><small>${E(roleName(p.role))}</small></div>${tg(p.on,`data-person="${p.id}"`,'AI for '+p.name)}</div>`).join('')}</div>`
+  :`<h2>My AI</h2><div class="swrow"><div class="grow"><b>Use AI for me</b><small>Drafts and suggestions. Turning it off uses the rules reader instead.</small></div>${tg(a.me.all,`data-person="${S.me.id}"`,'My AI')}</div>`);
+ const c=sec.crypto;patch('sec',`<div class="row"><span style="width:44px;height:44px;border-radius:14px;background:var(--ok);display:grid;place-items:center">${ic('shield',22,'#116634')}</span><div class="grow"><h2>Post-quantum protection</h2><span class="mute sm">Self-test ${sec.selftest.kem&&sec.selftest.sig?'passed just now':'FAILED — call support'}</span></div><span class="pill ${sec.selftest.kem&&sec.selftest.sig?'ok':'bad'}">${sec.selftest.kem&&sec.selftest.sig?'Active':'Check'}</span></div>
+  <dl class="kv" style="margin:16px 0 0"><dt>Connection</dt><dd>${E(c.tls)}</dd><dt>Records at rest</dt><dd>${E(c.atRest)}</dd><dt>Signed reports</dt><dd>${E(c.sig)}</dd><dt>Key id</dt><dd><code>${E(c.kid)}</code></dd><dt>Desk PINs</dt><dd>${sec.pins.set} set · ${sec.pins.tries} wrong tries lock for ${sec.pins.lockMin} min · shift sign-in lasts ${sec.pins.shiftHours} h</dd><dt>This PC</dt><dd>${S.dev?'Approved for PIN sign-in':'Not approved — PINs do not work here'}</dd></dl>
+  <p class="mute sm" style="margin:14px 0 0">Hybrid means a classical and a NIST post-quantum algorithm together, so protection never drops below today's standard. This is software cryptography; quantum key distribution needs dedicated fibre hardware.</p>
+  <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn s sm" id="cpin">${ic('key',15)}Set or change my PIN</button>${isOwn()&&!S.dev?'<button class="btn s sm" id="apc">Approve this PC</button>':''}</div>`);
+ patch('aiw',`<h2>Recent changes</h2>${(a.log||[]).length?(a.log||[]).slice(0,6).map(x=>`<div class="swrow"><div class="grow"><b>${E(x.feature==='*'?'All AI':(a.features.find(f=>f.id===x.feature)||{}).name||x.feature)} ${x.on?'on':'off'}</b><small class="wrap">${E(x.by)} · ${new Date(x.at*1000).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small></div>${x.signed?'<span class="pill ok">Signed</span>':'<span class="pill bad">Unsigned</span>'}</div>`).join(''):'<p class="mute sm" style="margin:8px 0 0">No changes yet. Every change is signed so the history cannot be edited.</p>'}`);
+ const flip=async(path,body,el)=>{el.disabled=true;try{S.ai=await api(path,{method:'PUT',body});toast(body.on?'Switched on':'Switched off');drawAi(sec)}catch(e){toast(e.message,1);el.disabled=false}};
+ $$('[data-org]').forEach(b=>b.onclick=()=>flip('/partner/ai',{feature:b.dataset.org,on:b.getAttribute('aria-checked')!=='true'},b));
+ $$('[data-role]').forEach(b=>b.onclick=()=>flip('/partner/ai/role',{role:b.dataset.role,on:b.getAttribute('aria-checked')!=='true'},b));
+ $$('[data-person]').forEach(b=>b.onclick=()=>flip('/partner/ai/person',{person:b.dataset.person,on:b.getAttribute('aria-checked')!=='true'},b));
+ $('#cpin').onclick=()=>pinSheet(false);const ap=$('#apc');ap&&(ap.onclick=async()=>{try{const d=await api('/partner/hos/device',{method:'POST',body:{name:'Front desk'}});S.dev=d.device;LS.set('uh_desk_dev',d.device);toast('This PC is approved');viewAi()}catch(e){toast(e.message,1)}})}
+
+boot();
+})();
+</script>
+</body>
+</html>

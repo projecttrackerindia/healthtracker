@@ -122,6 +122,12 @@ def _init_db():
                 c.commit()
     else:
         _migrate()
+    try:                     # post-quantum primitives must work before anyone's data is sealed with them
+        from api import pqc as _pqc
+        print("[pqc] self-test", _pqc.selftest(), "key", _pqc.current().kid, flush=True)
+    except Exception as e:
+        print("[pqc] SELF-TEST FAILED:", type(e).__name__, str(e)[:200], flush=True)
+        raise
     with session() as db:
         seed_all(db)
         try:
@@ -261,6 +267,29 @@ app.include_router(blood_api.pr)
 from api import queue as queue_api  # noqa: E402
 app.include_router(queue_api.r)
 app.include_router(queue_api.pr)
+from api import hosdesk as hosdesk_api  # noqa: E402  Urban Health hospital desk: the shared front desk, staff PIN, all doctors at once
+app.include_router(hosdesk_api.r)
+from api import wear2 as wear2_api  # noqa: E402  watches and health devices for the signed-in app (/api/v2/wear)
+app.include_router(wear2_api.r)
+from api import aiswitch as aiswitch_api  # noqa: E402  AI off switches: platform, organisation, role, person
+app.include_router(aiswitch_api.fr)
+app.include_router(aiswitch_api.pr)
+app.include_router(aiswitch_api.ar)
+from api import opbook as opbook_api  # noqa: E402  OP slot booking: real slots, pay ahead, pass and kiosk, leave, no-shows
+app.include_router(opbook_api.r)
+app.include_router(opbook_api.pr)
+app.include_router(opbook_api.kr)
+from api import host as host_api  # noqa: E402  Host mode: shops and labs go online and orders ring them, Uber-style
+app.include_router(host_api.r)
+app.include_router(host_api.ra)
+app.add_middleware(aiswitch_api.Middleware)
+
+
+@app.get("/api/v1/pqc", include_in_schema=False)
+def pqc_info():
+    """Public: the algorithms and public keys behind signed reports, so anyone can check one."""
+    from api import pqc
+    return pqc.public_info()
 from api import visit as visit_api  # noqa: E402
 from api import bank as bank_api  # noqa: E402
 app.include_router(bank_api.pr)
@@ -279,6 +308,10 @@ from api import dispatch as dispatch_api
 app.include_router(dispatch_api.r)
 from api import mydoctors as mydoctors_api
 app.include_router(mydoctors_api.r)
+from api import saas as saas_api  # noqa: E402   partners subscribe; families are free (11 Dec 2026)
+app.include_router(saas_api.partner_router())
+app.include_router(saas_api.public_router())
+app.include_router(saas_api.admin_router())
 
 # --------------------------------------------------------------------------------------------------
 # Security headers. The app uses inline scripts/styles and a blob: web worker, WebGL and (for SOS)
@@ -311,6 +344,28 @@ SECURITY = {
 CANONICAL = (os.getenv("CANONICAL_HOST") or "").strip().lower()  # e.g. urbanhealth.in; set it only after both addresses resolve
 
 
+# Endpoints only the classic app called (legacy/classic-app.html, not served since 7 Dec 2026). The signed-in app uses
+# /api/v2 for all of these, so in production they answer 410 Gone instead of reading or writing family data on the
+# classic app's anonymous household key. Dev and test servers keep them until the tests that use them are retired;
+# RETIRE_CLASSIC=0 or 1 overrides either way. Delete the routes themselves together with legacy/ and those tests.
+import re as _re  # noqa: E402
+RETIRED = [(m, _re.compile(p)) for m, p in (
+    ("GET|PUT|DELETE", r"/api/v1/sync"), ("GET", r"/api/v1/family/invites"), ("POST", r"/api/v1/family/accounts/[^/]+/role"),
+    ("DELETE", r"/api/v1/family/accounts/[^/]+"), ("POST", r"/api/v1/family/me"), ("GET|POST|DELETE", r"/api/v1/fitbit(/.*)?"),
+    ("GET", r"/api/v1/wear/status"), ("POST", r"/api/v1/wear/[^/]+/(start|sync)"), ("DELETE", r"/api/v1/wear/[^/]+/[^/]+"),
+    ("GET", r"/api/v1/files"), ("GET", r"/api/v1/messages/threads"), ("GET|POST", r"/api/v1/appointments"),
+    ("POST", r"/api/v1/ai/insight"), ("GET", r"/api/v1/report/weekly"), ("POST", r"/api/v1/auth/two-step"), ("POST", r"/api/v1/auth/profile"))]
+
+
+def retire_classic() -> bool:
+    v = os.getenv("RETIRE_CLASSIC", "").strip()
+    return v == "1" if v in ("0", "1") else os.getenv("APP_ENV", "production") == "production"
+
+
+def retired(method: str, path: str) -> bool:
+    return retire_classic() and any(method in m.split("|") and rx.fullmatch(path) for m, rx in RETIRED)
+
+
 @app.middleware("http")
 async def headers(request: Request, call_next):
     host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(":")[0].lower()
@@ -321,6 +376,9 @@ async def headers(request: Request, call_next):
     if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url.path.startswith("/api/v1/") and (request.headers.get("x-dokko-key") or "").startswith("demo-"):
         if request.url.path not in ("/api/v1/hello", "/api/v1/beacon"):
             return JSONResponse({"detail": "This is the demo — sign in to do this for your own family."}, status_code=403)
+    if retired(request.method, request.url.path.rstrip("/") or "/"):
+        return JSONResponse({"detail": "This was part of the older Urban Health app, which has been retired. Please update the app."},
+                            status_code=410, headers=SECURITY)
     try:
         resp: Response = await call_next(request)
     except Exception as exc:  # a crash is recorded and alerted once an hour; the person sees a calm message
@@ -423,7 +481,7 @@ TYPES = {
     ".txt": "text/plain; charset=utf-8",
     ".webp": "image/webp",    # with X-Content-Type-Options: nosniff, Safari shows a broken image for a wrong type
     ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".avif": "image/avif",
-    ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".woff": "font/woff", ".ttf": "font/ttf", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive",
+    ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".woff": "font/woff", ".ttf": "font/ttf", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive",
 }
 COMPRESSIBLE = {".html", ".js", ".css", ".json", ".svg", ".webmanifest", ".txt"}
 NO_CACHE = {"index.html", "uh.html", "body.html", "baby.html", "eye.html", "sw.js", "manifest.webmanifest"}
@@ -447,6 +505,21 @@ def counter_page(request: Request):
                         headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
 
 
+@app.api_route("/kiosk", methods=["GET", "HEAD"], include_in_schema=False)
+def kiosk_page():
+    """The check-in tablet at the entrance: patients scan their pass and get a token. Same link token as the hall TV."""
+    return FileResponse(ROOT / "counter" / "kiosk.html", media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+
+
+@app.api_route("/desk", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/desk/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
+def desk_page(rest: str = ""):
+    """Urban Health hospital front desk: staff PIN sign-in on an approved PC, OP desk, doctor console, timings, AI and security."""
+    return FileResponse(ROOT / "desk" / "index.html", media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+
+
 @app.api_route("/tech", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/tech/", methods=["GET", "HEAD"], include_in_schema=False)
 def tech_page(request: Request):
@@ -458,6 +531,13 @@ def tech_page(request: Request):
 def tech_manifest():
     return FileResponse(ROOT / "tech" / "manifest.webmanifest", media_type="application/manifest+json",
                         headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.api_route("/partner/sw.js", methods=["GET", "HEAD"], include_in_schema=False)
+def partner_sw():
+    """The partner app's own service worker: rings a new host-mode order on the phone even with the screen off."""
+    return FileResponse(ROOT / "partner" / "sw.js", media_type="text/javascript; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/partner/"})
 
 
 @app.api_route("/partner", methods=["GET", "HEAD"], include_in_schema=False)
@@ -567,7 +647,7 @@ def join_link(request: Request, token: str = ""):
 # which is duplicate content — those carry a canonical back to "/" as well, but keeping crawlers out is cheaper than
 # relying on it. The sitemap is generated rather than written by hand so a new public page cannot be forgotten here.
 PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account")
-CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/tech", "/api/", "/signin", "/signup",
+CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/kiosk", "/desk", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
 
 
@@ -678,7 +758,7 @@ LEGAL = {
     # the company's public address is support@urbanhealth.in; the admin sign-in address is never shown to the public
     "GRIEVANCE_EMAIL": os.getenv("GRIEVANCE_EMAIL") or os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
     "SUPPORT_EMAIL": os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
-    "UPDATED": os.getenv("POLICY_UPDATED", "4 December 2026"),
+    "UPDATED": os.getenv("POLICY_UPDATED", "11 December 2026"),   # terms: free for families, partner plans (11 Dec 2026)
 }
 
 

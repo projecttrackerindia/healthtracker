@@ -24,7 +24,7 @@ import secrets
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from . import messaging
@@ -1189,6 +1189,32 @@ def _pages_pdf(imgs: list[bytes]) -> bytes:
     return buf.getvalue()
 
 
+# ---- fair use of AI reading (Urban Health is free for families, 11 Dec 2026) -------------------------------------------------
+def fair_use_cap() -> int:
+    from .launch import fair_use
+    return fair_use()
+
+
+def fair_use_spent(db: Session, household_id: str) -> bool:
+    """True when this family has used its AI readings for the last 30 days. Only while the app is free; a family on a paid
+    plan is counted by the plan's own quota on the analyse route."""
+    from .launch import free_now
+    from .models import AiJob
+    if not free_now() or not household_id:
+        return False
+    used = db.scalar(select(func.count(AiJob.id)).where(AiJob.household_id == household_id, AiJob.t > now() - 30 * 86400, AiJob.engine == "claude")) or 0
+    return used >= fair_use_cap()
+
+
+def _log_reading(db: Session, household_id: str, reading: dict) -> None:
+    """One row per document read, as the analyse route keeps: the admin AI dashboard and the fair-use count read it."""
+    from . import ai
+    from .models import AiJob
+    tin, tout = ai.take_usage()
+    db.add(AiJob(household_id=household_id or "", kind="read", engine=str(reading.get("engine") or "none")[:24], ms=int(reading.get("ms") or 0),
+                 ok=reading.get("engine") not in ("none", None), findings=len(reading.get("findings") or []) + len(reading.get("medicines") or []), tin=tin, tout=tout))
+
+
 @r.post("/people/{pid}/reports")
 async def upload_report(pid: str, request: Request, file: UploadFile = File(...), read: str = Form("1"), doc: str = Form("report"), force: str = Form(""),
                         pages: list[UploadFile] = File(default=[]), u: User = Depends(need_user), db: Session = Depends(get_db, scope="function")):
@@ -1246,7 +1272,13 @@ async def upload_report(pid: str, request: Request, file: UploadFile = File(...)
             from . import ai
             pr = profile(p)
             preg = active_pregnancy(db, p.id)
-            reading = ai.analyze("prescription" if doc == "prescription" else "auto" if doc == "auto" else "report", data, mime, "", {"age": age(pr.get("dob", "")), "sex": pr.get("sex", ""), "allergies": pr.get("allergies", ""), "pregnant": bool(preg and preg.get("stage") == "pregnant")})
+            over = fair_use_spent(db, p.household_id)
+            reading = ai.analyze("prescription" if doc == "prescription" else "auto" if doc == "auto" else "report", data, mime, "", {"age": age(pr.get("dob", "")), "sex": pr.get("sex", ""), "allergies": pr.get("allergies", ""), "pregnant": bool(preg and preg.get("stage") == "pregnant")},
+                                 force_local=over)
+            _log_reading(db, p.household_id, reading)
+            if over:
+                reading.setdefault("warnings", []).append(f"This family has had {fair_use_cap()} AI readings in the last 30 days, so the basic reader "
+                                                          "read this one. Check the values; AI reading comes back as older readings pass 30 days.")
         except Exception as e:                            # the file is safe in storage; the person can enter values by hand
             reading = {"engine": "none", "warnings": ["The report was saved but could not be read automatically. Add the values yourself."], "error": type(e).__name__}
     if doc == "auto":   # the person was not asked what the paper is (7 Dec 2026): it is a prescription when it lists

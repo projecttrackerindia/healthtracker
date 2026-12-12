@@ -182,7 +182,7 @@
     'Permissions': 'அனுமதிகள்',
     'Download my data': 'என் தரவைப் பதிவிறக்கு',
     'Simple mode for elders': 'மூத்தவர்களுக்கான எளிய முறை',
-    'Made in India · Your data stays in India': 'இந்தியாவில் உருவானது · உங்கள் தரவு இந்தியாவிலேயே இருக்கும்',
+    'Made in India · Your records are stored in India': 'இந்தியாவில் உருவானது · உங்கள் பதிவுகள் இந்தியாவிலேயே சேமிக்கப்படுகின்றன',
     'Shown on the lock screen and sent with SOS.': 'பூட்டுத் திரையில் காட்டப்படும், SOS உடன் அனுப்பப்படும்.',
     'Called first': 'முதலில் அழைக்கப்படுவார்',
     'On my lock screen': 'என் பூட்டுத் திரையில்',
@@ -302,7 +302,7 @@
     'Permissions': 'అనుమతులు',
     'Download my data': 'నా డేటా డౌన్‌లోడ్ చేయండి',
     'Simple mode for elders': 'పెద్దల కోసం సులభ మోడ్',
-    'Made in India · Your data stays in India': 'భారతదేశంలో తయారైంది · మీ డేటా భారతదేశంలోనే ఉంటుంది',
+    'Made in India · Your records are stored in India': 'భారతదేశంలో తయారైంది · మీ రికార్డులు భారతదేశంలోనే భద్రపరచబడతాయి',
     'Shown on the lock screen and sent with SOS.': 'లాక్ స్క్రీన్‌పై కనిపిస్తుంది, SOSతో పంపబడుతుంది.',
     'Called first': 'ముందుగా కాల్',
     'On my lock screen': 'నా లాక్ స్క్రీన్‌పై',
@@ -770,7 +770,7 @@
     'Permissions': 'अनुमतियाँ',
     'Download my data': 'मेरा डेटा डाउनलोड करें',
     'Simple mode for elders': 'बुज़ुर्गों के लिए आसान मोड',
-    'Made in India · Your data stays in India': 'भारत में बना · आपका डेटा भारत में ही रहता है',
+    'Made in India · Your records are stored in India': 'भारत में बना · आपके रिकॉर्ड भारत में ही रखे जाते हैं',
     'Shown on the lock screen and sent with SOS.': 'लॉक स्क्रीन पर दिखता है और SOS के साथ भेजा जाता है।',
     'Called first': 'सबसे पहले कॉल',
     'On my lock screen': 'मेरी लॉक स्क्रीन पर',
@@ -1085,23 +1085,23 @@
     if (document.getElementById('uhl-css')) return;
     var s = document.createElement('style');
     s.id = 'uhl-css';
-    s.textContent = '.uhl{position:fixed;inset:0;z-index:90;background:#F2F2EF;display:flex;flex-direction:column;overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom));font-family:inherit;color:#1D1D1F}'
+    s.textContent = '.uhl{position:fixed;inset:0;z-index:90;background:#F1F3F7;display:flex;flex-direction:column;overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom));font-family:inherit;color:#0B1220}'
       + '.uhl-in{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;flex:1}'
       + '.uhl-brand{display:flex;align-items:center;gap:10px;margin:10px 20px 0}.uhl-logo{width:44px;height:44px;border-radius:12px;background:url(/brand/svg/user-icon.svg) center/contain no-repeat;display:grid;place-items:center;color:transparent;font-size:0}'
-      + '.uhl h1{font-size:30px;letter-spacing:-.6px;margin:18px 20px 0;line-height:1.1}.uhl .uhl-ta{font-size:19px;font-weight:600;color:#3A3A3C;margin:4px 20px 0}'
+      + '.uhl h1{font-size:30px;letter-spacing:-.6px;margin:18px 20px 0;line-height:1.1}.uhl .uhl-ta{font-size:19px;font-weight:600;color:#3D4654;margin:4px 20px 0}'
       + '.uhl-list{background:#fff;border-radius:16px;margin:18px 16px 0;overflow:hidden}'
       + '.uhl-row,.lg-row{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left;position:relative;font:inherit;color:inherit;background:none;border:0;cursor:pointer}'
-      + '.uhl-row+.uhl-row:before,.lg-row+.lg-row:before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:#E5E5EA}'
-      + '.uhl-row.on,.lg-row.on{background:#F4F8FF}.uhl-big{font-size:21px;font-weight:600}.uhl-sub{font-size:13px;color:#86868B}'
-      + '.uhl-rad{width:24px;height:24px;border-radius:12px;border:2px solid #C7C7CC;margin-left:auto;flex:none;transition:border .15s}.on>.uhl-rad{border:7px solid #2F5BFF}'
-      + '.uhl-sect{font-size:13px;font-weight:600;color:#86868B;margin:20px 32px 8px;text-transform:uppercase;letter-spacing:.2px}'
+      + '.uhl-row+.uhl-row:before,.lg-row+.lg-row:before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:#E6E9EF}'
+      + '.uhl-row.on,.lg-row.on{background:#F4F8FF}.uhl-big{font-size:21px;font-weight:600}.uhl-sub{font-size:13px;color:#646D7E}'
+      + '.uhl-rad{width:24px;height:24px;border-radius:12px;border:2px solid #B9C0CC;margin-left:auto;flex:none;transition:border .15s}.on>.uhl-rad{border:7px solid #1D5BD8}'
+      + '.uhl-sect{font-size:13px;font-weight:600;color:#646D7E;margin:20px 32px 8px;text-transform:uppercase;letter-spacing:.2px}'
       + '.uhl-card{background:#fff;border-radius:18px;margin:0 16px;padding:12px 16px;display:flex;align-items:center;gap:12px}'
-      + '.uhl-dot{width:40px;height:40px;border-radius:20px;background:#FF9F0A;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}'
-      + '.uhl-play{margin-left:auto;width:36px;height:36px;border-radius:18px;background:#EEF2FF;color:#2F5BFF;border:0;font-size:15px;cursor:pointer;flex:none}'
-      + '.uhl-note{font-size:13px;color:#86868B;margin:8px 22px 0}.uhl-go{margin:auto 16px 0;padding-top:24px}'
-      + '.uhl-btn{display:block;width:100%;height:52px;border-radius:26px;background:#2F5BFF;color:#fff;font:inherit;font-weight:600;font-size:17px;border:0;cursor:pointer}'
-      + '.lg-sw{width:51px;height:31px;border-radius:16px;background:#E5E5EA;position:relative;margin-left:auto;flex:none;border:0;cursor:pointer;transition:background .2s}.lg-sw:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}.lg-sw.on{background:#34C759}.lg-sw.on:after{left:22px}'
-      + '.lg-pill{font-size:13px;color:#86868B;margin-left:auto}.lg-chips{display:flex;gap:6px;margin-left:auto}.lg-chip{padding:6px 11px;border-radius:15px;background:#F2F2EF;font:inherit;font-size:13px;font-weight:600;border:0;cursor:pointer;color:#1D1D1F}.lg-chip.on{background:#1D1D1F;color:#fff}';
+      + '.uhl-dot{width:40px;height:40px;border-radius:20px;background:#F59E0B;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}'
+      + '.uhl-play{margin-left:auto;width:36px;height:36px;border-radius:18px;background:#EEF3FD;color:#1D5BD8;border:0;font-size:15px;cursor:pointer;flex:none}'
+      + '.uhl-note{font-size:13px;color:#646D7E;margin:8px 22px 0}.uhl-go{margin:auto 16px 0;padding-top:24px}'
+      + '.uhl-btn{display:block;width:100%;height:52px;border-radius:26px;background:#1D5BD8;color:#fff;font:inherit;font-weight:600;font-size:17px;border:0;cursor:pointer}'
+      + '.lg-sw{width:51px;height:31px;border-radius:16px;background:#E6E9EF;position:relative;margin-left:auto;flex:none;border:0;cursor:pointer;transition:background .2s}.lg-sw:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}.lg-sw.on{background:#16A34A}.lg-sw.on:after{left:22px}'
+      + '.lg-pill{font-size:13px;color:#646D7E;margin-left:auto}.lg-chips{display:flex;gap:6px;margin-left:auto}.lg-chip{padding:6px 11px;border-radius:15px;background:#F1F3F7;font:inherit;font-size:13px;font-weight:600;border:0;cursor:pointer;color:#0B1220}.lg-chip.on{background:#0B1220;color:#fff}';
     document.head.appendChild(s);
   }
 

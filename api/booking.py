@@ -589,7 +589,7 @@ def invoice(oid: str, request: Request, db: Session = Depends(get_db, scope="fun
     gst = s.gst_pct or 0
     tax = round((o.total or 0) * gst / (100 + gst)) if gst else 0
     when = time.strftime("%d %b %Y", _ist(o.created or now()))
-    doc = f"""<!doctype html><meta charset="utf-8"><title>Invoice {E(o.id)}</title><style>body{{font:14px/1.5 -apple-system,Inter,sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:#1D1D1F}}
+    doc = f"""<!doctype html><meta charset="utf-8"><title>Invoice {E(o.id)}</title><style>body{{font:14px/1.5 Inter,Noto Sans Tamil,Noto Sans Telugu,Noto Sans Devanagari,ui-sans-serif,system-ui,sans-serif,sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:#0B1220}}
 table{{width:100%;border-collapse:collapse;margin:16px 0}}td,th{{text-align:left;padding:8px;border-bottom:1px solid #eee}}th{{font-size:12px;color:#666}}.r{{text-align:right}}
 .top{{display:flex;justify-content:space-between}}h1{{font-size:22px;margin:0}}@media print{{button{{display:none}}}}</style>
 <div class="top"><div><h1>Tax invoice</h1><div>#{E(o.id)} · {when}</div></div><div style="text-align:right"><b>{E(s.name if s else '')}</b><br>{E(s.address if s else '')}, {E(s.city if s else '')}<br>{('GSTIN ' + E(s.gstin)) if s and s.gstin else 'GST not registered'}<br>{('Licence ' + E(s.licence)) if s and s.licence else ''}</div></div>
