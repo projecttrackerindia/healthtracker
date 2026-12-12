@@ -291,6 +291,8 @@ app.include_router(opbook_api.kr)
 from api import host as host_api  # noqa: E402  Host mode: shops and labs go online and orders ring them, Uber-style
 app.include_router(host_api.r)
 app.include_router(host_api.ra)
+from api import famux as famux_api  # noqa: E402  family Home: guided first-time setup and urgent Today items
+app.include_router(famux_api.r)
 app.add_middleware(aiswitch_api.Middleware)
 
 
