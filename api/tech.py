@@ -10,6 +10,7 @@ safe to retry — a tap that times out and is tapped again must not break the jo
 """
 from __future__ import annotations
 
+import re
 import time
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -32,8 +33,8 @@ PING_MAX_AGE = 300              # a position older than this is not "live", it i
 
 def _tech(u: PartnerUser = Depends(me)) -> PartnerUser:
     """Only a technician's own sign-in reaches these endpoints. A lab owner uses the console."""
-    if u.role not in ("tech", "owner"):
-        raise HTTPException(403, "This is the technician app.")
+    if u.role not in ("tech", "owner", "delivery"):
+        raise HTTPException(403, "This is the technician and rider app.")
     if u.must_change:
         # The lab handed this password across a counter and it is written on a slip somewhere. Behind here are
         # families' addresses and phone numbers, so the slip stops being a way in before the addresses appear.
@@ -47,7 +48,28 @@ def _job(db: Session, u: PartnerUser, oid: str) -> Order:
         raise HTTPException(404, "job not found")
     if u.role == "tech" and o.agent_id != u.id:
         raise HTTPException(403, "This job is assigned to someone else.")
+    if u.role == "delivery":
+        # A rider sees the shop's packed bags; the first one to set off with a bag owns that delivery.
+        if o.kind != "medicine" or (o.courier or "") == "uh":
+            raise HTTPException(404, "job not found")
+        if o.agent_id and o.agent_id != u.id:
+            raise HTTPException(403, "Another rider has this delivery.")
     return o
+
+
+def _rider_mode(db: Session, u: PartnerUser) -> bool:
+    """Riders work a pharmacy's deliveries; technicians a lab's home visits. The owner sees whichever their shop does."""
+    if u.role == "delivery":
+        return True
+    if u.role == "tech":
+        return False
+    s = db.get(Store, u.store_id)
+    return bool(s and s.kind == "pharmacy")
+
+
+def is_live(o: Order) -> bool:
+    """Someone is travelling to this door right now (the only time a position is written or shown)."""
+    return o.status in LIVE_STATES or (o.kind == "medicine" and o.status == "out")
 
 
 # Which tube each test goes in, so the technician scans one per colour and samples never get mixed.
@@ -86,8 +108,30 @@ def _last_note(db: Session, o: Order) -> str:
     return ""
 
 
+def _slot_at(o: Order) -> int | None:
+    from api.booking import slot_time
+    return slot_time(o.slot or "")
+
+
+def _day_of(o: Order) -> str:
+    """today | later | overdue, in India's day. A job without a parsable slot is today's work."""
+    import datetime as _dt
+    from api.network import IST as _IST
+    t = _slot_at(o)
+    if not t:
+        return "today"
+    d = _dt.datetime.fromtimestamp(t, _IST).date()
+    today_ = _dt.datetime.now(_IST).date()
+    return "today" if d == today_ else "later" if d > today_ else "overdue"
+
+
 def job_json(db: Session, o: Order) -> dict:
-    """What the technician's screen needs, and nothing else about the family."""
+    """What the technician's (or rider's) screen needs, and nothing else about the family.
+
+    The same rule as the partner portal: the full address and the family's phone appear on the visit day, or once
+    the job is under way. Before that the area and PIN are enough to plan, and the phone is masked."""
+    if o.kind == "medicine":
+        return _delivery_json(db, o)
     a = o.addr or {}
     from api.routes import needs_fasting
     from api.seed import TESTS
@@ -99,25 +143,66 @@ def job_json(db: Session, o: Order) -> dict:
         "id": o.id, "status": o.status, "slot": o.slot, "member": o.member,
         "tests": [i.get("name") or i.get("code") for i in (o.items or [])],
         "address": o.address or ", ".join(x for x in [a.get("line1"), a.get("area"), a.get("city")] if x),
-        "landmark": a.get("landmark", ""), "pin": a.get("pin", ""),
+        "landmark": a.get("landmark", ""), "pin": a.get("pin", ""), "area": a.get("area", ""),
         "lat": a.get("lat"), "lng": a.get("lng"),
         "phone": a.get("phone", ""),          # so they can call the family from the doorstep
         "startedAt": o.started_at, "arrivedAt": o.arrived_at, "doneAt": o.done_at,
+        "kind": "lab", "slotAt": _slot_at(o), "day": _day_of(o), "addrHidden": False,
+        "ops": _ops(o),
+    } | _hide(o)
+
+
+def _hide(o: Order) -> dict:
+    """Before the visit day (and before the job is under way) only the area, the PIN and a masked phone."""
+    from api.booking import _mask_phone, _visit_day
+    if _visit_day(o) or o.status in ("en_route", "arrived", "out", "collected", "delivered"):
+        return {}
+    a = o.addr or {}
+    return {"address": ", ".join(x for x in (a.get("area"), a.get("city"), a.get("pin")) if x) or "Shown on the visit day",
+            "landmark": "", "phone": "", "phoneMasked": _mask_phone(a.get("phone", "")), "addrHidden": True,
+            # about a kilometre: enough to plan a day, never a door
+            "lat": round(float(a["lat"]), 2) if a.get("lat") else None, "lng": round(float(a["lng"]), 2) if a.get("lng") else None}
+
+
+def _ops(o: Order) -> list[str]:
+    """The client action ids already applied to this job, so a queued tap that is sent twice is applied once."""
+    return [str(x["op"]) for x in (o.timeline or []) if x.get("op")][-20:]
+
+
+def _delivery_json(db: Session, o: Order) -> dict:
+    """A rider's stop: where the bag is, where it goes, what to collect at the door."""
+    a = o.addr or {}
+    s = db.get(Store, o.store_id)
+    reached = next((x.get("t") for x in reversed(o.timeline or []) if x.get("s") == "reached"), None)
+    return {
+        "kind": "medicine", "id": o.id, "status": o.status, "slot": o.slot or "", "slotAt": None, "day": "today",
+        "member": o.member or a.get("name") or "", "items": [{"name": i.get("name"), "qty": i.get("qty", 1)} for i in (o.items or [])],
+        "tests": [f"{i.get('name')}" + (f" ×{i.get('qty')}" if (i.get("qty") or 1) > 1 else "") for i in (o.items or [])],
+        "cold": any("insulin" in str(i.get("name", "")).lower() or "vaccin" in str(i.get("name", "")).lower() for i in (o.items or [])),
+        "cod": (o.payment or "cod") == "cod", "total": o.total or 0, "fasting": False, "tubes": [],
+        "address": o.address or ", ".join(x for x in [a.get("line1"), a.get("area"), a.get("city")] if x),
+        "landmark": a.get("landmark", ""), "pin": a.get("pin", ""), "area": a.get("area", ""), "lat": a.get("lat"), "lng": a.get("lng"),
+        "phone": a.get("phone", ""), "codeNeeded": bool(o.door_code), "addrHidden": False,
+        "pickup": {"name": s.name, "lat": s.lat, "lng": s.lng, "address": s.address or s.area} if s else None,
+        "startedAt": o.started_at, "arrivedAt": reached, "doneAt": o.done_at, "ops": _ops(o),
     }
 
 
 @r.get("/jobs")
 def jobs(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(_tech)):
     """Today's work. Open jobs first, because that is what the person is looking for."""
+    if _rider_mode(db, u):
+        return _rider_jobs(db, u)
     q = select(Order).where(Order.store_id == u.store_id, Order.kind == "lab",
                             Order.status.in_(("assigned", "en_route", "arrived")))
     if u.role == "tech":
         q = q.where(Order.agent_id == u.id)
     rows = db.scalars(q.order_by(Order.created).limit(50)).all()
     # The job in hand stays at the top. A list that reorders itself the moment somebody taps Start is the kind
-    # of thing that makes a person on a scooter open the wrong job.
+    # of thing that makes a person on a scooter open the wrong job. Then by the slot's real time, not its text
+    # ("Mon 9 Dec · 10:00 AM" sorts after "Mon 9 Dec · 7:00 AM" as text).
     rank = {"en_route": 0, "arrived": 0, "assigned": 1}
-    rows.sort(key=lambda o: (rank.get(o.status, 2), o.slot or "", o.created or 0))
+    rows.sort(key=lambda o: (rank.get(o.status, 2), _slot_at(o) or o.created or 0, o.created or 0))
     # Today's numbers for the top of the screen, and the samples already in the bag.
     import datetime as _dt
     from api.network import IST as _IST
@@ -138,16 +223,79 @@ def jobs(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depen
     for o in db.scalars(wk).all():
         k = _dt.datetime.fromtimestamp(o.done_at, _IST).strftime("%Y-%m-%d")
         week[k] = week.get(k, 0) + 1
-    return {"jobs": [job_json(db, o) for o in rows], "today": {"done": len(done), "total": len(done) + len(rows), "earned": len(done) * pay},
+    later = sum(1 for o in rows if _day_of(o) == "later")
+    return {"mode": "tech", "jobs": [job_json(db, o) for o in rows], "today": {"done": len(done), "total": len(done) + len(rows) - later, "earned": len(done) * pay},
+            "serverT": now(),
             "perVisit": pay, "week": [{"day": k, "visits": v, "earned": v * pay} for k, v in sorted(week.items())],
             "samples": [{"id": o.id, "member": o.member, "sampleId": o.sample_id or "", "tests": [i.get("name") for i in (o.items or [])],
                          "at": o.done_at, "status": o.status, "tubes": [t["tube"] for t in tubes_for(o.items or [])]} for o in done]}
+
+
+def _rider_jobs(db: Session, u: PartnerUser) -> dict:
+    """A pharmacy's packed bags waiting for a rider, and the ones this rider is out with."""
+    import datetime as _dt
+    from api.network import IST as _IST
+    q = select(Order).where(Order.store_id == u.store_id, Order.kind == "medicine", Order.status.in_(("packing", "out")),
+                            Order.courier != "uh")
+    rows = [o for o in db.scalars(q.order_by(Order.created).limit(60)).all() if u.role != "delivery" or not o.agent_id or o.agent_id == u.id]
+    rows.sort(key=lambda o: (0 if o.status == "out" else 1, o.created or 0))
+    day0 = int(_dt.datetime.now(_IST).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    dq = select(Order).where(Order.store_id == u.store_id, Order.kind == "medicine", Order.status == "delivered", Order.done_at >= day0)
+    if u.role == "delivery":
+        dq = dq.where(Order.agent_id == u.id)
+    done = db.scalars(dq.order_by(Order.done_at.desc())).all()
+    wk = select(Order).where(Order.store_id == u.store_id, Order.kind == "medicine", Order.status == "delivered", Order.done_at >= day0 - 6 * 86400)
+    if u.role == "delivery":
+        wk = wk.where(Order.agent_id == u.id)
+    week: dict[str, int] = {}
+    for o in db.scalars(wk).all():
+        k = _dt.datetime.fromtimestamp(o.done_at, _IST).strftime("%Y-%m-%d")
+        week[k] = week.get(k, 0) + 1
+    return {"mode": "rider", "jobs": [job_json(db, o) for o in rows], "serverT": now(),
+            "today": {"done": len(done), "total": len(done) + len(rows), "earned": 0, "cash": sum(o.total or 0 for o in done if (o.payment or "cod") == "cod")},
+            "perVisit": 0, "week": [{"day": k, "visits": v, "earned": 0} for k, v in sorted(week.items())],
+            "samples": [{"id": o.id, "member": o.member, "sampleId": "", "tests": [i.get("name") for i in (o.items or [])], "at": o.done_at,
+                         "status": o.status, "tubes": [], "cod": (o.payment or "cod") == "cod", "total": o.total or 0} for o in done]}
 
 
 class Move(BaseModel):
     note: str = ""
     code: str = ""
     sample: str = ""
+    op: str = ""        # the phone's own id for this tap: a tap queued offline and sent twice is applied once
+    at: int = 0         # when it was tapped on the phone, if that was earlier than now (sent from the outbox)
+
+
+# Where each job can be, in order. A queued "on my way" that reaches the server after the job has already been
+# marked arrived (sent twice, or sent late) is old news, not an error.
+RANK = {"lab": {"assigned": 0, "en_route": 1, "arrived": 2, "collected": 3, "processing": 4, "ready": 5},
+        "medicine": {"packing": 0, "out": 1, "delivered": 2}}
+
+
+def _replayed(db: Session, o: Order, body: Move, to: str) -> dict | None:
+    """The answer for a tap that has already been applied, or None when it is new."""
+    op = re.sub(r"[^A-Za-z0-9_-]", "", body.op or "")[:40]
+    if op and any(x.get("op") == op for x in (o.timeline or [])):
+        return {**job_json(db, o), "replayed": True}
+    if o.status in ("cancelled", "refunded"):
+        raise HTTPException(409, "This job was cancelled. You don't need to go.")
+    rk = RANK.get(o.kind, {})
+    if to in rk and o.status in rk and rk[o.status] > rk[to]:
+        return {**job_json(db, o), "stale": True}
+    return None
+
+
+def _stamp(o: Order, body: Move) -> None:
+    """Put the op id (and the phone's own time, when it was tapped offline) on the step just written."""
+    op = re.sub(r"[^A-Za-z0-9_-]", "", body.op or "")[:40]
+    if not o.timeline:
+        return
+    last = dict(o.timeline[-1])
+    if op:
+        last["op"] = op
+    if body.at and now() - 12 * 3600 < body.at < now() - 30:
+        last["tapped"] = int(body.at)       # when it happened at the door; "t" stays the server's own time
+    o.timeline = o.timeline[:-1] + [last]
 
 
 def _advance(db: Session, o: Order, to: str, u: PartnerUser, family: str) -> dict:
@@ -174,24 +322,76 @@ def _advance(db: Session, o: Order, to: str, u: PartnerUser, family: str) -> dic
     return job_json(db, o)
 
 
+def _rider_out(db: Session, o: Order, u: PartnerUser, body: Move) -> dict:
+    """The rider picked the bag up and set off: the family's live map turns on."""
+    if o.status != "packing":
+        raise HTTPException(400, "This bag isn't packed yet. Ask the pharmacist.")
+    from api.dispatch import family_line
+    o.status, o.started_at = "out", now()
+    if u.role == "delivery" or not o.agent_id:
+        o.agent_id = u.id
+    o.timeline = (o.timeline or []) + [{"s": "out", "t": now(), "by": u.email or u.phone, "role": "rider"}]
+    _stamp(o, body)
+    s = db.get(Store, o.store_id)
+    fl = family_line(o, s) if s else None
+    notify(db, o.household_id, "order", fl[0] if fl else "Out for delivery", fl[1] if fl else "Your medicines are on the way.",
+           {"order": o.id, "status": "out", "kind": "medicine", "track": True}, o.member_id or "", "/app")
+    return job_json(db, o)
+
+
 @r.post("/jobs/{oid}/start")
 def start(oid: str, body: Move, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(_tech)):
     """Setting off. This is what turns the family's live map on, so it is also the moment the technician's
     position starts being shared — and they are told so on this screen, not in terms nobody reads."""
     o = _job(db, u, oid)
-    return _advance(db, o, "en_route", u, "Your technician is on the way. Track them in the app.")
+    if o.kind == "medicine":
+        return _replayed(db, o, body, "out") or _rider_out(db, o, u, body)
+    done = _replayed(db, o, body, "en_route")
+    if done:
+        return done
+    out = _advance(db, o, "en_route", u, "Your technician is on the way. Track them in the app.")
+    _stamp(o, body)
+    return {**out, "ops": _ops(o)}
 
 
 @r.post("/jobs/{oid}/arrived")
 def arrived(oid: str, body: Move, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(_tech)):
+    """Reached the door. From "assigned" this walks through "on the way" first, so one tap at the gate works."""
     o = _job(db, u, oid)
-    return _advance(db, o, "arrived", u, "Your technician has arrived.")
+    if o.kind == "medicine":
+        done = _replayed(db, o, body, "out")
+        if done and done.get("replayed"):
+            return done
+        if o.status == "packing":
+            _rider_out(db, o, u, Move())
+        if o.status != "out":
+            return job_json(db, o)
+        if not any(x.get("s") == "reached" for x in (o.timeline or [])):
+            o.arrived_at = now()
+            o.timeline = (o.timeline or []) + [{"s": "reached", "t": now(), "by": u.email or u.phone, "role": "rider"}]
+            _stamp(o, body)
+            notify(db, o.household_id, "order", "Your rider is at the door", "Keep your doorstep code ready.",
+                   {"order": o.id, "status": "out", "kind": "medicine", "track": True}, o.member_id or "", "/app")
+        return job_json(db, o)
+    done = _replayed(db, o, body, "arrived")
+    if done:
+        return done
+    if o.status == "assigned":
+        _advance(db, o, "en_route", u, "Your technician is on the way. Track them in the app.")
+    out = _advance(db, o, "arrived", u, "Your technician has arrived.")
+    _stamp(o, body)
+    return {**out, "ops": _ops(o)}
 
 
 @r.post("/jobs/{oid}/collected")
 def collected(oid: str, body: Move, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(_tech)):
     """Sample taken. The trail stops here and the report clock starts."""
     o = _job(db, u, oid)
+    if o.kind != "lab":
+        raise HTTPException(400, "Use Delivered for a medicine order.")
+    done = _replayed(db, o, body, "collected")
+    if done:
+        return done
     from api.booking import check_door
     check_door(o, body.code, body.sample)
     out = _advance(db, o, "collected", u, "Sample collected. Your report will arrive in the app.")
@@ -199,7 +399,35 @@ def collected(oid: str, body: Move, db: Session = Depends(get_db, scope="functio
     if note and o.timeline and o.timeline[-1].get("s") == "collected":
         # kept for the next visit to this person by this lab: "thin veins; left arm worked first time"
         o.timeline = o.timeline[:-1] + [{**o.timeline[-1], "note": note}]
-    return out
+    _stamp(o, body)
+    return {**out, "ops": _ops(o)}
+
+
+@r.post("/jobs/{oid}/delivered")
+def delivered(oid: str, body: Move, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(_tech)):
+    """Handed over at the door, against the family's 4-digit doorstep code. The trail stops here."""
+    o = _job(db, u, oid)
+    if o.kind != "medicine":
+        raise HTTPException(400, "Use Sample collected for a home visit.")
+    done = _replayed(db, o, body, "delivered")
+    if done:
+        return done
+    if o.status == "packing":
+        _rider_out(db, o, u, Move())
+    if o.status != "out":
+        raise HTTPException(400, "This order is not out for delivery.")
+    from api.booking import check_door
+    check_door(o, body.code, "")
+    o.status, o.done_at = "delivered", now()
+    o.timeline = (o.timeline or []) + [{"s": "delivered", "t": now(), "by": u.email or u.phone, "role": "rider",
+                                        **({"note": body.note.strip()[:200]} if body.note.strip() else {})}]
+    _stamp(o, body)
+    s = db.get(Store, o.store_id)
+    from api.dispatch import family_line
+    fl = family_line(o, s) if s else None
+    notify(db, o.household_id, "order", fl[0] if fl else "Delivered", fl[1] if fl else "Delivered. Rate the pharmacy in Orders.",
+           {"order": o.id, "status": "delivered", "kind": "medicine", "store": s.name if s else ""}, o.member_id or "", "/app")
+    return job_json(db, o)
 
 
 class Ping(BaseModel):
@@ -214,7 +442,7 @@ def ping(oid: str, body: Ping, db: Session = Depends(get_db, scope="function"), 
     """Where the technician is. Accepted only while they are actually travelling — a job that has not started
     or is already collected writes nothing, so a phone left running cannot keep broadcasting someone."""
     o = _job(db, u, oid)
-    if o.status not in LIVE_STATES:
+    if not is_live(o):
         return {"ok": True, "tracking": False}
     if not (-90 <= body.lat <= 90 and -180 <= body.lng <= 180):
         raise HTTPException(400, "bad position")
@@ -226,7 +454,7 @@ def ping(oid: str, body: Ping, db: Session = Depends(get_db, scope="function"), 
 def track_for_family(db: Session, o: Order) -> dict:
     """What the family's map gets. Each shape below is true; none of them is a stationary pin pretending to be
     live, which reads as broken and is worse than an honest gap."""
-    if o.status not in LIVE_STATES:
+    if not is_live(o):
         return {"live": False, "state": o.status}
     rows = db.scalars(select(TrackPing).where(TrackPing.order_id == o.id)
                       .order_by(TrackPing.id.desc()).limit(2)).all()
@@ -246,12 +474,17 @@ def alerts(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Dep
     """What changed on this person's visits in the last two days: newly given to them, taken away or cancelled,
     the family confirming fasting, a new time. Read from the orders themselves, so nothing can be missed or invented."""
     t0 = int(time.time()) - 2 * 86400
-    q = select(Order).where(Order.store_id == u.store_id, Order.kind == "lab")
+    rider = _rider_mode(db, u)
+    q = select(Order).where(Order.store_id == u.store_id, Order.kind == ("medicine" if rider else "lab"))
     if u.role == "tech":
         q = q.where(Order.agent_id == u.id)
+    if rider:
+        q = q.where(Order.courier != "uh")
     out = []
     for o in db.scalars(q.order_by(Order.created.desc()).limit(80)).all():
         who = (o.member or "").split(" ")[0] or "A family"
+        if rider and u.role == "delivery" and o.agent_id and o.agent_id != u.id:
+            continue
         for e in o.timeline or []:
             t, k = e.get("t") or 0, e.get("s")
             if t < t0:
@@ -260,7 +493,9 @@ def alerts(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Dep
                    "fasting_ok": (f"{who} is fasting", "Confirmed in the app"),
                    "rescheduled": (f"{who} chose a new time", str(o.slot or "")),
                    "cancelled": (f"{who}'s visit was cancelled", "You don't need to go"),
-                   "rerun": (f"{who}'s sample needs a repeat", "The lab will tell you when")}.get(k)
+                   "rerun": (f"{who}'s sample needs a repeat", "The lab will tell you when"),
+                   **({"packing": (f"Bag ready for pickup · {who}", f"{len(o.items or [])} item{'s' if len(o.items or []) != 1 else ''} at the counter"),
+                       "cancelled": (f"{who}'s order was cancelled", "Bring the bag back to the counter" if o.agent_id else "Don't pick it up")} if rider else {})}.get(k)
             if msg:
                 out.append({"t": t, "order": o.id, "title": msg[0], "sub": msg[1], "kind": k})
     return {"alerts": sorted(out, key=lambda x: -x["t"])[:30]}

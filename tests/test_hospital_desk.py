@@ -240,7 +240,9 @@ def test_desk_today_checkin_and_timings():
     x = hospital(2)
     desk = login(f"desk{x['tag']}@h.test")
     d0, d1 = x["docs"]
-    today = date.today().isoformat()
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()   # the desk's "today" is India's, not the CI box's UTC
     with session() as db:
         a = Appointment(household_id=x["hh"], member_name="Ramesh Kumar", store_id=x["sid"], date=today, time="00:01",
                         slot_date=today, slot_time="00:01", doctor="Dr. Meena 1", status="confirmed", why="BP review")
