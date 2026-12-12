@@ -71,7 +71,7 @@ nav{display:flex;align-items:center;gap:20px;padding:14px 0;border-bottom:1px so
 .card{background:#FBFBFD;border-radius:16px;padding:16px 18px;margin-top:14px}.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #EDEDF0;font-size:14.5px}.kv:last-child{border:0}.kv span{color:#646D7E}.kv b{text-align:right}
 .book{border:1px solid #EDEDF0;box-shadow:0 10px 30px rgba(0,0,0,.06);border-radius:18px;padding:18px;background:#fff}
 .noph{flex:none;width:72px;height:56px;border-radius:10px;background:#EEF3FD url(/brand/svg/user-mark.svg) center/26px no-repeat}.row{display:flex;gap:12px;align-items:center;background:#FBFBFD;border-radius:14px;padding:12px 14px;margin:8px 0;color:inherit}.row img{width:72px;height:56px;border-radius:10px;object-fit:cover;background:#EEF1F5}
-.map{position:relative;height:170px;border-radius:14px;overflow:hidden;background:#E8EEF3}.map img{position:absolute;width:256px;height:256px}.pin{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#1D5BD8;border:4px solid #fff;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.map{position:relative;height:170px;border-radius:14px;overflow:hidden;background:#E8EEF3}.map .um-static img{position:absolute;width:256px;height:256px}.lmap{height:300px;margin:8px 0 14px}.pin{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#1D5BD8;border:4px solid #fff;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 footer{color:#646D7E;font-size:13px;padding:30px 0;border-top:1px solid #F1F3F7}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.ph{height:220px}h1{font-size:27px}}
 @media(max-width:600px){nav{flex-wrap:wrap;gap:10px 18px}nav .g{padding:9px 16px;font-size:15px}nav .lk{order:3;width:100%;font-size:15px}}"""
@@ -94,11 +94,11 @@ def page(request: Request, title: str, desc: str, body: str, ld: dict | list, ca
 <meta name="twitter:card" content="summary_large_image">{ICON_LINKS}<style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}</script></head>
 <body><div class="w"><nav><a class="lg" href="/"><img src="/brand/svg/user-logo.svg" alt="Urban Health" width="150" height="28"></a><span class="lk"><a href="/labs/{E(city)}">Lab tests</a><a href="/pharmacies/{E(city)}">Pharmacies</a><a href="/hospitals/{E(city)}">Doctors</a></span><a class="btn g" href="/app">Open the app</a></nav>
-{body}<footer>Information is provided by each partner and checked by Urban Health before it goes live. Prices can change; the app shows the current price before you book. Not medical advice.</footer></div></body></html>"""
+{body}<footer>Information is provided by each partner and checked by Urban Health before it goes live. Prices can change; the app shows the current price before you book. Not medical advice.</footer></div><script src="/umap.js?v=1" defer></script></body></html>"""
     return HTMLResponse(doc, headers={"Cache-Control": "public, max-age=900"})
 
 
-def tiles(lat: float, lng: float) -> str:
+def tiles(lat: float, lng: float, kind: str = "place", name: str = "") -> str:
     z, n = 16, 2 ** 16
     fx = (lng + 180) / 360 * n
     rr = math.radians(lat)
@@ -106,7 +106,14 @@ def tiles(lat: float, lng: float) -> str:
     tx, ty, ox, oy = int(fx), int(fy), (fx - int(fx)) * 256, (fy - int(fy)) * 256
     imgs = "".join(f'<img alt="" loading="lazy" src="https://tile.openstreetmap.org/{z}/{tx + dx}/{ty + dy}.png" style="left:{dx * 256 - ox:.0f}px;top:{dy * 256 - oy:.0f}px">'
                    for dx in (-2, -1, 0, 1, 2) for dy in (-1, 0, 1))
-    return f'<div class="map"><div style="position:absolute;left:50%;top:50%">{imgs}</div><span class="pin"></span><span style="position:absolute;right:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px">© OpenStreetMap</span></div>'
+    return (f'<div class="map" {umap_attr({"c": [lat, lng], "z": 16, "i": 2, "p": [[lat, lng, kind, "", name]]})}><div class="um-static">'
+            f'<div style="position:absolute;left:50%;top:50%">{imgs}</div><span class="pin"></span><span style="position:absolute;right:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px">© OpenStreetMap</span></div></div>')
+
+
+def umap_attr(spec: dict) -> str:
+    """data-umap for web/umap.js: the static tiles stay as they are without JavaScript or a key; with the key they become a
+    Google map with the brand pins."""
+    return 'data-umap="' + E(json.dumps(spec, separators=(",", ":"))) + '"'
 
 
 def photo_urls(s: Store) -> list[str]:
@@ -142,7 +149,7 @@ def partner_page(seg: str, city: str, area: str, name: str, request: Request, db
 <div><div class="book"><div style="font-size:18px;font-weight:700">{'Book a test at home' if kind == 'lab' else 'Order medicines' if kind == 'pharmacy' else 'Book a consultation'}</div>
 <div style="color:#646D7E;font-size:14px;margin:2px 0 12px">{E(' · '.join(x for x in [('Sample collected ' + p['homeHours']) if p.get('homeHours') else '', p.get('reportTime', '')] if x)) or 'Book in the Urban Health app'}</div>
 <a class="btn" style="display:block;text-align:center" href="/app?partner={E(s.id)}">Book in the app</a></div>
-<div class="card" style="padding:0;overflow:hidden">{tiles(s.lat, s.lng) if s.lat is not None else ''}<div style="padding:10px 16px">
+<div class="card" style="padding:0;overflow:hidden">{tiles(s.lat, s.lng, kind, s.name) if s.lat is not None else ''}<div style="padding:10px 16px">
 {kv('Address', ', '.join(x for x in [s.address, s.area, s.city, s.pin] if x))}{kv('Landmark', s.landmark)}{kv('Hours', hours + (' · Sunday ' + p['hoursSun'] if p.get('hoursSun') else ''))}
 {kv('Home visits in', p.get('pins', ''))}{kv('Access', p.get('access', ''))}{kv('Languages', p.get('languages', ''))}{kv('Phone', s.phone)}
 <div class="kv"><span>Directions</span><b><a href="https://www.google.com/maps/search/?api=1&query={s.lat},{s.lng}" rel="nofollow">Open in Maps</a></b></div></div></div></div></div>"""
@@ -185,7 +192,7 @@ def _list_page(request: Request, db: Session, seg: str, city: str, area: str | N
     area_links = "" if area else "<div style='margin:6px 0 14px'>" + "".join(f'<a class="pill" href="/{seg}/{city}/{a}">{E(n)}</a>' for a, n in areas) + "</div>"
     body = f"""<div class="crumb"><a href="/">Home</a> › <a href="/{seg}/{city}">{E(plural)} in {E(cname)}</a>{' › ' + E(aname) if aname else ''}</div>
 <h1>{E(plural)} in {E(where)}</h1><p style="color:#646D7E;margin:0">{len(rows)} verified {single.lower()}{'s' if len(rows) != 1 else ''}{' with home collection' if kind == 'lab' else ''} · checked by Urban Health</p>{area_links}
-<div style="max-width:760px">{items}</div>"""
+{list_map(rows, kind)}<div style="max-width:760px">{items}</div>"""
     canon = f"/{seg}/{city}" + (f"/{area}" if area else "")
     from server import _origin
     origin = _origin(request)
@@ -195,6 +202,12 @@ def _list_page(request: Request, db: Session, seg: str, city: str, area: str | N
     ld = [ld, crumbs(origin, trail)]
     return page(request, f"{len(rows)} {plural} in {where}" + (" with Home Collection" if kind == "lab" else "") + " · Urban Health",
                 f"Compare {plural.lower()} in {where} by rating, price and timings. Verified by Urban Health. Book in the app.", body, ld, canon, slug(city) or "chennai")
+
+
+def list_map(rows: list, kind: str) -> str:
+    """The partners on this list on one map (business addresses only); nothing without JavaScript."""
+    pins = [[round(s.lat, 5), round(s.lng, 5), kind, "", s.name, s.id[-6:]] for s in rows[:40] if s.lat is not None and s.lng is not None]
+    return f'<div class="map lmap" {umap_attr({"p": pins, "i": 2, "z": 15})}></div>' if pins else ""
 
 
 def area_page(seg: str, city: str, area: str, request: Request, db: Session = Depends(get_db, scope="function")):

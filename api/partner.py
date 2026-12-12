@@ -195,6 +195,7 @@ def me_json(db: Session, u: PartnerUser) -> dict:
                      "rating": u.rating or 0, "ratingN": u.rating_n or 0, "regNo": u.reg_no or "", "specialty": getattr(u, "specialty", "") or "", "languages": u.languages or "", "fee": getattr(u, "fee", 0) or 0, "videoFee": getattr(u, "video_fee", 0) or 0,
                      "verified": bool(u.verified), "regDoc": bool(u.reg_doc), "regExpiry": u.reg_expiry or "", "totp": bool(u.totp_secret)},
             "store": {"id": s.id, "kind": s.kind, "name": s.name, "verified": s.verified, "active": s.active, "address": s.address, "area": s.area, "city": s.city, "phone": s.phone,
+                      "lat": s.lat, "lng": s.lng,
                       "hours": s.hours, "open24": s.open_24h, "licence": s.licence, "rating": s.rating, "ratingN": s.rating_n, "homeCollection": s.home_collection,
                       "collectionFee": s.collection_fee, "delivery": s.delivery, "deliveryFee": s.delivery_fee, "freeAbove": s.free_above, "etaMin": s.eta_min, "discount": s.discount_pct, "distributor": (s.profile or {}).get("distributor", ""), "sos": (s.profile or {}).get("sos", True) is not False,
                       "hostState": _host_state(db, s)} if s else None,

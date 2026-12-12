@@ -120,7 +120,7 @@ def where(tid: str, lat: float | None = None, lng: float | None = None, db: Sess
             if m:
                 lines.append({"sku": m.sku, "name": m.name, "qty": _qty(it, _pack(forms.get(m.sku, ""))), "price": m.price, "for": it.get("name")})
         if lines:
-            ph.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": km, "have": len(lines), "need": len(items),
+            ph.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": km, "lat": s.lat, "lng": s.lng, "have": len(lines), "need": len(items),
                        "total": sum(l["price"] * l["qty"] for l in lines), "delivery": bool(s.delivery), "eta": s.eta_min, "lines": lines})
     if tests:
         for s in db.scalars(select(Store).where(Store.kind == "lab", Store.active == True, Store.verified == True)).all():
@@ -140,7 +140,7 @@ def where(tid: str, lat: float | None = None, lng: float | None = None, db: Sess
                     from .routes import _slots
                     c = cap(s)
                     slot = next((x for x in _slots() if booked(db, s, x) < c and (slot_time(x) or 0) >= now() + 3600), "")
-                lb.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": km, "have": len(codes), "need": len(tests),
+                lb.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": km, "lat": s.lat, "lng": s.lng, "have": len(codes), "need": len(tests),
                            "total": sum(c["price"] for c in codes), "home": bool(s.home_collection), "fee": s.collection_fee if s.home_collection else 0, "slot": slot, "codes": codes})
     key = lambda x: (-x["have"], x["km"] if x["km"] is not None else 99, x["total"])
     return {"pharmacies": sorted(ph, key=key)[:3], "labs": sorted(lb, key=key)[:3], "sent": rx.get("sent") or {},

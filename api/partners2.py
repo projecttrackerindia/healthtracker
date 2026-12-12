@@ -367,5 +367,12 @@ def coverage(kind: str = "lab", a: Admin = Depends(admin_me), db: Session = Depe
     for x in rows:
         x["state"] = "none" if not x["orders"] and not x["families"] and not x["partners"] else "gap" if x["partners"] == 0 else "thin" if x["partners"] == 1 else "good"
     gaps = sorted([x for x in rows if x["state"] == "gap"], key=lambda x: -(x["orders"] + x["families"]))
-    return {"rows": sorted(rows, key=lambda x: x["pin"]), "gaps": gaps[:8],
+    # the live partners on the coverage map: business pins and how far each goes (host radius, else the booking default)
+    from .booking import RADIUS_KM
+    from .host import cfg as host_cfg
+    live = [{"id": s.id, "name": s.name, "area": s.area or s.city, "lat": s.lat, "lng": s.lng,
+             "radiusKm": float(host_cfg(s)["radiusKm"]) if s.host is not None else float(RADIUS_KM)}
+            for s in db.scalars(select(Store).where(Store.kind == kind, Store.verified == True, Store.active == True)).all()  # noqa: E712
+            if s.lat is not None and s.lng is not None]
+    return {"rows": sorted(rows, key=lambda x: x["pin"]), "gaps": gaps[:8], "partners": live[:300],
             "summary": {"covered": sum(1 for x in rows if x["partners"]), "total": len(rows), "gapOrders": sum(x["orders"] for x in gaps)}}

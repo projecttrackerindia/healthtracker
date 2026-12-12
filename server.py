@@ -319,15 +319,17 @@ app.include_router(saas_api.admin_router())
 # --------------------------------------------------------------------------------------------------
 # Security headers. The app uses inline scripts/styles and a blob: web worker, WebGL and (for SOS)
 # geolocation, so the CSP allows exactly that and nothing from other origins.
+# Google Maps JavaScript API (web/umap.js): scripts from maps.googleapis.com and maps.gstatic.com, tiles and pins as images
+# from *.googleapis.com / *.gstatic.com, its own requests to the same hosts, Roboto from fonts.googleapis.com/gstatic.com.
 # --------------------------------------------------------------------------------------------------
 CSP = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://accounts.google.com https://checkout.razorpay.com https://maps.googleapis.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; "
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://accounts.google.com https://checkout.razorpay.com https://maps.googleapis.com https://maps.gstatic.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; "
     "worker-src 'self' blob:; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; "
     "img-src 'self' data: blob: https://i.ytimg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com; "
     "font-src 'self' data: https://fonts.gstatic.com; "
-    "connect-src 'self' wss://urbanhealth.in wss://www.urbanhealth.in blob: data: https://accounts.google.com https://api.razorpay.com https://lumberjack.razorpay.com https://maps.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; "
+    "connect-src 'self' wss://urbanhealth.in wss://www.urbanhealth.in blob: data: https://accounts.google.com https://api.razorpay.com https://lumberjack.razorpay.com https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; "
     "media-src 'self' blob:; "
     "frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://api.razorpay.com https://checkout.razorpay.com https://www.google.com https://www.recaptcha.net https://*.firebaseapp.com; "
     "manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

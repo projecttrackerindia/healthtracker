@@ -129,7 +129,9 @@ def _row(db: Session, o: Order) -> dict:
     return {"id": o.id, "handover": (o.pack or {}).get("handover", "") if o.courier == "uh" else "", "items": [{"name": i.get("name"), "qty": i.get("qty", 1), "rx": bool(i.get("rx"))} for i in (o.items or [])],
             "total": o.total, "area": a.get("area", ""), "pin": a.get("pin", ""), "since": o.created, "rx": bool(o.rx_files),
             "tried": [db.get(Store, x).name for x in (o.tried or []) if db.get(Store, x)],
-            "stores": [{"id": s.id, "name": s.name, "km": d, "phone": s.phone or (owner(s).phone if owner(s) else ""), "area": s.area} for d, s in cands[:8]]}
+            "stores": [{"id": s.id, "name": s.name, "km": d, "phone": s.phone or (owner(s).phone if owner(s) else ""), "area": s.area, "lat": s.lat, "lng": s.lng} for d, s in cands[:8]],
+            # where the order is, to about a kilometre: enough to plan on the ops map, never the family's door
+            "near": [round(float(a["lat"]), 2), round(float(a["lng"]), 2)] if a.get("lat") and a.get("lng") else None}
 
 
 @r.get("")

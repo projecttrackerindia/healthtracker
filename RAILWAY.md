@@ -253,7 +253,9 @@ server side:
   `SX.act.locset`, the Today and Book location card (`SX.locCard`), and the address book.
 * **Google Maps.** `api/places.py` now calls the Geocoding API and Places API (New) when `GOOGLE_MAPS_SERVER_KEY` is set, and
   falls back to Nominatim/Overpass otherwise (`src` in the response says which answered). The browser key stays
-  `GOOGLE_MAPS_KEY` in `env.yaml`.
+  `GOOGLE_MAPS_KEY` in `env.yaml`. Since Dec 2026 every map goes through `web/umap.js`; road routes for tracking come from
+  `/api/v1/geo/route` (Routes API on the server key, a curve without it) and `GOOGLE_MAPS_MAP_ID` (optional) turns on
+  Advanced Markers and cloud styling. The full list of map screens and the Google Cloud steps: `docs/MAPS.md`.
 * **Money** never wraps (`.sx-lo1>b`, `.sx-tot b`, tabular numerals).
 * **SOS** acts on the press: no countdown, the call no longer blocks the alert, the last known fix goes out immediately, and a
   Web Audio siren + vibration run until "I'm safe". `GET /api/v1/sos/channels` tells the app which channels leave without a

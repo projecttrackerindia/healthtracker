@@ -221,7 +221,8 @@ def blood_help(group: str, lat: float | None = None, lng: float | None = None, d
             for b in db.scalars(select(BloodStock).where(BloodStock.store_id == st.id)).all():
                 if b.group in givers and (b.component or "whole") == "whole":
                     units += b.units or 0
-        places.append({"id": st.id, "name": st.name, "kind": st.kind, "address": st.address, "phone": st.phone, "km": round(dist, 1) if dist is not None else None, "units": units})
+        places.append({"id": st.id, "name": st.name, "kind": st.kind, "address": st.address, "phone": st.phone, "km": round(dist, 1) if dist is not None else None, "units": units,
+                       "lat": st.lat, "lng": st.lng})
     places.sort(key=lambda x: (x["km"] if x["km"] is not None else 999))
     return {"group": group, "givers": givers, "places": places[:8], "donors": _near_donors(db, group, lat, lng) if lat is not None and lng is not None else None}
 

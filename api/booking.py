@@ -221,9 +221,46 @@ def reverse(lat: float, lng: float, request: Request, db: Session = Depends(get_
     limit(request, "geo", 60, 600)
     if not (6 <= lat <= 37.5 and 68 <= lng <= 97.5):
         raise HTTPException(400, "Outside India")
-    a = _nominatim("reverse", {"lat": round(lat, 5), "lon": round(lng, 5), "zoom": 18})
-    p = _parts(a) if isinstance(a, dict) else {}
+    p = _greverse(lat, lng)
+    if not p:
+        a = _nominatim("reverse", {"lat": round(lat, 5), "lon": round(lng, 5), "zoom": 18})
+        p = _parts(a) if isinstance(a, dict) else {}
     return {**p, "serve": serviceable(db, p.get("pin", ""), lat, lng)}
+
+
+def _greverse(lat: float, lng: float) -> dict:
+    """Google Geocoding (server key) for the bold line under the pin: the building or street, then the area, city and PIN.
+    Cached per ~10 m cell for a day; {} when there is no server key or Google does not answer, and OpenStreetMap is used."""
+    from .places import gkey, _gget
+    if not gkey():
+        return {}
+    key = f"grev:{lat:.4f}:{lng:.4f}"
+    hit = _GEO.get(key)
+    if hit and hit[0] > now():
+        return hit[1]
+    try:
+        j = _gget("https://maps.googleapis.com/maps/api/geocode/json", {"latlng": f"{lat},{lng}", "language": "en", "region": "in"}, timeout=6)
+    except Exception:
+        return {}
+    res = j.get("results") or []
+    if j.get("status") != "OK" or not res:
+        return {}
+    comp: dict[str, str] = {}
+    for x in res:   # the first result is the finest; coarser ones fill the blanks
+        for c in x.get("address_components") or []:
+            for t in c.get("types") or []:
+                comp.setdefault(t, c.get("long_name", ""))
+    first = res[0]
+    head = (first.get("formatted_address") or "").split(",")[0].strip()
+    road = comp.get("route", "")
+    prem = comp.get("premise") or comp.get("establishment") or comp.get("point_of_interest") or ""
+    area = comp.get("sublocality_level_1") or comp.get("sublocality") or comp.get("neighborhood") or comp.get("sublocality_level_2") or ""
+    title = prem or (head if head and not re.match(r"[0-9A-Z]{4,8}\+[0-9A-Z]{2,}", head) else "") or road or area
+    out = {"area": area, "city": comp.get("locality") or comp.get("administrative_area_level_3") or comp.get("administrative_area_level_2") or "",
+           "state": comp.get("administrative_area_level_1") or "", "pin": (comp.get("postal_code") or "").replace(" ", "")[:6],
+           "street": ", ".join(x for x in (prem, road) if x), "road": road, "title": title}
+    _GEO[key] = (now() + 86400, out)
+    return out
 
 
 def _gsearch(q: str, lat: float | None, lng: float | None) -> list[dict]:
@@ -357,7 +394,7 @@ def serviceable(db: Session, pin: str, lat: float | None, lng: float | None) -> 
         cands = sorted(((km((lat, lng), (s.lat, s.lng)), s) for s in live(db, "lab") if s.lat is not None), key=lambda x: x[0])
         if cands:
             d, s = cands[0]
-            near = {"id": s.id, "name": s.name, "km": round(d, 1), "area": s.area}
+            near = {"id": s.id, "name": s.name, "km": round(d, 1), "area": s.area, "lat": s.lat, "lng": s.lng}
     return {"labs": len(labs), "pharmacies": len(ph), "nearestLab": near,
             "homeHours": next(((s.profile or {}).get("homeHours") for s in labs if (s.profile or {}).get("homeHours")), "")}
 
