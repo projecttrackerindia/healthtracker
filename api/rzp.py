@@ -24,7 +24,7 @@ from . import payments as RZ
 from .auth import csrf, current_user, limit
 from .db import get_db
 from .inbox import notify
-from .launch import free_now
+from .launch import free_now, free_words
 from .models import Household, Order, Payment, Plan, now
 from .routes import household
 
@@ -57,7 +57,7 @@ def _amount(db: Session, h: Household, body: StartIn) -> tuple[int, str]:
         return int(o.total), o.id
     if body.kind == "plan":
         if free_now():
-            raise HTTPException(400, "Every feature is free for your family right now; there is nothing to pay for.")
+            raise HTTPException(400, free_words())
         p = db.get(Plan, body.plan)
         if not p or not p.active:
             raise HTTPException(404, "plan not found")

@@ -30,10 +30,14 @@ def client():
     return c
 
 
-def test_the_launch_period_is_on_by_default_and_ends_on_31_march_2027():
-    assert launch.until() == date(2027, 3, 31)
-    assert launch.free_now() is True and launch.label() == "31 March 2027"
-    assert launch.state() == {"free": True, "until": launch.until_ts(), "label": "31 March 2027"}
+def test_free_for_families_is_on_by_default_with_no_end_date(monkeypatch):
+    # 11 Dec 2026: Urban Health is free for families, always; partners pay (api/saas.py). A dated period still works.
+    assert launch.until() is None and launch.always() is True
+    assert launch.free_now() is True and launch.label() == ""
+    assert launch.state() == {"free": True, "always": True, "until": None, "label": "", "fairUse": launch.fair_use()}
+    monkeypatch.setenv("FREE_UNTIL", "2027-03-31")
+    assert launch.until() == date(2027, 3, 31) and launch.label() == "31 March 2027" and launch.free_now() is True
+    monkeypatch.delenv("FREE_UNTIL")
     # every family reads as the top plan while it runs, whatever is stored against them
     stored_free = type("H", (), {"plan": "free"})()
     assert launch.plan_of(stored_free) == "plus"
@@ -54,10 +58,10 @@ def test_one_environment_variable_ends_it_and_the_stored_plans_come_back(monkeyp
 def test_the_app_is_told_everything_is_free_and_no_plan_is_priced():
     c = client()
     cfg = c.get("/api/v1/config", headers=H).json()
-    assert cfg["launch"]["free"] is True and cfg["launch"]["label"] == "31 March 2027"
+    assert cfg["launch"]["free"] is True and cfg["launch"]["always"] is True
     hello = c.post("/api/v1/hello", headers=H, json={"name": "Raghavan", "members": 3}).json()
     assert hello["plan"] == "plus" and hello["planUntil"] is None and hello["launch"]["free"] is True
-    assert hello["ai"]["cap"] == routes.AI_CAP["plus"]        # no monthly limit a family would ever meet
+    assert hello["ai"]["cap"] == launch.fair_use()             # free, with a fair-use allowance of AI readings
     plans = c.get("/api/v1/plans", headers=H).json()
     assert plans["launch"]["free"] is True and plans["current"] == "plus" and plans["until"] is None
     assert [p["month"] for p in plans["plans"]] == [0] * len(plans["plans"])
@@ -68,11 +72,11 @@ def test_the_app_is_told_everything_is_free_and_no_plan_is_priced():
 def test_nothing_can_be_sold_while_everything_is_free():
     c = client()
     r = c.post("/api/v1/subscribe", headers=H, json={"plan": "plus", "period": "year"})
-    assert r.status_code == 400 and "31 March 2027" in r.json()["detail"]
+    assert r.status_code == 400 and "free for every family" in r.json()["detail"]
     r = c.post("/api/v1/pay/upi/start", headers=H, json={"kind": "plan", "plan": "family", "period": "month"})
     assert r.status_code in (400, 503)
     if r.status_code == 400:
-        assert "31 March 2027" in r.json()["detail"]
+        assert "free for every family" in r.json()["detail"]
     # the family is still on the free-for-all plan afterwards, with no invoice and no end date
     j = c.get("/api/v1/plans", headers=H).json()
     assert j["current"] == "plus" and j["until"] is None and j["history"] == []

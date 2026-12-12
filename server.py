@@ -308,6 +308,10 @@ from api import dispatch as dispatch_api
 app.include_router(dispatch_api.r)
 from api import mydoctors as mydoctors_api
 app.include_router(mydoctors_api.r)
+from api import saas as saas_api  # noqa: E402   partners subscribe; families are free (11 Dec 2026)
+app.include_router(saas_api.partner_router())
+app.include_router(saas_api.public_router())
+app.include_router(saas_api.admin_router())
 
 # --------------------------------------------------------------------------------------------------
 # Security headers. The app uses inline scripts/styles and a blob: web worker, WebGL and (for SOS)
@@ -477,7 +481,7 @@ TYPES = {
     ".txt": "text/plain; charset=utf-8",
     ".webp": "image/webp",    # with X-Content-Type-Options: nosniff, Safari shows a broken image for a wrong type
     ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".avif": "image/avif",
-    ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".woff": "font/woff", ".ttf": "font/ttf", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive",
+    ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".woff": "font/woff", ".ttf": "font/ttf", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive",
 }
 COMPRESSIBLE = {".html", ".js", ".css", ".json", ".svg", ".webmanifest", ".txt"}
 NO_CACHE = {"index.html", "uh.html", "body.html", "baby.html", "eye.html", "sw.js", "manifest.webmanifest"}
@@ -754,7 +758,7 @@ LEGAL = {
     # the company's public address is support@urbanhealth.in; the admin sign-in address is never shown to the public
     "GRIEVANCE_EMAIL": os.getenv("GRIEVANCE_EMAIL") or os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
     "SUPPORT_EMAIL": os.getenv("SUPPORT_EMAIL") or "support@urbanhealth.in",
-    "UPDATED": os.getenv("POLICY_UPDATED", "4 December 2026"),
+    "UPDATED": os.getenv("POLICY_UPDATED", "11 December 2026"),   # terms: free for families, partner plans (11 Dec 2026)
 }
 
 

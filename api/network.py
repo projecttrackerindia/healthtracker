@@ -3,7 +3,7 @@
 Self-serve: a lab, pharmacy or hospital applies from /partner → Apply (public, rate-limited, de-duplicated by email).
 Admin: a review queue; Approve creates the store (unverified until the licence is checked), the owner's sign-in with a
 one-time password, and marks the application. Settlements: what each partner is owed for a month (orders delivered /
-reports ready), less the platform fee (PARTNER_FEE_PCT, default 8%), so the finance team can pay out and reconcile.
+reports ready), less the platform fee (api/saas.py: 3% by default, 0% during the launch offer), so the finance team can pay out and reconcile.
 """
 from __future__ import annotations
 
@@ -165,11 +165,13 @@ def set_location(aid: str, body: LocIn, a: Admin = Depends(admin_me), db: Sessio
 
 # ---- settlements ------------------------------------------------------------------------------------------------------------
 def fee_pct() -> float:
-    """The platform default, used by any partner without a rate of their own."""
+    """The platform default, used by any partner without a rate of their own: 3% since 11 Dec 2026 (admin-editable in
+    Settlements › SaaS & plans; PARTNER_FEE_PCT only matters when nothing is saved there)."""
+    from .saas import DEFAULT
     try:
-        return float(os.getenv("PARTNER_FEE_PCT", "8"))
+        return float(os.getenv("PARTNER_FEE_PCT", str(DEFAULT["commission"])))
     except ValueError:
-        return 8.0
+        return float(DEFAULT["commission"])
 
 
 def fee_for(s: Store | None) -> float:
@@ -178,6 +180,9 @@ def fee_for(s: Store | None) -> float:
     why the column is nullable rather than defaulting to zero."""
     if s is not None and s.commission_pct is not None:
         return float(s.commission_pct)
+    if s is not None:
+        from .saas import commission     # the platform rate as the admin set it, and the launch offer's 0%
+        return commission(s)
     return fee_pct()
 
 
@@ -254,7 +259,7 @@ def settlements(month: str = "", a: Admin = Depends(admin_me), db: Session = Dep
             hist[p.store_id].append({"month": p.month, "net": p.net, "paidAt": p.paid_at, "ref": p.ref, "status": p.status})
     for r in rows:
         r["history"] = hist.get(r["storeId"], [])
-    return {"month": month, "feePct": fee_pct(), "rows": rows, "daily": [{"day": k, "gross": v} for k, v in sorted(daily.items())], "totals": {"gross": sum(r["gross"] for r in rows), "fee": sum(r["fee"] for r in rows),
+    return {"month": month, "feePct": float(__import__("api.saas", fromlist=["config"]).config(db)["commission"]), "rows": rows, "daily": [{"day": k, "gross": v} for k, v in sorted(daily.items())], "totals": {"gross": sum(r["gross"] for r in rows), "fee": sum(r["fee"] for r in rows),
             "payable": sum(r["payableToPartner"] for r in rows), "dueFromPartners": sum(r["dueFromPartner"] for r in rows), "orders": sum(r["orders"] for r in rows)}}
 
 

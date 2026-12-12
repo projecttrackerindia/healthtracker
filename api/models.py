@@ -1942,3 +1942,46 @@ class AiSwitchLog(Base):
     reason: Mapped[str] = mapped_column(String(300), default="")
     at: Mapped[int] = mapped_column(Integer, default=now, index=True)
     sig: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+class StorePlan(Base):
+    """A partner's software subscription (api/saas.py, 11 Dec 2026). One row per store; a store without a row is on Listed.
+
+    plan:   listed (free, commission only) · daily (the software) · group (daily for several branches)
+    status is worked out from the dates, not stored: trial while trial_until is ahead, active while paid_until is ahead,
+    grace for a few days after that, then lapsed (Daily tools ask to renew; orders from the app keep coming)."""
+    __tablename__ = "store_plans"
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    plan: Mapped[str] = mapped_column(String(12), default="listed")
+    period: Mapped[str] = mapped_column(String(8), default="month")        # month | year: what they last paid for
+    branches: Mapped[int] = mapped_column(Integer, default=1)               # group: branches paid for, this one included
+    trial_until: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    paid_until: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    commission_free_until: Mapped[int | None] = mapped_column(Integer, nullable=True)   # launch offer: 0% until then
+    cancel_at_end: Mapped[bool] = mapped_column(Boolean, default=False)    # moves to Listed when the paid time ends
+    source: Mapped[str] = mapped_column(String(16), default="")            # signup | admin | existing
+    created: Mapped[int] = mapped_column(Integer, default=now)
+    updated: Mapped[int] = mapped_column(Integer, default=now, onupdate=now)
+
+
+class StoreInvoice(Base):
+    """One payment for a partner's plan: a GST invoice the owner can download. Amounts in whole rupees."""
+    __tablename__ = "store_invoices"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("si"))
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
+    number: Mapped[str] = mapped_column(String(24), default="", index=True)    # UHP-202612-00001, given when paid
+    plan: Mapped[str] = mapped_column(String(12))
+    period: Mapped[str] = mapped_column(String(8))                          # month | year
+    branches: Mapped[int] = mapped_column(Integer, default=1)
+    base: Mapped[int] = mapped_column(Integer, default=0)                   # before GST
+    gst: Mapped[int] = mapped_column(Integer, default=0)
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), default="pending")      # pending | paid | void
+    provider: Mapped[str] = mapped_column(String(16), default="")           # razorpay | manual | demo
+    ref: Mapped[str] = mapped_column(String(80), default="")                # payment id, UTR or note
+    order_ref: Mapped[str] = mapped_column(String(64), default="", index=True)   # the Razorpay order this pays
+    covers_from: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    covers_to: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    by: Mapped[str] = mapped_column(String(160), default="")
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+    paid_at: Mapped[int | None] = mapped_column(Integer, nullable=True)

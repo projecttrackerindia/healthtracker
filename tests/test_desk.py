@@ -166,7 +166,7 @@ def test_plan_request_and_branches():
                      active=True, verified=True, owner_email=f"BOSS{tag}@p.test"))
     o, st = client(f"owner{tag}@p.test"), client(f"staff{tag}@p.test")
     r = o.get("/api/partner/plan", headers=H).json()
-    assert r["plan"] == "listed" and r["invoices"] == [] and r["prices"]["daily"] is None
+    assert r["plan"] == "listed" and r["invoices"] == [] and r["prices"]["daily"] == 499 and r["prices"]["listed"] == 0   # the SaaS price list (11 Dec 2026)
     assert st.post("/api/partner/plan/request", headers=H, json={"plan": "daily"}).status_code == 403
     assert o.post("/api/partner/plan/request", headers=H, json={"plan": "daily"}).json()["requested"]["plan"] == "daily"
     assert o.get("/api/partner/plan", headers=H).json()["requested"]["plan"] == "daily"
