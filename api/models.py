@@ -268,6 +268,22 @@ class Admin(Base):
     last_login: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
+class VerifyDecision(Base):
+    """One decision in the partner approval queue (Admin › Partners › Verification): who looked at which partner,
+    what they ticked as checked, and what they decided — approve, reject (with the reason the partner is sent),
+    ask for more information, or the partner sending a new document. Never edited; the newest row is the state."""
+
+    __tablename__ = "verify_decisions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    subject: Mapped[str] = mapped_column(String(48), index=True)     # store:<id> | user:<id> | app:<id>
+    name: Mapped[str] = mapped_column(String(160), default="")
+    decision: Mapped[str] = mapped_column(String(16))                 # approve | approve1 | reject | info | resubmitted
+    reason: Mapped[str] = mapped_column(String(600), default="")
+    checks: Mapped[list | None] = mapped_column(JSON, nullable=True)  # the manual checks the admin ticked
+    by: Mapped[str] = mapped_column(String(160), default="")
+    t: Mapped[int] = mapped_column(Integer, default=now, index=True)
+
+
 class Audit(Base):
     __tablename__ = "audit"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

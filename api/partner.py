@@ -185,6 +185,15 @@ def logout(response: Response):
     return {"ok": True}
 
 
+def _review_for(db: Session, u: PartnerUser) -> dict | None:
+    """A doctor's or pharmacist's latest answer from the approval queue, when it asks something of them."""
+    if u.role not in ("doctor", "pharmacist") or u.verified:
+        return None
+    from .models import VerifyDecision
+    d = db.scalar(select(VerifyDecision).where(VerifyDecision.subject == f"user:{u.id}").order_by(VerifyDecision.id.desc()).limit(1))
+    return {"state": "rejected" if d.decision == "reject" else "info", "reason": d.reason, "t": d.t} if d and d.decision in ("reject", "info") else None
+
+
 def me_json(db: Session, u: PartnerUser) -> dict:
     s = db.get(Store, u.store_id)
     open_orders = db.scalar(select(func.count(Order.id)).where(Order.store_id == u.store_id, Order.status.notin_(("delivered", "ready", "cancelled", "refunded", "returned")))) or 0
@@ -193,7 +202,8 @@ def me_json(db: Session, u: PartnerUser) -> dict:
     return {"user": {"id": u.id, "name": u.name, "email": "" if u.email.endswith(".invalid") else u.email,
                      "phone": u.phone, "role": u.role, "mustChange": u.must_change,
                      "rating": u.rating or 0, "ratingN": u.rating_n or 0, "regNo": u.reg_no or "", "specialty": getattr(u, "specialty", "") or "", "languages": u.languages or "", "fee": getattr(u, "fee", 0) or 0, "videoFee": getattr(u, "video_fee", 0) or 0,
-                     "verified": bool(u.verified), "regDoc": bool(u.reg_doc), "regExpiry": u.reg_expiry or "", "totp": bool(u.totp_secret)},
+                     "verified": bool(u.verified), "regDoc": bool(u.reg_doc), "regExpiry": u.reg_expiry or "", "totp": bool(u.totp_secret),
+                     "review": _review_for(db, u)},
             "store": {"id": s.id, "kind": s.kind, "name": s.name, "verified": s.verified, "active": s.active, "address": s.address, "area": s.area, "city": s.city, "phone": s.phone,
                       "lat": s.lat, "lng": s.lng,
                       "hours": s.hours, "open24": s.open_24h, "licence": s.licence, "rating": s.rating, "ratingN": s.rating_n, "homeCollection": s.home_collection,
@@ -357,6 +367,8 @@ async def my_certificate(request: Request, db: Session = Depends(get_db, scope="
     fid = "reg_" + u.id + "_" + _s.token_hex(4)
     storage.put(db, "pcred_" + u.store_id, fid, data, mime, ("registration · possibly edited: " + "; ".join(ed))[:120] if ed else "registration", "partner:" + u.id)
     u.reg_doc, u.reg_expiry, u.verified, u.verify_by = fid, exp, False, ""
+    from .models import VerifyDecision
+    db.add(VerifyDecision(subject=f"user:{u.id}", name=u.name or u.phone, decision="resubmitted", reason="New certificate uploaded", by="partner:" + u.id))
     return {"ok": True, "regExpiry": exp, "verified": False}
 
 
