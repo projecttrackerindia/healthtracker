@@ -783,6 +783,12 @@ def list_records(pid: str, kind: str = "", since: str = "", u: User = Depends(ne
         j = rec_json(x)
         if x.kind == "report" and j.get("findings"):
             rejudge(j["findings"], sex)
+        if x.kind == "report" and "spots" not in j and j.get("impression"):   # saved before spots (Dec 2026): read the printed impression
+            try:
+                from . import spots as _spots
+                j["spots"] = _spots.parse(j["impression"])
+            except Exception:
+                j["spots"] = []
         out.append(j)
     return out
 
@@ -802,6 +808,9 @@ def add_record(pid: str, body: RecordIn, request: Request, u: User = Depends(nee
             d = decrypt(m.blob) or {}
             if d.get("active") is not False and med_key(d.get("name")) == k:
                 raise HTTPException(409, f"{d.get('name')} is already in the medicines list. Edit it instead of adding it again.")
+    if body.kind == "report" and "spots" in body.data:   # only well-formed spots are kept, their marks worked out from the words
+        from . import spots as _spots
+        body.data["spots"] = _spots.clean(body.data.get("spots"))
     x = HealthRecord(person_id=p.id, kind=body.kind, blob=encrypt(body.data), day=body.day, by_user=u.id)
     db.add(x)
     db.flush()
@@ -1298,7 +1307,7 @@ async def upload_report(pid: str, request: Request, file: UploadFile = File(...)
     rec = {"title": str(title).strip()[:80],
            "doc": "prescription" if doc == "prescription" else "report", "doctor": reading.get("doctor", ""), "date": doc_date(reading, txt),
            "findings": reading.get("findings", []), "medicines": reading.get("medicines", []), "summary": reading.get("summary", ""), "impression": str(reading.get("impression") or "")[:1200],
-           "focus": reading.get("focus", []), "followups": reading.get("followups", []) + reading.get("tests_needed", []),
+           "focus": reading.get("focus", []), "spots": reading.get("spots", []), "followups": reading.get("followups", []) + reading.get("tests_needed", []),
            "questions": reading.get("questions_for_doctor", []), "warnings": reading.get("warnings", []),
            "engine": reading.get("engine", ""), "mime": mime, "name": (file.filename or "")[:120], "checked": False,
            "sha": sha, "sig": _sig(reading.get("findings"))}

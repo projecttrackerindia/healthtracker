@@ -1939,7 +1939,7 @@ async function boot(d){DATA=d;applyStage();{const NOORG=/\bhiv\b|hbsag|hepatitis
  KIDB=kidBand();KID=null;SET=await loadSex(sex,false);build(SET);if(KIDB){try{await kidApply(KIDB)}catch(e){KID=null}}shape();/* start fetching the website body now, so it is ready by the time the body view opens */setTimeout(()=>{try{if(sbOk())sbLoad()}catch(_){}},0);HOME0={z:HOME.z,y:HOME.y};$('#load').style.display='none';
  modes();const st=d.start||'';VIEW=null;VSTACK=[];
  const [k,arg]=[st.split(':')[0],st.slice(st.indexOf(':')+1)];
- if(k==='organ'||k==='focus')await vshow(arg==='heart'?{k:'heart'}:{k:'organ',o:arg});else if(k==='report')await vshow({k:'report',rid:arg});else if(k==='med')await vshow({k:'med',name:arg});
+ if(k==='organ'||k==='focus')await vshow(arg==='heart'?{k:'heart'}:{k:'organ',o:arg});else if(k==='report')await vshow({k:'report',rid:arg});else if(k==='spot'&&typeof spGo==='function'){VIEW={k:'body'};spGo(arg);VSTACK=[]}else if(k==='med')await vshow({k:'med',name:arg});
  else if(st==='pain')painStart();else if(st==='heartv')await vshow({k:'heart'});else if(st==='baby'||st==='credits')await mode(st);else await vshow({k:'body'});
  if((navigator.connection||{}).type==='wifi'||U.hd)setTimeout(detail,1500)}
 /* ===== Pain map (Nov 2026): before a visit the family taps where it hurts on the glass body, then four quick choices.
@@ -2041,7 +2041,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.ty
 /* ?e=1: embedded in another screen (the doctor's consult): the body and its organ tags only, no page chrome */
 if(/[?&]e=1\b/.test(location.search)){document.body.classList.add('emb');const st=document.createElement('style');st.textContent='body.emb .top,body.emb #zbar,body.emb #card,body.emb #extra{display:none!important}';document.head.appendChild(st)}
 /* preview without the app: /body?demo */
-fit();frame();</script><script src="/organs2.js?v=14"></script><script>
+fit();frame();</script><script src="/organs2.js?v=14"></script><script src="/spots.js?v=1"></script><script>
 if(/[?&]demo\b/.test(location.search)){const d={person:{name:'You',age:35,sex:'male'},findings:[],meds:[],vitals:null,canWrite:false};boot(d).catch(()=>bootFail(d))}
 send('ready');
 
