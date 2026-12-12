@@ -649,6 +649,7 @@ def join_link(request: Request, token: str = ""):
 PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account")
 CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/kiosk", "/desk", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
+CRAWL_ALLOWED = ("/s/home/", "/s/img/", "/s/fonts/")
 
 
 def _origin(request: Request) -> str:
@@ -670,6 +671,9 @@ def robots(request: Request):
     else:
         lines = ["User-agent: *"]
         lines += [f"Disallow: {p}" for p in CRAWL_BLOCKED]
+        # The public pages load their scripts, 3D models, images and fonts from these folders under /s/. Google takes
+        # the longest matching rule, so these win over "Disallow: /s/" and it can render the pages as visitors see them.
+        lines += [f"Allow: {p}" for p in CRAWL_ALLOWED]
         lines += ["", f"Sitemap: {_origin(request)}/sitemap.xml", ""]
         body = "\n".join(lines)
     return Response(body, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
@@ -735,12 +739,10 @@ def _partner_entries(origin: str) -> str:
 def sitemap(request: Request):
     import xml.sax.saxutils as _x
     origin = _origin(request)
-    # lastmod is the file's own mtime: it changes when the page changes and not when the server restarts, which is
-    # exactly what the spec asks for. A wrong lastmod is worse than none — Google stops trusting the field.
+    # No lastmod: inside the image every file's mtime is the day it was built, so each deploy would claim every page
+    # changed that day. A wrong lastmod is worse than none — Google stops trusting the field.
     def entry(path: str) -> str:
-        f = SITE / {"/": "home/index.html", "/hospital-bag": "home/bag.html", "/hospital-bag/policies": "home/policies.html"}.get(path, path.strip("/") + ".html")
-        when = datetime.fromtimestamp(f.stat().st_mtime, tz=timezone.utc).date().isoformat() if f.exists() else ""
-        mod = f"<lastmod>{when}</lastmod>" if when else ""
+        mod = ""
         pri = "1.0" if path == "/" else ("0.8" if path == "/hospital-bag" else "0.3")
         return f"<url><loc>{_x.escape(origin + path)}</loc>{mod}<priority>{pri}</priority></url>"
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
@@ -867,11 +869,18 @@ def classic_shell(request: Request, rest: str = ""):
     return RedirectResponse("/app", status_code=308)
 
 
+HASHED = __import__("re").compile(r"\.[0-9a-f]{8}\.(glb|m4a|png|jpg|webp|js|css|woff2)$")
+
+
 @app.api_route("/s/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def site_assets(rest: str, request: Request):
     p = (SITE / rest).resolve()
     if SITE not in p.parents or not p.is_file():
         raise HTTPException(404)
+    # A name with a content hash (heart.22379efa.glb) never changes: a new version gets a new name. Browsers may keep
+    # those for a year; everything else is checked again after a day.
+    if HASHED.search(p.name):
+        return _send(p, request, "public, max-age=31536000, immutable")
     return _send(p, request, "public, max-age=86400")
 
 
