@@ -198,11 +198,11 @@ PAGES: dict[str, dict] = {
         "lead": "In an emergency there is no time to unlock a phone, find a number and explain where you are. Hold SOS for one second and Urban Health does those three things for you.",
         "sections": [
             ("What happens when you hold SOS", "<ol><li><b>108 is called</b>, on speaker, so you can talk with your hands free.</li>"
-             "<li><b>Your family is told where you are</b>, with your location kept live for the next hour.</li>"
+             "<li><b>Your family is told where you are</b>, with a link to your live location.</li>"
              "<li><b>Your Medical ID is ready</b> for the paramedics: blood group, allergies and the medicines you take.</li>"
              "<li><b>The nearest hospital with an emergency room</b> is shown, with directions shared.</li></ol>"
              "<p>If it was a mistake, one tap on \"I'm safe\" cancels it.</p>"),
-            ("Even when the phone is locked", "<p>SOS also works from the lock screen, and with five presses of the power button, so it can be reached when there is no time to open the app.</p>"),
+            ("Even when the phone is locked", "<p>Put your Medical ID on your lock screen, so paramedics can see your blood group, allergies and medicines without unlocking your phone.</p>"),
             ("Set it up before you need it", "<p>Fill in your Medical ID and choose who in the family is told. It takes a minute, and it is the minute that matters most when something goes wrong. "
              "Your Medical ID is part of your <a href=\"/family-health-records\">family health record</a>.</p>"),
             ("Know the numbers", "<p>In India, call <a href=\"tel:112\">112</a> for any emergency, or <a href=\"tel:108\">108</a> for an ambulance. Urban Health helps you reach help faster; it does not replace these services.</p>"),
