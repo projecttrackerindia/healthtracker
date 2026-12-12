@@ -212,7 +212,7 @@ def me_json(db: Session, u: PartnerUser) -> dict:
             "counts": {"openOrders": open_orders, "pendingAppointments": pending_appts, "unreadMessages": unread,
                        # samples in the lab still waiting for their report (the lab's Reports badge)
                        "reportsDue": (db.scalar(select(func.count(Order.id)).where(Order.store_id == u.store_id, Order.kind == "lab",
-                                                                               Order.status.in_(("collected", "processing")))) or 0) if s and s.kind == "lab" else 0,
+                                                                               Order.status.in_(("collected", "processing")))) or 0) if s and s.kind in ("lab", "hospital") else 0,
                        "unitRequests": _unit_new(db, s) if s and s.kind == "bloodbank" else 0}}
 
 
