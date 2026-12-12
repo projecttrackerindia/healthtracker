@@ -231,6 +231,15 @@ code{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F1F
 /* sign-in: the hospital doodle behind the form card, its white version on the blue panel */
 .sl { background:url(/brand/doodle-w.svg) 0 0/480px 480px repeat,linear-gradient(160deg,#3A7BFF,#1D5BD8 45%,#123FA8) }
 .sr2 { background:#F3F5F9 url(/brand/doodle.svg) 0 0/480px 480px repeat }
+
+/* Phone: the bottom bar is a floating island, like the family app and the technician app (12 Dec 2026). */
+@media (max-width:900px){
+ nav.side{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:32px!important;
+  border:1px solid rgba(11,18,32,.07)!important;background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 12px 32px rgba(11,18,32,.16),0 2px 6px rgba(11,18,32,.06)!important;overflow:hidden}
+ nav.side .nav{border-radius:26px!important}
+ nav.side{overflow-x:auto!important;scrollbar-width:none}nav.side::-webkit-scrollbar{display:none}.view{padding-bottom:120px!important}
+}
 </style>
 </head>
 <body>

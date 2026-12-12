@@ -516,6 +516,15 @@ nav .pmore{display:flex}
 @media (min-width:861px){.memenu.more .mnav{display:block!important}.memenu.more>:not(.mnav){display:none!important}}
 /* the install prompt sits above the phone tab bar, never over the page heading */
 @media (max-width:860px){.ufx-bar{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;animation:none!important}}
+
+/* Phone: the bottom bar is a floating island, like the family app and the technician app (12 Dec 2026). */
+@media (max-width:860px){
+ aside{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:32px!important;
+  border:1px solid rgba(11,18,32,.07)!important;background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 12px 32px rgba(11,18,32,.16),0 2px 6px rgba(11,18,32,.06)!important;overflow:hidden}
+ aside nav button{border-radius:26px!important}
+ .memenu{bottom:96px!important}main{padding-bottom:190px!important}
+}
 </style>
 <script src="/geopick.js?v=5" defer></script>
 </head>
@@ -1653,7 +1662,7 @@ function applyView(){/* Start free (11 Dec 2026): a partner signs up themselves 
   <div class="sfree" style="margin-top:16px;padding-top:14px;border-top:1px solid #EEF0F4;font-size:13.5px;color:var(--mute);line-height:1.5" id="sfree"></div></div></div>`;
  const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN');
  fetch('/api/v1/partner/pricing').then(r=>r.json()).then(p=>{const o=p.offer||{},gst=p.gstIncluded?'':' + GST';
-  $('#sup').innerHTML=o.on?`<b style="color:var(--ink,#0B1220)">Free for ${Math.round(o.trialDays/30)} months.</b> Then ${rs(p.daily.month)} a month${gst} (hospitals ${rs(p.hospital.month)}), or pay yearly and save. Families near you find you in the app, and you run billing, queue and reports here.`:`Daily from ${rs(p.daily.month)} a month${gst} (hospitals ${rs(p.hospital.month)}). Families near you find you in the app, and you run billing, queue and reports here.`;
+  $('#sup').innerHTML=o.on?`<b style="color:var(--ink,#0B1220)">Free for ${Math.round(o.trialDays/30)} months.</b> Then ${rs(p.daily.month)} a month${gst} (hospitals ${rs(p.hospital.month)}), or pay yearly and save. Families near you find you in the app, and you run billing, queue and reports here.`:`Pro from ${rs(p.daily.month)} a month${gst} (hospitals ${rs(p.hospital.month)}). Families near you find you in the app, and you run billing, queue and reports here.`;
   $('#sfree').innerHTML=`${o.on&&o.zeroCommissionDays?`<b>0% commission for ${Math.round(o.zeroCommissionDays/30)} months</b>, then ${p.commission}% only on orders the app brings you. `:`${p.commission}% only on orders the app brings you. `}Nothing on walk-ins or your own customers. Cancel any time. Urban Health stays free for families, always.`;
   $('#sterms').innerHTML=`I hold the licences stated, will serve families at the listed prices, and accept the <a href="/terms" target="_blank">partner terms</a> (${o.on&&o.zeroCommissionDays?`0% for ${Math.round(o.zeroCommissionDays/30)} months, then `:''}${p.commission}% on orders through the app, settled monthly).`}).catch(()=>{});
  let flow='',email='';
@@ -1677,7 +1686,7 @@ async function billBar(){const el=document.getElementById('pbill');if(!el||!ME||
  try{if(!window.__bill||Date.now()-(window.__billAt||0)>600000){window.__bill=await api('/billing',{quiet:true});window.__billAt=Date.now()}}catch(_){return}
  const b=window.__bill,d=t=>new Date(t*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'});let t='',cls='';
  if(b.status==='grace'){t=`Your ${b.name} time ended on ${d(b.runsUntil)}. Renew to keep billing, queue and reports running.`;cls='a'}
- else if(b.status==='lapsed'){t='The Daily tools are paused. Your data is safe; renew to use them again.';cls='r'}
+ else if(b.status==='lapsed'){t='The Pro tools are paused. Your data is safe; renew to use them again.';cls='r'}
  else if(b.status==='trial'&&b.daysLeft<=14){t=`Your free trial ends in ${b.daysLeft} day${b.daysLeft===1?'':'s'}. Choose monthly or yearly to keep going.`;cls='t'}
  else if(!b.verified){t="Families can't see you yet: our team is checking your licence, usually within 2 working days.";cls='n'}
  if(!t||view==='plan'){el.hidden=true;return}
