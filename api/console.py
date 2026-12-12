@@ -274,6 +274,12 @@ def _env(*k: str) -> bool:
     return all(os.getenv(x) for x in k)
 
 
+def _routes_ok() -> bool:
+    """True once a server key is set and Google has not refused a routes call in the last hour."""
+    from .places import routes_status
+    return routes_status()["google"]
+
+
 @r.get("/setup")
 def setup(a: Admin = Depends(admin_me), db: Session = Depends(get_db, scope="function")):
     from . import messaging
@@ -300,6 +306,10 @@ def setup(a: Admin = Depends(admin_me), db: Session = Depends(get_db, scope="fun
          "why": "A new order texts the lab owner; without it they see it only in the portal.", "how": "Register the alert template on DLT, then add MSG91_AUTH_KEY and MSG91_SOS_FLOW_ID.", "go": ""},
         {"key": "maps", "group": "Services", "name": "Google Maps", "ok": _env("GOOGLE_MAPS_KEY"), "now": "OpenStreetMap in use" if not _env("GOOGLE_MAPS_KEY") else "",
          "why": "Optional. OpenStreetMap works; Google gives sharper street detail.", "how": "Add GOOGLE_MAPS_KEY restricted to urbanhealth.in.", "go": "", "optional": True},
+        {"key": "routes", "group": "Services", "name": "Road routes on tracking maps", "ok": _routes_ok(),
+         "now": "" if _routes_ok() else "straight-line routes and estimated minutes",
+         "why": "Optional. With the Routes API the technician and rider maps follow real roads and show traffic-aware minutes.",
+         "how": "Enable the Routes API on the server key (GOOGLE_MAPS_SERVER_KEY) in Google Cloud and add it to the key's API restrictions.", "go": "", "optional": True},
         {"key": "pay", "group": "Services", "name": "Online payments", "ok": _env("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"), "now": "UPI and cash only" if not _env("RAZORPAY_KEY_ID") else "",
          "why": "Optional. Cash and UPI at the door already work.", "how": "Create a Razorpay account, then add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.", "go": "", "optional": True},
         {"key": "files", "group": "Services", "name": "Document storage bucket", "ok": _env("S3_BUCKET"), "now": "in the database" if not _env("S3_BUCKET") else "",

@@ -1,6 +1,6 @@
 /* GeoPick — one place picker for families, partners and admin.
-   Full-screen map (Google in its normal colours when the key works, OpenStreetMap otherwise), a fixed pin with a
-   callout, a search bar with suggestions (Google Places when enabled, our /api/v2/geo/search otherwise),
+   Full-screen map (the shared /umap.js: Google Maps in the brand style when the key works, OpenStreetMap otherwise), a fixed pin with a
+   callout, a search bar with suggestions as you type (our /api/v2/geo/search: Google Places on the server key, then OpenStreetMap),
    "Use current location", and a card with the place name and a Confirm button.
 
    GeoPick.open({start:{lat,lng}, callout:'…', hint:'…', heading:'SELECT LOCATION', confirm:'Confirm location',
@@ -14,36 +14,25 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const km = (a, b) => { const R = 6371, dl = (b.lat - a.lat) * Math.PI / 180, dg = (b.lng - a.lng) * Math.PI / 180, x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 
-  // ---- Google Maps, loaded once, with the Places library; any key error falls back to OpenStreetMap for a day ----
-  let G = null;
-  const badKey = () => { try { return Date.now() - (+localStorage.getItem("uh-gm-bad") || 0) < 864e5; } catch (_) { return false; } };
-  window.gm_authFailure = function () { G = false; try { localStorage.setItem("uh-gm-bad", String(Date.now())); } catch (_) {} document.querySelectorAll("[data-gp-map]").forEach((el) => el.__redo && el.__redo()); };
-  async function google() {
-    if (G !== null) return G;
-    if (window.google && google.maps && google.maps.Map) return (G = google.maps);
-    if (badKey()) return (G = false);
-    try {
-      const c = await get("/api/v1/config"), k = c.maps && c.maps.provider === "google" && c.maps.key;
-      if (!k) return (G = false);
-      await new Promise((res) => { window.__gpcb = res; const s = document.createElement("script"); s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(k) + "&callback=__gpcb&loading=async&v=weekly"; s.async = true; s.onerror = () => res(); document.head.appendChild(s); setTimeout(res, 8000); });
-      G = window.google && google.maps && google.maps.Map ? google.maps : false;
-    } catch (_) { G = false; }
-    return G;
+  // ---- the map: the shared module (/umap.js) — Google Maps in the brand style when the key works, OpenStreetMap otherwise ----
+  let UL = null;
+  function umap() {
+    if (window.UMap) return Promise.resolve(window.UMap);
+    return UL || (UL = new Promise((res) => { const s = document.createElement("script"); s.src = "/umap.js?v=1"; s.onload = () => res(window.UMap || null); s.onerror = () => res(null); document.head.appendChild(s); }));
+  }
+  async function google() { const U = await umap(); return U ? U.google() : false; }
+  async function mount(el, c, on) {
+    const U = await umap();
+    if (!U) return osm(el, c, on);
+    const M = await U.map(el, { center: c, zoom: 17, style: "pick", controls: true, gesture: "greedy" });
+    M.on("dragstart", () => on.drag && on.drag());
+    M.on("idle", () => on.move(M.center()));
+    return { set: (p) => M.view(p, Math.max(M.zoom() || 0, 17)), me: (p) => M.pin("me", p, { kind: "me", z: 5 }), get: () => M.center() };
   }
 
-  // ---- the map: Google or a small OpenStreetMap tile viewer with drag and pinch-free zoom buttons ----
-  async function mount(el, c, on, noG) {
-    const g = noG ? false : await google();
-    el.dataset.gpMap = 1;
-    const api = { set() {}, get: () => c };
-    el.__redo = () => { el.innerHTML = ""; mount(el, c, on, true).then((m) => { api.set = m.set; }); };
-    if (g) {
-      const m = new g.Map(el, { center: c, zoom: 17, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false });
-      m.addListener("dragstart", () => on.drag && on.drag());
-      m.addListener("idle", () => { const p = m.getCenter(); c = { lat: p.lat(), lng: p.lng() }; on.move(c); });
-      api.set = (p) => { m.panTo(p); if (m.getZoom() < 16) m.setZoom(17); };
-      return api;
-    }
+  // ---- last resort when /umap.js cannot load: a small OpenStreetMap tile viewer with drag and zoom buttons ----
+  function osm(el, c, on) {
+    const api = { set() {}, me() {}, get: () => c };
     let Z = 17; const T = 256;
     const px = (lat, lng) => { const s = T * 2 ** Z, x = (lng + 180) / 360 * s, r = lat * Math.PI / 180, y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s; return [x, y]; };
     const ll = (x, y) => { const s = T * 2 ** Z, lng = x / s * 360 - 180, n = Math.PI - 2 * Math.PI * y / s; return { lat: 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))), lng }; };
@@ -87,16 +76,16 @@
 .gp-tip{background:#0B1220;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.3;text-align:center;margin-bottom:9px;white-space:nowrap;position:relative;transition:opacity .15s}.gp-pin.up .gp-tip{opacity:0}
 .gp-tip:after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#0B1220;transform:translateX(-50%) rotate(45deg)}
 .gp-sh{position:absolute;left:50%;top:50%;width:14px;height:5px;border-radius:50%;background:rgba(0,0,0,.35);transform:translate(-50%,-2px)}
-.gp-me{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gp-ch,200px) + 12px);z-index:3;border:1px solid #1D5BD8;color:#1D5BD8;background:#fff;border-radius:20px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+.gp-me{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gp-ch,200px) + 12px);z-index:3;border:1px solid #2F5BFF;color:#2F5BFF;background:#fff;border-radius:20px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
 .gp-card{position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:18px 18px max(18px,env(safe-area-inset-bottom));z-index:3}
 .gp-k{font-size:12px;font-weight:600;letter-spacing:.4px;color:#646D7E}.gp-t{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.3px;display:flex;gap:8px;align-items:center}
 .gp-s{margin:3px 0 0;color:#646D7E;font-size:14px}.gp-v{margin-top:9px;font-size:13.5px}.gp-warn{margin-top:9px;font-size:13px;color:#B45309}
-.gp-ok{display:block;width:100%;margin-top:14px;height:52px;border:0;border-radius:26px;background:#1D5BD8;color:#fff;font:inherit;font-weight:600;font-size:17px;cursor:pointer}.gp-ok:disabled{opacity:.5}
+.gp-ok{display:block;width:100%;margin-top:14px;height:52px;border:0;border-radius:26px;background:#2F5BFF;color:#fff;font:inherit;font-weight:600;font-size:17px;cursor:pointer}.gp-ok:disabled{opacity:.5}
 .gp-zoom{position:absolute;right:12px;bottom:34px;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);overflow:hidden;z-index:1}.gp-zoom button{width:40px;height:40px;border:0;background:#fff;font-size:20px;cursor:pointer}.gp-zoom button+button{border-top:1px solid #EEE}
 .gp-osm{position:absolute;left:8px;bottom:28px;font-size:10px;background:rgba(255,255,255,.75);padding:1px 4px;border-radius:4px}
 @media (min-width:700px){.gp{background:rgba(0,0,0,.45);align-items:center}.gp-w{height:min(92vh,860px);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}}`;
 
-  const PIN = '<svg width="42" height="54" viewBox="0 0 34 46"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="#E5484D"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>';
+  const PIN = '<svg width="42" height="54" viewBox="0 0 34 46"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="#2F5BFF" stroke="#fff" stroke-width="1.5"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>';
   const LOOK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#646D7E" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
   const DOT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646D7E" stroke-width="2"><path d="M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
 
@@ -147,7 +136,7 @@
         // Laptops and desktops have no GPS: the browser guesses from Wi-Fi or the internet connection, often kilometres off.
         approx = fix.acc > 150 ? fix.acc : 0;
         try { sessionStorage.setItem("gp-last", JSON.stringify(fix)); } catch (_) {}
-        M && M.set(fix);
+        M && M.set(fix); M && M.me && M.me(fix);
         if (approx) setTimeout(() => q.focus(), 400);
       }, (e) => { if (b) b.textContent = "◎ Use current location"; if (!quiet) alert(e.code === 1 ? "Location is blocked. Allow it for this site in the browser, or search and move the map yourself." : "Couldn't get your location. Search or move the map instead."); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
     };

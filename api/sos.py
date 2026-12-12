@@ -309,7 +309,7 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 .top{background:var(--red);color:#fff;padding:max(16px,env(safe-area-inset-top)) 18px 18px}.top small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}.top h1{margin:4px 0 0;font-size:24px;line-height:1.2}.top p{margin:6px 0 0;font-size:13px;opacity:.9}
 .wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}.card{background:var(--card);border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;padding:0 16px}.btn.red{background:var(--red)}.btn.s{background:#e8eaf2;color:var(--ink)}
-iframe{width:100%;height:300px;border:0;border-radius:14px;background:#dfe3ee}.sum{white-space:pre-line;font-size:14px}.mute{color:var(--mute);font-size:13px}
+iframe,.um{width:100%;height:300px;border:0;border-radius:14px;background:#dfe3ee}.um{position:relative;overflow:hidden}.sum{white-space:pre-line;font-size:14px}.mute{color:var(--mute);font-size:13px}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--red)}.live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:p 1.2s infinite}@keyframes p{50%{opacity:.2}}
 .ended{background:#14151b;color:#fff}
 </style></head><body>
@@ -320,8 +320,15 @@ iframe{width:100%;height:300px;border:0;border-radius:14px;background:#dfe3ee}.s
 <div class="card"><b>Medical ID</b><p class="sum" id="sum" style="margin:6px 0 0"></p></div>
 <p class="mute">This page was created when __NAME__ pressed SOS in __APP__. It updates by itself while the alert is open. If you are nearby, call 112 (police, fire, ambulance) or 108 (ambulance).</p>
 </div>
+<script src="/umap.js?v=1"></script>
 <script>
-const T=location.pathname.split('/').pop();let lastKey='';
+const T=location.pathname.split('/').pop();let lastKey='',UM=null;
+/* The shared map module: Google Maps with the SOS pin, the path so far and the accuracy ring; Google's embed if it is not available */
+async function drawMap(j){const el=document.getElementById('map'),p={lat:j.loc.lat,lng:j.loc.lng};
+ try{if(window.UMap&&await UMap.google()){if(!UM){el.innerHTML='';el.className='um';UM=await UMap.map(el,{center:p,zoom:16,controls:true,gesture:'cooperative'})}
+  UM.pin('sos',p,{kind:'sos',z:10,anim:UM.had?900:0,title:j.name});if(j.loc.acc)UM.circle('acc',p,j.loc.acc,{color:'#E11D48',fill:.08});
+  if(j.trail&&j.trail.length>1)UM.line('trail',j.trail.map(x=>[x[1],x[2]]),{color:'#E11D48',width:4});if(!UM.had||!UM.inView(p))UM.view(p,UM.had?null:16);UM.had=1;return}}catch(e){}
+ el.innerHTML=`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${j.loc.lat},${j.loc.lng}&z=16&output=embed" title="Map"></iframe>`}
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function tick(){let j;try{const r=await fetch('/api/v1/sos/t/'+encodeURIComponent(T),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(e){return}
  document.getElementById('h').textContent=j.active?j.name+' needs help':j.name+' is safe now';
@@ -331,11 +338,18 @@ async function tick(){let j;try{const r=await fetch('/api/v1/sos/t/'+encodeURICo
  if(j.directions)b.push(`<a class="btn" href="${esc(j.directions)}" target="_blank" rel="noopener">🧭 Directions</a>`);if(j.maps)b.push(`<a class="btn s" href="${esc(j.maps)}" target="_blank" rel="noopener">Open in Google Maps</a>`);
  document.getElementById('btns').innerHTML=b.join('');
  document.getElementById('sum').textContent=j.summary||'No Medical ID details were shared.';
- if(j.loc){const key=j.loc.lat.toFixed(5)+','+j.loc.lng.toFixed(5);if(key!==lastKey){lastKey=key;document.getElementById('map').innerHTML=`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${j.loc.lat},${j.loc.lng}&z=16&output=embed" title="Map"></iframe>`}
+ if(j.loc){const key=j.loc.lat.toFixed(5)+','+j.loc.lng.toFixed(5);if(key!==lastKey){lastKey=key;drawMap(j)}
   document.getElementById('acc').textContent=(j.loc.acc?`Accurate to about ${j.loc.acc} m. `:'')+(j.trail&&j.trail.length>1?`${j.trail.length} positions recorded.`:'')}
 }
 tick();setInterval(tick,10000);
 </script></body></html>"""
+
+# The live page draws its map with the site's map module (Google Maps JavaScript API when configured), and falls back to
+# Google's keyless embed. Exactly the hosts the Maps JavaScript API needs, nothing wider.
+PAGE_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com; "
+            "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://www.google.com; "
+            "connect-src 'self' https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com; "
+            "img-src data: https:; worker-src blob:; base-uri 'none'")
 
 
 @r.get("/sos/{token}", include_in_schema=False)
@@ -345,7 +359,7 @@ def public_page(token: str, db: Session = Depends(get_db, scope="function")):
         return HTMLResponse("<!doctype html><meta charset=utf-8><title>Alert ended</title><body style='font-family:system-ui;padding:40px;text-align:center'><h1>This SOS alert is no longer available.</h1><p>If someone needs help now, call 112.</p>", status_code=404)
     page = PAGE.replace("__NAME__", html.escape(a.name)).replace("__APP__", APP)
     return HTMLResponse(page, headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY",
-                                       "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src https://www.google.com; connect-src 'self'; img-src data: https:; base-uri 'none'"})
+                                       "Content-Security-Policy": PAGE_CSP})
 
 
 

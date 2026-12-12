@@ -115,7 +115,10 @@ def config(db: Session = Depends(get_db, scope="function")):
             # public: only whether smart reading is available. The provider and model stay server-side (named in the privacy policy).
             "ai": {"engine": "ai" if AI.available() else "local"},
             "payments": "razorpay" if (os.getenv("RAZORPAY_KEY_ID") and os.getenv("RAZORPAY_KEY_SECRET")) else ("upi" if _upi_on() else "door"), "cities": list(CITIES),
-            "maps": {"provider": "google" if os.getenv("GOOGLE_MAPS_KEY") else "osm", "key": os.getenv("GOOGLE_MAPS_KEY", "")},
+            # the browser key is restricted to our referrers and to the Maps JavaScript API; mapId (optional) turns on
+            # Advanced Markers and cloud styling. Geocoding, Places and Routes go through our server with the server key.
+            "maps": {"provider": "google" if os.getenv("GOOGLE_MAPS_KEY") else "osm", "key": os.getenv("GOOGLE_MAPS_KEY", ""),
+                     "mapId": (os.getenv("GOOGLE_MAPS_MAP_ID") or "").strip()[:64] if os.getenv("GOOGLE_MAPS_KEY") else ""},
             "launch": launch_state()}
 
 
