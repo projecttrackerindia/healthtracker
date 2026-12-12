@@ -1,6 +1,7 @@
 """Delivery of one-time codes.
 
 Email:  RESEND_API_KEY (+ MAIL_FROM)  or  SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS (+ MAIL_FROM)
+WhatsApp: WA_TOKEN + WA_PHONE_ID + WA_TEMPLATE_OTP (approved authentication template), tried before SMS
 SMS:    MSG91_AUTH_KEY + MSG91_TEMPLATE_ID (India, DLT-approved OTP template with ##OTP##)  or
         TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_FROM
 OTP_DEMO=1 returns the code in the API response instead of sending it: for testing only, never in production.
@@ -17,6 +18,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from email.message import EmailMessage
+
+from . import whatsapp
 
 APP = "Urban Health"
 UA = f"{APP}/1.0 (+https://urbanhealth.in)"  # a default urllib User-Agent gets blocked by some providers' bot protection (e.g. Cloudflare)
@@ -40,10 +43,11 @@ def phone_codes() -> bool:
     """Whether one-time codes may go to a mobile number at all. Off on the live server since 7 Dec 2026: Urban Health has no
     working SMS route yet, so every code goes by email (a mobile number signs in with a code sent to the account's email).
     PHONE_CODES=1 turns SMS back on. Local development and the tests keep their mobile flows unless PHONE_CODES=0 is set."""
-    v = os.getenv("PHONE_CODES")
-    if v is not None:
-        return v.strip() == "1"
-    return demo()
+    v = (os.getenv("PHONE_CODES") or "").strip()
+    if v in ("0", "1"):
+        return v == "1"
+    # 12 Dec 2026: an approved WhatsApp code template is a working mobile route on its own, so it turns mobile codes back on
+    return demo() or whatsapp.otp_ready()
 
 
 def sms_mode() -> str:
@@ -51,6 +55,8 @@ def sms_mode() -> str:
     checks the SMS itself (Google handles the Indian DLT registration) and the browser hands us an ID token to verify."""
     if not phone_codes():
         return ""
+    if whatsapp.otp_ready():
+        return "whatsapp"   # first: cheapest in India, no DLT; send_sms falls back to MSG91 / Twilio if a send fails
     if os.getenv("MSG91_AUTH_KEY") and os.getenv("MSG91_TEMPLATE_ID"):
         return "msg91"
     if os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_AUTH_TOKEN"):
@@ -203,18 +209,29 @@ def send_text_sms(to: str, text: str, flow_vars: dict | None = None) -> bool:
     return True
 
 
-def send_sms(to: str, code: str) -> None:
+def send_sms(to: str, code: str) -> str:
+    """Deliver a mobile code. Returns the route used: "whatsapp" or "sms"."""
+    if whatsapp.otp_ready():
+        try:
+            whatsapp.send_otp(to, code)
+            return "whatsapp"
+        except Exception as e:
+            # not on WhatsApp, template paused, token expired…: SMS if there is one, else the caller reports the failure
+            if not ((os.getenv("MSG91_AUTH_KEY") and os.getenv("MSG91_TEMPLATE_ID")) or (os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_AUTH_TOKEN"))):
+                raise
+            print("[otp] whatsapp failed, trying SMS:", str(e)[:200], flush=True)
     if os.getenv("MSG91_AUTH_KEY") and os.getenv("MSG91_TEMPLATE_ID"):
         q = urllib.parse.urlencode({"template_id": os.getenv("MSG91_TEMPLATE_ID"), "mobile": to.lstrip("+"), "otp": code, "otp_expiry": 10})
         req = urllib.request.Request("https://control.msg91.com/api/v5/otp?" + q, method="POST", data=b"{}",
                                      headers={"authkey": os.getenv("MSG91_AUTH_KEY"), "Content-Type": "application/json", "User-Agent": UA})
         urllib.request.urlopen(req, timeout=10).read()
-        return
+        return "sms"
     sid, tok = os.getenv("TWILIO_ACCOUNT_SID"), os.getenv("TWILIO_AUTH_TOKEN")
     body = urllib.parse.urlencode({"To": to, "From": os.getenv("TWILIO_FROM", ""), "Body": f"{code} is your {APP} code. It expires in 10 min. Do not share it."}).encode()
     req = urllib.request.Request(f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", data=body, method="POST",
                                  headers={"Authorization": "Basic " + base64.b64encode(f"{sid}:{tok}".encode()).decode(), "User-Agent": UA})
     urllib.request.urlopen(req, timeout=10).read()
+    return "sms"
 
 
 def send_invite_email(to: str, by: str, name: str, link: str) -> None:
