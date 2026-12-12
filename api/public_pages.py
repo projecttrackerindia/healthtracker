@@ -77,13 +77,21 @@ footer{color:#646D7E;font-size:13px;padding:30px 0;border-top:1px solid #F1F3F7}
 @media(max-width:600px){nav{flex-wrap:wrap;gap:10px 18px}nav .g{padding:9px 16px;font-size:15px}nav .lk{order:3;width:100%;font-size:15px}}"""
 
 
+def crumbs(origin: str, trail: list[tuple[str, str]]) -> dict:
+    """BreadcrumbList for the trail shown at the top of the page: (name, path) from Home down to this page."""
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": origin + p} for i, (n, p) in enumerate(trail)]}
+
+
 def page(request: Request, title: str, desc: str, body: str, ld: dict | list, canon: str, city: str = "chennai") -> HTMLResponse:
     from server import _origin  # the canonical address, once configured
+    from .seo import ICON_LINKS
     origin = _origin(request)
-    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    doc = f"""<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{E(origin + canon)}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="website">
-<link rel="icon" href="/icon.svg"><style>{CSS}</style>
+<meta property="og:site_name" content="Urban Health"><meta property="og:url" content="{E(origin + canon)}"><meta property="og:image" content="{E(origin)}/s/img/og.png">
+<meta name="twitter:card" content="summary_large_image">{ICON_LINKS}<style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}</script></head>
 <body><div class="w"><nav><a class="lg" href="/"><img src="/brand/svg/user-logo.svg" alt="Urban Health" width="150" height="28"></a><span class="lk"><a href="/labs/{E(city)}">Lab tests</a><a href="/pharmacies/{E(city)}">Pharmacies</a><a href="/hospitals/{E(city)}">Doctors</a></span><a class="btn g" href="/app">Open the app</a></nav>
 {body}<footer>Information is provided by each partner and checked by Urban Health before it goes live. Prices can change; the app shows the current price before you book. Not medical advice.</footer></div></body></html>"""
@@ -149,6 +157,8 @@ def partner_page(seg: str, city: str, area: str, name: str, request: Request, db
     if tests:
         ld["priceRange"] = f"₹{tests[0].price}–₹{tests[-1].price}"
     ld = {k: v for k, v in ld.items() if v not in (None, "", [])}
+    ld = [ld, crumbs(origin, [("Urban Health", "/"), (f"{plural} in {s.city}", f"/{seg}/{slug(s.city)}"),
+                              (s.area or s.city, f"/{seg}/{slug(s.city)}/{slug(s.area or s.city)}"), (s.name, canon)])]
     desc = f"{s.name}, {s.area or s.city}. " + (f"NABL lab, home sample collection. " if kind == 'lab' and nabl else "") + \
            (", ".join(f"{t.name} ₹{t.price}" for t in tests[:3]) + ". " if tests else "") + (f"Open {hours}." if hours else "")
     return page(request, f"{s.name}, {s.area or s.city}" + (" · Home Collection" if kind == "lab" and s.home_collection else "") + " · Urban Health", desc[:300], body, ld, canon, slug(s.city) or "chennai")
@@ -181,6 +191,8 @@ def _list_page(request: Request, db: Session, seg: str, city: str, area: str | N
     origin = _origin(request)
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": f"{plural} in {where}",
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": origin + path_of(s), "name": s.name} for i, s in enumerate(rows[:30])]}
+    trail = [("Urban Health", "/"), (f"{plural} in {cname}", f"/{seg}/{city}")] + ([(aname, canon)] if aname else [])
+    ld = [ld, crumbs(origin, trail)]
     return page(request, f"{len(rows)} {plural} in {where}" + (" with Home Collection" if kind == "lab" else "") + " · Urban Health",
                 f"Compare {plural.lower()} in {where} by rating, price and timings. Verified by Urban Health. Book in the app.", body, ld, canon, slug(city) or "chennai")
 

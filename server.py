@@ -10,6 +10,7 @@ On Railway:    the Procfile / railway.json start command uses $PORT.
 from __future__ import annotations
 
 import gzip
+import json
 import os
 from contextlib import asynccontextmanager
 from urllib.parse import urlencode
@@ -178,6 +179,8 @@ app.include_router(_cat.ar)
 app.include_router(_cat.pub)
 from api import public_pages as _pub  # noqa: E402
 app.include_router(_pub.r)
+from api import seo as _seo  # noqa: E402   favicons, verification tags and the feature pages (12 Dec 2026)
+app.include_router(_seo.r)
 from api import phase5 as _p5  # noqa: E402
 app.include_router(_p5.ar)
 from api import desk as _desk  # noqa: E402
@@ -582,8 +585,35 @@ def _send(p: Path, request: Request, cache: str, status_code: int = 200):
 # landing page (public) at "/", the app at "/app"
 @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def home(request: Request):
-    """The website (site/home). Sign-in, sign-up, reset and invite links keep the page below, which holds those screens."""
-    return _send(SITE / "home" / "index.html", request, "no-cache")
+    """The website (site/home). Sign-in, sign-up, reset and invite links keep the page below, which holds those screens.
+
+    GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION add the webmaster-tools meta tags and ORG_SAME_AS the brand's
+    profiles to the Organization data. With none of them set the file goes out as it is, with its Brotli copy."""
+    extra, same = _seo.verification_meta(), _seo.same_as()
+    if not extra and not same:
+        return _send(SITE / "home" / "index.html", request, "no-cache")
+    s = (SITE / "home" / "index.html").read_text(encoding="utf-8")
+    if extra:
+        s = s.replace("<head>", "<head>\n" + extra, 1)
+    if same:
+        s = s.replace('"logo":"https://urbanhealth.in/brand/png/user-icon-512.png",',
+                      '"logo":"https://urbanhealth.in/brand/png/user-icon-512.png","sameAs":' + json.dumps(same) + ",", 1)
+    return Response(s, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache", "Vary": "Accept-Encoding"})
+
+
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/favicon.svg", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/favicon-48x48.png", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/favicon-96x96.png", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/favicon-192x192.png", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/apple-touch-icon.png", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/apple-touch-icon-precomposed.png", methods=["GET", "HEAD"], include_in_schema=False)
+def favicon(request: Request):
+    """The favicon set (tools/favicons.py) at the site root, where browsers, iOS and Google's favicon crawler look.
+    Google shows it beside search results only from a real file like these; the old inline data: icon never counted.
+    A month in the browser cache: the names never change, and a new logo can wait that long to reach a tab."""
+    name = request.url.path.lstrip("/").replace("apple-touch-icon-precomposed.png", "apple-touch-icon.png")
+    return _send(WEB / name, request, "public, max-age=2592000, stale-while-revalidate=86400")
 
 
 @app.api_route("/hospital-bag", methods=["GET", "HEAD"], include_in_schema=False)
@@ -646,10 +676,17 @@ def join_link(request: Request, token: str = ""):
 # either a signed-in surface or the same landing HTML under another path (/signin, /signup, /reset, /join/<token>),
 # which is duplicate content — those carry a canonical back to "/" as well, but keeping crawlers out is cheaper than
 # relying on it. The sitemap is generated rather than written by hand so a new public page cannot be forgotten here.
-PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account")
+PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/terms", "/delete-account", *_seo.PAGES)
+# lastmod for each page: the day its words last changed, written here by hand with the change. Not the file's mtime -
+# inside the image every file carries the build day, so each deploy would claim every page changed and Google would
+# learn to ignore the field. Pages missing here simply go without one.
+PAGE_UPDATED = {"/": "2026-12-12", "/hospital-bag": "2026-12-12", "/hospital-bag/policies": "2026-12-11", "/privacy": "2026-12-11",
+                "/terms": "2026-12-11", "/delete-account": "2026-12-11", **{p: _seo.UPDATED for p in _seo.PAGES}}
 CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/kiosk", "/desk", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
-CRAWL_ALLOWED = ("/s/home/", "/s/img/", "/s/fonts/")
+# "/app" is a prefix rule, so it also covers /apple-touch-icon.png - the icon Google may pick for results. The longer
+# Allow wins (Google and Bing both take the most specific rule).
+CRAWL_ALLOWED = ("/s/home/", "/s/img/", "/s/fonts/", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png")
 
 
 def _origin(request: Request) -> str:
@@ -739,11 +776,10 @@ def _partner_entries(origin: str) -> str:
 def sitemap(request: Request):
     import xml.sax.saxutils as _x
     origin = _origin(request)
-    # No lastmod: inside the image every file's mtime is the day it was built, so each deploy would claim every page
-    # changed that day. A wrong lastmod is worse than none — Google stops trusting the field.
+    # lastmod comes from PAGE_UPDATED (hand-kept), never from file times: see there.
     def entry(path: str) -> str:
-        mod = ""
-        pri = "1.0" if path == "/" else ("0.8" if path == "/hospital-bag" else "0.3")
+        mod = f"<lastmod>{PAGE_UPDATED[path]}</lastmod>" if path in PAGE_UPDATED else ""
+        pri = "1.0" if path == "/" else ("0.8" if path == "/hospital-bag" or path in _seo.PAGES else "0.3")
         return f"<url><loc>{_x.escape(origin + path)}</loc>{mod}<priority>{pri}</priority></url>"
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

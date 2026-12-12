@@ -104,8 +104,10 @@ def test_the_sitemap_is_well_formed_and_lists_the_public_pages(live):
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
     assert locs[:6] == [f"https://{CANON}/", f"https://{CANON}/hospital-bag", f"https://{CANON}/hospital-bag/policies", f"https://{CANON}/privacy", f"https://{CANON}/terms", f"https://{CANON}/delete-account"]
-    # anything after the fixed pages is a live partner's public page or its city/area list
-    assert all(re.match(rf"https://{re.escape(CANON)}/(labs|pharmacies|hospitals)/", u) for u in locs[6:])
+    # then the feature pages, then any live partner's public page or its city/area list
+    n = len(server.PUBLIC_PAGES)
+    assert locs[6:n] == [f"https://{CANON}{p}" for p in server._seo.PAGES]
+    assert all(re.match(rf"https://{re.escape(CANON)}/(labs|pharmacies|hospitals)/", u) for u in locs[n:])
 
 
 def test_every_page_in_the_sitemap_actually_answers(live):
@@ -116,11 +118,14 @@ def test_every_page_in_the_sitemap_actually_answers(live):
         assert live.get(path).status_code == 200, path
 
 
-def test_no_lastmod_that_would_just_be_the_build_date(live):
-    """Inside the image every file's mtime is the build day, so lastmod would move on every deploy and teach Google to
-    ignore the field. None is better than a wrong one (12 Dec 2026)."""
+def test_lastmod_is_the_hand_kept_date_never_the_build_date(live):
+    """Inside the image every file's mtime is the build day, so a file-time lastmod would move on every deploy and teach
+    Google to ignore the field. lastmod comes only from server.PAGE_UPDATED, written by hand when a page's words change."""
     body = live.get("/sitemap.xml").text
-    assert "<lastmod>" not in body
+    for loc, mod in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", body):
+        path = loc.replace(f"https://{CANON}", "") or "/"
+        assert server.PAGE_UPDATED[path] == mod and re.fullmatch(r"\d{4}-\d{2}-\d{2}", mod), path
+    assert body.count("<lastmod>") == len(server.PUBLIC_PAGES)
     assert live.get("/sitemap.xml").text == body     # stable across calls
 
 
