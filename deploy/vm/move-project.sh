@@ -149,6 +149,8 @@ n compute firewall-rules describe "${VM}-ssh" >/dev/null 2>&1 || \
     --description="SSH to the Urban Health VM (gcloud compute ssh, keys via OS Login)" >/dev/null
 export PROJECT_ID="$NEW_P" CLOUDSDK_CORE_PROJECT="$NEW_P" CLOUDSDK_CORE_ACCOUNT="$NEW_ACCT"
 export SQL_CONN="$NEW_CONN" VM_SA="${VM}-vm@${NEW_P}.iam.gserviceaccount.com" IMAGE="urbanhealth-local:$SHA"
+# Caddy's certificate account needs an email: an empty one makes the Caddyfile invalid and Caddy refuses to start
+export ADMIN_EMAIL="${ADMIN_EMAIL:-$NEW_ACCT}"
 bash ./provision.sh | sed '/== Provisioned/,$d'
 unset CLOUDSDK_CORE_PROJECT CLOUDSDK_CORE_ACCOUNT
 gcloud config set project "$OLD_P" >/dev/null 2>&1 || true
