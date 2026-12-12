@@ -455,7 +455,10 @@ def public_router():
 
     @pub.post("/partner/signup/code")
     def signup_code(body: CodeIn, request: Request, db: Session = Depends(get_db, scope="function")):
-        limit(request, "partner-signup", 6, 3600)
+        # One network can carry many businesses: a salesperson signing up shops from one phone, an office's Wi-Fi, a
+        # mobile carrier's shared address. send_code already caps each email (45 s apart, 6 an hour), so the address
+        # limit only has to stop a flood.
+        limit(request, "partner-signup-code", 30, 3600)
         email = body.email.strip().lower()
         if "@" not in email or "." not in email.split("@")[-1] or len(email) > 160:
             raise HTTPException(400, "Enter a working email address.")
@@ -467,7 +470,7 @@ def public_router():
 
     @pub.post("/partner/signup")
     def signup(body: SignupIn, request: Request, db: Session = Depends(get_db, scope="function")):
-        limit(request, "partner-signup", 6, 3600)
+        limit(request, "partner-signup", 30, 3600)
         from . import passwords
         from .auth import FlowCode, verify_code
         from .security import hash_pw

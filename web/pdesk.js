@@ -945,7 +945,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
        how long the trial or paid time runs, the commission (with the launch offer's 0%), picks monthly or yearly and pays
        here; every payment is a GST invoice to download. Staff see the plan but cannot change it. */
     css();
-    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Profile · plan and billing</div><h1>Plan &amp; billing</h1></div></div><div class="dk-sk" style="height:460px"></div></div>`;
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Business · plan and billing</div><h1>Plan &amp; billing</h1></div></div><div class="dk-sk" style="height:460px"></div></div>`;
     let b; try { b = await api('/billing') } catch (e) { $('#main').querySelector('.dk-sk').outerHTML = `<div class="dk-c" style="padding:22px">${E(e.message)}</div>`; return }
     if (view !== 'plan') return;
     window.__bill = b; window.__billAt = Date.now();
@@ -981,7 +981,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
         owner ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:14px;color:#3D4654;flex:1">Branches</span><button class="dk-b sm" data-br="-1" aria-label="One fewer">−</button><b class="num" style="min-width:24px;text-align:center">${BR}</b><button class="dk-b sm" data-br="1" aria-label="One more">+</button></div>` + btn('group', cur === 'group' && st !== 'free' ? 'Pay for Group' : 'Choose Group', '') : btn('group', '', '')]];
     const invoices = b.invoices.filter(i => i.status === 'paid');
     const pend = b.invoices.filter(i => i.status === 'pending');
-    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Profile · plan and billing</div><h1>Plan &amp; billing</h1></div><div class="dk-chips">${pill}</div></div>
+    $('#main').innerHTML = `<div class="dk"><div class="dk-h"><div><div class="dk-eb">Business · plan and billing</div><h1>Plan &amp; billing</h1></div><div class="dk-chips">${pill}</div></div>
       ${b.verified ? '' : `<div class="dk-ai" style="margin-bottom:14px"><i aria-hidden="true">✦</i><span style="flex:1 1 260px"><b>Families can't see you yet.</b> Our team is checking your licence, usually within 2 working days. You can use everything here meanwhile.</span></div>`}
       <div class="dk-c" style="padding:22px 24px;margin-bottom:16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div style="flex:1 1 380px;font-size:15.5px;line-height:1.5;color:#3D4654">${lead}<div style="margin-top:8px;font-size:14.5px;color:#5B6474">Commission: ${com} Walk-ins and your own customers: nothing.</div></div>
         <div class="seg" role="tablist" aria-label="Billing period" style="display:inline-flex;background:#EEF0F4;border-radius:12px;padding:4px;gap:4px"><button role="tab" data-per="month" class="${per === 'month' ? 'on' : ''}" style="height:36px;padding:0 16px;border:0;border-radius:9px;font-weight:600;${per === 'month' ? 'background:#fff;box-shadow:0 1px 2px rgba(11,18,32,.08)' : 'background:none;color:#5B6474'}">Monthly</button><button role="tab" data-per="year" class="${per === 'year' ? 'on' : ''}" style="height:36px;padding:0 16px;border:0;border-radius:9px;font-weight:600;${per === 'year' ? 'background:#fff;box-shadow:0 1px 2px rgba(11,18,32,.08)' : 'background:none;color:#5B6474'}">Yearly${yearSave ? ` <span style="color:#116634;font-size:12.5px">save ${rs(yearSave)}</span>` : ''}</button></div></div>
