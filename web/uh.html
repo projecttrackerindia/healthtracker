@@ -3604,9 +3604,12 @@ function vaxGive(pid,g){const p=P(pid),x=VAX.find(v=>v[0]===g);if(!writer(p))ret
  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);try{await API(`/api/v2/people/${p.id}/records`,{json:{kind:'vax',day:d.get('day')||today(),data:{g,at:String(d.get('at')||'').trim()}}});await loadRecords(p.id);sx.close();toast('Marked as given');if($('#layer .page'))openVax(pid);else renderAll()}catch(err){toast(err.message)}}}
 async function vaxUndo(pid,rid){if(!await uhConfirm('Remove this vaccine visit?'))return;try{await API('/api/v2/records/'+rid,{method:'DELETE'});await loadRecords(pid);openVax(pid)}catch(e){toast(e.message)}}
 const vIc=st=>st==='late'?`<span class="vdot" style="background:#B45309">${ic('<path d="M12 7v6M12 16.5v.5"/>','#fff',14)}</span>`:st==='given'?`<span class="vdot" style="background:#16A34A">${ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#fff',14)}</span>`:st==='due'?`<span class="vdot" style="background:#F59E0B">${ic('<path d="M12 7v5l3 2"/>','#fff',14)}</span>`:'<span class="vdot" style="background:#E6E9EF"></span>';
-function openVax(pid){const p=P(pid),v=vaxOf(p),w=writer(p),nl=v.list.filter(x=>x.st==='late').length;
+function openVax(pid){const p=P(pid);
+ /* adults: the childhood (IAP) schedule is not theirs; listing 13 childhood vaccines as "due since 1990" was wrong */
+ if(p&&p.age>=18)return page('Vaccines',`<div class="card" style="padding:18px"><b style="display:block;font-size:17px">The childhood schedule is for children</b><p class="sub" style="margin:6px 0 0;line-height:1.5">For adults, ask your doctor which of these you need: a yearly flu vaccine, a tetanus (Td) booster every 10 years, hepatitis B if you never had it, and HPV, pneumococcal or shingles vaccines depending on your age and health.</p></div><p class="cap">Add a child in Family to track their vaccines here, with reminders.</p>`,esc(p.name.toUpperCase()));
+ const v=vaxOf(p),w=writer(p),nl=v.list.filter(x=>x.st==='late').length;
  page('Vaccines',`<p class="line" style="max-width:none">India schedule (IAP). Tap one to add the date or a photo of the card.</p>${w&&nl>=2?`<button class="lnkb" style="margin:6px 0 0;padding:4px 0;font-size:15px" onclick="openVaxDone('${pid}')">Already had some? Mark past visits together</button>`:''}
- ${(()=>{const R=x=>(x=>`<${w?'button':'div'} class="li vli"${w?` onclick="${x.given?`vaxUndoAsk('${pid}','${x.given.id}','${esc(x.l).replace(/'/g,'&#39;')}')`:`vaxGive('${pid}','${x.g}')`}"`:''}>${x.given?'<span class="vck"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':`<span class="vrg${x.st==='later'?' lt':''}"></span>`}<div style="flex:1;min-width:0;text-align:left"><div style="font-weight:600">${esc(x.l)}</div><div class="sub">${esc(x.v)}</div><div class="sub" style="margin-top:2px">${x.given?`Given ${dShort(x.given.day)}${x.given.at?' · '+esc(x.given.at):''}`:x.due?(x.due<=today()?'Due since ':'Due ')+dShort(x.due)+(x.due.slice(0,4)!==today().slice(0,4)?' '+x.due.slice(0,4):''):''}</div></div></${w?'button':'div'}>`)(x),due=v.list.filter(x=>x.st==='late'||x.st==='due'),up=v.list.filter(x=>x.st==='later'),dn=v.list.filter(x=>x.given);const C=2*Math.PI*29,N=v.list.filter(x=>x.due&&x.due<=today()).length||1,D=v.list.filter(x=>x.given).length,nx=v.next;
+ ${(()=>{const R=x=>(x=>`<${w?'button':'div'} class="li vli"${w?` onclick="${x.given?`vaxUndoAsk('${pid}','${x.given.id}','${esc(x.l).replace(/'/g,'&#39;')}')`:`vaxGive('${pid}','${x.g}')`}"`:''}>${x.given?'<span class="vck"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':`<span class="vrg${x.st==='later'?' lt':''}"></span>`}<div style="flex:1;min-width:0;text-align:left"><div style="font-weight:600">${esc(x.l)}</div><div class="sub">${esc(x.v)}</div><div class="sub" style="margin-top:2px">${x.given?`Given ${dShort(x.given.day)}${x.given.at?' · '+esc(x.given.at):''}`:x.due?(x.due<=today()?'Due since ':'Due ')+dShort(x.due):''}</div></div></${w?'button':'div'}>`)(x),due=v.list.filter(x=>x.st==='late'||x.st==='due'),up=v.list.filter(x=>x.st==='later'),dn=v.list.filter(x=>x.given);const C=2*Math.PI*29,N=v.list.filter(x=>x.due&&x.due<=today()).length||1,D=v.list.filter(x=>x.given).length,nx=v.next;
  return`<div class="card vring"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="#E6E9EF" stroke-width="9"/>${D?`<circle cx="35" cy="35" r="29" fill="none" stroke="#16A34A" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*Math.min(1,D/N)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 35 35)"/>`:''}<text x="35" y="41" text-anchor="middle" font-size="16" font-weight="700" fill="#0B1220">${Math.round(Math.min(1,D/N)*100)}%</text></svg><div><b>${D} of ${N} done</b><div class="sub">${nx?'Next on '+dShort(nx.due)+' · reminder a day before':'Nothing due right now'}</div></div></div>`
  +(due.length?`<div class="sect">DUE NOW</div><div class="list">${due.map(R).join('')}</div>`:'')+(up.length?`<div class="sect">COMING UP</div><div class="list">${up.slice(0,4).map(R).join('')}</div>`:'')+(dn.length?`<div class="sect">${esc(((dn[dn.length-1]||{}).band||'').toUpperCase()?((dn[dn.length-1].band).toUpperCase()+' · '):'')}DONE</div><div class="list">${dn.slice().reverse().map(R).join('')}</div>`:'')})()}
  <p class="cap">IAP 2023 schedule as a guide. Your child's doctor may use a different schedule or combined vaccines; follow their advice. Yearly flu vaccine is also advised up to 5 years.</p>`,esc(p.name.toUpperCase()))}
@@ -5880,7 +5883,7 @@ function stepImg(){return'<img class="stimg" src="/brand/auth-blue.webp" alt="" 
    and a mobile number signs in with a code sent to the email on its account. Turns back on with the server's PHONE_CODES=1. */
 async function authPage(mode){mode=mode||'signin';try{localStorage.removeItem('uh-act')}catch(_){}const cfg=await authCfg(),mob=cfg.phoneCodes!==false&&!!cfg.sms;
  const su=mode==='signup';document.body.dataset.uhstep=su?'s1':'signin';mode='signin';{const pkOK=!!window.PublicKeyCredential&&!su,keep=su||!!sessionStorage.getItem('uh-id')||!pkOK;
- authShell(`${su?stepHead(1):''}<img src="/brand/svg/user-logo.svg" alt="Urban Health" height="32" style="margin:10px 0 24px"><div class="alogo"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#fff"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h.4" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#fff"/></svg>Urban Health</div>${su?(mob?`<h1 class="big">${stepImg()}Verify your mobile number</h1><p class="line">So only you can open your family’s records. We send a 6-digit code.</p>`:`<h1 class="big">${stepImg()}Verify your email</h1><p class="line">So only you can open your family’s records. We email you a 6-digit code.</p>`):`<h1 class="big"><span class="amb">Your family's health, on one body.</span><span class="adk">Sign in</span></h1><p class="line"><span class="amb">Reports, medicines and doctors for everyone you look after.</span><span class="adk">Use a passkey, or your mobile number or email.</span></p>`}
+ authShell(`${su?stepHead(1):''}<img src="/brand/svg/user-logo.svg" alt="Urban Health" height="32" style="margin:10px 0 24px"><div class="alogo"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#fff"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h.4" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#fff"/></svg>Urban Health</div>${su?(mob?`<h1 class="big">${stepImg()}Verify your mobile number</h1><p class="line">So only you can open your family’s records. We send a 6-digit code.</p>`:`<h1 class="big">${stepImg()}Verify your email</h1><p class="line">So only you can open your family’s records. We email you a 6-digit code.</p>`):`<h1 class="big"><span class="amb">Your family's health, on one body.</span><span class="adk">Sign in</span></h1><p class="line"><span class="amb">Reports, medicines and doctors for everyone you look after.</span><span class="adk">Use a passkey, or your mobile number or email.</span></p>`}<i class="aspc" aria-hidden="true"></i>
  ${pkOK?`<button class="btn pri" style="width:100%;margin-top:18px" id="pkb" onclick="passkeyLogin()">${ic(I.lock,'#fff',20)}Sign in with passkey</button>`:''}
  <button class="btn sec" id="mob" style="width:100%;margin-top:10px;background:#fff;box-shadow:inset 0 0 0 1px #D5D9E1;${keep?'display:none':''}" onclick="this.style.display='none';const w=$('#mwrap');w.style.display='';w.querySelector('input').focus()">${ic(I.phone,'#0B1220',19)}${mob?'Use mobile number':'Use email or mobile number'}</button>
  <div id="mwrap" style="${keep?'':'display:none'}"><form id="af"><div class="sect">${su?(mob?'MOBILE NUMBER':'EMAIL'):'MOBILE OR EMAIL'}</div><input class="inp2" name="id" required autocomplete="${su?(mob?'tel':'email'):'username'}" inputmode="${su&&mob?'tel':'email'}" placeholder="${su?(mob?'98765 43210':'name@gmail.com'):'98765 43210 or name@gmail.com'}" value="${esc(su?'':sessionStorage.getItem('uh-id')||'')}">
@@ -5889,6 +5892,9 @@ async function authPage(mode){mode=mode||'signin';try{localStorage.removeItem('u
  <div id="gwrap" style="display:none;margin-top:10px"><div class="row" style="gap:10px;color:var(--ink3);font-size:13px"><span style="flex:1;height:1px;background:#D5D9E1"></span>or<span style="flex:1;height:1px;background:#D5D9E1"></span></div><div id="gbtn" style="display:flex;justify-content:center;margin-top:14px;min-height:44px"></div></div></div>
  <p class="cap anew" style="text-align:center;margin-top:22px">${su?`Already have an account? <a href="#" onclick="authPage('signin');return false">Sign in</a>`:`New here? <a href="#" onclick="authPage('signup');return false">${mob?'The same mobile number creates your account.':'Create your account with your email.'}</a>`}</p>${!su?`<div class="card asteps"><small>New accounts take about two minutes</small>${[mob?'Verify your mobile number':'Verify your email','Create your health card','Choose what you share','Add emergency contacts'].map((t,i)=>`<div><i>${i+1}</i>${t}</div>`).join('')}</div>${window.UHL?`<div class="alang">${['en','ta','te','hi'].map(l=>`<button class="${UHL.get()===l?'on':''}" lang="${l}" onclick="UHL.set('${l}');authPage('signin')">${UHL.names[l]}</button>`).join('')}</div>`:''}`:''}`)}
  googleInit();
+ /* once a number or email is being typed, Continue is the main button; on a phone the passkey button steps aside */
+ {const i=$('#af [name=id]'),ab=$('#ab'),pk=$('#pkb');const prim=()=>{if(ab.classList.contains('sec')){ab.classList.replace('sec','pri');if(pk){pk.classList.replace('pri','sec');if(matchMedia('(max-width:979px)').matches)pk.style.display='none'}}};
+  if(i){i.addEventListener('focus',prim);i.addEventListener('input',prim);if(i.value.trim()&&$('#mwrap').style.display!=='none')prim()}}
  $('#af').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=$('#ab');
   b.disabled=true;try{
   {const id=String(f.get('id')).trim();try{sessionStorage.setItem('uh-id',id)}catch(_){}const ph=isPhoneId(id);
@@ -7680,6 +7686,65 @@ html:not([data-theme=dark]) body{background:#F3F5F9}
  #layer .page.auth .pin.aflow{padding:16px 12px max(24px,env(safe-area-inset-bottom))!important}
  .page.auth .abox{padding:24px 18px 22px;border-radius:24px}
 }
+/* Phones (13 Dec 2026): sign-in and create account look and behave like an app screen, not a web page in a card.
+   Plain white screen, no doodle or card; the body art runs edge to edge at the top; the actions sit at the bottom
+   within thumb reach; a round back button; one clear primary button; a spinner while a code is on its way. */
+@media (max-width:979px){
+ #layer .page.auth,body .page.auth{background:#fff!important;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+ #layer .page.auth .pin.aflow{margin:0!important;padding:max(14px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))!important;border-radius:0!important;box-shadow:none!important;min-height:calc(100dvh/var(--uz,1));display:flex;flex-direction:column}
+ #layer .page.auth .authart:not(.slim)+.pin.aflow,#layer .page.auth .authart.ubody+.pin.aflow{margin-top:-22px!important;padding-top:24px!important;border-radius:24px 24px 0 0!important;background:#fff!important;min-height:calc(62dvh/var(--uz,1))}
+ .page.auth .authart.ubody{height:calc(40dvh/var(--uz,1))!important;max-height:380px;border-radius:0!important;margin:0!important;width:100%!important;left:0!important;right:0!important}
+ #layer .page.auth .authart.ub2host{padding:0!important;background:#2F5BFF!important}
+ #layer .page.auth .authart.ub2host .ub2{border-radius:0!important}
+ .page.auth .abox{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:none!important;flex:1;display:flex;flex-direction:column}
+ .page.auth .abox>*{width:100%}
+ .page.auth .aflow .alogo{margin:0 0 10px;font-size:15px}
+ .page.auth .aflow h1.big{font-size:29px!important;line-height:1.1!important;letter-spacing:-.03em;margin:2px 0 0!important}
+ .page.auth .aflow p.line{font-size:16px!important;margin:8px 0 14px!important;line-height:1.45}
+ /* welcome: actions pinned to the bottom of the screen */
+ .page.auth .abox>.aspc{display:block;flex:1 1 auto;min-height:8px}
+ .page.auth .abox>.anew{margin-top:14px!important;text-align:center!important;font-size:14px}
+ .page.auth .abox>.asteps{display:none!important}
+ .page.auth .abox>.alang{margin-top:12px!important;gap:6px}
+ #layer .page.auth .abox .alang button{padding:7px 13px;font-size:13px;background:#F1F3F7}
+ #layer .page.auth .abox .alang button.on{background:#0B1220;color:#fff}
+ /* buttons and fields: one size, easy to hit */
+ .page.auth .aflow .btn{height:56px!important;border-radius:16px!important;font-size:17px!important;font-weight:600}
+ .page.auth .aflow .btn.ghost{height:48px!important;font-size:16px!important}
+ .page.auth .aflow .inp2{height:56px!important;border-radius:16px!important;font-size:18px!important;background:#F1F3F7!important}
+ .page.auth .aflow .sect{font-size:14px!important;margin:14px 2px 8px!important}
+ .page.auth .aflow form{display:flex;flex-direction:column}
+ /* one-question screens: the button waits at the bottom, under the thumb */
+ .page.auth .abox>:is(#naf,#pf,#np){flex:1 0 auto}
+ .page.auth .abox>:is(#naf,#pf,#np)>.btn.pri:last-child{margin-top:auto!important}
+ .page.auth .abox>:is(#naf,#pf,#np)>.nacb{margin-bottom:16px}
+ /* inner steps: a round back button like an app bar */
+ .page.auth .aflow .pback{width:42px;height:42px;border-radius:21px;background:#F1F3F7;justify-content:center;padding:0;margin:0 0 14px!important;gap:0}
+ .page.auth .aflow .pback span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ /* code screen: the boxes, then the button at the bottom; the device card is noise on a phone */
+ .page.auth .otp6{gap:8px}
+ #layer .page.auth #cf .cfh{position:static!important;width:100%!important;height:56px!important;opacity:1!important;pointer-events:auto!important;margin:18px 0 0!important}
+ .page.auth .otps,.page.auth .otpd{display:none!important}
+ .page.auth .otpw{margin-top:16px!important;padding:12px 14px!important;box-shadow:none!important;background:#F5F7FB!important;border-radius:14px!important}
+ /* a button that is working shows it */
+ #layer .page.auth .aflow form .btn:disabled{opacity:1!important;color:transparent!important;position:relative!important;pointer-events:none}
+ #layer .page.auth .aflow form .btn:disabled::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:uhspin .7s linear infinite}
+ #layer .page.auth .aflow form .btn.sec:disabled::after{border-color:rgba(29,91,216,.25);border-top-color:#1D5BD8}
+ #layer .page.auth .aflow form .btn:disabled svg{visibility:hidden}
+ .page.auth button,.page.auth a{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+}
+.aspc{display:none}
+/* Phone sweep fixes (13 Dec 2026) */
+/* page headers: solid enough that scrolled text never shows half-cut behind the title, with a hairline under it */
+#layer .page .pbar{background:rgba(241,243,247,.97)!important;box-shadow:0 1px 0 rgba(11,18,32,.06)}
+/* Medicines with nothing today: a calm card, not a screen-tall empty box */
+.medempty{min-height:0!important;padding:34px 24px 26px!important}
+/* Government cover: four work types sit two by two instead of running into each other */
+.seg[data-k=job]{flex-wrap:wrap;row-gap:4px}.seg[data-k=job] button{flex:1 0 46%;white-space:nowrap}
+/* Setup: the age box beside the date stays wide enough to type in */
+.sudob>input[type=number],.sudob input[name=age]{flex:0 0 96px!important;width:96px!important;min-width:96px!important}
+.sudob>:not(span):first-child{flex:1 1 auto;min-width:0}
+@keyframes uhspin{to{transform:rotate(360deg)}}
 </style>
 <style id="fxcss">
 /* ==== Family app upgrade (13 Dec 2026): setup, Today, trends, doctor summary, ordering steps ==== */
