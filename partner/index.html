@@ -1317,10 +1317,11 @@ function addWalkIn(){if($('#qwf'))return;
   <form id="qwform" class="row" style="margin:0"><input name="member" required placeholder="Name, as the room should call it" style="width:260px">
    <input name="phone" placeholder="Mobile (optional)" inputmode="numeric" style="width:160px">
    <input name="why" placeholder="Reason (optional)" style="width:220px">
+   <label class="mut" style="display:flex;gap:6px;align-items:center;font-size:13px" title="Ask the patient first. Only their token number is sent, never their name or reason."><input type="checkbox" name="wa"> They want token updates on WhatsApp</label>
    <button class="btn p">Give a number</button><button class="btn" type="button" id="qwx">Cancel</button></form></div>`);
  $('#qwx').onclick=()=>$('#qwf').remove();
  $('#qwform').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
-  try{const t=await api('/queue/add',{method:'POST',body:{store:ME.store.id,doctor:QDOC,member:f.get('member'),phone:f.get('phone')||'',why:f.get('why')||''}});
+  try{const t=await api('/queue/add',{method:'POST',body:{store:ME.store.id,doctor:QDOC,member:f.get('member'),phone:f.get('phone')||'',why:f.get('why')||'',wa:!!f.get('wa')&&!!f.get('phone')}});
    $('#qwf').remove();toast(`Token ${t.number} · ${t.member}`);loadQueue()}catch(err){toast(err.message);b.disabled=false}}}
 // ---------------- visit requests (hospitals)
 VIEWS.appts=()=>{$('#main').innerHTML=head('Visit requests','Confirm a slot, offer another time, or decline with a reason. The family is notified at once.',`<select id="ast"><option value="open">Open</option><option value="all">All</option></select>`)+`<div id="al"><div class="empty">Loading…</div></div>`;$('#ast').onchange=loadAppts;loadAppts()};

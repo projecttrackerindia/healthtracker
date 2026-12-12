@@ -93,7 +93,9 @@ whatsapp() {
     [[ "$a" == [yY] ]] && { put WA_TEMPLATE_OTP uh_code; CHANGED=1; } || echo "  login codes stay off for now; run this again later"
   fi
   # updates for people who opted in: each only once its template shows Active in WhatsApp Manager
-  for kv in WA_TEMPLATE_MED=uh_med_reminder WA_TEMPLATE_REPORT=uh_report_ready WA_TEMPLATE_ORDER=uh_order_update; do
+  for kv in WA_TEMPLATE_MED=uh_med_reminder WA_TEMPLATE_REPORT=uh_report_ready WA_TEMPLATE_ORDER=uh_order_update \
+            WA_TEMPLATE_QUEUE=uh_queue_update WA_TEMPLATE_VISIT=uh_visit_update WA_TEMPLATE_REFILL=uh_refill \
+            WA_TEMPLATE_FAMILY=uh_family_alert WA_TEMPLATE_BLOOD=uh_blood_request; do
     n=${kv%%=*}; t=${kv#*=}
     if has "$n"; then echo "  ✓ $n already set ($t)"; continue; fi
     read -r -p "  Is $t Active in WhatsApp Manager? [y/N] " a

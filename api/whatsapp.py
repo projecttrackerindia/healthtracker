@@ -129,6 +129,11 @@ TEMPLATES = {   # env name: what fills {{1}}, {{2}}
     "WA_TEMPLATE_MED": "uh_med_reminder",       # whose ("your" / "Amma's"), the dose time ("8:00 AM")
     "WA_TEMPLATE_REPORT": "uh_report_ready",    # whose ("your" / "Amma's")
     "WA_TEMPLATE_ORDER": "uh_order_update",     # the status ("Technician on the way")
+    "WA_TEMPLATE_QUEUE": "uh_queue_update",     # the token number, what happened ("it is your turn now…")
+    "WA_TEMPLATE_VISIT": "uh_visit_update",     # what happened to a booked visit ("booked for Mon 15 Dec, 10:30 AM")
+    "WA_TEMPLATE_REFILL": "uh_refill",          # whose ("your" / "Amma's"), when ("today" / "in 3 days")
+    "WA_TEMPLATE_FAMILY": "uh_family_alert",    # first name, how many doses were missed
+    "WA_TEMPLATE_BLOOD": "uh_blood_request",    # blood group, hospital, km away
 }
 
 
@@ -146,7 +151,7 @@ def send_template(phone: str, env: str, params: list[str]) -> bool:
     try:
         _post({"messaging_product": "whatsapp", "to": phone.lstrip("+"), "type": "template",
                "template": {"name": os.getenv(env), "language": {"code": os.getenv("WA_TEMPLATE_LANG", "en")},
-                            "components": [{"type": "body", "parameters": [{"type": "text", "text": _param(v, 60)} for v in params]}]}})
+                            "components": [{"type": "body", "parameters": [{"type": "text", "text": _param(v, 110)} for v in params]}]}})
         SENT.append({"to": phone, "text": f"[{env}]"})
         del SENT[:-200]
         return True

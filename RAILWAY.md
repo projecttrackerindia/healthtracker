@@ -1207,6 +1207,11 @@ Templates to submit in WhatsApp Manager → Message templates:
    - **`uh_med_reminder`** (`WA_TEMPLATE_MED`): `Medicine reminder from Urban Health: it is time for {{1}} medicines, due at {{2}}. Open the app to mark them as taken.` Samples: `your`, `8:00 AM`.
    - **`uh_report_ready`** (`WA_TEMPLATE_REPORT`): `A new report for {{1}} account is ready in Urban Health. Sign in to the app to see it.` Sample: `your`.
    - **`uh_order_update`** (`WA_TEMPLATE_ORDER`): `Update on your Urban Health order: {{1}}. Sign in to the app for the details.` Sample: `Technician on the way`.
+   - **`uh_queue_update`** (`WA_TEMPLATE_QUEUE`): `Clinic queue update for token {{1}}: {{2}}. Sent by Urban Health for your visit today.` Samples: `14`, `it is your turn now. Please go to the consulting room`. Also goes to walk-ins the counter ticked "They want token updates on WhatsApp" for.
+   - **`uh_visit_update`** (`WA_TEMPLATE_VISIT`): `Update on your hospital visit booked through Urban Health: {{1}}. Open the app for the details.` Sample: `it is confirmed for Mon 15 Dec, 10:30 AM`.
+   - **`uh_refill`** (`WA_TEMPLATE_REFILL`): `Medicine refill reminder from Urban Health: some of {{1}} medicines run out {{2}}. Reorder in the app so there is no gap.` Samples: `your`, `in 3 days`.
+   - **`uh_family_alert`** (`WA_TEMPLATE_FAMILY`): `Family alert from Urban Health: {{1}} has missed {{2}} medicine doses since yesterday. A quick call might help.` Samples: `Amma`, `2`.
+   - **`uh_blood_request`** (`WA_TEMPLATE_BLOOD`): `Urgent blood request from Urban Health: {{1}} blood is needed at {{2}}, {{3}} km from you. Open the app if you can donate.` Samples: `O+`, `Government General Hospital`, `3.2`.
    Offers (Settings → Offers on WhatsApp) are a separate opt-in for a Marketing template; nothing sends them yet.
 
 Login codes: WhatsApp first (one retry on a Meta or network error), then SMS if one is set up, then the account's email.

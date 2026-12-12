@@ -141,13 +141,27 @@ def wa_wanted(db: Session, user_id: str) -> bool:
     return bool(pr and (pr.prefs or {}).get("wa") is True)
 
 
-def wa_notify(db: Session, household_id: str, kind: str, title: str, member_id: str = "", who: set | None = None) -> int:
-    """A report-ready or order update on WhatsApp, for accounts that opted in, with that kind's approved template.
-    It carries a first name or a short status, never a test, medicine or result (anyone may see a phone's screen)."""
+def wa_notify(db: Session, household_id: str, kind: str, title: str, member_id: str = "", who: set | None = None,
+              wa: tuple | None = None) -> int:
+    """An update on WhatsApp, for accounts that opted in, with an approved template.
+
+    `wa` is (template setting, [values]) written for WhatsApp by the caller; "{whose}" in a value becomes "your" or
+    "Amma's" for each reader. Without it, reports and orders use their own short lines, and every other kind is not
+    sent, because its title may name a clinic, a doctor or a test. Nothing sent here names a test, medicine or
+    result (anyone may see a phone's screen). wa=() turns WhatsApp off for one notice."""
     from . import whatsapp as WA
-    cat = CATEGORY.get(kind, "other")
-    env = WA_BY_CAT.get(cat)
-    if not household_id or not env or not WA.template_ready(env):
+    params = None
+    if wa is not None:
+        if not wa:
+            return 0
+        env, params = wa[0], list(wa[1])
+    elif kind in RESULT_KINDS or CATEGORY.get(kind) == "reports":
+        env = "WA_TEMPLATE_REPORT"
+    elif CATEGORY.get(kind) == "orders":
+        env = "WA_TEMPLATE_ORDER"
+    else:
+        return 0
+    if not household_id or not WA.template_ready(env):
         return 0
     from .models import Person, User
     p = db.get(Person, member_id) if member_id else None
@@ -159,16 +173,20 @@ def wa_notify(db: Session, household_id: str, kind: str, title: str, member_id: 
         if not (u.phone and wa_wanted(db, u.id) and wants_push(db, u.id, kind)):
             continue
         own = not member_id or u.member_id == member_id or (p is not None and p.owner_user == u.id)
-        if env == "WA_TEMPLATE_REPORT":
-            params = ["your" if own or not first else f"{first}'s"]
+        whose = "your" if own or not first else f"{first}'s"
+        if params is not None:
+            ps = [str(x).replace("{whose}", whose) for x in params]
+        elif env == "WA_TEMPLATE_REPORT":
+            ps = [whose]
         else:
             # a lab reminder's title names the test ("HbA1c is due"), so WhatsApp gets a neutral line instead
-            params = ["A recheck is due soon" if kind == "lab" else re.sub(r"\s+", " ", title or "Your order was updated").strip()[:60]]
-        n += 1 if WA.send_template(u.phone, env, params) else 0
+            ps = ["A recheck is due soon" if kind == "lab" else re.sub(r"\s+", " ", title or "Your order was updated").strip()[:60]]
+        n += 1 if WA.send_template(u.phone, env, ps) else 0
     return n
 
 
-def notify(db: Session, household_id: str, kind: str, title: str, body: str = "", ref: dict | None = None, member_id: str = "", url: str = "/app", to_user: str = "") -> Notice:
+def notify(db: Session, household_id: str, kind: str, title: str, body: str = "", ref: dict | None = None, member_id: str = "", url: str = "/app", to_user: str = "",
+           wa: tuple | None = None) -> Notice:
     """One notice row + a push to the phones allowed to see it (when push is configured)."""
     try:
         from .phase5 import paused_kinds
@@ -180,7 +198,7 @@ def notify(db: Session, household_id: str, kind: str, title: str, body: str = ""
     db.add(n)
     who = audience(db, household_id, member_id or "", to_user or "")
     try:
-        wa_notify(db, household_id, kind, title, member_id, who)
+        wa_notify(db, household_id, kind, title, member_id, who, wa)
     except Exception as e:
         print("[inbox] whatsapp failed:", str(e)[:120], flush=True)
     if PUSH.ready():

@@ -2079,7 +2079,7 @@ CATEGORIES = [("meds", "Medicine reminders", "At dose time, and when a dose is m
               ("insights", "Health insights", "At most one a day"),
               ("safety", "Emergencies", "SOS and urgent blood requests. Always on."),
               # WhatsApp (Dec 2026): both are opt-in, so they start off and only the person turns them on
-              ("wa", "WhatsApp updates", "Medicine reminders, reports ready and order updates on WhatsApp, to your verified mobile"),
+              ("wa", "WhatsApp updates", "Medicine reminders, clinic queue and visit updates, reports ready, orders and urgent blood requests on WhatsApp, to your verified mobile"),
               ("offers", "Offers on WhatsApp", "Occasional offers and health camps near you. At most twice a month")]
 OPT_IN = {"wa", "offers"}
 

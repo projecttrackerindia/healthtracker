@@ -655,7 +655,9 @@ def evening_before(db: Session) -> int:
         fast = any(("fast" in str(i.get("prep", "")).lower()) or i.get("code") in ("fbs", "lipid", "glucose_f", "fasting") for i in (o.items or []))
         body = ("Don't eat for 10–12 hours before the visit. Water is fine. Take regular medicines unless your doctor said otherwise."
                 if fast else "Keep the doorstep code ready. Water and breakfast are fine for these tests.")
-        notify(db, o.household_id, "visit", f"Tomorrow {o.slot.split('·')[-1].strip()}: home sample visit", body, {"order": o.id})
+        when = o.slot.split('·')[-1].strip()
+        notify(db, o.household_id, "visit", f"Tomorrow {when}: home sample visit", body, {"order": o.id},
+               wa=("WA_TEMPLATE_ORDER", [f"home sample collection tomorrow, {when}" + (". Do not eat for 10 to 12 hours before; water is fine" if fast else "")]))
         o.timeline = (o.timeline or []) + [{"s": "fast_note", "t": now()}]
         n += 1
     return n

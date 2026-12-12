@@ -275,7 +275,8 @@ def cancel(db: Session, a: Appointment, by_hospital: bool = False, reason: str =
     if by_hospital:
         notify(db, a.household_id, "appointment", f"{s.name if s else 'The hospital'} cancelled your visit",
                (reason or "The doctor is not available.") + (f" ₹{amount:,} is on its way back to you." if amount else " Book another time in the app."),
-               {"appointment": a.id, "status": a.status}, a.member_id or "", "/app")
+               {"appointment": a.id, "status": a.status}, a.member_id or "", "/app",
+               wa=("WA_TEMPLATE_VISIT", ["the hospital cancelled it" + (f". ₹{amount:,} is on its way back to you" if amount else ". Please book another time")]))
     return {"refund": amount, **tm}
 
 
@@ -341,7 +342,8 @@ def settle(db: Session, a: Appointment, payment_id: str) -> None:
                {"appointment": a.id}, a.member_id or "", "/app")
         return
     notify(db, a.household_id, "appointment", f"Booked · {a.doctor}", f"{_nice(a.slot_date, a.slot_time)}. Fee paid. Show your pass at the hospital.",
-           {"appointment": a.id, "status": a.status}, a.member_id or "", "/app")
+           {"appointment": a.id, "status": a.status}, a.member_id or "", "/app",
+           wa=("WA_TEMPLATE_VISIT", [f"it is booked for {_nice(a.slot_date, a.slot_time)} and the fee is paid. Show the pass in the app at the desk"]))
 
 
 def _nice(date: str, hm: str) -> str:
@@ -393,7 +395,8 @@ def check_in(db: Session, a: Appointment, priority: str = "", doctor: str = "", 
         a.status = "confirmed"
     db.flush()
     notify(db, a.household_id, "appointment", f"Checked in · token {t.number}", f"{d.name or 'The doctor'} will call you. Watch the screen or your phone.",
-           {"token": t.id, "number": t.number}, a.member_id or "", "/app")
+           {"token": t.id, "number": t.number}, a.member_id or "", "/app",
+           wa=("WA_TEMPLATE_QUEUE", [str(t.number), "you are checked in. We will message you when your turn is close"]))
     return t
 
 
@@ -414,7 +417,8 @@ def reassign(db: Session, s: Store, d: PartnerUser, date: str, to: PartnerUser |
             a.note = f"{d.name} is on leave. {to.name} will see you at the same time."
             notify(db, a.household_id, "appointment", f"Your doctor changed · {to.name}",
                    f"{d.name} is on leave on {_nice(date, a.slot_time)}. {to.name} ({to.specialty or 'doctor'}) will see you at the same time. "
-                   "If you'd rather not, cancel in the app for a full refund.", {"appointment": a.id}, a.member_id or "", "/app")
+                   "If you'd rather not, cancel in the app for a full refund.", {"appointment": a.id}, a.member_id or "", "/app",
+                   wa=("WA_TEMPLATE_VISIT", [f"a different doctor will see you at the same time, {_nice(date, a.slot_time)}. You can cancel for a full refund"]))
             moved += 1
         else:
             cancel(db, a, by_hospital=True, reason=f"{d.name} is on leave that day.")
@@ -449,7 +453,8 @@ def tick(db: Session) -> dict:
         a.status, a.updated = "missed", t
         missed += 1
         notify(db, a.household_id, "appointment", "We missed you today", f"Your visit with {a.doctor} wasn't checked in. Book the next free time in the app, or call the OP desk.",
-               {"appointment": a.id, "status": "missed"}, a.member_id or "", "/app")
+               {"appointment": a.id, "status": "missed"}, a.member_id or "", "/app",
+               wa=("WA_TEMPLATE_VISIT", ["it was not checked in today. Book the next free time in the app"]))
     asked = 0
     for tk in db.scalars(select(Token).where(Token.state == "done", Token.appt_id != "", Token.done_at > t - 6 * 3600, Token.done_at < t - 30 * 60)).all():
         a = db.get(Appointment, tk.appt_id)

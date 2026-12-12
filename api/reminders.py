@@ -470,7 +470,8 @@ def daily_people(db, now_dt: datetime) -> int:
                 db.add(ReminderSent(key=key))
                 left = max(0, int(left_days))
                 notify(db, p.household_id, "meds", f"{m.get('name')} {'runs out today' if left == 0 else f'runs out in {left} day' + ('s' if left != 1 else '')}",
-                       "Reorder now so there is no gap.", {"person": pid, "med": x.id}, member_id=pid, url="/app/meds")
+                       "Reorder now so there is no gap.", {"person": pid, "med": x.id}, member_id=pid, url="/app/meds",
+                       wa=("WA_TEMPLATE_REFILL", ["{whose}", "today" if left == 0 else f"in {left} day" + ("s" if left != 1 else "")]))
                 done += 1
         # two or more missed doses since yesterday → tell the people allowed to see the medicines
         missed = db.query(ReminderSent).filter(ReminderSent.key.like(f"v2:{pid}:{yday}:%:missed") | ReminderSent.key.like(f"v2:{pid}:{day}:%:missed")).count()
@@ -480,7 +481,8 @@ def daily_people(db, now_dt: datetime) -> int:
             fam = [g.user_id for g in db.scalars(select(Grant).where(Grant.person_id == pid, Grant.level == "all"))]
             fam += list(db.scalars(select(Guardian.user_id).where(Guardian.person_id == pid)))
             for uid in set(fam) - {p.owner_user}:
-                notify(db, p.household_id, "meds", f"{first} missed {missed} doses since yesterday", "A gentle call might help. Nothing else is shared.", {"person": pid}, member_id=pid, url="/app/meds", to_user=uid)
+                notify(db, p.household_id, "meds", f"{first} missed {missed} doses since yesterday", "A gentle call might help. Nothing else is shared.", {"person": pid}, member_id=pid, url="/app/meds", to_user=uid,
+                       wa=("WA_TEMPLATE_FAMILY", [first or "A family member", str(missed)]))
                 done += 1
     # insurance renewal: 30, 7 and 1 day before the policy ends, to the household
     from .models import SchemeCard
@@ -517,7 +519,8 @@ def daily_people(db, now_dt: datetime) -> int:
                 done += 1
                 continue
             notify(db, p.household_id, "visits", f"Follow-up tomorrow with {who}" if p.owner_user == uid else f"{first}'s follow-up tomorrow with {who}",
-                   "Book a time or call the OP desk.", {"person": p.id}, member_id=p.id, url="/app/visits", to_user=uid)
+                   "Book a time or call the OP desk.", {"person": p.id}, member_id=p.id, url="/app/visits", to_user=uid,
+                   wa=("WA_TEMPLATE_VISIT", ["{whose} follow-up visit is due tomorrow. Book a time in the app or call the OP desk"]))
             done += 1
     # confirmed hospital visits: the evening before (after 7 pm) and about an hour before
     from .models import Appointment, Store
@@ -532,14 +535,16 @@ def daily_people(db, now_dt: datetime) -> int:
         if d == tmr and now_dt.hour >= 19 and not db.get(ReminderSent, f"visit:eve:{a.id}"):
             db.add(ReminderSent(key=f"visit:eve:{a.id}"))
             notify(db, a.household_id, "visits", f"Tomorrow{' ' + _t12(t) if t else ''} · {where}", f"{who + chr(39) + 's visit' if who else 'Your visit'}{' with ' + a.doctor if a.doctor else ''}. Take the insurance card and recent reports.",
-                   {"appointment": a.id}, member_id=a.member_id, url="/app/visits")
+                   {"appointment": a.id}, member_id=a.member_id, url="/app/visits",
+                   wa=("WA_TEMPLATE_VISIT", [f"it is tomorrow{' at ' + _t12(t) if t else ''}. Take the insurance card and recent reports"]))
             done += 1
         elif d == today_s and t and re.fullmatch(r"\d{2}:\d{2}", t):
             mins = int(t[:2]) * 60 + int(t[3:]) - (now_dt.hour * 60 + now_dt.minute)
             if 0 < mins <= 75 and not db.get(ReminderSent, f"visit:1h:{a.id}"):
                 db.add(ReminderSent(key=f"visit:1h:{a.id}"))
                 notify(db, a.household_id, "visits", f"Visit at {_t12(t)} · {where}", "Leave now to arrive 15 minutes early. Tap I'm here at the desk to get your token.",
-                       {"appointment": a.id}, member_id=a.member_id, url="/app/visits")
+                       {"appointment": a.id}, member_id=a.member_id, url="/app/visits",
+                       wa=("WA_TEMPLATE_VISIT", [f"it is at {_t12(t)} today. Leave now to reach 15 minutes early"]))
                 done += 1
     # a child turning 18: the guardians are told a month ahead and on the day; a teen with their own login stops
     # having guardians on their 18th birthday (the guardians keep the summary they could already see)
