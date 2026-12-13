@@ -8,6 +8,9 @@
 #   uh-maps-server   address search, nearby places and road routes from the server: only the VM's address,
 #                    only the Geocoding, Places and Routes APIs
 # Then reloads the app so it uses them. Run again at any time: existing keys are reused.
+#
+# ROTATE_SERVER=1 makes a fresh server key (same restrictions), stores it, reloads the app, checks the site is up,
+# and only then deletes the old server key. The key string is never printed.
 set -euo pipefail
 P="${NEW_PROJECT:-valid-perigee-514407-v9}"
 A="${NEW_ACCOUNT:-support@urbanhealth.in}"
@@ -43,6 +46,18 @@ store "$B" GOOGLE_MAPS_KEY
 ok "uh-maps-browser stored as GOOGLE_MAPS_KEY (urbanhealth.in only, Maps JavaScript API only)"
 
 echo "== Server key"
+if [ "${ROTATE_SERVER:-0}" = "1" ]; then
+  OLD=$(g services api-keys list --filter="displayName~^uh-maps-server" --format='value(name)')
+  NEWNAME="uh-maps-server-$(date +%Y%m%d%H%M)"
+  g services api-keys create --display-name="$NEWNAME" --allowed-ips="$IP" \
+    --api-target=service=geocoding-backend.googleapis.com \
+    --api-target=service=places.googleapis.com \
+    --api-target=service=routes.googleapis.com >/dev/null 2>&1
+  S=$(key "$NEWNAME")
+  [ -n "$S" ] || { echo "could not create the new server key"; exit 1; }
+  store "$S" GOOGLE_MAPS_SERVER_KEY
+  ok "new server key $NEWNAME stored as GOOGLE_MAPS_SERVER_KEY"
+else
 S=$(key uh-maps-server)
 if [ -z "$S" ]; then
   g services api-keys create --display-name=uh-maps-server --allowed-ips="$IP" \
@@ -53,10 +68,15 @@ if [ -z "$S" ]; then
 fi
 store "$S" GOOGLE_MAPS_SERVER_KEY
 ok "uh-maps-server stored as GOOGLE_MAPS_SERVER_KEY (only from $IP; Geocoding, Places, Routes)"
+fi
 
 echo "== Reload the app"
 g compute ssh "$VM" --zone "$ZONE" --command 'sudo /usr/local/bin/urbanhealth-env >/dev/null && sudo systemctl restart urbanhealth' >/dev/null
 for i in $(seq 1 30); do curl -fsS --max-time 5 https://urbanhealth.in/api/health >/dev/null 2>&1 && break; sleep 3; done
+curl -fsS --max-time 5 https://urbanhealth.in/api/health >/dev/null || { echo "site not answering; old server key kept"; exit 1; }
 ok "app restarted with the new keys"
+if [ "${ROTATE_SERVER:-0}" = "1" ] && [ -n "${OLD:-}" ]; then
+  for k in $OLD; do g services api-keys delete "$k" >/dev/null 2>&1 && ok "old server key deleted"; done
+fi
 echo
 echo "== Done. Old keys in the Project Tracker project can now be deleted."
