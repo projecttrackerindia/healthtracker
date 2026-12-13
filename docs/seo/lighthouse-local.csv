@@ -1,0 +1,7 @@
+date,slot,page,strategy,performance,seo,accessibility,best_practices,lcp_ms,cls,tbt_ms,note
+2026-12-13,morning,/,mobile,,,,,,,,run failed (NO_NAVSTART)
+2026-12-13,morning,/,desktop,62,100,97,100,510,0.000,47511,PROTOCOL_TIMEOUT; WebGL loop software-rendered without GPU
+2026-12-13,morning,/lab-report-explained,mobile,99,100,95,100,851,0.046,0,
+2026-12-13,morning,/lab-report-explained,desktop,100,100,95,100,428,0.024,0,
+2026-12-13,morning,/medicine-reminder-app,mobile,,100,94,,,,,performance run failed (NO_NAVSTART)
+2026-12-13,morning,/medicine-reminder-app,desktop,99,100,94,100,242,0.020,0,

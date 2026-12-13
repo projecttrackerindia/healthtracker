@@ -217,7 +217,7 @@ PAGES: dict[str, dict] = {
     "/blood-donors": {
         "nav": "Blood donors",
         "title": "Become a Blood Donor in Chennai | Urban Health",
-        "desc": "Turn on blood donor in your Medical ID. When a verified hospital or blood bank near you needs your group, you get a notice. Your number is shared only if you offer.",
+        "desc": "Turn on blood donor in your Medical ID. When a verified hospital or blood bank near you needs your group, you get a notice. Nothing is shared unless you offer.",
         "kicker": "Blood donation",
         "h1": "Be there when a hospital near you needs blood",
         "lead": "Switch on \"blood donor\" in your Medical ID. When a hospital or blood bank near you needs your blood group, you hear about it, and you decide whether to go. We are starting in Chennai.",
@@ -283,7 +283,7 @@ h1{font-size:44px;margin:14px 0 12px;max-width:820px}.lead{font-size:19.5px;colo
 .faq details{border-top:1px solid #EDEDF0;padding:12px 0}.faq details:first-of-type{border:0}.faq summary{font-weight:600;cursor:pointer}.faq p{margin:8px 0 0}
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:8px 0 0}.rel a{display:block;background:#F3F5F9;border-radius:14px;padding:14px 16px;font-weight:600;text-decoration:none;color:#0B1220}
 .note{font-size:14px;color:#646D7E}
-footer{color:#646D7E;font-size:13.5px;padding:24px 0 40px;margin-top:16px;border-top:1px solid #E6E9EF}footer a{color:#3D4654;margin-right:14px;display:inline-block}footer p{margin:10px 0}
+footer{color:#646D7E;font-size:13.5px;padding:24px 0 40px;margin-top:16px;border-top:1px solid #E6E9EF}footer a{color:#3D4654;margin-right:14px;display:inline-block;padding:4px 0}footer p{margin:10px 0}
 @media(max-width:700px){h1{font-size:33px}.lead{font-size:17.5px}.card{padding:20px}.card h2{font-size:21px}nav .g{padding:10px 15px}}"""
 
 LOGO = '<img src="/brand/svg/user-logo.svg" alt="Urban Health" width="150" height="29">'

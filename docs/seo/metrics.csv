@@ -1,0 +1,2 @@
+date,slot,pages_ok,pages_failed,avg_ttfb_ms,home_perf_mobile,home_perf_desktop,home_seo_score,home_lcp_ms,home_cls,home_inp_ms,indexed_pages_seen,gsc_impr_7d,gsc_clicks_7d,gsc_ctr_7d,gsc_pos_7d,issues_open
+2026-12-13,morning,23,0,285,,,,,,,0,,,,,7
