@@ -36,10 +36,20 @@
 		header_up X-Forwarded-Proto {scheme}
 	}
 
+	# Health data never goes into a log (13 Dec 2026): the query string (?phone=…, ?code=…) and the Referer are
+	# cut before a line is written, so the access log keeps only method, path, status, timing and the client IP
+	# needed to trace an attack. Caddy already leaves out Cookie and Authorization.
 	log {
 		output file /var/log/caddy/access.log {
 			roll_size 20mb
 			roll_keep 5
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "\?.*$" "?[removed]"
+				request>headers>Referer delete
+			}
 		}
 	}
 }

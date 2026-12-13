@@ -222,6 +222,8 @@ from api import business as business_api  # noqa: E402
 from api import verify as verify_api  # noqa: E402
 app.include_router(proactive_api.r)
 app.include_router(tasks_api.r)
+from api import keyrotate as keyrotate_api  # noqa: E402
+app.include_router(keyrotate_api.r)          # owner-only: encryption key age and rotation readiness
 app.include_router(tech_api.r)
 app.include_router(business_api.r)
 app.include_router(verify_api.r)
@@ -350,7 +352,9 @@ SECURITY = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "geolocation=(self), camera=(self), microphone=(self), display-capture=(), payment=(self), publickey-credentials-create=(self), publickey-credentials-get=(self)",
     "Cross-Origin-Opener-Policy": "same-origin",
-    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    # Two years and preload (13 Dec 2026): browsers on the preload list never try plain HTTP to urbanhealth.in, not
+    # even on the very first visit, so nobody on the same Wi-Fi can strip TLS before HSTS has been seen.
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
 }
 
 

@@ -6,6 +6,7 @@
 #   bash deploy/vm/set-keys.sh razorpay        # online payments (key id, key secret, webhook secret)
 #   bash deploy/vm/set-keys.sh vapid           # phone notifications (generated here, nothing to paste)
 #   bash deploy/vm/set-keys.sh maps            # Google Maps browser key (live tracking, SOS map)
+#   bash deploy/vm/set-keys.sh mail            # send email as Urban Health <support@urbanhealth.in>
 #   bash deploy/vm/set-keys.sh firebase        # mobile number sign-in codes via Firebase
 #   bash deploy/vm/set-keys.sh google          # "Continue with Google" sign-in button
 #   bash deploy/vm/set-keys.sh msg91           # SOS SMS without a tap (after DLT registration)
@@ -52,6 +53,17 @@ maps() {
   v=$(ask "Paste the key (hidden)"); [[ -n "$v" ]] || { echo "  skipped"; return; }
   [[ "$v" == AIza* ]] || { echo "  that does not look like a Google API key (starts with AIza) — skipped"; return; }
   put GOOGLE_MAPS_KEY "$v"; CHANGED=1
+}
+
+mail() {
+  echo "Email sender (sign-in codes, receipts, reports): send as Urban Health from support@urbanhealth.in"
+  echo "  1. Sign in to https://myaccount.google.com as support@urbanhealth.in (2-Step Verification is on)."
+  echo "  2. Security → App passwords → create one named 'Urban Health server'. Google shows 16 letters once."
+  if has SMTP_PASS; then read -r -p "  A mail password is already set (it may be the old Project Tracker mailbox). Replace it? [y/N] " a; [[ "$a" == [yY] ]] || return; fi
+  v=$(ask "Paste the 16-letter app password (hidden)"); v="${v// /}"; [[ ${#v} -eq 16 ]] || { echo "  that is not 16 letters — skipped"; return; }
+  put SMTP_HOST "smtp.gmail.com"; put SMTP_PORT "587"; put SMTP_USER "support@urbanhealth.in"; put SMTP_PASS "$v"
+  put MAIL_FROM "Urban Health <support@urbanhealth.in>"; CHANGED=1
+  echo "  After this, revoke the old Project Tracker app password at myaccount.google.com (as support@projecttracker.in)."
 }
 
 firebase() {
@@ -143,9 +155,9 @@ datakey() {
 }
 
 case "${1:-all}" in
-  vapid) vapid ;; maps) maps ;; razorpay) razorpay ;; status) status ;; firebase) firebase ;; google) google ;; msg91) msg91 ;; whatsapp) whatsapp ;; datakey) datakey ;;
+  vapid) vapid ;; maps) maps ;; mail) mail ;; razorpay) razorpay ;; status) status ;; firebase) firebase ;; google) google ;; msg91) msg91 ;; whatsapp) whatsapp ;; datakey) datakey ;;
   all) datakey; vapid; maps; firebase; google ;;
-  *) echo "usage: $0 [status|razorpay|vapid|maps|firebase|google|msg91|whatsapp|datakey]"; exit 2 ;;
+  *) echo "usage: $0 [status|razorpay|vapid|maps|mail|firebase|google|msg91|whatsapp|datakey]"; exit 2 ;;
 esac
 
 if [[ "$CHANGED" == 1 ]]; then

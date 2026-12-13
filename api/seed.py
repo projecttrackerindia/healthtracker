@@ -183,10 +183,13 @@ def seed_admin(db):
     pw = os.getenv("ADMIN_PASSWORD", "")
     a = db.scalar(select(Admin).where(Admin.email == email))
     if a is None:
-        if not pw:  # never ship a known default password: make one and print it once to the deploy logs
+        if not pw:
+            # Never a known default, and never a password in a log (13 Dec 2026): logs are read by more people and
+            # tools than the admin console. The random password is thrown away; the owner sets one with
+            # `python -m api.admin_cli reset <email>` on the server, which prints it only to that terminal.
             import secrets
-            pw = secrets.token_urlsafe(12)
-            print(f"[Urban Health] First admin created: {email} / {pw}  (set ADMIN_PASSWORD to choose your own)", flush=True)
+            pw = secrets.token_urlsafe(32)
+            print(f"[Urban Health] First admin created for {email}. Set its password with: python -m api.admin_cli reset {email}", flush=True)
         a = Admin(email=email, pw_hash=hash_pw(pw), role="owner")
         db.add(a)
     elif pw:

@@ -291,12 +291,17 @@ def lab_catalog(db: Session = Depends(get_db, scope="function"), u: PartnerUser 
             "ranges": list(rg.values())}
 
 
-@r.get("/patient")
-def patient(phone: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+class PhoneLookupIn(BaseModel):
+    phone: str = Field("", max_length=20)
+
+
+# POST, not GET (13 Dec 2026): a phone number in a web address ends up in access logs and browser history.
+@r.post("/patient")
+def patient(body: PhoneLookupIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     """What this lab itself has on file for a phone number: the last value of each test done here. Never another
     lab's results. Plus whether the number has the app (no name: the patient is at the desk and says who they are)."""
     s = _lab(db, u)
-    p = _phone10(phone)
+    p = _phone10(body.phone)
     if not p:
         return {"app": False, "last": {}, "patient": None}
     hit = db.scalar(select(User).where(User.phone.like(f"%{p}")))
