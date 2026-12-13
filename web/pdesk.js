@@ -731,8 +731,10 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
   }
   function printQR(l, name, lab) {
     const w = window.open('', '_blank', 'width=420,height=560'); if (!w) { toast('Allow pop-ups to print the QR'); return }
-    w.document.write(`<!doctype html><title>Report link</title><style>body{margin:0;font:14px system-ui;text-align:center;padding:18px}h1{font-size:18px;margin:0 0 2px}p{margin:6px 0;color:#333}img{width:60mm;height:60mm;margin:8px auto;display:block}small{color:#555}</style><h1>${E(lab)}</h1><p>${E(name || '')}</p><img src="/api/partner/lab/links/${E(l.id)}/qr.svg" onload="setTimeout(()=>print(),200)"><p><b>Scan to open your report on your phone</b></p><small>${l.phone ? 'Enter the last 4 digits of your mobile number. ' : ''}Works for 7 days.</small>`);
+    w.document.write(`<!doctype html><title>Report link</title><style>body{margin:0;font:14px system-ui;text-align:center;padding:18px}h1{font-size:18px;margin:0 0 2px}p{margin:6px 0;color:#333}img{width:60mm;height:60mm;margin:8px auto;display:block}small{color:#555}</style><h1>${E(lab)}</h1><p>${E(name || '')}</p><img src="/api/partner/lab/links/${E(l.id)}/qr.svg"><p><b>Scan to open your report on your phone</b></p><small>${l.phone ? 'Enter the last 4 digits of your mobile number. ' : ''}Works for 7 days.</small>`);
     w.document.close();
+    // no inline onload (strict CSP, 13 Dec 2026): print once the QR has loaded
+    const qi = w.document.querySelector('img'); if (qi) { if (qi.complete) setTimeout(() => w.print(), 200); else qi.addEventListener('load', () => setTimeout(() => w.print(), 200)) }
   }
   VIEWS.lsent = async () => {
     shell(`${ME.store.name} · last 30 days`, 'Sent reports', `<button class="dk-b p" id="lsup">Send a signed PDF</button>`, `<div class="dk-k" id="lsk"><div class="dk-c dk-sk" style="height:96px"></div><div class="dk-c dk-sk" style="height:96px"></div><div class="dk-c dk-sk" style="height:96px"></div></div><div class="dk-c" style="margin-top:14px;padding:8px 20px 14px" id="lst"><div class="dk-sk" style="height:220px;border-radius:18px;margin-top:10px"></div></div>`);
