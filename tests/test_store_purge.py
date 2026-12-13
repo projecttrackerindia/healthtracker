@@ -13,7 +13,7 @@ def test_purge_only_paused_named_and_moneyless():
     c = TestClient(server.app).__enter__(); H = {"x-tht": "1"}
     with SessionLocal() as db:
         for e, role in (("pg-own@x.in", "owner"), ("pg-ops@x.in", "ops")):
-            if not db.query(Admin).filter_by(email=e).first():
+            if not db.query(Admin).filter(__import__("api.models", fromlist=["Admin"]).Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key(e)).first():
                 db.add(Admin(email=e, pw_hash=hash_pw("Passw0rd-long-1"), role=role))
         import secrets; h = Household(name="Purge fam", key=secrets.token_hex(8)); db.add(h); db.flush()
         a = Store(kind="lab", name="QA Test Lab", city="Chennai", lat=13.1, lng=80.29, active=True)

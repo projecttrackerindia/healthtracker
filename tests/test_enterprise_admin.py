@@ -26,7 +26,7 @@ def admin(email, role="owner", pw="Chennai#Rain2026!x"):
     c = TestClient(server.app)
     c.__enter__()   # starting the app creates the tables, so this file also runs on its own on a fresh database
     with SessionLocal() as db:
-        if not db.query(Admin).filter(Admin.email == email).first():
+        if not db.query(Admin).filter(Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key(email)).first():
             db.add(Admin(email=email, pw_hash=hash_pw(pw), role=role))
             db.commit()
     c.headers.update(H)

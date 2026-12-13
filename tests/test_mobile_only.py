@@ -26,7 +26,7 @@ def admin(email, pw="Chennai#Rain2026!x"):
     c.__enter__()
     c.headers.update(H)
     with SessionLocal() as db:
-        if not db.query(Admin).filter(Admin.email == email).first():
+        if not db.query(Admin).filter(Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key(email)).first():
             db.add(Admin(email=email, pw_hash=hash_pw(pw), role="owner"))
             db.commit()
     r = c.post("/api/admin/login", json={"email": email, "password": pw})

@@ -116,7 +116,7 @@ def test_admin_privacy_services_messaging_and_inbox(monkeypatch):
     import uuid
     em = f"dp{uuid.uuid4().hex[:6]}@x.in"
     with SessionLocal() as db:
-        if not db.query(Admin).filter_by(email=em).first():
+        if not db.query(Admin).filter(__import__("api.models", fromlist=["Admin"]).Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key(em)).first():
             db.add(Admin(email=em, pw_hash=hash_pw("Passw0rd-long-1"), role="owner"))
         s = db.get(Setting, "services")
         if s:

@@ -20,7 +20,7 @@ def test_admin_mobile_login_and_lab_onboarding(monkeypatch):
     from api.security import hash_pw
     c = TestClient(server.app).__enter__(); H = {"x-tht": "1"}
     with SessionLocal() as db:
-        if not db.query(Admin).filter_by(email="ob@x.in").first():
+        if not db.query(Admin).filter(__import__("api.models", fromlist=["Admin"]).Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key("ob@x.in")).first():
             db.add(Admin(email="ob@x.in", pw_hash=hash_pw("Passw0rd-long-1"), role="owner"))
         s = Store(kind="lab", name="Test Lab", city="Hyderabad", lat=17.49, lng=78.39, address="Plot 1", pin="500072", phone="+914012345678", owner_email="o@lab.in")
         db.add(s); db.flush(); sid = s.id
@@ -75,11 +75,11 @@ def test_admin_login_errors_lockout_and_reset(capsys):
     assert r.status_code == 423
     assert TestClient(server.app).post("/api/admin/login", json={"email": "lock@x.in", "password": "Right-password-99"}, headers={"x-tht": "1", "x-forwarded-for": "10.7.0.1"}).status_code == 423
     with SessionLocal() as db:
-        assert db.query(Admin).filter_by(email="lock@x.in").one().locked_until > 0
+        assert db.query(Admin).filter(__import__("api.models", fromlist=["Admin"]).Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key("lock@x.in")).one().locked_until > 0
     assert admin_cli.main(["reset", "lock@x.in"]) == 0
     pw = [l for l in capsys.readouterr().out.splitlines() if l.startswith("Password:")][0].split()[-1]
     with SessionLocal() as db:
-        a = db.query(Admin).filter_by(email="lock@x.in").one(); assert a.locked_until == 0 and a.fails == 0
+        a = db.query(Admin).filter(__import__("api.models", fromlist=["Admin"]).Admin.email_ix == __import__("api.fieldcrypt", fromlist=["email_key"]).email_key("lock@x.in")).one(); assert a.locked_until == 0 and a.fails == 0
 
 
 def test_console_today_board_search():

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+from .fieldcrypt import email_key
 from .models import Admin, Plan, Seasonal, Video
 from .security import hash_pw
 
@@ -181,7 +182,7 @@ def seed_videos(db):
 def seed_admin(db):
     email = os.getenv("ADMIN_EMAIL", "admin@urbanhealth.in").strip().lower()
     pw = os.getenv("ADMIN_PASSWORD", "")
-    a = db.scalar(select(Admin).where(Admin.email == email))
+    a = db.scalar(select(Admin).where(Admin.email_ix == email_key(email)))
     if a is None:
         if not pw:
             # Never a known default, and never a password in a log (13 Dec 2026): logs are read by more people and

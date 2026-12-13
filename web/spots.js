@@ -229,7 +229,7 @@ function spClear3d(){spRestore();SP.marks.forEach(x=>x.mk.parent&&x.mk.parent.re
 function spOff(){spClear3d();if(SP.raf){cancelAnimationFrame(SP.raf);SP.raf=0}SP.focus=null}
 /* numbered pins that follow the markers */
 function spPins(){let el=$('#sppins');if(!el){el=document.createElement('div');el.id='sppins';document.body.appendChild(el)}
- el.innerHTML=SP.marks.map((x,j)=>{const k=SPOT_KIND[x.s.kind]||SPOT_KIND.other;return`<button class="sppin" data-j="${j}" style="--c:${spHex(k.c)}" onclick="spCard(${j})" aria-label="${esc(spName(x.s))}"><b>${j+1}</b>${esc(k.p||k.w)}${x.s.size&&/%/.test(x.s.size)?' '+esc(x.s.size):''}</button>`}).join('')}
+ el.innerHTML=SP.marks.map((x,j)=>{const k=SPOT_KIND[x.s.kind]||SPOT_KIND.other;return`<button class="sppin" data-j="${j}" style="--c:${spHex(k.c)}" data-onclick="spCard(${j})" aria-label="${esc(spName(x.s))}"><b>${j+1}</b>${esc(k.p||k.w)}${x.s.size&&/%/.test(x.s.size)?' '+esc(x.s.size):''}</button>`}).join('')}
 function spTick(t){SP.raf=0;if(!SP.marks.length)return;const el=$('#sppins'),r=$('#gl').getBoundingClientRect(),v=new THREE.Vector3(),k=1+.12*Math.sin(t/260);
  const cd=$('#card'),cr=cd&&cd.classList.contains('on')?cd.getBoundingClientRect():null,under=(x,y)=>cr&&x>cr.left-8&&x<cr.right+8&&y>cr.top-10&&y<cr.bottom;
  const L=[];SP.marks.forEach((x,j)=>{x.mk.children.forEach(c=>{if(c.userData.halo)c.scale.setScalar(U.still?1:k)});x.mk.getWorldPosition(v);v.project(cam);const b=el&&el.children[j];if(!b)return;
@@ -240,7 +240,7 @@ function spTick(t){SP.raf=0;if(!SP.marks.length)return;const el=$('#sppins'),r=$
  SP.raf=requestAnimationFrame(spTick)}
 
 /* ---------- the card ---------- */
-function spRow(s,j){const k=SPOT_KIND[s.kind]||SPOT_KIND.other;return`<div class="spc" onclick="spFocus(${j})">
+function spRow(s,j){const k=SPOT_KIND[s.kind]||SPOT_KIND.other;return`<div class="spc" data-onclick="spFocus(${j})">
  <div class="row" style="gap:10px;align-items:flex-start"><span class="spn" style="background:${spHex(k.c)}">${j+1}</span><div style="flex:1;min-width:0">
  <div class="spk" style="color:${spHex(k.c)}">${esc(k.w.toUpperCase())}${s.size?' · '+esc(s.size):''}</div><div class="spt">${esc(spName(s))}</div>
  <p class="spp">${esc(spPlain(s))}</p>${s.words?`<p class="spq"><span>Your report says</span>“${esc(s.words)}”</p>`:''}
@@ -264,7 +264,7 @@ const _spVOrgan=vOrgan;vOrgan=async function(o){spOff();await _spVOrgan(o);if(!O
  spApply(OG.root,OG.piv,L);spIntoCard(L,o);if(VIEW.spot!=null){const j=L.findIndex(s=>s.rid+':'+s.i===VIEW.spot);if(j>=0)setTimeout(()=>spCard(j),500)}};
 /* a joint with nothing on it, while the report is about another one: offer that one */
 function spOther(o){if(o!=='bones')return;const L=spAll().filter(s=>spView(s).startsWith('bones:'));if(!L.length)return;const c=$('#card');if(!c)return;
- const by=[...new Set(L.map(spView))];c.insertAdjacentHTML('beforeend',`<div class="spb"><div class="sph">FROM YOUR SCAN REPORT</div><div class="row" style="flex-wrap:wrap;gap:6px">${by.map(v=>{const s=L.find(x=>spView(x)===v);return`<button class="chip" onclick="spGo('${esc(s.rid)}:${s.i}')">${esc(spName(s))}</button>`}).join('')}</div></div>`)}
+ const by=[...new Set(L.map(spView))];c.insertAdjacentHTML('beforeend',`<div class="spb"><div class="sph">FROM YOUR SCAN REPORT</div><div class="row" style="flex-wrap:wrap;gap:6px">${by.map(v=>{const s=L.find(x=>spView(x)===v);return`<button class="chip" data-onclick="spGo('${esc(s.rid)}:${s.i}')">${esc(spName(s))}</button>`}).join('')}</div></div>`)}
 if(typeof h3Show==='function'){const _h3S=h3Show;h3Show=async function(kind){await _h3S(kind);if(!H3||!H3.root)return;const L=spOn('heart');if(L.length){spApply(H3.root,H3.piv,L)}}}
 if(typeof h3Sheet==='function'){const _h3Sh=h3Sheet;h3Sheet=function(){_h3Sh();const L=spOn('heart');if(!L.length)return;const c=$('#card'),eb=c&&c.querySelector('.eb');if(eb)eb.insertAdjacentHTML('afterend',spBlock(L));else if(c)c.insertAdjacentHTML('beforeend',spBlock(L))}}
 if(typeof h3Off==='function'){const _h3O=h3Off;h3Off=function(){spOff();_h3O()}}

@@ -48,7 +48,7 @@ def test_baby_chips_let_a_parent_add_weight_and_length():
 def test_next_step_only_offers_mark_as_given_to_a_writer():
     nx = _fn("kdNext")
     assert "NEXT STEP" in nx and "Book a visit" in nx
-    assert "${w?`<button onclick=\"vaxGive(" in nx
+    assert "${w?`<button data-onclick=\"vaxGive(" in nx
 
 
 def test_baby_headline_names_the_vaccines_to_catch_up_on():

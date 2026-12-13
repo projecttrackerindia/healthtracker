@@ -26,6 +26,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
+from .fieldcrypt import email_key
 from .db import get_db
 from .models import (Appointment, Audit, CounterBill, LabVisit, Order, PartnerUser, Store, Token, now)
 from .partner import me, my_store, phone10
@@ -50,7 +51,7 @@ def root_of(db: Session, s: Store) -> Store | None:
 def units(db: Session, root: Store) -> list[Store]:
     """The hospital first, then its in-house units. Same owner, linked by id: a store cannot join a campus by itself."""
     own = (root.owner_email or "").strip().lower()
-    rows = db.scalars(select(Store).where(func.lower(Store.owner_email) == own, Store.active == True)).all() if own else []  # noqa: E712
+    rows = db.scalars(select(Store).where(Store.owner_ix == email_key(own), Store.active == True)).all() if own else []  # noqa: E712
     out = [root] + [x for x in rows if x.id != root.id and (x.profile or {}).get("campus") == root.id]
     return out
 

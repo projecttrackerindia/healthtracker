@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
+from .fieldcrypt import email_key
 from .db import get_db
 from .models import CounterBill, PartnerUser, Store
 from .partner import me
@@ -78,7 +79,7 @@ def branches(db: Session = Depends(get_db, scope="function"), u: PartnerUser = D
     s = db.get(Store, u.store_id)
     if u.role != "owner" or not (s.owner_email or "").strip():
         return {"branches": []}
-    rows = db.scalars(select(Store).where(func.lower(Store.owner_email) == s.owner_email.strip().lower(),
+    rows = db.scalars(select(Store).where(Store.owner_ix == email_key(s.owner_email.strip().lower()),
                                           Store.kind == s.kind).order_by(Store.name)).all()
     if len(rows) < 2:
         return {"branches": []}
