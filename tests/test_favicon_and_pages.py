@@ -253,3 +253,11 @@ def test_a_verification_value_cannot_inject_markup(live, monkeypatch):
 def test_share_image_is_1200_by_630():
     im = Image.open(server.SITE / "img" / "og.png")
     assert im.size == (1200, 630)
+
+
+@pytest.mark.parametrize("path", list(seo.PAGES))
+def test_feature_page_date_modified_is_that_pages_own_date(live, path):
+    """Rewriting one feature page must not move the date of the others: each page's dateModified is its own."""
+    page = next(n for n in _nodes(_ld(live.get(path).text)) if n["@type"] == "WebPage")
+    assert page["dateModified"] == seo.page_updated(path) == seo.PAGES[path].get("updated", seo.UPDATED)
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", page["dateModified"])

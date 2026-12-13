@@ -700,7 +700,7 @@ PUBLIC_PAGES = ("/", "/hospital-bag", "/hospital-bag/policies", "/privacy", "/te
 # inside the image every file carries the build day, so each deploy would claim every page changed and Google would
 # learn to ignore the field. Pages missing here simply go without one.
 PAGE_UPDATED = {"/": "2026-12-12", "/hospital-bag": "2026-12-12", "/hospital-bag/policies": "2026-12-11", "/privacy": "2026-12-11",
-                "/terms": "2026-12-11", "/delete-account": "2026-12-11", **{p: _seo.UPDATED for p in _seo.PAGES}}
+                "/terms": "2026-12-11", "/delete-account": "2026-12-11", **{p: _seo.page_updated(p) for p in _seo.PAGES}}
 CRAWL_BLOCKED = ("/app", "/partner", "/admin", "/counter", "/kiosk", "/desk", "/tech", "/api/", "/signin", "/signup",
                  "/reset", "/join/", "/d/", "/s/", "/dr/", "/healthz")
 # "/app" is a prefix rule, so it also covers /apple-touch-icon.png - the icon Google may pick for results. The longer
