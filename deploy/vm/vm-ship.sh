@@ -44,6 +44,14 @@ for kv in "APP_VERSION:$SHA" "APP_BUILT:$(date -u +%Y-%m-%dT%H:%M:%SZ)"; do
   if sudo grep -q "^${n}:" "$ENVY"; then sudo sed -i "s|^${n}:.*|${n}: \"${v}\"|" "$ENVY"
   else echo "${n}: \"${v}\"" | sudo tee -a "$ENVY" >/dev/null; fi
 done
+# New settings from the repo's env.yaml are added; a name already on the box is never changed (13 Dec 2026).
+# Before this, a setting added in the repo (SUPPORT_EMAIL, PQC_AT_REST) silently never reached production.
+while IFS= read -r line; do
+  n=${line%%:*}
+  case "$n" in ''|\#*|APP_VERSION|APP_BUILT) continue;; esac
+  printf '%s' "$n" | grep -qE '^[A-Z_][A-Z0-9_]*$' || continue
+  sudo grep -q "^${n}:" "$ENVY" || { echo "$line" | sudo tee -a "$ENVY" >/dev/null; echo "env: added $n"; }
+done < <(grep -E '^[A-Z_][A-Z0-9_]*:[[:space:]]*".*"[[:space:]]*$' "$WORK/deploy/gcp/env.yaml")
 # new secret names the code expects; the values stay in Secret Manager
 sudo install -m 0644 "$WORK/deploy/gcp/secrets.txt" "$SRC/secrets.txt" 2>/dev/null || true
 sudo install -m 0755 "$WORK/deploy/vm/urbanhealth-env" /usr/local/bin/urbanhealth-env

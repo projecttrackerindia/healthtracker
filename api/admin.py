@@ -1049,9 +1049,14 @@ def users(q: str = "", page: int = 1, size: int = 50, a: Admin = Depends(me), db
     from .models import AuthSession, Passkey, User
     size, page = max(10, min(int(size or 50), 200)), max(1, int(page or 1))
     qry = select(User)
-    if q.strip():
-        like = f"%{q.strip().lower()[:80]}%"
-        qry = qry.where(or_(func.lower(User.name).like(like), func.lower(User.email).like(like), User.phone.like(like)))
+    needle = q.strip().lower()[:80]
+    if needle:
+        # Names are encrypted at rest (api/fieldcrypt.py), so they are matched after reading; email and phone are
+        # still matched in SQL. The name scan covers the newest 20,000 accounts.
+        like = f"%{needle}%"
+        by_contact = set(db.scalars(select(User.id).where(or_(func.lower(User.email).like(like), User.phone.like(like)))))
+        by_name = {x.id for x in db.scalars(select(User).order_by(User.created.desc()).limit(20000)) if needle in (x.name or "").lower()}
+        qry = qry.where(User.id.in_(list(by_contact | by_name) or [""]))
     total = db.scalar(select(func.count()).select_from(qry.subquery())) or 0
     rows = db.scalars(qry.order_by(User.created.desc()).offset((page - 1) * size).limit(size)).all()
     ids = [u.id for u in rows]

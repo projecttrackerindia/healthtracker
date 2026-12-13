@@ -135,7 +135,8 @@ def test_account_name_changes_once_a_week():
     from api import db as DB
     from api.models import User
     with DB.session() as db:
-        u = db.scalar(select(User).where(User.name == "Prasanna Krishna")); u.created -= 2 * 86400
+        # names are encrypted at rest, so find the account by its name after reading, not in SQL
+        u = next(x for x in db.scalars(select(User).order_by(User.created.desc()).limit(50)) if x.name == "Prasanna Krishna"); u.created -= 2 * 86400
     r = c.post("/api/v1/auth/profile", headers=H, json={"name": "Prasanna Krishna Daddala"})
     assert r.status_code == 200 and r.json()["user"]["name"] == "Prasanna Krishna Daddala" and r.json()["user"]["nameNext"]
     r = c.post("/api/v1/auth/profile", headers=H, json={"name": "Someone Else"})

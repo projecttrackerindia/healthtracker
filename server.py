@@ -191,6 +191,8 @@ from api import labdesk as _labdesk  # noqa: E402
 app.include_router(_labdesk.r)
 from api import clinicdesk as _clinicdesk  # noqa: E402
 app.include_router(_clinicdesk.r)
+from api import campus as _campus  # noqa: E402
+app.include_router(_campus.r)
 from api import askdesk as _askdesk  # noqa: E402
 app.include_router(_askdesk.r)
 from api import plandesk as _plandesk  # noqa: E402
@@ -222,6 +224,8 @@ from api import business as business_api  # noqa: E402
 from api import verify as verify_api  # noqa: E402
 app.include_router(proactive_api.r)
 app.include_router(tasks_api.r)
+from api import keyrotate as keyrotate_api  # noqa: E402
+app.include_router(keyrotate_api.r)          # owner-only: encryption key age and rotation readiness
 app.include_router(tech_api.r)
 app.include_router(business_api.r)
 app.include_router(verify_api.r)
@@ -350,7 +354,9 @@ SECURITY = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "geolocation=(self), camera=(self), microphone=(self), display-capture=(), payment=(self), publickey-credentials-create=(self), publickey-credentials-get=(self)",
     "Cross-Origin-Opener-Policy": "same-origin",
-    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    # Two years and preload (13 Dec 2026): browsers on the preload list never try plain HTTP to urbanhealth.in, not
+    # even on the very first visit, so nobody on the same Wi-Fi can strip TLS before HSTS has been seen.
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
 }
 
 
@@ -527,19 +533,50 @@ def kiosk_page():
                         headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
 
 
+# Strict script policy for the staff portals (13 Dec 2026). Admin, partner, technician and front-desk pages carry
+# the most patient data and now have no inline event handlers, so their CSP drops 'unsafe-inline' for scripts:
+# only our own files, the named third parties, and the exact inline <script> blocks in that page (by SHA-256)
+# can run. An injected <script> or onerror= attribute is refused by the browser. Hashes are recomputed when the
+# file changes, so a release never ships a stale policy.
+_STRICT: dict[str, tuple[float, str]] = {}
+
+
+def strict_csp(page: Path) -> str:
+    import base64
+    import hashlib
+    import re as _re
+    mt = page.stat().st_mtime
+    hit = _STRICT.get(str(page))
+    if hit and hit[0] == mt:
+        return hit[1]
+    html = page.read_text(encoding="utf-8")
+    hashes = []
+    for attrs, body in _re.findall(r"<script(\s[^>]*)?>(.*?)</script>", html, _re.S):
+        if "src=" in (attrs or "") or not body:
+            continue
+        hashes.append("'sha256-" + base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode() + "'")
+    policy = CSP.replace("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'", "script-src 'self' 'wasm-unsafe-eval' " + " ".join(hashes), 1)
+    policy = policy.replace("frame-ancestors 'none'", "frame-ancestors 'none'; script-src-attr 'none'", 1)
+    _STRICT[str(page)] = (mt, policy)
+    return policy
+
+
+def _portal(page: Path) -> FileResponse:
+    return FileResponse(page, media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY", "Content-Security-Policy": strict_csp(page)})
+
+
 @app.api_route("/desk", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/desk/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def desk_page(rest: str = ""):
     """Urban Health hospital front desk: staff PIN sign-in on an approved PC, OP desk, doctor console, timings, AI and security."""
-    return FileResponse(ROOT / "desk" / "index.html", media_type="text/html; charset=utf-8",
-                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+    return _portal(ROOT / "desk" / "index.html")
 
 
 @app.api_route("/tech", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/tech/", methods=["GET", "HEAD"], include_in_schema=False)
 def tech_page(request: Request):
-    return FileResponse(ROOT / "tech" / "index.html", media_type="text/html; charset=utf-8",
-                        headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+    return _portal(ROOT / "tech" / "index.html")
 
 
 @app.api_route("/tech/sw.js", methods=["GET", "HEAD"], include_in_schema=False)
@@ -565,13 +602,13 @@ def partner_sw():
 @app.api_route("/partner", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/partner/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def partner_page(rest: str = ""):
-    return FileResponse(ROOT / "partner" / "index.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+    return _portal(ROOT / "partner" / "index.html")
 
 
 @app.api_route("/admin", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/admin/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def admin_page(rest: str = ""):
-    return FileResponse(ADMIN / "index.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache", "X-Frame-Options": "DENY"})
+    return _portal(ADMIN / "index.html")
 
 
 def _conditional(request: Request, r: FileResponse):
@@ -902,7 +939,35 @@ def shared_doc(token: str, request: Request, raw: str = ""):
 @app.api_route("/app/{rest:path}", methods=["GET", "HEAD"], include_in_schema=False)
 def app_shell(request: Request, rest: str = ""):
     """The app (per-person records, /api/v2). Deep links (/app/records, /app/join/<token>) share one shell."""
-    return _send(WEB / "uh.html", request, "no-cache")
+    resp = _send(WEB / "uh.html", request, "no-cache")
+    # The family app still has inline handlers, so its enforced CSP keeps 'unsafe-inline' while they are converted.
+    # Meanwhile the strict policy runs in report-only mode: the browser reports, without blocking, every script the
+    # strict policy would refuse, which tracks the conversion and shows any injection attempt (13 Dec 2026).
+    if resp.status_code == 200:
+        resp.headers["Content-Security-Policy-Report-Only"] = strict_csp(WEB / "uh.html") + "; report-uri /api/v1/csp-report"
+    return resp
+
+
+@app.post("/api/v1/csp-report", include_in_schema=False)
+async def csp_report(request: Request):
+    """Browser CSP violation reports. Kept as counts by directive and source line only: never the page address
+    (it can carry a record id), never the sample text, never anything about who sent it."""
+    from api.auth import limit
+    try:
+        limit(request, "csp-report", 60, 60)
+        body = await request.body()
+        if len(body) > 8192:
+            return Response(status_code=204)
+        import json as _json
+        r = (_json.loads(body or b"{}") or {}).get("csp-report") or {}
+        d = str(r.get("effective-directive") or r.get("violated-directive") or "")[:40]
+        src = str(r.get("source-file") or "").split("?")[0].split("#")[0][-60:]
+        blocked = str(r.get("blocked-uri") or "")[:12]
+        line = int(r.get("line-number") or 0)
+        print(f"[csp] would block: {d} {blocked} at {src}:{line}", flush=True)
+    except Exception:
+        pass
+    return Response(status_code=204)
 
 
 @app.api_route("/baby", methods=["GET", "HEAD"], include_in_schema=False)

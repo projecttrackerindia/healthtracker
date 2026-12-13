@@ -108,9 +108,12 @@ def where(tid: str, lat: float | None = None, lng: float | None = None, db: Sess
     lat, lng = (lat, lng) if lat is not None else (h.lat, h.lng)
     items, tests = rx.get("items", []), rx.get("tests", [])
     ph, lb = [], []
+    _tk = db.get(Token, tid)
+    from .campus import in_house as _ih
+    home_ids = {x.id for x in (_ih(db, _tk.store_id, "pharmacy"), _ih(db, _tk.store_id, "lab")) if x} if _tk is not None else set()
     for s in db.scalars(select(Store).where(Store.kind == "pharmacy", Store.active == True, Store.verified == True)).all():
         km = _km(lat, lng, s.lat, s.lng)
-        if km is not None and km > 15:
+        if km is not None and km > 15 and s.id not in home_ids:
             continue
         inv = db.scalars(select(StoreItem).where(StoreItem.store_id == s.id)).all()
         forms = {m.sku: m.form for m in db.scalars(select(CatalogMed).where(CatalogMed.sku.in_([x.sku for x in inv]))).all()}
@@ -125,7 +128,7 @@ def where(tid: str, lat: float | None = None, lng: float | None = None, db: Sess
     if tests:
         for s in db.scalars(select(Store).where(Store.kind == "lab", Store.active == True, Store.verified == True)).all():
             km = _km(lat, lng, s.lat, s.lng)
-            if km is not None and km > 15:
+            if km is not None and km > 15 and s.id not in home_ids:
                 continue
             have = db.scalars(select(LabTest).where(LabTest.store_id == s.id)).all()
             codes = []
@@ -142,7 +145,16 @@ def where(tid: str, lat: float | None = None, lng: float | None = None, db: Sess
                     slot = next((x for x in _slots() if booked(db, s, x) < c and (slot_time(x) or 0) >= now() + 3600), "")
                 lb.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": km, "lat": s.lat, "lng": s.lng, "have": len(codes), "need": len(tests),
                            "total": sum(c["price"] for c in codes), "home": bool(s.home_collection), "fee": s.collection_fee if s.home_collection else 0, "slot": slot, "codes": codes})
-    key = lambda x: (-x["have"], x["km"] if x["km"] is not None else 99, x["total"])
+    # The hospital's own pharmacy and lab (api/campus.py) are marked, and shown first when they have what is needed:
+    # the family is standing in that hospital. They still choose; nothing is sent anywhere without their tap.
+    tok = db.get(Token, tid)
+    if tok is not None:
+        from .campus import in_house
+        for rows, kind in ((ph, "pharmacy"), (lb, "lab")):
+            home = in_house(db, tok.store_id, kind)
+            for x in rows:
+                x["inHouse"] = bool(home and x["id"] == home.id)
+    key = lambda x: (not x.get("inHouse"), -x["have"], x["km"] if x["km"] is not None else 99, x["total"])
     return {"pharmacies": sorted(ph, key=key)[:3], "labs": sorted(lb, key=key)[:3], "sent": rx.get("sent") or {},
             "tests": tests, "items": len(items)}
 

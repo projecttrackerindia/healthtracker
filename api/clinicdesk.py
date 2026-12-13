@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .fieldcrypt import blind
 from .db import get_db
 from .models import Appointment, ClaimFile, ClinicFollow, PartnerUser, Store, Token, User, now
 from .partner import me
@@ -62,7 +63,7 @@ def _booked(db: Session, f: ClinicFollow) -> bool:
             return True
     if f.phone:
         d = "".join(c for c in f.phone if c.isdigit())[-10:]
-        if d and db.scalar(select(Token.id).where(Token.store_id == f.store_id, Token.phone.like(f"%{d}"),
+        if d and db.scalar(select(Token.id).where(Token.store_id == f.store_id, Token.phone_ix == blind(d),
                                                   Token.created >= f.t, Token.id != f.token_id).limit(1)):
             return True
     return False

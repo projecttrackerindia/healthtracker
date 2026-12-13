@@ -196,12 +196,17 @@ def counter_catalog(db: Session = Depends(get_db, scope="function"), u: PartnerU
             "discount": s.discount_pct or 0}, "t": int(time.time())}
 
 
-@r.get("/customer")
-def customer(phone: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+class PhoneLookupIn(BaseModel):
+    phone: str = Field("", max_length=20)
+
+
+# POST, not GET (13 Dec 2026): a phone number in a web address ends up in access logs and browser history.
+@r.post("/customer")
+def customer(body: PhoneLookupIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     """Whether this number has the app, so the bill can be offered to them. No name is shown: the customer is
     standing at the counter and says who they are; the shop does not look people up."""
     _shop(db, u)
-    p = _phone10(phone)
+    p = _phone10(body.phone)
     if not p:
         return {"app": False}
     hit = db.scalar(select(User).where(User.phone.like(f"%{p}")))

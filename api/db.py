@@ -127,7 +127,9 @@ def ensure_columns() -> None:
     # dropped. Kept as one list now.
     wanted["tokens"] = [("vitals", "JSON"), ("paid", "VARCHAR(12) DEFAULT ''")] + wanted_op["tokens"]
     wanted["appointments"] += wanted_op["appointments"]
-    wanted["lab_visits"] = [("pq_sig", "JSON")]                                   # post-quantum report signature (api/pqc.py)
+    wanted["lab_visits"] = [("pq_sig", "JSON")]
+    for _t in ("lab_visits", "tokens", "counter_bills"):                       # blind index for the encrypted phone
+        wanted[_t] = wanted.get(_t, []) + [("phone_ix", "VARCHAR(40) DEFAULT ''")]                                   # post-quantum report signature (api/pqc.py)
     wanted["partner_users"] = wanted.get("partner_users", []) + [("pin_hash", "VARCHAR(200) DEFAULT ''"), ("pin_fails", "INTEGER DEFAULT 0"),
                                                                  ("pin_locked", "INTEGER DEFAULT 0"), ("staff_no", "VARCHAR(12) DEFAULT ''"),
                                                                  ("timings", "JSON")]
@@ -149,6 +151,22 @@ def ensure_columns() -> None:
                     if (table, name) == ("catalog_meds", "cold"):
                         # Insulin and vaccines travel in a cold bag; mark the ones already in the list once.
                         conn.execute(text("UPDATE catalog_meds SET cold = TRUE WHERE lower(name) LIKE '%insulin%' OR lower(salt) LIKE '%insulin%' OR lower(name) LIKE '%vaccin%'"))
+        # Encrypted columns (api/fieldcrypt.py) hold ciphertext longer than the old VARCHAR(n) limits: widen them to
+        # TEXT once. Widening never loses data and is instant on Postgres; SQLite has no length limits.
+        if engine.dialect.name == "postgresql":
+            from .fieldcrypt import COLUMNS
+            for table, names in COLUMNS.items():
+                if table not in insp.get_table_names():
+                    continue
+                types = {c["name"]: str(c["type"]).upper() for c in insp.get_columns(table)}
+                for name in names:
+                    if types.get(name, "").startswith("VARCHAR"):
+                        conn.execute(text(f"ALTER TABLE {table} ALTER COLUMN {name} TYPE TEXT"))
+                        print(f"[db] widened {table}.{name} to TEXT for encryption", flush=True)
+        # The blind-index columns (api/fieldcrypt.BLIND) were added to existing tables above; give them their index.
+        for table in ("lab_visits", "tokens", "counter_bills"):
+            if table in insp.get_table_names():
+                conn.execute(text(f"CREATE INDEX IF NOT EXISTS ix_{table}_phone_ix ON {table} (phone_ix)"))
 
 
 def ensure_indexes() -> None:

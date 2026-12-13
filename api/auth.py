@@ -336,7 +336,10 @@ def _new_device_alert(db: Session, u: User, ua: str):
         # that already alerted this account in the last 180 days is a known one
         from .models import Notice
         title = f"New sign-in on {dev}"
-        if db.scalar(select(Notice.id).where(Notice.to_user == u.id, Notice.kind == "security", Notice.title == title, Notice.t > now() - 180 * 86400).limit(1)):
+        # titles are encrypted at rest (api/fieldcrypt.py), so compare after reading, not in SQL
+        seen = db.scalars(select(Notice).where(Notice.to_user == u.id, Notice.kind == "security", Notice.t > now() - 180 * 86400)
+                          .order_by(Notice.t.desc()).limit(200)).all()
+        if any(n.title == title for n in seen):
             return
         from .inbox import notify
         notify(db, u.household_id, "security", title,

@@ -112,9 +112,10 @@ def _usual_pharmacy(db: Session, household_id: str) -> str:
 @pr.get("/queue/{tid}/visit")
 def visit(tid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(partner_me)):
     t = _doc_token(db, u, tid)
-    past = db.scalars(select(Token).where(Token.store_id == t.store_id, Token.household_id == t.household_id,
-                                          Token.member == t.member, Token.state == "done", Token.id != t.id)
-                      .order_by(Token.done_at.desc())).all()
+    # the patient's name is encrypted at rest (api/fieldcrypt.py): match it after reading, not in SQL
+    past = [p for p in db.scalars(select(Token).where(Token.store_id == t.store_id, Token.household_id == t.household_id,
+                                                      Token.state == "done", Token.id != t.id)
+                                  .order_by(Token.done_at.desc()).limit(500)).all() if p.member == t.member]
     last_rx = None
     if past:
         lr = db.scalar(select(VisitRx).where(VisitRx.token_id.in_([p.id for p in past])).order_by(VisitRx.t.desc()).limit(1))

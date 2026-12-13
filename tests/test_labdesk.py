@@ -75,7 +75,7 @@ def test_walkin_labels_flags_and_history():
     s = o.post(f"/api/partner/lab/visits/{v['id']}/sign", headers=H)
     assert s.status_code == 200 and s.json()["visit"]["status"] == "signed"
     assert o.get(f"/api/partner/lab/visits/{v['id']}/report.pdf", headers=H).content[:4] == b"%PDF"
-    p = o.get("/api/partner/lab/patient?phone=9444018123", headers=H).json()
+    p = o.post("/api/partner/lab/patient", headers=H, json={"phone": "9444018123"}).json()
     assert p["last"]["hba1c"]["v"] == 7.1 and p["patient"]["name"] == "Ravi Kumar"
 
 
