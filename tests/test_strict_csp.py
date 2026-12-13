@@ -75,3 +75,9 @@ def test_csp_report_endpoint_accepts_and_stores_nothing_personal():
                                     b'"document-uri":"https://urbanhealth.in/app/people/p123","source-file":"https://urbanhealth.in/app","line-number":10}}',
                                     headers={"content-type": "application/csp-report"})
     assert r.status_code in (204, 403)
+
+
+def test_family_app_lets_the_google_signin_popup_report_back():
+    c = TestClient(server.app)
+    assert c.get("/app").headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
+    assert c.get("/partner/").headers["cross-origin-opener-policy"] == "same-origin"

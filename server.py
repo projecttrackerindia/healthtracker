@@ -944,6 +944,10 @@ def app_shell(request: Request, rest: str = ""):
     # the page no longer allows inline script. Each inline <script> block is allowed by its hash; an injected <script>
     # or onerror=… does not run. Violations are reported (directive and line only) so a missed handler shows up.
     resp.headers["Content-Security-Policy"] = strict_csp(WEB / "uh.html") + "; report-uri /api/v1/csp-report"
+    # "Continue with Google" opens Google's sign-in in a popup that hands the result back to this page. With COOP
+    # same-origin the browser cuts that popup off and it shows blank, so this page uses Google's documented value:
+    # popups the page opens keep their link to it; nothing that opens this page gets a handle on it (13 Dec 2026).
+    resp.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
     return resp
 
 
