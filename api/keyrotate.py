@@ -119,7 +119,7 @@ def scan(db, fix: bool, limit: int = 400) -> dict:
     for cls, name in _columns():
         col = getattr(cls, name)
         where = f"{cls.__tablename__}.{name}"
-        for row in db.scalars(select(cls).where(col.is_not(None))).yield_per(200):
+        for row in db.scalars(select(cls).where(col.is_not(None))).all():
             val = getattr(row, name)
             if not val:                       # empty default (b""): nothing sealed here
                 continue
@@ -138,11 +138,67 @@ def scan(db, fix: bool, limit: int = 400) -> dict:
                 setattr(row, name, rewrap(ctx, raw))
                 budget -= 1
                 st["fixed"] += 1
+                if st["fixed"] % 100 == 0:
+                    db.commit()             # short transactions: never hold locks for a whole pass
         if fix:
             db.flush()
+    f = _fields(db, fix, budget)
+    budget = f.pop("_budget")
+    st.update(f)
     st.update(_bucket(db, fix, budget))
     st["old"] -= st["fixed"]
     return st
+
+
+def _fields(db, fix: bool, budget: int) -> dict:
+    """Encrypted text/JSON columns (api/fieldcrypt.py): plaintext written before field encryption, or values under an
+    older key, are re-saved through the column type, which seals them under today's key."""
+    from sqlalchemy import JSON as _J, Text as _T, type_coerce, update
+    from .db import Base
+    from .fieldcrypt import COLUMNS, PREFIX, decrypt_str, is_current
+    out = {"fieldChecked": 0, "fieldOld": 0, "fieldFixed": 0, "fieldUnknown": 0}
+    tables = {t.name: t for t in Base.metadata.sorted_tables}
+    for tname, names in COLUMNS.items():
+        t = tables.get(tname)
+        if t is None:
+            continue
+        pk = list(t.primary_key.columns)
+        for name in names:
+            col = t.c[name]
+            raw_t = _J() if col.type.impl.__class__.__name__ == "JSON" else _T()
+            rows = db.execute(select(*pk, type_coerce(col, raw_t).label("v")).where(col.is_not(None))).all()
+            for row in rows:
+                v = row.v
+                if v in (None, "", [], {}):
+                    continue
+                out["fieldChecked"] += 1
+                column = f"{tname}.{name}"
+                if isinstance(v, str) and v.startswith(PREFIX):
+                    if is_current(v, column):
+                        continue
+                    try:
+                        plain = decrypt_str(v, column)
+                    except Exception:
+                        plain = None
+                    if plain is None:
+                        if isinstance(raw_t, _T):          # plain text that merely starts with "e1:"
+                            plain = v
+                        else:
+                            out["fieldUnknown"] += 1
+                            continue
+                    value = __import__("json").loads(plain) if isinstance(raw_t, _J) and plain is not v else plain
+                else:
+                    value = v                               # plaintext from before field encryption
+                out["fieldOld"] += 1
+                if fix and budget > 0:
+                    db.execute(update(t).where(*[c == getattr(row, c.name) for c in pk]).values({name: value}))
+                    budget -= 1
+                    out["fieldFixed"] += 1
+                    if out["fieldFixed"] % 100 == 0:
+                        db.commit()         # short transactions: never hold locks for a whole pass
+    out["fieldOld"] -= out["fieldFixed"]
+    out["_budget"] = budget
+    return out
 
 
 def _bucket(db, fix: bool, budget: int) -> dict:
@@ -154,7 +210,7 @@ def _bucket(db, fix: bool, budget: int) -> dict:
     if not s3:
         return out
     bucket = os.getenv("S3_BUCKET")
-    for row in db.scalars(select(StoredFile).where(StoredFile.where == "s3")).yield_per(100):
+    for row in db.scalars(select(StoredFile).where(StoredFile.where == "s3")).all():
         key = f"{storage.PREFIX}{row.household_id}/{row.file_id}"
         try:
             blob = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
@@ -194,18 +250,20 @@ def key_age_days(db) -> int:
 def status(db) -> dict:
     st = scan(db, fix=False)
     age = key_age_days(db)
-    clean = st["old"] == 0 and st["unknown"] == 0 and st["bucketOld"] == 0 and st["bucketUnknown"] == 0
+    clean = (st["old"] == 0 and st["unknown"] == 0 and st["bucketOld"] == 0 and st["bucketUnknown"] == 0
+             and st["fieldOld"] == 0 and st["fieldUnknown"] == 0)
     return {**st, "keyAgeDays": age, "rotateEveryDays": ROTATE_DAYS, "rotationDue": age >= ROTATE_DAYS,
             "readyToRotate": clean, "postQuantumWrites": pqc_writes(),
             "previousKeyLoaded": bool(os.getenv("DATA_KEY_PREV", "").strip())}
 
 
-def tick(limit: int = 400) -> dict:
+def tick(limit: int = 3000) -> dict:
     from .db import session
     with session() as db:
         st = scan(db, fix=True, limit=limit)
         key_age_days(db)
-    return {k: st[k] for k in ("checked", "fixed", "old", "unknown", "bucketFixed", "bucketOld", "bucketUnknown")}
+    return {k: st[k] for k in ("checked", "fixed", "old", "unknown", "fieldFixed", "fieldOld", "fieldUnknown",
+                               "bucketFixed", "bucketOld", "bucketUnknown")}
 
 
 # ---- admin: Security → Encryption keys (owner only) ------------------------------------------------------------------

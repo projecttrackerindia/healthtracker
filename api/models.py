@@ -5,6 +5,8 @@ import time
 import uuid
 
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, LargeBinary, String, Text
+
+from .fieldcrypt import EncJSON, EncText
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -136,17 +138,17 @@ class Order(Base):
     household_id: Mapped[str] = mapped_column(ForeignKey("households.id"), index=True)
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
     kind: Mapped[str] = mapped_column(String(16), default="medicine")  # medicine | lab
-    items: Mapped[list] = mapped_column(JSON, default=list)  # [{sku,name,qty,price,rx}] or [{code,name,price}]
+    items: Mapped[list] = mapped_column(EncJSON("orders.items"), default=list)  # [{sku,name,qty,price,rx}] or [{code,name,price}]
     subtotal: Mapped[int] = mapped_column(Integer, default=0)
     fee: Mapped[int] = mapped_column(Integer, default=0)
     discount: Mapped[int] = mapped_column(Integer, default=0)
     total: Mapped[int] = mapped_column(Integer, default=0)
-    address: Mapped[str] = mapped_column(String(240), default="")
-    member: Mapped[str] = mapped_column(String(80), default="")  # first name only, as the family typed it
+    address: Mapped[str] = mapped_column(EncText("orders.address"), default="")
+    member: Mapped[str] = mapped_column(EncText("orders.member"), default="")  # first name only, as the family typed it
     rx_shared: Mapped[bool] = mapped_column(Boolean, default=False)
     member_id: Mapped[str | None] = mapped_column(String(32), nullable=True)   # which family profile the order is for
     rx_files: Mapped[list | None] = mapped_column(JSON, nullable=True)         # prescription file ids the family chose to share
-    addr: Mapped[dict | None] = mapped_column(JSON, nullable=True)             # structured delivery / collection address {label,name,phone,line1,line2,landmark,area,city,state,pin,lat,lng}
+    addr: Mapped[dict | None] = mapped_column(EncJSON("orders.addr"), nullable=True)             # structured delivery / collection address {label,name,phone,line1,line2,landmark,area,city,state,pin,lat,lng}
     slot: Mapped[str] = mapped_column(String(40), default="")  # lab home-collection slot
     agent_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)   # the technician or rider doing this job
     accepted_at: Mapped[int | None] = mapped_column(Integer, nullable=True)               # when the facility took it
@@ -159,7 +161,7 @@ class Order(Base):
     payment: Mapped[str] = mapped_column(String(24), default="cod")
     rating: Mapped[int | None] = mapped_column(Integer, nullable=True)          # the store: the report, the price, the service
     rating_tags: Mapped[list] = mapped_column(JSON, default=list)
-    rating_note: Mapped[str] = mapped_column(String(400), default="")
+    rating_note: Mapped[str] = mapped_column(EncText("orders.rating_note"), default="")
     # The visit is a separate judgement from the store. A family has a clear opinion about the person who stood
     # at their door with a needle, and it is not the same opinion as the one they have about the report that
     # arrives two days later. Folding them into one star would hide both.
@@ -179,10 +181,10 @@ class Order(Base):
     rx_doctor: Mapped[str] = mapped_column(String(120), default="")              # prescriber, as written on it
     rx_reg_no: Mapped[str] = mapped_column(String(40), default="")               # their council registration
     rx_date: Mapped[str] = mapped_column(String(10), default="")                 # the date on the prescription
-    verify_note: Mapped[str] = mapped_column(String(400), default="")
+    verify_note: Mapped[str] = mapped_column(EncText("orders.verify_note"), default="")
     visit_rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
     visit_tags: Mapped[list] = mapped_column(JSON, default=list)
-    visit_note: Mapped[str] = mapped_column(String(400), default="")
+    visit_note: Mapped[str] = mapped_column(EncText("orders.visit_note"), default="")
     created: Mapped[int] = mapped_column(Integer, default=now, index=True)
     household: Mapped[Household] = relationship(back_populates="orders")
     store: Mapped[Store] = relationship()
@@ -344,7 +346,7 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("u"))
     email: Mapped[str | None] = mapped_column(String(160), unique=True, nullable=True)
     phone: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)  # E.164, e.g. +919876543210
-    name: Mapped[str] = mapped_column(String(80), default="")
+    name: Mapped[str] = mapped_column(EncText("users.name"), default="")
     pw_hash: Mapped[str] = mapped_column(String(200), default="")
     recovery_phone: Mapped[str] = mapped_column(String(20), default="")     # a second, verified mobile that can also get sign-in codes
     pw_changed: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -717,9 +719,9 @@ class Token(Base):
     doctor_id: Mapped[str] = mapped_column(String(32), index=True)       # the PartnerUser being queued for
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     member_id: Mapped[str] = mapped_column(String(32), default="")
-    member: Mapped[str] = mapped_column(String(80), default="")
+    member: Mapped[str] = mapped_column(EncText("tokens.member"), default="")
     phone: Mapped[str] = mapped_column(String(20), default="")
-    why: Mapped[str] = mapped_column(String(160), default="")
+    why: Mapped[str] = mapped_column(EncText("tokens.why"), default="")
     day: Mapped[str] = mapped_column(String(10), default="")             # YYYY-MM-DD, IST
     number: Mapped[int] = mapped_column(Integer, default=0)
     kind: Mapped[str] = mapped_column(String(12), default="walkin")      # walkin | appointment
@@ -729,7 +731,7 @@ class Token(Base):
     called_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     started_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     done_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    vitals: Mapped[dict | None] = mapped_column(JSON, nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
+    vitals: Mapped[dict | None] = mapped_column(EncJSON("tokens.vitals"), nullable=True)        # {bp, pulse, temp, weight, spo2, t, by}, taken at the desk
     paid: Mapped[str] = mapped_column(String(12), default="")               # cash | upi | card | online | "" (at the desk)
     priority: Mapped[str] = mapped_column(String(12), default="")           # "" | senior | pregnant | disability | emergency: called first
     wa: Mapped[bool] = mapped_column(Boolean, default=False)             # a walk-in said yes at the counter to token updates on WhatsApp
@@ -760,21 +762,21 @@ class Appointment(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("ap"))
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     member_id: Mapped[str] = mapped_column(String(32), default="")
-    member_name: Mapped[str] = mapped_column(String(80), default="")
+    member_name: Mapped[str] = mapped_column(EncText("appointments.member_name"), default="")
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
     kind: Mapped[str] = mapped_column(String(12), default="visit")  # visit | video
     date: Mapped[str] = mapped_column(String(10), default="")
     time: Mapped[str] = mapped_column(String(8), default="")
-    why: Mapped[str] = mapped_column(String(160), default="")
+    why: Mapped[str] = mapped_column(EncText("appointments.why"), default="")
     doctor: Mapped[str] = mapped_column(String(80), default="")
     status: Mapped[str] = mapped_column(String(16), default="requested", index=True)  # requested | confirmed | rescheduled | declined | done | cancelled
     slot_date: Mapped[str] = mapped_column(String(10), default="")
     slot_time: Mapped[str] = mapped_column(String(8), default="")
-    note: Mapped[str] = mapped_column(String(300), default="")
-    transcript: Mapped[list | None] = mapped_column(JSON, nullable=True)   # [{who, t, text}] from the video consult
-    rx: Mapped[dict | None] = mapped_column(JSON, nullable=True)           # {items:[{name,strength,form,frequency,duration,instructions,rx}], advice, doctor, t}
-    summary: Mapped[str] = mapped_column(Text, default="")                 # AI visit summary, for discussion with the doctor
-    eye: Mapped[dict | None] = mapped_column(JSON, nullable=True)          # the eye exam written at this visit (api/eye.py)
+    note: Mapped[str] = mapped_column(EncText("appointments.note"), default="")
+    transcript: Mapped[list | None] = mapped_column(EncJSON("appointments.transcript"), nullable=True)   # [{who, t, text}] from the video consult
+    rx: Mapped[dict | None] = mapped_column(EncJSON("appointments.rx"), nullable=True)           # {items:[{name,strength,form,frequency,duration,instructions,rx}], advice, doctor, t}
+    summary: Mapped[str] = mapped_column(EncText("appointments.summary"), default="")                 # AI visit summary, for discussion with the doctor
+    eye: Mapped[dict | None] = mapped_column(EncJSON("appointments.eye"), nullable=True)          # the eye exam written at this visit (api/eye.py)
     call_started: Mapped[int | None] = mapped_column(Integer, nullable=True)
     call_ended: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created: Mapped[int] = mapped_column(Integer, default=now)
@@ -791,7 +793,7 @@ class Appointment(Base):
     checked_in: Mapped[int] = mapped_column(Integer, default=0)
     rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
     rating_tags: Mapped[list | None] = mapped_column(JSON, nullable=True)
-    rating_note: Mapped[str] = mapped_column(String(400), default="")
+    rating_note: Mapped[str] = mapped_column(EncText("appointments.rating_note"), default="")
 
 
 class Surprise(Base):
@@ -823,8 +825,8 @@ class Notice(Base):
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     member_id: Mapped[str] = mapped_column(String(32), default="")
     kind: Mapped[str] = mapped_column(String(24))
-    title: Mapped[str] = mapped_column(String(160))
-    body: Mapped[str] = mapped_column(String(400), default="")
+    title: Mapped[str] = mapped_column(EncText("notices.title"))
+    body: Mapped[str] = mapped_column(EncText("notices.body"), default="")
     ref: Mapped[dict] = mapped_column(JSON, default=dict)
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
     read: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -839,8 +841,8 @@ class Message(Base):
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
     sender: Mapped[str] = mapped_column(String(8))  # family | partner
-    sender_name: Mapped[str] = mapped_column(String(80), default="")
-    text: Mapped[str] = mapped_column(String(2000), default="")
+    sender_name: Mapped[str] = mapped_column(EncText("messages.sender_name"), default="")
+    text: Mapped[str] = mapped_column(EncText("messages.text"), default="")
     file_id: Mapped[str] = mapped_column(String(48), default="")
     t: Mapped[int] = mapped_column(Integer, default=now, index=True)
     read_family: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -1211,7 +1213,7 @@ class Person(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("p"))
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     owner_user: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)   # the adult's own login; None for a dependent
-    name: Mapped[str] = mapped_column(String(80), default="")
+    name: Mapped[str] = mapped_column(EncText("people.name"), default="")
     color: Mapped[str] = mapped_column(String(9), default="#0A84FF")
     blob: Mapped[bytes] = mapped_column(LargeBinary)          # encrypted profile: dob, sex, blood, height, weight, donated, allergies...
     created: Mapped[int] = mapped_column(Integer, default=now)
@@ -1774,16 +1776,16 @@ class LabVisit(Base):
     store_id: Mapped[str] = mapped_column(String(32), index=True)
     no: Mapped[str] = mapped_column(String(24), index=True)
     order_id: Mapped[str] = mapped_column(String(32), default="", index=True)
-    patient: Mapped[dict] = mapped_column(JSON, default=dict)        # {name, age, sex, phone}
+    patient: Mapped[dict] = mapped_column(EncJSON("lab_visits.patient"), default=dict)        # {name, age, sex, phone}
     phone: Mapped[str] = mapped_column(String(10), default="", index=True)
-    referred: Mapped[str] = mapped_column(String(120), default="")
+    referred: Mapped[str] = mapped_column(EncText("lab_visits.referred"), default="")
     tests: Mapped[list] = mapped_column(JSON, default=list)          # [{code,name,price,tube}]
     total: Mapped[int] = mapped_column(Integer, default=0)
     pay: Mapped[str] = mapped_column(String(10), default="cash")
     send_app: Mapped[bool] = mapped_column(Boolean, default=False)
     household_id: Mapped[str] = mapped_column(String(32), default="")
     status: Mapped[str] = mapped_column(String(12), default="registered", index=True)  # registered|collected|resulted|signed
-    results: Mapped[dict | None] = mapped_column(JSON, nullable=True)   # {analyte: {v, flag, crit, held}}
+    results: Mapped[dict | None] = mapped_column(EncJSON("lab_visits.results"), nullable=True)   # {analyte: {v, flag, crit, held}}
     checks: Mapped[dict | None] = mapped_column(JSON, nullable=True)    # {sample: t, rerun: {analyte: v}, called: {t, by, note}}
     signed_by: Mapped[str] = mapped_column(String(32), default="")
     signed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)

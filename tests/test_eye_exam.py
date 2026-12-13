@@ -171,5 +171,5 @@ def test_family_orders_glasses_and_the_counter_moves_it_on():
     r = doc.post(f"/api/partner/eye/{aid}/glasses", json={"status": "ready"})
     assert r.status_code == 200 and r.json()["status"] == "ready"
     with session() as db:
-        n = db.query(Notice).filter(Notice.title == "Your glasses are ready").order_by(Notice.id.desc()).first()
+        n = next((x for x in db.query(Notice).order_by(Notice.id.desc()).limit(200) if x.title == "Your glasses are ready"), None)
         assert n and "₹2,000 to pay" in n.body

@@ -21,6 +21,7 @@ from api.models import Household, HouseholdState, MedicalId, Person, StoredFile 
 
 Base.metadata.create_all(engine)
 K1, K2 = secrets.token_hex(32), secrets.token_hex(32)
+MINE: list[str] = []
 
 
 @pytest.fixture(autouse=True)
@@ -29,13 +30,17 @@ def fresh(monkeypatch):
     monkeypatch.delenv("DATA_KEY_PREV", raising=False)
     monkeypatch.setenv("PQC_AT_REST", "0")
     monkeypatch.delenv("S3_BUCKET", raising=False)
-    with session() as db:
-        for m in (HouseholdState, MedicalId, StoredFile, Person):
-            db.query(m).delete()
+    yield
+    with session() as db:            # these tests use their own keys: leave nothing behind for later tests
+        for h in MINE:
+            for m in (HouseholdState, MedicalId, StoredFile, Person):
+                db.query(m).filter_by(household_id=h).delete()
+    MINE.clear()
 
 
 def _write():
     hid = uuid.uuid4().hex[:12]
+    MINE.append(hid)
     state = {"people": [{"name": "Amma", "hb": 11.2}]}
     with session() as db:
         db.add(Household(id=hid, key=uuid.uuid4().hex, name="Test family", city="Chennai"))
