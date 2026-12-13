@@ -89,7 +89,7 @@ def test_payment_after_the_slot_went_to_someone_else_is_refunded(monkeypatch):
         db.get(Appointment, aid).held_until = 1
         db.flush()
         opbook.tick(db)
-    assert OB._book(R.family(), sid, d1, day, "11:10").json()["status"] == "confirmed"      # someone else takes it
+    assert OB._book(R.family(), sid, d1, day, "11:10").json()["status"] in ("confirmed", "held")   # someone else takes it (app bookings pay online now)
     with R.DB.session() as db:
         a = db.get(Appointment, aid)
         opbook.settle(db, a, "pay_late2")
