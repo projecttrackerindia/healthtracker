@@ -1,6 +1,6 @@
 # Shared settings for the Google Cloud scripts. Edit the first block once; everything else follows.
 # shellcheck shell=bash
-export PROJECT_ID="${PROJECT_ID:-central-weft-511003-c1}"   # the real project; override to target another
+export PROJECT_ID="${PROJECT_ID:-valid-perigee-514407-v9}"   # the live project (Urban Health billing, Dec 2026); override to target another
 # The rename rewrote this default from thehealthtracker-prod to urbanhealth-prod, and neither project has ever
 # existed. Every deploy so far worked only because PROJECT_ID was exported by hand first. CI exports nothing,
 # so the default has to be the truth. BUCKET below derives from it, which is why S3_BUCKET could drift too.

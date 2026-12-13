@@ -1,6 +1,6 @@
 # Settings for the Compute Engine host. Sourced by every script in this directory.
 # shellcheck shell=bash
-export PROJECT_ID="${PROJECT_ID:-central-weft-511003-c1}"
+export PROJECT_ID="${PROJECT_ID:-valid-perigee-514407-v9}"
 export REGION="${REGION:-asia-south1}"              # Mumbai, same as Cloud Run and Cloud SQL
 export ZONE="${ZONE:-asia-south1-a}"
 export VM="${VM:-urbanhealth}"
