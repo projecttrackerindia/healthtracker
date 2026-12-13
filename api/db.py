@@ -149,6 +149,18 @@ def ensure_columns() -> None:
                     if (table, name) == ("catalog_meds", "cold"):
                         # Insulin and vaccines travel in a cold bag; mark the ones already in the list once.
                         conn.execute(text("UPDATE catalog_meds SET cold = TRUE WHERE lower(name) LIKE '%insulin%' OR lower(salt) LIKE '%insulin%' OR lower(name) LIKE '%vaccin%'"))
+        # Encrypted columns (api/fieldcrypt.py) hold ciphertext longer than the old VARCHAR(n) limits: widen them to
+        # TEXT once. Widening never loses data and is instant on Postgres; SQLite has no length limits.
+        if engine.dialect.name == "postgresql":
+            from .fieldcrypt import COLUMNS
+            for table, names in COLUMNS.items():
+                if table not in insp.get_table_names():
+                    continue
+                types = {c["name"]: str(c["type"]).upper() for c in insp.get_columns(table)}
+                for name in names:
+                    if types.get(name, "").startswith("VARCHAR"):
+                        conn.execute(text(f"ALTER TABLE {table} ALTER COLUMN {name} TYPE TEXT"))
+                        print(f"[db] widened {table}.{name} to TEXT for encryption", flush=True)
 
 
 def ensure_indexes() -> None:

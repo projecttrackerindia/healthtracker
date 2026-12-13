@@ -109,7 +109,9 @@ def test_every_sync_keeps_the_previous_version():
     c.put("/api/v1/sync", headers=H, json={"base": v1 + 1, "state": base})          # a device wiped the vitals by mistake
     with DB.session() as db:
         from api.models import User
-        hid = db.scalar(sel(User.household_id).where(User.name == "Owner " + c.owner_tag)) if getattr(c, "owner_tag", None) else None
+        # names are encrypted at rest: match after reading, not in SQL
+        hid = next((x.household_id for x in db.scalars(sel(User).order_by(User.created.desc()).limit(200))
+                    if x.name == "Owner " + c.owner_tag), None) if getattr(c, "owner_tag", None) else None
         rows = db.scalars(sel(HouseholdStateHistory).order_by(HouseholdStateHistory.id)).all()
         mine = [r for r in rows if r.household_id == hid] if hid else rows[-2:]
         assert [r.version for r in mine][-2:] == [1, 2] and all(r.blob for r in mine)
