@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .fieldcrypt import phone_key
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .models import (CatalogMed, CounterBill, Order, PartnerUser, Purchase, StockBatch, StockLevel, Store, StoreItem,
                      Supplier, User, now)
@@ -1029,7 +1029,7 @@ def brief(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depe
     branches = []
     own = (s.owner_email or "").strip().lower()
     if u.role == "owner" and own:
-        for b in db.scalars(select(Store).where(func.lower(Store.owner_email) == own, Store.kind == "pharmacy").order_by(Store.name)).all():
+        for b in db.scalars(select(Store).where(Store.owner_ix == email_key(own), Store.kind == "pharmacy").order_by(Store.name)).all():
             def bsales(a: float, sid: str = b.id) -> tuple[int, int]:
                 bl = db.scalars(select(CounterBill).where(CounterBill.store_id == sid, CounterBill.cancelled.is_(False), CounterBill.t >= a, CounterBill.t < a + 86400)).all()
                 return sum(x.total for x in bl), len(bl)

@@ -40,7 +40,7 @@ def test_blood_donor_page_and_sos_blood():
     sos = H[H.index("async function sosBlood("):H.index("/* slide to call")]
     for t in ("/api/v1/blood/help?", "/api/v1/blood/ask", "GROUPS THAT CAN GIVE", "Send the request", "The hospital confirms each donor"):
         assert t in sos, t
-    assert 'onclick="sosBlood()">Need blood?</button>' in H and "'.fa3r','.ft3'" in H
+    assert 'data-onclick="sosBlood()">Need blood?</button>' in H and "'.fa3r','.ft3'" in H
 
 
 def test_privacy_board_columns():

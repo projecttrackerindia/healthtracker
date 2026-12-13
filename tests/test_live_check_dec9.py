@@ -163,7 +163,7 @@ def test_3d_downloads_retry_when_they_stall_and_say_so_when_they_cannot():
     assert "grabJson(s[1])" in BODY and "grabJson(names)" in UH
     assert "function bootFail(d)" in BODY and "boot(d).catch(err=>{console.error('[body] boot failed',err);bootFail(d)})" in BODY
     assert "Couldn’t load the 3D body. Check your connection." in BODY
-    assert 'class=\\"lretry\\" onclick=\\"this.parentNode.textContent' in UH or 'class="lretry"' in UH
+    assert 'class=\\"lretry\\" data-onclick=\\"this.parentNode.textContent' in UH or 'class="lretry"' in UH
 
 
 def test_scan_due_date_is_shown_beside_the_app_date():

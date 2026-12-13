@@ -37,7 +37,7 @@ def test_no_questions_the_app_can_answer_itself():
     assert "For my parents: simple answers" not in UH
     assert "simple=AIS||!!smLang()" in UH
     # the speaker reads its own answer
-    assert 'onclick="aiSayHere(this)"' in UH
+    assert 'data-onclick="aiSayHere(this)"' in UH
     # neither add-a-file sheet asks "report or prescription"
     assert "Report or other paper</button>" not in UH and "['report','Report or other paper']" not in UH
     assert UH.count("kind='auto'") == 2

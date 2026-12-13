@@ -940,11 +940,10 @@ def shared_doc(token: str, request: Request, raw: str = ""):
 def app_shell(request: Request, rest: str = ""):
     """The app (per-person records, /api/v2). Deep links (/app/records, /app/join/<token>) share one shell."""
     resp = _send(WEB / "uh.html", request, "no-cache")
-    # The family app still has inline handlers, so its enforced CSP keeps 'unsafe-inline' while they are converted.
-    # Meanwhile the strict policy runs in report-only mode: the browser reports, without blocking, every script the
-    # strict policy would refuse, which tracks the conversion and shows any injection attempt (13 Dec 2026).
-    if resp.status_code == 200:
-        resp.headers["Content-Security-Policy-Report-Only"] = strict_csp(WEB / "uh.html") + "; report-uri /api/v1/csp-report"
+    # Strict script policy, enforced (13 Dec 2026): the app's buttons are data-on… attributes run by web/uhrun.js, so
+    # the page no longer allows inline script. Each inline <script> block is allowed by its hash; an injected <script>
+    # or onerror=… does not run. Violations are reported (directive and line only) so a missed handler shows up.
+    resp.headers["Content-Security-Policy"] = strict_csp(WEB / "uh.html") + "; report-uri /api/v1/csp-report"
     return resp
 
 

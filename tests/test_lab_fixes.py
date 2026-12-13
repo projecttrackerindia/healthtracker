@@ -8,7 +8,7 @@ def test_book_a_home_test_opens_the_lab_booking_tab():
     # sub 1 is "Mine" under Medicine; Lab's booking tab is the embedded 'bk' list
     assert "S.tab='records';S.sub=1" not in UH
     assert "function gbBookTest(){S.tab='records';" in UH and "inTab('bk',openLabs)}" in UH
-    assert 'onclick="gbBookTest()">Book a home test' in UH
+    assert 'data-onclick="gbBookTest()">Book a home test' in UH
 
 
 def test_report_card_counts_only_the_persons_own_results():

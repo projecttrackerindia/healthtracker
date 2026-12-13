@@ -12,6 +12,7 @@ import sys
 
 from sqlalchemy import select
 
+from .fieldcrypt import email_key
 from .db import SessionLocal
 from .models import Admin, Audit
 from .security import hash_pw
@@ -30,12 +31,12 @@ def main(argv: list[str]) -> int:
             if len(argv) < 3:
                 print("usage: rename <old email> <new email>")
                 return 2
-            a = db.scalar(select(Admin).where(Admin.email == argv[1].strip().lower()))
+            a = db.scalar(select(Admin).where(Admin.email_ix == email_key(argv[1].strip().lower())))
             if not a:
                 print("No admin with that email. Run: list")
                 return 1
             new = argv[2].strip().lower()
-            if "@" not in new or db.scalar(select(Admin).where(Admin.email == new)):
+            if "@" not in new or db.scalar(select(Admin).where(Admin.email_ix == email_key(new))):
                 print("New email is invalid or already used.")
                 return 1
             db.add(Audit(who="server-console", what=f"admin.email {a.email} -> {new}"))
@@ -46,7 +47,7 @@ def main(argv: list[str]) -> int:
         if len(argv) < 2:
             print("usage: reset <email>")
             return 2
-        a = db.scalar(select(Admin).where(Admin.email == argv[1].strip().lower()))
+        a = db.scalar(select(Admin).where(Admin.email_ix == email_key(argv[1].strip().lower())))
         if not a:
             print("No admin with that email. Run: list")
             return 1

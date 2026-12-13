@@ -190,6 +190,8 @@ COLUMNS = {
     "people": ("name",),
     "users": ("name", "email", "phone", "recovery_phone"),
     "partner_users": ("email", "phone"),
+    "admins": ("email", "phone"),
+    "stores": ("owner_email",),
     "scheme_cards": ("insurer", "plan", "terms", "claims"),
     "claim_files": ("name", "what", "docs"),
     "counter_bills": ("phone",),
@@ -258,13 +260,15 @@ def phone_key(value: str | None) -> str | None:
 
 
 ACCOUNT = {"users": (("email", "email_ix", email_key), ("phone", "phone_ix", phone_key), ("recovery_phone", "recovery_ix", phone_key)),
-           "partner_users": (("email", "email_ix", email_key), ("phone", "phone_ix", phone_key))}
+           "partner_users": (("email", "email_ix", email_key), ("phone", "phone_ix", phone_key)),
+           "admins": (("email", "email_ix", email_key), ("phone", "phone_ix", phone_key)),
+           "stores": (("owner_email", "owner_ix", email_key),)}
 
 
 def _attach_accounts() -> None:
     from sqlalchemy import event
     from . import models
-    for cls, table in ((models.User, "users"), (models.PartnerUser, "partner_users")):
+    for cls, table in ((models.User, "users"), (models.PartnerUser, "partner_users"), (models.Admin, "admins"), (models.Store, "stores")):
         def _set(mapper, conn, target, _t=table):
             for col, ix, fn in ACCOUNT[_t]:
                 setattr(target, ix, fn(getattr(target, col, None)))

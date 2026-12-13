@@ -82,7 +82,8 @@ class Store(Base):
     board_token: Mapped[str] = mapped_column(String(32), default="")
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
-    owner_email: Mapped[str] = mapped_column(String(120), default="")
+    owner_email: Mapped[str] = mapped_column(EncText("stores.owner_email"), default="")      # encrypted; owner_ix
+    owner_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
     notes: Mapped[str] = mapped_column(Text, default="")
     created: Mapped[int] = mapped_column(Integer, default=now)
     # Onboarding: what families see before they walk in, and what we checked before letting them.
@@ -256,8 +257,10 @@ class Video(Base):
 class Admin(Base):
     __tablename__ = "admins"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    email: Mapped[str] = mapped_column(String(120), unique=True)
-    phone: Mapped[str] = mapped_column(String(20), default="")   # E.164; signs in with this or the email
+    email: Mapped[str] = mapped_column(EncText("admins.email"))                                  # encrypted; email_ix
+    email_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    phone_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    phone: Mapped[str] = mapped_column(EncText("admins.phone"), default="")   # E.164; signs in with this or the email
     fails: Mapped[int] = mapped_column(Integer, default=0)        # wrong passwords in a row
     locked_until: Mapped[int] = mapped_column(Integer, default=0)
     session_epoch: Mapped[int] = mapped_column(Integer, default=0)   # bump to sign out everywhere

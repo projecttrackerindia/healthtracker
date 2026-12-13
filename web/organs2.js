@@ -187,18 +187,18 @@ function o2Clean(){const b=$('#o2bar');if(b)b.remove();const c=$('#o2cap');if(c)
 const _ogOff=ogOff;ogOff=function(){_ogOff();o2Clean()};
 const _h3Off=h3Off;h3Off=function(){_h3Off();o2AoWanted(false)};
 
-function o2Seg(items,on,fn){return`<div class="h3seg o2seg">${items.map(([k,t])=>`<button class="${k===on?'on':''}" onclick="${fn}('${k}')">${esc(t)}</button>`).join('')}</div>`}
+function o2Seg(items,on,fn){return`<div class="h3seg o2seg">${items.map(([k,t])=>`<button class="${k===on?'on':''}" data-onclick="${fn}('${k}')">${esc(t)}</button>`).join('')}</div>`}
 function o2Bar(o){let b=$('#o2bar');if(!b){b=document.createElement('div');b.id='o2bar';document.body.appendChild(b)}const m=O2.mode[o]||'';let h='';
  const ex=OG&&OG.g&&OG.g.animations.find(a=>a.name==='Explode');
- if(o==='lung')h=o2Seg([['','Breathing'],['apart','Take apart']],m,'o2Mode')+(m?'':`<button class="chip o2c ${O2.slow?'on':''}" onclick="o2Breath(!O2.slow)">${O2.slow?'Breathing with you':'Breathe with me'}</button>`);
+ if(o==='lung')h=o2Seg([['','Breathing'],['apart','Take apart']],m,'o2Mode')+(m?'':`<button class="chip o2c ${O2.slow?'on':''}" data-onclick="o2Breath(!O2.slow)">${O2.slow?'Breathing with you':'Breathe with me'}</button>`);
  else if(o==='kidney')h=o2Seg([['','Kidneys'],['drop','Follow a drop'],['apart','Take apart']],m,'o2Mode');
  else if(o==='eye')h=o2Seg([['','Outside'],['focus','Watch it focus']],m,'o2Mode');
- else if(o==='bones')h=`<div class="o2chips">${O2BONES.map(([k,t])=>`<button class="chip ${O2.bone===k?'on':''}" onclick="o2Bone('${k}')">${t}</button>`).join('')}<button class="chip ${O2.muscles?'on':''}" onclick="O2.muscles=!O2.muscles;vshow(VIEW,true)">Muscles</button></div>`;
- else if(o==='urine'||o==='bloodtour')h=`<button class="chip o2c on" onclick="o2Replay()">Replay</button><button class="chip o2c ${O2.slowT?'on':''}" onclick="O2.slowT=!O2.slowT;o2TourRate();o2Bar('${o}')">${O2.slowT?'Normal speed':'Slow'}</button>`;
+ else if(o==='bones')h=`<div class="o2chips">${O2BONES.map(([k,t])=>`<button class="chip ${O2.bone===k?'on':''}" data-onclick="o2Bone('${k}')">${t}</button>`).join('')}<button class="chip ${O2.muscles?'on':''}" data-onclick="O2.muscles=!O2.muscles;vshow(VIEW,true)">Muscles</button></div>`;
+ else if(o==='urine'||o==='bloodtour')h=`<button class="chip o2c on" data-onclick="o2Replay()">Replay</button><button class="chip o2c ${O2.slowT?'on':''}" data-onclick="O2.slowT=!O2.slowT;o2TourRate();o2Bar('${o}')">${O2.slowT?'Normal speed':'Slow'}</button>`;
  else if(o==='prostate')h='';
  else if(ex)h=o2Seg([['','Outside'],['apart','Take apart']],m,'o2Mode');
- const sl=(m==='apart'&&ex)?`<label class="o2sl"><span>Together</span><input type="range" min="0" max="100" value="${O2.exv||0}" oninput="o2Explode(this.value/100)" aria-label="Take apart"><span>Apart</span></label>`
-  :(o==='bones'&&O2BEND[O2.bone])?`<label class="o2sl"><span>${O2BEND[O2.bone]}</span><input type="range" min="0" max="100" value="${Math.round((O2.bend||0)*100)}" oninput="o2Bend(this.value/100)" aria-label="${O2BEND[O2.bone]}"></label>`:'';
+ const sl=(m==='apart'&&ex)?`<label class="o2sl"><span>Together</span><input type="range" min="0" max="100" value="${O2.exv||0}" data-oninput="o2Explode(this.value/100)" aria-label="Take apart"><span>Apart</span></label>`
+  :(o==='bones'&&O2BEND[O2.bone])?`<label class="o2sl"><span>${O2BEND[O2.bone]}</span><input type="range" min="0" max="100" value="${Math.round((O2.bend||0)*100)}" data-oninput="o2Bend(this.value/100)" aria-label="${O2BEND[O2.bone]}"></label>`:'';
  b.innerHTML=h+sl;b.hidden=!b.innerHTML}
 function o2Mode(k){const o=OG&&OG.o;if(!o)return;if(o==='kidney'&&k==='drop')return vgo({k:'organ',o:'urine'},'Kidneys');O2.mode[o]=k;
  if(k!=='apart'&&OG.ex){OG.ex.stop();OG.ex=null;O2.exv=0}if(o==='eye')o2Focus(k==='focus');o2Bar(o)}
@@ -253,10 +253,10 @@ function o2NervMode(k){O2.nmode=k;if(O2.nv){O2.nv.forEach(m=>body.remove(m));O2.
  if(!k){CAM(HOME0.z*1.25,HOME0.y+.2);o2NTags([[/^Spinal cord|spinal cord/i,'Spinal cord'],[/^Right sciatic nerve/i,'Sciatic nerve'],[/^Right median nerve/i,'Nerves to the arm'],[/cerebr|brain/i,'Brain']]);
   const n=(LAY[5]&&LAY[5].userData.ranges||[]).filter(rg=>/nerve|plexus|cord|ganglion/i.test(SET.names[rg[2]])).length;
   sheet(`<div class="o2stat"><div><b>${n||'–'}</b><small>named nerve parts</small></div><div><b>31</b><small>pairs leave the spine</small></div><div><b>120 m/s</b><small>fastest signals</small></div></div>
-  <p class="cd" style="color:#0B1220">The brain and spinal cord send and receive messages through nerves to every part of the body. Tap a nerve to see what it does.</p><button class="btn pri" style="width:100%;margin-top:10px" onclick="o2NervMode('signal')">Follow a signal</button>`)}
+  <p class="cd" style="color:#0B1220">The brain and spinal cord send and receive messages through nerves to every part of the body. Tap a nerve to see what it does.</p><button class="btn pri" style="width:100%;margin-top:10px" data-onclick="o2NervMode('signal')">Follow a signal</button>`)}
  else if(k==='signal'){const h=o2NervMesh(O2NS.signal.re);O2.nv=h?[h]:[];const S=O2NS.signal.steps,pts=S.map(s=>o2NervPt(s[0]));let i=0;
   if(h)o2FrameMesh(h,1.15);
-  const show=()=>{const st=S[i];o2NTags([[st[0],st[1]]],pts[i]);sheet(`<div class="o2step"><div class="o2n">STEP ${i+1} OF ${S.length}</div><div class="o2t">${esc(st[2])}</div><div class="o2d">${S.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div></div><div class="ova"><button class="btn pri" onclick="o2NervMode('signal')">Replay</button></div>`);
+  const show=()=>{const st=S[i];o2NTags([[st[0],st[1]]],pts[i]);sheet(`<div class="o2step"><div class="o2n">STEP ${i+1} OF ${S.length}</div><div class="o2t">${esc(st[2])}</div><div class="o2d">${S.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div></div><div class="ova"><button class="btn pri" data-onclick="o2NervMode('signal')">Replay</button></div>`);
    };show();if(!U.still)O2.ntm=setInterval(()=>{if(i>=S.length-1){clearInterval(O2.ntm);O2.ntm=0;return}i++;show()},2600)}
  else{const h=o2NervMesh(O2NS.feet.re);O2.nv=h?[h]:[];
   o2NTags([[/^Right tibial nerve/i,'Tibial nerve'],[/^Right (medial|lateral) plantar nerve/i,'Sole of the foot']]);const a1=o2Find(/hba1c/i),b12=o2Find(/b12|cobalamin/i);
@@ -274,13 +274,13 @@ function o2NPlace(){const el=$('#o2tags');if(!el||!O2.ntags)return;const r=$('#g
 
 /* the heart: natural look and a third view, follow a red cell */
 const _h3Show=h3Show;h3Show=async function(kind){await _h3Show(kind);if(H3&&H3.root)o2Nat(H3.root,'heart').catch(()=>{})};
-const _h3Sub=h3Sub;h3Sub=function(){_h3Sub();const s=$('#sub .h3seg');if(s&&!s.querySelector('.o2cell'))s.insertAdjacentHTML('beforeend',`<button class="o2cell" onclick="vgo({k:'organ',o:'bloodtour'},'Heart')">Follow a cell</button>`)};
+const _h3Sub=h3Sub;h3Sub=function(){_h3Sub();const s=$('#sub .h3seg');if(s&&!s.querySelector('.o2cell'))s.insertAdjacentHTML('beforeend',`<button class="o2cell" data-onclick="vgo({k:'organ',o:'bloodtour'},'Heart')">Follow a cell</button>`)};
 
 /* explore everything from the body view */
 const O2EX=[['heart','Heart'],['lung','Lungs'],['kidney','Kidneys'],['liver','Liver'],['brain','Brain'],['stomach','Stomach'],['gut','Intestines'],['pancreas','Pancreas'],['spleen','Spleen'],['bladder','Bladder'],['eye','Eyes'],['teeth','Teeth and mouth'],['bones','Bones and joints'],['nerves','Nervous system']];
 function o2Explore(){const P=DATA.person||{},list=O2EX.slice();if(P.priv&&STATE.base!=='female')list.push(['prostate','Prostate']);if(P.priv&&STATE.base==='female')list.push(['uterus','Uterus and ovaries']);
- sheet(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">Explore your body</b><button class="x" onclick="vshow({k:'body'})" aria-label="Close">✕</button></div><div class="o2grid">${list.map(([o,t])=>`<button onclick="${o==='ar'?'arStart()':o==='cut'||o==='measure'?`vgo({k:'${o}'})`:`vgo({k:'${o==='heart'?'heart':'organ'}',o:'${o}'})`}">${esc(t)}</button>`).join('')}</div>`)}
-const _vBody=vBody;vBody=function(){_vBody();if(KID)return;const c=$('#card');if(c&&c.classList.contains('on')&&!c.querySelector('.o2ex')&&!c.querySelector('.bwt')){const a=c.querySelector('button.lk[onclick*="credits"]');const h=`<button class="btn sec o2ex" style="width:100%;margin-top:10px" onclick="vgo({k:'explore'},'Body')">Explore your body</button>`;a?a.insertAdjacentHTML('beforebegin',h):c.insertAdjacentHTML('beforeend',h)}};
+ sheet(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">Explore your body</b><button class="x" data-onclick="vshow({k:'body'})" aria-label="Close">✕</button></div><div class="o2grid">${list.map(([o,t])=>`<button data-onclick="${o==='ar'?'arStart()':o==='cut'||o==='measure'?`vgo({k:'${o}'})`:`vgo({k:'${o==='heart'?'heart':'organ'}',o:'${o}'})`}">${esc(t)}</button>`).join('')}</div>`)}
+const _vBody=vBody;vBody=function(){_vBody();if(KID)return;const c=$('#card');if(c&&c.classList.contains('on')&&!c.querySelector('.o2ex')&&!c.querySelector('.bwt')){const a=c.querySelector('button.lk[onclick*="credits"]');const h=`<button class="btn sec o2ex" style="width:100%;margin-top:10px" data-onclick="vgo({k:'explore'},'Body')">Explore your body</button>`;a?a.insertAdjacentHTML('beforebegin',h):c.insertAdjacentHTML('beforeend',h)}};
 
 (function(){const st=document.createElement('style');st.textContent=`
 body.orgv.o2lab #h3tags{display:block}body.orgv.o2lab #ogpin{display:none!important}
@@ -405,25 +405,25 @@ function o2Ghost(root,keep){root.traverse(m=>{if(!m.isMesh||!m.material)return;l
  if(on){mt.transparent=o.t;mt.opacity=o.o;mt.depthWrite=o.d}else{mt.transparent=true;mt.opacity=Math.min(o.o,.12);mt.depthWrite=false}mt.needsUpdate=true})}
 function o2Facts(u,n){const k=o2Kind(n)||u.anatomy_kind||'',f=String(u.fma_ids||'').split(/[,; ]+/).filter(Boolean).map(x=>x.replace(/^FMA:?/i,'FMA '));return[k,u.system&&u.system!=='organ'&&u.system.toLowerCase()!==k.toLowerCase()?u.system:'',...f].filter(Boolean)}
 ogPick=function(n){if(!OG||!n)return;OG.sel=n;o2Ghost(OG.root,n);const u=n.userData||{},t=o2Text(u),fx=o2Facts(u,n),lab=(OG.labels.find(l=>l.n===n)||{}).lab;
- sheet(`<div class="row" style="justify-content:space-between"><button class="lk" onclick="ogClear()">‹ ${esc((ORGI[OG.o]||[OG.o,OG.o])[1])}</button><button class="x" onclick="ogClear()" aria-label="Close">✕</button></div>
+ sheet(`<div class="row" style="justify-content:space-between"><button class="lk" data-onclick="ogClear()">‹ ${esc((ORGI[OG.o]||[OG.o,OG.o])[1])}</button><button class="x" data-onclick="ogClear()" aria-label="Close">✕</button></div>
  <div class="cn" style="font-size:22px;margin-top:4px">${esc(lab||t.n.replace(/\s*\((reconstructed surface|parenchyma)\)/i,''))}</div>${lab&&lab!==t.n?`<div class="o2tn">${esc(u.display_name||'')}</div>`:''}
  ${fx.length?`<div class="o2fx">${fx.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
  <p class="cd" style="color:#0B1220">${esc(String(lab&&O2D[lab]?O2D[lab]:t.d).replace(/^[^:]{0,60}:\s*/,'').replace(/^./,c=>c.toUpperCase()))}</p>
- <div class="ova"><button class="btn sec" onclick="o2Atlas()">All parts</button><button class="btn pri" onclick="send('ask',{q:'Explain the ${esc((lab||t.n).toLowerCase().replace(/'/g,''))}: what it does and what can go wrong'})">${T('ask')}</button></div>`)};
+ <div class="ova"><button class="btn sec" data-onclick="o2Atlas()">All parts</button><button class="btn pri" data-onclick="send('ask',{q:'Explain the ${esc((lab||t.n).toLowerCase().replace(/'/g,''))}: what it does and what can go wrong'})">${T('ask')}</button></div>`)};
 ogClear=function(){if(!OG)return;OG.sel=null;o2Ghost(OG.root,null);vshow(VIEW,true)};
 /* every part of the model, grouped and searchable */
 const O2KO=['Organ','Bone','Cartilage','Muscle','Connective tissue','Artery','Vein','Nerve','Gland','Duct'];
 function o2Atlas(q){if(!OG)return;const seen=new Map();OG.root.traverse(n=>{const u=n.userData;if(u&&u.display_name&&!seen.has(u.display_name)){let vis=false;n.traverse(m=>{if(m.isMesh&&m.visible)vis=true});if(vis)seen.set(u.display_name,n)}});
  const all=[...seen.entries()],by={};all.forEach(([nm,n])=>{const k=o2Kind(n)||'Other';(by[k]=by[k]||[]).push([nm,n])});OG.atlas=all.map(x=>x[1]);
  const ks=Object.keys(by).sort((a,b)=>(O2KO.indexOf(a)+99)%99-(O2KO.indexOf(b)+99)%99||a.localeCompare(b)),hdOn=o2Hd(),hasHd=!!O2HD[OG.o==='bones'?O2.bone:OG.o];
- sheet(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">All parts · ${all.length}</b><button class="x" onclick="ogClear()" aria-label="Close">✕</button></div>
- <input class="o2q" type="search" placeholder="Search ${all.length} parts" aria-label="Search parts" oninput="o2AtlasF(this.value)" value="${esc(q||'')}">
- ${hasHd?`<div class="o2hd"><span>Detail</span><div class="h3seg"><button class="${hdOn?'':'on'}" onclick="o2SetHd(false)">Standard</button><button class="${hdOn?'on':''}" onclick="o2SetHd(true)">Full</button></div></div>`:''}
- <div id="o2al">${ks.map(k=>`<div class="o2ak" data-k="${esc(k)}">${esc(k==='Organ'?'Organs and parts':k+(by[k].length>1&&!/s$/.test(k)?'s':''))} · ${by[k].length}</div>${by[k].sort((a,b)=>a[0].localeCompare(b[0])).map(([nm,n])=>`<button class="o2ar" data-i="${OG.atlas.indexOf(n)}" onclick="ogPick(OG.atlas[${OG.atlas.indexOf(n)}])"><span>${esc(nm)}</span><small>${esc((String(n.userData.fma_ids||'').split(/[,; ]+/)[0]||'').replace(/^FMA:?/i,'FMA '))}</small></button>`).join('')}`).join('')}</div>
+ sheet(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">All parts · ${all.length}</b><button class="x" data-onclick="ogClear()" aria-label="Close">✕</button></div>
+ <input class="o2q" type="search" placeholder="Search ${all.length} parts" aria-label="Search parts" data-oninput="o2AtlasF(this.value)" value="${esc(q||'')}">
+ ${hasHd?`<div class="o2hd"><span>Detail</span><div class="h3seg"><button class="${hdOn?'':'on'}" data-onclick="o2SetHd(false)">Standard</button><button class="${hdOn?'on':''}" data-onclick="o2SetHd(true)">Full</button></div></div>`:''}
+ <div id="o2al">${ks.map(k=>`<div class="o2ak" data-k="${esc(k)}">${esc(k==='Organ'?'Organs and parts':k+(by[k].length>1&&!/s$/.test(k)?'s':''))} · ${by[k].length}</div>${by[k].sort((a,b)=>a[0].localeCompare(b[0])).map(([nm,n])=>`<button class="o2ar" data-i="${OG.atlas.indexOf(n)}" data-onclick="ogPick(OG.atlas[${OG.atlas.indexOf(n)}])"><span>${esc(nm)}</span><small>${esc((String(n.userData.fma_ids||'').split(/[,; ]+/)[0]||'').replace(/^FMA:?/i,'FMA '))}</small></button>`).join('')}`).join('')}</div>
  <p class="o2s">Names and FMA identifiers from the Foundational Model of Anatomy; shapes from BodyParts3D (CC BY 4.0).</p>`);if(q)o2AtlasF(q)}
 function o2AtlasF(q){q=String(q||'').toLowerCase().trim();const l=$('#o2al');if(!l)return;l.querySelectorAll('.o2ar').forEach(b=>{b.hidden=!!q&&!b.textContent.toLowerCase().includes(q)});l.querySelectorAll('.o2ak').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.classList.contains('o2ar')){if(!n.hidden)any=true;n=n.nextElementSibling}h.hidden=!any})}
 function o2SetHd(on){O2.hd=on;try{localStorage.setItem('uh-hd',on?'1':'0')}catch(_){}vshow(VIEW,true).then(()=>setTimeout(o2Atlas,400))}
-const _o2Bar=o2Bar;o2Bar=function(o){_o2Bar(o);const b=$('#o2bar');if(!b||!OG)return;b.insertAdjacentHTML('beforeend',`<button class="chip o2c" onclick="o2Atlas()">All parts</button>`);b.hidden=false};
+const _o2Bar=o2Bar;o2Bar=function(o){_o2Bar(o);const b=$('#o2bar');if(!b||!OG)return;b.insertAdjacentHTML('beforeend',`<button class="chip o2c" data-onclick="o2Atlas()">All parts</button>`);b.hidden=false};
 /* Conditions (Dec 2026, approved mockup "Conditions on the lungs close-up"): one chip beside All parts opens the common conditions for
    this organ; picking one shows that condition's model in place of the healthy organ, with a short plain-words card. Doctors (the visit
    screen sends their specialty) see every condition; a family sees one only when a result on their own report points to it.
@@ -454,7 +454,7 @@ const O2_COND_ON=false,O2_MILK_ON=false;
 function o2CondList(o){if(!O2_COND_ON)return[];const L=(O2COND[o]||[]).filter(c=>O2CF[c.k]);if(!L.length||o2IsDoc())return L;
  const t=latest().filter(f=>f.org===o&&fRank(f)>=2).map(f=>[f.test,f.value,f.rep||'',f.raw||''].join(' ')).join(' ');return L.filter(c=>c.re.test(t))}
 O2.cond={};O2.condOpen=false;
-function o2CondRow(o){const L=o2CondList(o),cur=O2.cond[o]||'';return`<div class="o2crow" role="tablist" aria-label="Conditions">${[{k:'',n:'Healthy'},...L].map(c=>`<button class="o2cp ${cur===c.k?'on':''}" role="tab" aria-selected="${cur===c.k}" onclick="o2CondPick('${c.k}')">${esc(c.n)}</button>`).join('')}</div>`}
+function o2CondRow(o){const L=o2CondList(o),cur=O2.cond[o]||'';return`<div class="o2crow" role="tablist" aria-label="Conditions">${[{k:'',n:'Healthy'},...L].map(c=>`<button class="o2cp ${cur===c.k?'on':''}" role="tab" aria-selected="${cur===c.k}" data-onclick="o2CondPick('${c.k}')">${esc(c.n)}</button>`).join('')}</div>`}
 /* the organ close-ups (OG) and the heart's own viewer (H3) both take conditions */
 function o2CondCtx(){if(typeof MODE!=='undefined'&&MODE==='heartv'&&typeof H3!=='undefined'&&H3&&H3.root&&H3.piv)return{o:'heart',piv:H3.piv,root:H3.root,bar:()=>h3Sub()};if(OG&&OG.root)return{o:OG.o,piv:OG.piv,root:OG.root,bar:()=>o2Bar(OG.o)};return null}
 function o2CondOff(){if(O2.condShow){O2.condShow.parent&&O2.condShow.parent.remove(O2.condShow);O2.condShow=null}document.body.classList.remove('o2cnd','o2cmp')}
@@ -469,7 +469,7 @@ async function o2CondPick(k){const X=o2CondCtx();if(!X)return;const o=X.o;O2.con
   m.position.copy(mb.getCenter(new THREE.Vector3()).multiplyScalar(-1));G.scale.setScalar(sc);if(!hb.isEmpty())G.position.copy(hb.getCenter(new THREE.Vector3()));
   if(root.userData.cmp){root.position.x+=root.userData.cmp;root.userData.cmp=0}document.body.classList.remove('o2cmp');root.visible=false;piv.add(G);O2.condShow=G;document.body.classList.add('o2cnd');
   const doc=o2IsDoc();sheet(`<div class="ovx"><div class="ove" style="color:#FF9F0A">${esc(ORGN(o).toUpperCase())} · CONDITION</div><div class="ovt">${esc(c.t)}</div><p class="cd" style="margin-top:4px">${esc(c.d)}</p>
-   <div class="ova"><button class="btn sec" onclick="o2CondCompare()">Compare</button>${doc?`<button class="btn pri" onclick="document.getElementById('card').classList.remove('on')">Show patient</button>`:`<button class="btn pri" onclick="send('ask',{q:${esc(JSON.stringify('Explain '+c.t.toLowerCase()+' in simple words'))}})">Ask about this</button>`}</div></div>`);
+   <div class="ova"><button class="btn sec" data-onclick="o2CondCompare()">Compare</button>${doc?`<button class="btn pri" data-onclick="document.getElementById('card').classList.remove('on')">Show patient</button>`:`<button class="btn pri" data-onclick="send('ask',{q:${esc(JSON.stringify('Explain '+c.t.toLowerCase()+' in simple words'))}})">Ask about this</button>`}</div></div>`);
  }catch(e){console.warn('condition',e);O2.cond[o]='';X.bar()}finally{vLoading(false)}}
 /* Compare: the healthy organ and the condition side by side, the same size */
 function o2CondCompare(){const G=O2.condShow,X=o2CondCtx();if(!G||!X)return;const R=X.root,on=!R.visible;R.visible=on;document.body.classList.toggle('o2cmp',on);if(!G.userData.p0)G.userData.p0=G.position.clone();
@@ -573,7 +573,7 @@ function o2Lymph(){shape();if(VIEW)VIEW.o='lymph';head(who()+' · LYMPHATIC SYST
  sheet(`<div class="o2stat"><div><b>~600</b><small>lymph nodes in the body</small></div><div><b>${nn||'–'}</b><small>node groups shown</small></div><div><b>1 in 4</b><small>white cells are lymphocytes</small></div></div>
   <p class="cd" style="color:#0B1220">Lymph drains from the tissues through the nodes, where immune cells check it for germs, and returns to the blood near the heart. Swollen nodes usually mean the body is fighting an infection nearby.</p>
   <div class="o2box">${o2Row('White blood cells',wbc)}${o2Row('Lymphocytes',ly)}${o2Row('CRP (inflammation)',crp)}</div>
-  <button class="btn pri" style="width:100%;margin-top:12px" onclick="o2LymphMode('in')">Inside a lymph node</button>`);
+  <button class="btn pri" style="width:100%;margin-top:12px" data-onclick="o2LymphMode('in')">Inside a lymph node</button>`);
  let el=$('#o2tags');if(!el){el=document.createElement('div');el.id='o2tags';document.body.appendChild(el)}
  O2.ntags=[[/cervical nodes|jugulodigastric/i,'Neck nodes'],[/axillary nodes/i,'Armpit nodes'],[/inguinal nodes/i,'Groin nodes'],[/mesenteric nodes/i,'Gut nodes'],[/thymus/i,'Thymus'],[/^spleen$/i,'Spleen'],[/palatine tonsil/i,'Tonsils']].map(([re,lab])=>({lab,p:o2BodyPt(re)})).filter(t=>t.p)}
 function o2LymphMode(k){if(k==='in')return vgo({k:'organ',o:'lnode'},'Lymphatic system')}
@@ -662,13 +662,13 @@ function o2Match(T,name){const w=o2W(name);if(!w.length)return null;let best=nul
 function o2CellList(cells,n=6){return`<ul class="o2cl">${cells.slice(0,n).map(c=>`<li><b>${esc(c.ct.replace(/^./,x=>x.toUpperCase()))}</b><span class="o2id">${esc(c.id||'')}</span>${c.mk.length?`<span class="o2mk">${c.mk.map(m=>`<i>${esc(m)}</i>`).join('')}</span>`:''}</li>`).join('')}</ul>`}
 function o2Cite(T){return`<p class="o2src">${esc(T.title||'HuBMAP ASCT+B table')}${T.version?' · '+esc(T.version):''}${T.date?' · '+esc(T.date):''}. ${esc((T.authors||'').split(';').slice(0,3).join(',')+((T.authors||'').split(';').length>3?' et al.':''))}${T.doi?` · <a href="${esc(T.doi)}" target="_blank" rel="noopener">${esc(T.doi.replace(/^https?:\/\//,''))}</a>`:''}. HuBMAP Human Reference Atlas, CC BY 4.0.</p>`}
 async function o2CellsPanel(o){const k=o2CtKey(o),D=await o2Cells();if(!D||!k||!D.organs[k])return;const T=D.organs[k];document.body.classList.add('o2cellson');
- sheet(`<div class="row" style="justify-content:space-between"><button class="lk" onclick="vshow(VIEW,true)">‹ ${esc((ORGI[o]||[o,o])[1])}</button><button class="x" onclick="vshow(VIEW,true)" aria-label="Close">✕</button></div>
+ sheet(`<div class="row" style="justify-content:space-between"><button class="lk" data-onclick="vshow(VIEW,true)">‹ ${esc((ORGI[o]||[o,o])[1])}</button><button class="x" data-onclick="vshow(VIEW,true)" aria-label="Close">✕</button></div>
  <div class="cn" style="font-size:22px;margin-top:4px">Cells and markers</div><p class="cd">${T.structures.length} structures and the cell types found in each, with the genes or proteins that identify them.</p>
  <div class="o2cs">${T.structures.map(s=>`<details><summary><b>${esc(s.as.replace(/^./,x=>x.toUpperCase()))}</b><span>${s.cells.length} cell type${s.cells.length>1?'s':''} · ${esc(s.id)}</span></summary>${o2CellList(s.cells,40)}</details>`).join('')}</div>${o2Cite(T)}`)}
 /* the cells button goes in with the sheet when the table is already here (it is fetched as the organ opens), so the sheet
    does not grow a moment later and push the names strip onto the model */
 const _o2SheetC=o2Sheet;o2Sheet=function(o){_o2SheetC(o);const k=o2CtKey(o);if(!k)return;const add=D=>{if(!D||!D.organs[k]||!OG||OG.o!==o)return;const card=$('#card');if(!card||card.querySelector('.o2cbtn'))return;const T=D.organs[k],n=T.structures.reduce((a,s)=>a+s.cells.length,0);
- card.insertAdjacentHTML('beforeend',`<button class="btn sec o2cbtn" style="width:100%;margin-top:10px" onclick="o2CellsPanel('${o}')">Cells and markers · ${n} entries</button>`)};if(O2CTD)add(O2CTD);else o2Cells().then(add)};
+ card.insertAdjacentHTML('beforeend',`<button class="btn sec o2cbtn" style="width:100%;margin-top:10px" data-onclick="o2CellsPanel('${o}')">Cells and markers · ${n} entries</button>`)};if(O2CTD)add(O2CTD);else o2Cells().then(add)};
 const _ogPickC=ogPick;ogPick=function(n){_ogPickC(n);if(!OG||!n)return;const k=o2CtKey(OG.o);if(!k)return;o2Cells().then(D=>{if(!D||!D.organs[k]||!OG||OG.sel!==n)return;const u=n.userData||{},lab=(OG.labels.find(l=>l.n===n)||{}).lab;const s=o2Match(D.organs[k],lab||u.display_name)||o2Match(D.organs[k],u.display_name);if(!s)return;
  const card=$('#card');if(!card||card.querySelector('.o2cbox'))return;card.insertAdjacentHTML('beforeend',`<div class="o2box o2cbox"><div class="ove" style="color:var(--ink3)">CELLS HERE · ${esc(s.as.toUpperCase())}</div>${o2CellList(s.cells,5)}${o2Cite(D.organs[k])}</div>`)})};
 (()=>{const st=document.createElement('style');st.textContent=`.o2cl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.o2cl li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.o2cl b{font-size:14px;font-weight:600}.o2id{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3)}.o2mk{display:flex;flex-wrap:wrap;gap:4px;width:100%}.o2mk i{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;padding:2px 8px;border-radius:10px;background:rgba(29,91,216,.14);color:#BFBDFF}.o2src{font-size:12px;line-height:16px;color:var(--ink3);margin:10px 0 0}.o2src a{color:#64D2FF}.o2cs{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:calc(52vh/var(--uz,1));overflow-y:auto}.o2cs details{border-radius:14px;background:rgba(255,255,255,.06);padding:10px 12px}.o2cs summary{display:flex;flex-direction:column;gap:2px;cursor:pointer;list-style:none}.o2cs summary span{font-size:12px;color:var(--ink3)}`;document.head.appendChild(st)})();
@@ -721,9 +721,9 @@ function o2HeartK(k){const top=VSTACK[VSTACK.length-1];if(top&&top.v&&top.v.k===
 function o2InGo(o){const k=O2INOF[o];if(k)vgo({k:'organ',o:k},(ORGI[o]||[o])[0])}
 function o2InOut(){const o=OG&&OG.o,b=O2INB[o];if(!b)return;const top=VSTACK[VSTACK.length-1];if(top&&top.v&&(top.v.o===b||(b==='heart'&&top.v.k==='heart')))return vpop();vshow(b==='heart'?{k:'heart'}:{k:'organ',o:b})}
 const _o2BarIn=o2Bar;o2Bar=function(o){_o2BarIn(o);const b=$('#o2bar');if(!b)return;
- if(O2INF[o]){if(o==='heart_in'){b.innerHTML=`<div class="h3seg o2seg"><button onclick="o2HeartK('out')">Outside</button><button onclick="o2HeartK('in')">Inside</button><button class="on" aria-pressed="true">Valves</button></div>`;b.hidden=false}
-  else if(o!=='placenta'){b.innerHTML=`<div class="h3seg o2seg"><button onclick="o2InOut()">Outside</button><button class="on" aria-pressed="true">Inside</button></div>`;b.hidden=false}return}
- if(!O2INOF[o])return;const seg=b.querySelector('.o2seg');const btn=`<button onclick="o2InGo('${o}')">Inside</button>`;
+ if(O2INF[o]){if(o==='heart_in'){b.innerHTML=`<div class="h3seg o2seg"><button data-onclick="o2HeartK('out')">Outside</button><button data-onclick="o2HeartK('in')">Inside</button><button class="on" aria-pressed="true">Valves</button></div>`;b.hidden=false}
+  else if(o!=='placenta'){b.innerHTML=`<div class="h3seg o2seg"><button data-onclick="o2InOut()">Outside</button><button class="on" aria-pressed="true">Inside</button></div>`;b.hidden=false}return}
+ if(!O2INOF[o])return;const seg=b.querySelector('.o2seg');const btn=`<button data-onclick="o2InGo('${o}')">Inside</button>`;
  if(seg){const first=seg.querySelector('button');first?first.insertAdjacentHTML('afterend',btn):seg.insertAdjacentHTML('beforeend',btn)}
  else{b.insertAdjacentHTML('afterbegin',`<div class="h3seg o2seg"><button class="on">Outside</button>${btn}</div>`);b.hidden=false}};
 /* the cut faces: solid, in the colour of the tissue that was cut (extras.capcol) */
@@ -736,9 +736,9 @@ const _o2SheetIn=o2Sheet;o2Sheet=function(o){_o2SheetIn(o);if(!O2INF[o])return;c
  card.insertAdjacentHTML('beforeend','<p class="o2src">3D: HuBMAP CCF 3D Reference Organs (Visible Human), CC BY 4.0. Cut open and coloured by Urban Health.</p>')};
 const _o2RvIdIn=o2RvId;o2RvId=function(o){return O2INF[o]?'inside':_o2RvIdIn(o)};
 /* the heart has its own Outside | Inside: valves and chambers come after them */
-const _h3SubIn=h3Sub;h3Sub=function(){_h3SubIn();const s=$('#sub .h3seg');if(s&&!s.querySelector('.o2valv')){const c=s.querySelector('.o2cell'),h=`<button class="o2valv" onclick="vgo({k:'organ',o:'heart_in'},'Heart')">Valves</button>`;c?c.insertAdjacentHTML('beforebegin',h):s.insertAdjacentHTML('beforeend',h)}};
+const _h3SubIn=h3Sub;h3Sub=function(){_h3SubIn();const s=$('#sub .h3seg');if(s&&!s.querySelector('.o2valv')){const c=s.querySelector('.o2cell'),h=`<button class="o2valv" data-onclick="vgo({k:'organ',o:'heart_in'},'Heart')">Valves</button>`;c?c.insertAdjacentHTML('beforebegin',h):s.insertAdjacentHTML('beforeend',h)}};
 /* the placenta, for anyone expecting */
-const _o2ExploreIn=o2Explore;o2Explore=function(){_o2ExploreIn();const P=DATA.person||{};if(!(STATE.base==='female'&&P.pregnancy))return;const g=$('#card .o2grid');if(g&&!g.querySelector('.o2plac'))g.insertAdjacentHTML('beforeend',`<button class="o2plac" onclick="vgo({k:'organ',o:'placenta'},'Explore')">Placenta and cord</button>`)};
+const _o2ExploreIn=o2Explore;o2Explore=function(){_o2ExploreIn();const P=DATA.person||{};if(!(STATE.base==='female'&&P.pregnancy))return;const g=$('#card .o2grid');if(g&&!g.querySelector('.o2plac'))g.insertAdjacentHTML('beforeend',`<button class="o2plac" data-onclick="vgo({k:'organ',o:'placenta'},'Explore')">Placenta and cord</button>`)};
 (()=>{const st=document.createElement('style');st.textContent='#o2bar .o2seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}#o2bar .o2seg::-webkit-scrollbar{display:none}@media (max-width:400px){#o2bar .o2seg button,#sub .h3seg button{padding:0 10px}}.o2valv{border:0;background:none;border-radius:15px;padding:0 14px;font:600 14px Geist,Inter,sans-serif;color:#3D4654;white-space:nowrap}';document.head.appendChild(st)})();
 const _o2NoLabIn=o2NoLab;o2NoLab=function(o){return O2INF[o]?[ORGI[o][1],ORGI[o][2]]:_o2NoLabIn(o)};
 /* a tap on a cut face picks the part that was cut (its inside is drawn as the cut face), not what lies behind it */

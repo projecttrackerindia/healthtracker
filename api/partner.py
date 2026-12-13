@@ -1698,7 +1698,7 @@ def people(db: Session = Depends(get_db, scope="function"), u: PartnerUser = Dep
     stores = [s]
     own = (s.owner_email or "").strip().lower()
     if u.role == "owner" and own:
-        stores = db.scalars(select(Store).where(func.lower(Store.owner_email) == own, Store.kind == s.kind)).all() or [s]
+        stores = db.scalars(select(Store).where(Store.owner_ix == email_key(own), Store.kind == s.kind)).all() or [s]
     names = {x.id: x.area or x.name for x in stores}
     rows = db.scalars(select(PartnerUser).where(PartnerUser.store_id.in_(list(names))).order_by(PartnerUser.role, PartnerUser.name)).all()
     out = []

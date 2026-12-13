@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from . import ai as AI
 from .ai import LAST_ERROR as AI_LAST_ERROR
-from .fieldcrypt import email_key
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .models import Admin, AiJob, Audit, Household, HouseholdState, HouseholdStateHistory, LabTest, PartnerUser, Order, Plan, Seasonal, Store, StoreItem, Subscription, Video, now
 from .security import check_pw, hash_pw, needs_rehash, sign, verify
@@ -232,14 +232,14 @@ def login(body: Login, request: Request, response: Response, db: Session = Depen
         raise HTTPException(400, "That is too long to be a sign-in.")
     a = None
     if "@" in ident:
-        a = db.scalar(select(Admin).where(Admin.email == ident))
+        a = db.scalar(select(Admin).where(Admin.email_ix == email_key(ident)))
     else:
         from .auth import norm_id
         try:
             kind, ph = norm_id(ident)
         except HTTPException:
             raise HTTPException(400, "Enter a valid email address or a 10-digit mobile number.")
-        a = db.scalar(select(Admin).where(Admin.phone == ph)) if kind == "phone" else None
+        a = db.scalar(select(Admin).where(Admin.phone_ix == phone_key(ph))) if kind == "phone" else None
     t = now()
     if a and (a.locked_until or 0) > t:
         mins = max(1, ((a.locked_until or 0) - t + 59) // 60)
@@ -303,7 +303,7 @@ def my_phone(body: PhoneIn, a: Admin = Depends(me), db: Session = Depends(get_db
         kind, ph = norm_id(body.phone)
         if kind != "phone":
             raise HTTPException(400, "Enter a mobile number")
-        if db.scalar(select(Admin).where(Admin.phone == ph, Admin.id != a.id)):
+        if db.scalar(select(Admin).where(Admin.phone_ix == phone_key(ph), Admin.id != a.id)):
             raise HTTPException(409, "Another admin already uses this mobile number.")
     a.phone = ph
     log(db, a.email, "admin.phone " + ("set" if ph else "removed"))
@@ -324,7 +324,7 @@ def my_email(body: EmailIn, a: Admin = Depends(me), db: Session = Depends(get_db
     em = body.email.strip().lower()
     if not _re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", em):
         raise HTTPException(400, "Enter a valid email.")
-    if db.scalar(select(Admin).where(Admin.email == em, Admin.id != a.id)):
+    if db.scalar(select(Admin).where(Admin.email_ix == email_key(em), Admin.id != a.id)):
         raise HTTPException(409, "Another admin already uses this email.")
     old, a.email = a.email, em
     log(db, em, "admin.email", f"{old} → {em}")
@@ -1000,7 +1000,7 @@ def reset_admin_totp(aid: int, a: Admin = Depends(owner), db: Session = Depends(
 @r.post("/admins")
 def add_admin(body: AdminIn, a: Admin = Depends(owner), db: Session = Depends(get_db, scope="function")):
     e = body.email.strip().lower()
-    x = db.scalar(select(Admin).where(Admin.email == e))
+    x = db.scalar(select(Admin).where(Admin.email_ix == email_key(e)))
     if x is None:
         _strong(body.password, e)
         x = Admin(email=e, pw_hash=hash_pw(body.password), role=body.role if body.role in ("owner", "ops", "content") else "ops")
@@ -1018,7 +1018,7 @@ def add_admin(body: AdminIn, a: Admin = Depends(owner), db: Session = Depends(ge
             kind, ph = norm_id(body.phone)
             if kind != "phone":
                 raise HTTPException(400, "Enter a mobile number")
-            if db.scalar(select(Admin).where(Admin.phone == ph, Admin.email != e)):
+            if db.scalar(select(Admin).where(Admin.phone_ix == phone_key(ph), Admin.email_ix != email_key(e))):
                 raise HTTPException(409, "Another admin already uses this mobile number.")
         x.phone = ph
     log(db, a.email, f"admin.save {e} {x.role}")

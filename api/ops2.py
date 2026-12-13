@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from . import storage
 from .admin import log, me as admin_me
+from .fieldcrypt import email_key
 from .db import get_db
 from .models import Admin, Approval, Complaint, HealthRecord, Order, now
 
@@ -233,7 +234,7 @@ def decide(aid: str, body: DecideIn, a: Admin = Depends(admin_me), db: Session =
         if o:
             _refund_done(db, o, x.amount, a.email, (x.payload or {}).get("method", ""), (x.payload or {}).get("ref", ""))
     elif x.kind == "role":
-        t = db.scalar(select(Admin).where(Admin.email == x.ref))
+        t = db.scalar(select(Admin).where(Admin.email_ix == email_key(x.ref)))
         if t:
             t.role = (x.payload or {}).get("role", t.role)
     elif x.kind == "export":
