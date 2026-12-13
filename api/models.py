@@ -720,7 +720,8 @@ class Token(Base):
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     member_id: Mapped[str] = mapped_column(String(32), default="")
     member: Mapped[str] = mapped_column(EncText("tokens.member"), default="")
-    phone: Mapped[str] = mapped_column(String(20), default="")
+    phone: Mapped[str] = mapped_column(EncText("tokens.phone"), default="")
+    phone_ix: Mapped[str] = mapped_column(String(40), default="", index=True)   # blind index (api/fieldcrypt.blind)
     why: Mapped[str] = mapped_column(EncText("tokens.why"), default="")
     day: Mapped[str] = mapped_column(String(10), default="")             # YYYY-MM-DD, IST
     number: Mapped[int] = mapped_column(Integer, default=0)
@@ -1744,7 +1745,8 @@ class CounterBill(Base):
     tax: Mapped[float] = mapped_column(Float, default=0)
     taxable: Mapped[float] = mapped_column(Float, default=0)
     pay: Mapped[str] = mapped_column(String(8), default="cash")      # cash | upi | card
-    phone: Mapped[str] = mapped_column(String(20), default="")
+    phone: Mapped[str] = mapped_column(EncText("counter_bills.phone"), default="")
+    phone_ix: Mapped[str] = mapped_column(String(40), default="", index=True)   # blind index (api/fieldcrypt.blind)
     household_id: Mapped[str] = mapped_column(String(32), default="")
     rx: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # {seen, patient, address, doctor, reg, file}
     by: Mapped[str] = mapped_column(String(32), default="")
@@ -1777,7 +1779,8 @@ class LabVisit(Base):
     no: Mapped[str] = mapped_column(String(24), index=True)
     order_id: Mapped[str] = mapped_column(String(32), default="", index=True)
     patient: Mapped[dict] = mapped_column(EncJSON("lab_visits.patient"), default=dict)        # {name, age, sex, phone}
-    phone: Mapped[str] = mapped_column(String(10), default="", index=True)
+    phone: Mapped[str] = mapped_column(EncText("lab_visits.phone"), default="")
+    phone_ix: Mapped[str] = mapped_column(String(40), default="", index=True)   # blind index (api/fieldcrypt.blind)
     referred: Mapped[str] = mapped_column(EncText("lab_visits.referred"), default="")
     tests: Mapped[list] = mapped_column(JSON, default=list)          # [{code,name,price,tube}]
     total: Mapped[int] = mapped_column(Integer, default=0)
@@ -2014,3 +2017,7 @@ class UserSetup(Base):
     user_id: Mapped[str] = mapped_column(String(32), primary_key=True)
     data: Mapped[dict] = mapped_column(JSON, default=dict)     # {"skipped": [...], "dismissed": t, "celebrated": t, "started": t}
     updated: Mapped[int] = mapped_column(Integer, default=now)
+
+
+from .fieldcrypt import _attach_blind  # noqa: E402
+_attach_blind()
