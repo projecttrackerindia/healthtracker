@@ -157,6 +157,19 @@ def test_feature_page_basics(live, path):
 
 
 @pytest.mark.parametrize("path", list(seo.PAGES))
+def test_feature_page_snippet_fits_in_a_search_result(path):
+    """docs/SEO.md: titles up to 60 characters and descriptions 140 to 160, so Google shows them whole."""
+    p = seo.PAGES[path]
+    assert len(p["title"]) <= 60, (path, len(p["title"]))
+    assert 140 <= len(p["desc"]) <= 160, (path, len(p["desc"]))
+
+
+def test_footer_links_are_big_enough_to_tap():
+    """Lighthouse target-size: stacked footer links need 24px of height on phones (13.5px text + padding)."""
+    assert re.search(r"footer a\{[^}]*padding:4px 0", seo.CSS)
+
+
+@pytest.mark.parametrize("path", list(seo.PAGES))
 def test_feature_page_structured_data_matches_what_is_on_the_page(live, path):
     html = live.get(path).text
     nodes = list(_nodes(_ld(html)))
