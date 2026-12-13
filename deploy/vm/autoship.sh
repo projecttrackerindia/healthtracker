@@ -46,7 +46,9 @@ print("red " + ", ".join(bad) if bad else "green")
 case "$VERDICT" in
   wait) exit 0 ;;
   green) ;;
-  red*) say "$SHORT: not shipped, checks failed (${VERDICT#red })"; echo "$SHA" >> "$STATE/rejected"; exit 0 ;;
+  # Red checks are looked at again on the next run, so a flaky job that is re-run green still ships (13 Dec 2026).
+  # Said once per commit, so the log is not filled every few minutes. Only a failed ship is never retried.
+  red*) grep -qx "$SHA" "$STATE/red" 2>/dev/null || { say "$SHORT: not shipped yet, checks failed (${VERDICT#red }); waiting for a re-run"; echo "$SHA" >> "$STATE/red"; }; exit 0 ;;
   *) say "$SHORT: could not read the checks ($VERDICT)"; exit 0 ;;
 esac
 
