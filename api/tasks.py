@@ -212,7 +212,8 @@ def task_health(x_task_token: str | None = Header(None)):
 # host) nothing fails loudly: medicines simply stop being reminded. The standby watches when each task last ran and
 # runs it itself when it is overdue. While the scheduler is healthy it does nothing; sends are de-duplicated by
 # ReminderSent keys, so a race between the two can never notify anyone twice.
-STANDBY = (("reminders", 150, 55), ("proactive", 1500, 300), ("dispatch", 150, 58))
+STANDBY = (("reminders", 150, 55), ("proactive", 1500, 300), ("dispatch", 150, 58),
+           ("reseal", 3600, 900))      # key rotation: re-encrypt values still on an older key (api/keyrotate.py)
 
 
 def _last_ran(name: str) -> int:
@@ -237,7 +238,8 @@ def standby_start() -> None:
         from api import proactive, reminders
         from api import dispatch
         return {"reminders": lambda: {"sent": reminders.tick()} if reminders.PUSH.ready() else {"skipped": "no push key"},
-                "proactive": proactive.tick, "dispatch": dispatch.run_minute}
+                "proactive": proactive.tick, "dispatch": dispatch.run_minute,
+                "reseal": lambda: __import__("api.keyrotate", fromlist=["tick"]).tick()}
 
     def loop():
         time.sleep(90)          # let a scheduler that is working claim its slot first

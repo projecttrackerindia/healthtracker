@@ -28,7 +28,7 @@ from .security import SECRET
 
 r = APIRouter(prefix="/api/v1")
 if not os.getenv("DATA_KEY"):
-    print("[family] WARNING: DATA_KEY is not set; family health data is encrypted with a key derived from SECRET_KEY. Set DATA_KEY before launch and never change it.", flush=True)
+    print("[family] WARNING: DATA_KEY is not set; family health data is encrypted with a key derived from SECRET_KEY. Set DATA_KEY before launch; rotate it only with deploy/vm/rotate-data-key.sh.", flush=True)
 MAX_STATE = 3 * 1024 * 1024
 INVITE_DAYS = 7
 
