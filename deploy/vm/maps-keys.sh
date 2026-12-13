@@ -76,7 +76,9 @@ for i in $(seq 1 60); do curl -fsS --max-time 5 https://urbanhealth.in/api/healt
 curl -fsS --max-time 5 https://urbanhealth.in/api/health >/dev/null || { echo "site not answering; old server key kept"; exit 1; }
 ok "app restarted with the new keys"
 if [ "${ROTATE_SERVER:-0}" = "1" ] && [ -n "${OLD:-}" ]; then
-  for k in $OLD; do g services api-keys delete "$k" >/dev/null 2>&1 && ok "old server key deleted"; done
+  # Google refuses to delete a key used in the last 7 days; we never force it. Re-run after a week to finish.
+  for k in $OLD; do g services api-keys delete "$k" >/dev/null 2>&1 && ok "old server key deleted" \
+    || echo "   old server key kept: Google blocks deleting a key used in the last 7 days. Delete it after a week."; done
 fi
 echo
 echo "== Done. Old keys in the Project Tracker project can now be deleted."
