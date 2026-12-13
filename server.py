@@ -39,6 +39,8 @@ STARTED = time.time()
 @asynccontextmanager
 async def _lifespan(_app):
     _init_db()          # defined below; runs once when the server starts
+    import threading
+    threading.Thread(target=_indexnow_ping, daemon=True).start()   # tell Bing the pages changed
     yield
 
 
@@ -803,6 +805,34 @@ def sitemap(request: Request):
            + "".join(entry(p) for p in PUBLIC_PAGES) + _partner_entries(origin) + "</urlset>")
     return Response(xml, media_type="application/xml; charset=utf-8",
                     headers={"Cache-Control": "public, max-age=3600"})
+
+
+# IndexNow (Bing, Yandex, Seznam, Naver): the key is public by design — search engines fetch it
+# from /<key>.txt to prove the site owns the pings. Each new version tells them the public pages changed.
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "5f3c9a1e7b2d48c6a0e4f19b83d7c2a6")
+
+
+@app.api_route(f"/{INDEXNOW_KEY}.txt", methods=["GET", "HEAD"], include_in_schema=False)
+def indexnow_key():
+    return Response(INDEXNOW_KEY, media_type="text/plain; charset=utf-8")
+
+
+def _indexnow_ping():
+    """Best effort, once per start in production on the real address; never blocks or breaks startup."""
+    if not CANONICAL or os.getenv("APP_ENV", "production") != "production" or os.getenv("INDEXNOW", "1") == "0" \
+            or "PYTEST_CURRENT_TEST" in os.environ:   # tests never ping the real search engines
+        return
+    import json as _j, urllib.request as _u
+    body = _j.dumps({"host": CANONICAL, "key": INDEXNOW_KEY,
+                     "keyLocation": f"https://{CANONICAL}/{INDEXNOW_KEY}.txt",
+                     "urlList": [f"https://{CANONICAL}{p}" for p in PUBLIC_PAGES]}).encode()
+    try:
+        req = _u.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
+                         headers={"Content-Type": "application/json; charset=utf-8"})
+        with _u.urlopen(req, timeout=10) as r:
+            print("[indexnow] pinged", len(PUBLIC_PAGES), "pages:", r.status, flush=True)
+    except Exception as e:
+        print("[indexnow] skipped:", type(e).__name__, flush=True)
 
 
 # privacy policy and terms: legal details come from Railway variables so they can change without a code change
