@@ -281,8 +281,129 @@ PAGES: dict[str, dict] = {
             ("What do I need to set up the hall TV?", "A television or screen with a browser. Open the link from your partner portal once; it keeps running."),
             ("Can I try it first?", "Yes. You can start free from the partner page and set up your clinic in a few minutes."),
         ],
-        "related": ["/blood-donors", "/family-health-records", "/lab-report-explained"],
+        "related": ["/for-partners", "/hospital-opd-software", "/lab-management-software"],
         "cta": ("Start free", "/partner#start", "Partner sign-in", "/partner"),
+    },
+    # ---- for partners: what owners search for when they look for software to run and grow their business ----------
+    "/for-partners": {
+        "nav": "For labs, pharmacies and hospitals",
+        "title": "Software for Labs, Pharmacies and Hospitals | Urban Health",
+        "desc": "Run your lab, pharmacy, clinic or hospital on Urban Health and reach families nearby who book tests, order medicines and book OP visits in the app.",
+        "kicker": "For partners",
+        "h1": "Run your counter on Urban Health, and reach the families around you",
+        "lead": "Urban Health is the software diagnostic labs, medical shops, clinics and hospitals use every day, and the app families nearby use to book tests, order medicines and book doctor visits. One sign-up gives you both.",
+        "sections": [
+            ("Who it is for", "<ul><li><b>Diagnostic labs</b>: walk-in registration, result entry, quality control, signed reports and home sample collection. <a href=\"/lab-management-software\">Lab software</a>.</li>"
+             "<li><b>Pharmacies and medical shops</b>: counter billing, batch-wise stock, GST and online orders from nearby families. <a href=\"/pharmacy-billing-software\">Pharmacy software</a>.</li>"
+             "<li><b>Clinics and hospitals</b>: OP tokens, booking, the front desk, prescriptions and follow-ups. <a href=\"/hospital-opd-software\">Hospital and OPD software</a>.</li></ul>"),
+            ("How families find you", "<p>Families use Urban Health free to keep their reports, medicines and visits in one place. When they need a test, a refill or a doctor, "
+             "the app shows verified partners near them. You receive the booking or order on your desk, and the family follows it in their app until it is done.</p>"),
+            ("Getting started", "<ol><li>Sign up on the partner page with your mobile number.</li>"
+             "<li>Add your details, photos of your premises taken on the spot with your location, and your licence (drug licence, NABL or clinical establishment registration) and GSTIN.</li>"
+             "<li>Add your prices and invite your team; each person signs in with their own role.</li>"
+             "<li>Add your bank account for payouts. Once our team has checked everything, families nearby can find you.</li></ol>"),
+            ("How you are paid", "<p>Money families pay online for your orders, tests and visits is settled to your bank account, less the agreed commission. "
+             "What you collect at your own counter stays with you. Every order and payout is listed in your portal, with a statement you can download.</p>"),
+            ("Plans", "<p>You can be listed for free and pay a small commission only on the orders the app brings you, or subscribe to run your whole counter on Urban Health. "
+             "See current prices and the launch offer in <a href=\"/#partners\">partner pricing</a>. Families always use Urban Health free.</p>"),
+        ],
+        "faq": [
+            ("What does it cost to join?", "Joining and being listed is free. You pay a small commission only on orders that come through the app, or a monthly plan if you also run your counter on the software. See the partner pricing section for the current plans."),
+            ("What do I need to sign up?", "Your business details, a few photos of your premises taken on the spot, your licence number and its valid-until date, your GSTIN and a bank account for payouts."),
+            ("How long does it take to go live?", "You can fill everything in from your phone in one sitting. Our team checks the details and photos, and you go live once they are verified."),
+            ("Which cities?", "Urban Health is starting in Chennai and is open to partners across India."),
+        ],
+        "related": ["/lab-management-software", "/pharmacy-billing-software", "/hospital-opd-software"],
+        "cta": ("Join as a partner", "/partner#start", "Partner sign-in", "/partner"),
+    },
+    "/lab-management-software": {
+        "nav": "Lab management software",
+        "title": "Lab Management Software (LIMS) for Labs | Urban Health",
+        "desc": "Walk-in registration, results against your own ranges, critical alerts, Westgard QC, signed reports, home collection, plus bookings from families nearby.",
+        "kicker": "For diagnostic labs",
+        "h1": "Lab software that runs your bench, and brings you patients",
+        "lead": "Register walk-ins, label samples, enter results against your own reference ranges, hold anything that fails quality control, and send signed reports straight to the family's app, where they are explained in plain words.",
+        "sections": [
+            ("At the lab desk", "<ul><li><b>Walk-in registration</b> with sample labels.</li>"
+             "<li><b>Result entry against your own ranges</b>: you save the reference ranges printed on your kits; common adult values are offered only as a starting point to check.</li>"
+             "<li><b>Critical values</b> must reach the referring doctor before the report can be signed.</li>"
+             "<li><b>Daily quality control</b> with Westgard rules on each control level. While an analyte's latest control is rejected, its patient results are held.</li>"
+             "<li><b>Pathologist sign-off</b> before any report is released.</li></ul>"),
+            ("Bookings from the app", "<p>Families book tests and home sample collection in the Urban Health app. The booking arrives on your desk, you assign a technician, "
+             "and the family can see who is coming and call them from the app. A doctor's test orders from a clinic on Urban Health can reach you the same way.</p>"),
+            ("Reports families can read", "<p>Your signed report goes into the family's record. They see each value against your range, placed on the organ it belongs to, "
+             "and compared with their earlier reports, so they come back to you for the repeat test.</p>"),
+            ("Plans", "<p>Start free and pay only a small commission on the bookings the app brings you, or subscribe to run your whole lab desk on Urban Health. "
+             "See <a href=\"/#partners\">partner pricing</a>.</p>"),
+        ],
+        "faq": [
+            ("Does it use my lab's own reference ranges?", "Yes. You save the ranges for your kits and instruments. Default adult values are shown only as starting values until you save your own."),
+            ("Can the family see the report before it is signed?", "No. A report reaches the family only after it is signed, and a critical value must be passed on to the doctor first."),
+            ("Do you handle home sample collection?", "Yes. Home collection bookings come to your desk, you assign a technician, and the family follows the visit in the app."),
+            ("What do I need to join?", "Your NABL or registration number with its valid-until date, GSTIN, photos of your lab and a bank account for payouts."),
+        ],
+        "related": ["/for-partners", "/lab-report-explained", "/hospital-opd-software"],
+        "cta": ("Join as a lab", "/partner#start", "Partner sign-in", "/partner"),
+    },
+    "/pharmacy-billing-software": {
+        "nav": "Pharmacy billing software",
+        "title": "Pharmacy Billing Software & Online Orders | Urban Health",
+        "desc": "Counter bills, batch-wise stock, supplier invoices, expiry returns, Schedule H1 register and GST draft, plus medicine orders from families nearby.",
+        "kicker": "For pharmacies and medical shops",
+        "h1": "Billing and stock for your medical shop, with online orders from your area",
+        "lead": "Bill at the counter, keep stock batch by batch, record supplier invoices and expiry returns, and receive medicine orders from families nearby who already keep their prescriptions in Urban Health.",
+        "sections": [
+            ("At the counter", "<ul><li><b>Counter bills</b> at MRP, with discounts, and GST worked out line by line at each medicine's own rate.</li>"
+             "<li><b>Stock per batch</b>, with the oldest expiry sold first.</li>"
+             "<li><b>Supplier invoices</b> and what you still owe each supplier.</li>"
+             "<li><b>Expiry returns</b> and the <b>Schedule H1 register</b>.</li>"
+             "<li><b>The month's GST draft</b> and a morning summary for the owner, all from your own bills and invoices.</li></ul>"),
+            ("Sell medicines online, without a website", "<p>Families order medicines in the Urban Health app, often straight from a prescription already in their record. "
+             "Orders go to the nearest verified pharmacy first. You check the prescription, pack and bill the order, and hand it to your rider or ours. "
+             "The family sees each step in the app, and \"time to refill\" reminders bring them back to you.</p>"),
+            ("Your licence, your invoice", "<p>You sell under your own drug licence and issue the tax invoice under your own GSTIN. Urban Health does not stock or sell medicines itself.</p>"),
+            ("Plans", "<p>List your shop free and pay a small commission only on app orders, or subscribe to run billing and stock on Urban Health. "
+             "See <a href=\"/#partners\">partner pricing</a>.</p>"),
+        ],
+        "faq": [
+            ("Do I need my own website or delivery staff?", "No. Orders come through the Urban Health app. You can deliver with your own rider, or Urban Health can pick up the sealed, billed bag."),
+            ("How are prescription medicines handled?", "You check the prescription before packing. You can decline to dispense, and the family is told why."),
+            ("Does it handle GST?", "Yes. GST is worked out from what the customer paid, line by line at each medicine's rate, and the month's GST draft is built from your own bills."),
+            ("What do I need to join?", "Your drug licence number with its valid-until date, GSTIN, photos of your shop and a bank account for payouts."),
+        ],
+        "related": ["/for-partners", "/medicine-reminder-app", "/lab-management-software"],
+        "cta": ("Join as a pharmacy", "/partner#start", "Partner sign-in", "/partner"),
+    },
+    "/hospital-opd-software": {
+        "nav": "Hospital and OPD software",
+        "title": "Hospital OPD Software: Booking and Tokens | Urban Health",
+        "desc": "One front-desk screen for every doctor's queue, OP booking from the app, staff PIN sign-in, hall TV, prescriptions, follow-ups and payments.",
+        "kicker": "For clinics and hospitals",
+        "h1": "Your OPD front desk on one screen, from booking to follow-up",
+        "lead": "Patients book a real slot in the Urban Health app or walk in. Your front desk sees every doctor's queue at once, doctors write prescriptions on their own screen, and follow-ups and payments are tracked without paper.",
+        "sections": [
+            ("The front desk", "<ul><li><b>Every doctor's queue at once</b>, with check-in for the day's appointments.</li>"
+             "<li><b>Staff PIN sign-in</b> on PCs the owner has approved, so a shared desk PC is never left signed in as someone else. Every sign-in is logged.</li>"
+             "<li><b>Doctors' timings and leave days</b>; bookings follow them, and a share of each session stays free for walk-ins.</li>"
+             "<li><b>Hall TV and check-in kiosk</b>, in English, Tamil, Telugu and Hindi. <a href=\"/clinic-queue-management\">More on tokens and the queue</a>.</li></ul>"),
+            ("OP booking from the app", "<p>Families book a free slot from the doctor's own timings and get a pass with a QR code to check in. Bookings made in the app are paid online and settled to you. "
+             "If a doctor is on leave, the desk can move those patients to another doctor, and families who would rather not are refunded in full.</p>"),
+            ("Doctors and follow-ups", "<ul><li><b>Doctor console</b> to call the next patient, see vitals taken at the desk and write the prescription.</li>"
+             "<li><b>Follow-ups</b> worked out from the prescription's next-visit date, with reminders the desk can send.</li>"
+             "<li><b>Video visits</b> for follow-ups that do not need the patient in the room.</li>"
+             "<li><b>Cashless claims</b>: track which papers are in for each claim.</li></ul>"),
+            ("Payments at the desk", "<p>Walk-ins pay at your counter by cash, UPI or card, and the desk marks how each visit was paid. Where it is switched on, the patient can also scan the Urban Health QR. "
+             "The morning summary shows what was collected and what is still due.</p>"),
+            ("Plans", "<p>See hospital plans and the launch offer in <a href=\"/#partners\">partner pricing</a>. Families always use Urban Health free.</p>"),
+        ],
+        "faq": [
+            ("Can walk-in patients still come?", "Yes. A share of each session stays free for walk-ins, and walk-ins and app bookings share one queue."),
+            ("How do several staff share one desk PC?", "The owner approves the PC once. After that each person picks their own tile and types a 6-digit PIN; five wrong tries lock it for 15 minutes."),
+            ("Do patients need the app?", "No. Walk-ins get a token at the desk. Patients with the app can book ahead, check in with their pass and follow their turn on their phone."),
+            ("What do I need to join?", "Your clinical establishment registration with its valid-until date, GSTIN, photos of your premises and a bank account for payouts."),
+        ],
+        "related": ["/clinic-queue-management", "/for-partners", "/lab-management-software"],
+        "cta": ("Join as a hospital", "/partner#start", "Partner sign-in", "/partner"),
     },
 }
 

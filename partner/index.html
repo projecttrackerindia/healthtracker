@@ -628,7 +628,7 @@ function render(){const root=$('#root');if(!ME){root.innerHTML=`<div class="logi
 const eyeb=()=>`${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})} · ${(KINDN[ME.store.kind]||ME.store.kind||'')}`;
 const head=(t,sub,right='',eb)=>`<div class="row phd" style="justify-content:space-between;align-items:flex-start"><div><div class="peb">${E(eb||eyeb())}</div><h1 title="${E(String(sub||'').replace(/<[^>]*>/g,''))}">${t}</h1></div><div class="row" style="margin:0">${right}</div></div>`;
 /* On a phone the bottom bar holds five, as on the boards; the rest are in the account menu. */
-const SHORT={'Host mode':'Host','Tests & prices':'Tests','Stock & prices':'Stock','Blood requests':'Blood','Appointments':'Visits','Technicians':'Team','Walk-ins':'Walk-ins'};
+const SHORT={'Host mode':'Online','Tests & prices':'Tests','Stock & prices':'Stock','Blood requests':'Blood','Appointments':'Visits','Technicians':'Team','Walk-ins':'Walk-ins'};
 const MAIN5=P=>{const k=P.map(x=>x[0]),pref=['today','host','counter','walkin','bbtoday','bank','stock','blood','queue','orders','dstock','lresults','reports','prices','consults','appts','earnings','msgs','profile'];return pref.filter(x=>k.includes(x)).slice(0,4).concat(k.includes('profile')?['profile']:[])};
 const VIEWS={};
 let BOOTV=true;
@@ -1196,7 +1196,7 @@ async function loadQueue(){try{QDOCS=(await api('/doctors')).doctors}catch(_){}i
  const strip=MD.length>1?`<div class="dk dk-k qstrip" style="padding:0;margin:0 0 16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${MD.map(d=>`<div class="dk-c" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px;${d.id===QDOC?'box-shadow:0 0 0 2px #1D5BD8,0 10px 30px rgba(20,24,40,.06)':''}"><button data-qdoc="${E(d.id)}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b style="font-size:16px">${E(d.name)}</b><span style="display:block;font-size:13.5px;color:#5B6474">${E(d.specialty||'Doctor')}</span></span><span class="dk-pl ${d.withNow?'g':d.waiting?'a':'n'}">${d.withNow?'In consult':d.waiting?'Waiting':'No queue'}</span></button><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;color:#5B6474;font-weight:600">NOW</span><b style="font-size:34px;letter-spacing:-.02em;line-height:1">${d.withNow||'—'}</b><span style="font-size:14px;color:#5B6474">${d.waiting} waiting${d.paceMin?` · about ${d.paceMin} min each`:''}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${d.waiting?`<button class="dk-b p sm" data-qcall="${E(d.id)}">Call next</button>`:`<button class="dk-b sm" data-qdoc="${E(d.id)}">Open queue</button>`}</div></div>`).join('')}</div>`:'';
  const vit=t=>t.vitals?`<span style="font-size:13.5px">${E([t.vitals.bp?'BP '+t.vitals.bp:'',t.vitals.pulse?'P '+t.vitals.pulse:'',t.vitals.temp?t.vitals.temp+' °F':'',t.vitals.weight?t.vitals.weight+' kg':'',t.vitals.spo2?'SpO₂ '+t.vitals.spo2+'%':''].filter(Boolean).join(' · '))}</span>`:(t.state==='done'||t.state==='skipped'?'—':`<button class="btn sm" data-vit="${E(t.id)}">Add vitals</button>`);
  const rec=t=>t.shared?'<span class="tag go">Shared from their app</span>':t.householdId?'<span class="tag">On the app</span>':'<span class="vmut">New patient</span>';
- const pd=t=>t.paid?`<span class="tag go">${E({cash:'Cash',upi:'UPI',card:'Card',online:'Paid online'}[t.paid]||t.paid)}</span>`:(t.state==='skipped'?'—':`<button class="btn sm" data-paid="${E(t.id)}">At the desk</button>`);
+ const pd=t=>t.paid?`<span class="tag go">${E({cash:'Cash',upi:'UPI',card:'Card',online:'Paid online',uhqr:'Urban Health QR'}[t.paid]||t.paid)}</span>`:(t.state==='skipped'?'—':`<button class="btn sm" data-paid="${E(t.id)}">At the desk</button>`);
  $('#ql').innerHTML=strip+`<div class="qgrid" ${MD.length>1?'style="grid-template-columns:minmax(0,1fr)"':''}>
   <div class="qnow2" ${MD.length>1?'style="display:none"':''}><small>Now seeing</small><b>${now_?now_.number:'—'}</b><strong>${now_?E(now_.member||''):'Nobody in the room'}</strong><span>${now_?E(QST[now_.state][1])+(now_.calledAt?' · since '+E(new Date(now_.calledAt*1000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})):''):(nxt?'Ready when you are':'The queue is clear')}</span>
    ${now_&&ME.user.role==='doctor'?`<button class="qnb sec" onclick="openVisit('${E(now_.id)}')">Open consult</button>`:''}${nxt?`<button class="qnb" id="qnext" onclick="callNext()">Call ${nxt.number} · ${E((nxt.member||'').split(' ')[0])}</button>`:''}</div>
@@ -1596,15 +1596,53 @@ function applyView(){/* Start free (11 Dec 2026): a partner signs up themselves 
  $('#apin').onclick=()=>GeoPick.open({heading:'YOUR LOCATION',callout:'Your door',hint:'Move the map to the entrance',confirm:'Use this location',onConfirm:(p,g)=>{const f=$('#sf2');f.lat.value=p.lat;f.lng.value=p.lng;if(f.pin&&!f.pin.value&&g.pin)f.pin.value=g.pin;if(f.city&&!f.city.value&&g.city)f.city.value=g.city;if(f.area&&!f.area.value&&g.area)f.area.value=g.area;$('#apinm').textContent='📍 '+[g.title||g.road,g.area,g.pin].filter(Boolean).join(', ');const pv=$('#apinv');if(pv)pv.outerHTML=`<div id="apinv" class="bmap" style="height:150px" ${umapSpec({p:[[p.lat,p.lng,$('#sf1')&&$('#sf1').kind?$('#sf1').kind.value:'store','','Your door']],z:17})}></div>`}});
  const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json','x-tht':'1'},credentials:'same-origin',body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Something went wrong. Try again.');return j};
  $('#sf1').onsubmit=async e=>{e.preventDefault();const m=$('#sm1'),bt=$('#sgo');m.className='msg';email=e.target.email.value.trim().toLowerCase();bt.disabled=true;
-  try{const j=await post('/api/v1/partner/signup/code',{email});flow=j.flow;$('#sf1').hidden=true;$('#sf2').hidden=false;$('#sto').innerHTML=`We sent a code to <b>${E(email)}</b>. It expires in 10 minutes.`;if(j.demo)$('#sf2').code.value=j.demo;$('#sf2').code.focus()}
+  try{const j=await post('/api/v1/partner/signup/code',{email});flow=j.flow;$('#sf1').hidden=true;$('#sto').innerHTML=`We sent a code to <b>${E(email)}</b>. It expires in 10 minutes.`;if(j.demo)$('#sf2').code.value=j.demo;chatSignup($('#sf1').kind.value,email,!!j.demo)}
   catch(err){m.className='msg on err';m.textContent=err.message}finally{bt.disabled=false}};
  $('#sf2').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#sm2'),bt=$('#sgo2'),fd=new FormData(f),b={};fd.forEach((v,k)=>b[k]=v);m.className='msg';
   b.accept=!!fd.get('accept');b.kind=$('#sf1').kind.value;b.flow=flow;b.email=email;b.lat=b.lat?+b.lat:null;b.lng=b.lng?+b.lng:null;bt.disabled=true;
   try{if(b.lat==null&&navigator.geolocation){await new Promise(res=>navigator.geolocation.getCurrentPosition(p=>{b.lat=p.coords.latitude;b.lng=p.coords.longitude;res()},()=>res(),{timeout:4000}))}
    await post('/api/v1/partner/signup',b);
    render();const lf=$('#lf');if(lf){$('#le').value=email;$('#lp').value=b.password;lf.requestSubmit?lf.requestSubmit():lf.dispatchEvent(new Event('submit',{cancelable:true}))}
-   setTimeout(()=>{if(ME&&typeof view!=='undefined'){view='plan';render();if(typeof load==='function')load()}},1500)}
-  catch(err){m.className='msg on err';m.textContent=err.message;bt.disabled=false}}}
+   setTimeout(()=>{if(ME&&typeof view!=='undefined'){view='profile';render();scrollTo(0,0);if(typeof load==='function')load()}},1500)}
+  catch(err){m.className='msg on err';m.textContent=err.message;bt.disabled=false;if(window.__chatErr)window.__chatErr(err.message)}}}
+
+/* Start free, as a chat (13 Dec 2026, after Razorpay's conversational onboarding): one question at a time on a phone,
+   the map pin fills area, city and PIN, every answer can be tapped to change, and the answers go into the same form
+   the server already checks, so nothing about what is stored or verified changes. */
+function chatSignup(kind,email,demo){const f=$('#sf2');f.hidden=true;$('#sf1').insertAdjacentHTML('afterend',`<div id="schat" class="sch" aria-live="polite"></div>`);
+ const box=$('#schat'),LIC={pharmacy:'your drug licence number',lab:'your NABL or lab registration number',clinic:'your Clinical Establishment registration number',hospital:'your Clinical Establishment registration number',bloodbank:'your blood bank licence number'};
+ const Q=[
+  {k:'code',ask:`I sent a 6-digit code to <b>${E(email)}</b>. What is it?`,type:'code',ph:'6-digit code',ok:v=>/^\d{6}$/.test(v)||'The code is 6 digits.'},
+  {k:'name',ask:'What is your business called? Families will see this name.',ph:'e.g. Sri Ram Diagnostics',ok:v=>v.length>=2||'Type the name families know you by.'},
+  {k:'contact',ask:'And your name?',ph:'Your name',ok:v=>v.length>=2||'Type your name.'},
+  {k:'phone',ask:'Your mobile number? Families and our team call this.',type:'tel',ph:'10-digit mobile',ok:v=>/^(\+?91)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g,''))||'A 10-digit Indian mobile number, please.'},
+  {k:'pin',ask:'Where is your door? Pin it on the map and I will fill in the area, city and PIN.',type:'map'},
+  {k:'address',ask:'Door number and street, as on your board?',ph:'e.g. 12, Anna Salai',ok:v=>v.length>=3||'Add the door number and street.'},
+  {k:'licence',ask:`Now ${LIC[kind]||'your licence number'}. Our team checks it before families can see you; you can use everything meanwhile.`,ph:'Licence / registration no.',ok:v=>v.length>=4||'Type the number as printed on the licence.'},
+  {k:'gstin',ask:'Your GSTIN? You can add it later.',ph:'15 characters',skip:'Add later',ok:v=>!v||/^[0-9]{2}[A-Z0-9]{13}$/i.test(v)||'A GSTIN has 15 letters and numbers.'},
+  {k:'password',ask:'Last one: choose a password for signing in (12 or more characters).',type:'password',ph:'12 or more characters',ok:v=>v.length>=12||'Use 12 or more characters.'},
+  {k:'done',type:'done'}];
+ let i=0,back=-1;const ans={};const next=()=>{if(back>i){i=back;back=-1}else i++;paint()};
+ const bot=h=>box.insertAdjacentHTML('beforeend',`<div class="sb">${h}</div>`);
+ const me=(k,t)=>box.insertAdjacentHTML('beforeend',`<button type="button" class="sm" data-edit="${k}" aria-label="Change: ${E(t)}">${E(t)}<small>Change</small></button>`);
+ const val=k=>(f[k]||{}).value||'';
+ const paint=()=>{box.innerHTML='';for(let j=0;j<i;j++){const q=Q[j];bot(q.ask);me(q.k,q.k==='password'?'••••••••••••':q.k==='pin'?(ans.pin||'Pinned'):(val(q.k)||'Added later'))}
+  const q=Q[i];if(!q)return;
+  if(q.type==='done'){bot(`All set. Here is what I have:<div class="ssum"><b>${E(val('name'))}</b><span>${E([val('address'),val('area'),val('city'),val('pin')].filter(Boolean).join(', '))}</span><span>${E(val('contact'))} · ${E(val('phone'))}</span><span>Licence ${E(val('licence'))}${val('gstin')?' · GSTIN '+E(val('gstin').toUpperCase()):''}</span></div>`);
+   box.insertAdjacentHTML('beforeend',`<label class="ck sck"><input type="checkbox" id="sca"> <span>${$('#sterms').innerHTML}</span></label><p class="msg" id="scm"></p><button type="button" class="btn p sgo" id="scgo" disabled>Create my account</button>`);
+   $('#sca').onchange=e=>{$('#scgo').disabled=!e.target.checked;f.accept.checked=e.target.checked};
+   $('#scgo').onclick=()=>{$('#scgo').disabled=true;$('#scgo').textContent='Creating…';window.__chatErr=m=>{const x=$('#scm');if(x){x.className='msg on err';x.textContent=m}const g=$('#scgo');if(g){g.disabled=false;g.textContent='Create my account'}};f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}))};
+  }else{bot(q.ask);
+   if(q.type==='map'){box.insertAdjacentHTML('beforeend',`<div class="srow"><button type="button" class="btn p" id="scpin">📍 Pin my door on the map</button></div>`);
+    $('#scpin').onclick=()=>GeoPick.open({heading:'YOUR LOCATION',callout:'Your door',hint:'Move the map to the entrance',confirm:'Use this location',onConfirm:(p,g)=>{f.lat.value=p.lat;f.lng.value=p.lng;if(g.pin)f.pin.value=g.pin;if(g.city)f.city.value=g.city;if(g.area)f.area.value=g.area;if(!f.address.value&&(g.title||g.road))f.address.value=[g.title,g.road].filter(Boolean).join(', ');
+     if(!f.city.value)f.city.value='Chennai';ans.pin='📍 '+[g.area,g.city||f.city.value,g.pin].filter(Boolean).join(', ');next()}})}
+   else{box.insertAdjacentHTML('beforeend',`<form class="srow" id="scf"><input id="sci" ${q.type==='code'?'inputmode="numeric" autocomplete="one-time-code" maxlength="6"':q.type==='tel'?'inputmode="tel" autocomplete="tel" maxlength="14"':q.type==='password'?'type="password" autocomplete="new-password" maxlength="128"':'maxlength="160"'} placeholder="${E(q.ph||'')}" value="${E(q.type==='password'?'':val(q.k))}" aria-label="${E(q.ph||q.k)}"><button class="btn p" aria-label="Next">→</button>${q.skip?`<button type="button" class="btn" id="scskip">${E(q.skip)}</button>`:''}</form><p class="msg" id="scm"></p>`);
+    const inp=$('#sci');setTimeout(()=>inp.focus({preventScroll:false}),50);
+    if(q.skip)$('#scskip').onclick=()=>{f[q.k].value='';next()};
+    $('#scf').onsubmit=e=>{e.preventDefault();const v=inp.value.trim(),r=q.ok?q.ok(v):true;if(r!==true){const m=$('#scm');m.className='msg on err';m.textContent=r;return}f[q.k].value=q.k==='gstin'?v.toUpperCase():v;next()}}}
+  box.lastElementChild&&box.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ box.onclick=e=>{const b=e.target.closest('[data-edit]');if(!b)return;const j=Q.findIndex(q=>q.k===b.dataset.edit);if(j>=0){back=Math.max(back,i);i=j;paint()}};
+ if(demo&&val('code'))i=1;paint()}
 
 /* The plan, one line above every page when it needs the owner: a trial ending within 14 days, time to renew, paused Daily
    tools, or a store families cannot see yet. Read once per 10 minutes; Plan & billing refreshes it. */
@@ -1899,6 +1937,7 @@ html:not([data-theme=dark]) body{background:radial-gradient(900px 420px at 100% 
 .pbill.n{background:#F1F3F7;color:#3D4654}
 @media (min-width:901px){.pbill{margin:16px 28px 0}}
 
+.sch{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}.sch .sb{align-self:flex-start;max-width:92%;background:#F1F3F7;color:#0B1220;border-radius:18px 18px 18px 6px;padding:12px 15px;font-size:15.5px;line-height:1.45}.sch .sm{all:unset;cursor:pointer;align-self:flex-end;max-width:85%;background:#1D5BD8;color:#fff;border-radius:18px 18px 6px 18px;padding:11px 15px;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}.sch .sm small{display:block;font-size:12px;opacity:.8;margin-top:2px}.sch .srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sch .srow input{flex:1 1 180px;min-width:0;height:52px;font-size:17px}.sch .srow .btn{height:52px;min-width:56px}.sch .ssum{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px 12px;background:#fff;border-radius:12px}.sch .ssum span{font-size:14px;color:#5B6474}.sch .sck{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--mute);margin:4px 0}.sch .sgo{height:54px;font-size:16.5px}
 /* Start free on a phone: the three-field rows wrap instead of squeezing city, PIN and licence */
 .login .card .row{flex-wrap:wrap}
 .login .card .row>label{min-width:140px}

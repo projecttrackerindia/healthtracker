@@ -208,10 +208,12 @@ def notify(db: Session, household_id: str, kind: str, title: str, body: str = ""
             if s.user_id and not wants_push(db, s.user_id, kind):
                 continue
             try:
-                ok, status, _ = send_private(db, s, {"title": title[:80], "body": body[:160], "url": url,
+                from .notice_i18n import tr, user_lang
+                lang = user_lang(db, s.user_id)       # each phone gets the push in its owner's language
+                ok, status, _ = send_private(db, s, {"title": tr(title, lang)[:80], "body": tr(body, lang)[:160], "url": url,
                                                      # one notification per order that updates in place, like delivery apps
                                                      "tag": ("o-" + str((ref or {}).get("order"))) if (ref or {}).get("order") else kind},
-                                             lock_cat(kind, title))
+                                             lock_cat(kind, title), lang)
                 if not ok and status in (404, 410):
                     db.delete(s)
             except Exception:
@@ -234,7 +236,9 @@ def inbox(request: Request, since: int = 0, db: Session = Depends(get_db, scope=
             if (who := audience(db, h.id, n.member_id, n.to_user)) is None or (u is not None and u.id in who)]
     ap = _visible(db, u, db.scalars(select(Appointment).where(Appointment.household_id == h.id).order_by(Appointment.created.desc()).limit(60)).all())
     unread = db.scalar(select(func.count(Message.id)).where(Message.household_id == h.id, Message.sender == "partner", Message.read_family == False)) or 0  # noqa: E712
-    return {"notices": [notice_json(n) for n in rows], "appointments": [appt_json(db, a) for a in ap], "unreadMessages": unread, "t": now()}
+    from .notice_i18n import tr
+    lang = (u.lang if u is not None else "") or "en"
+    return {"notices": [notice_json(n) | {"title": tr(n.title, lang), "body": tr(n.body, lang)} for n in rows], "appointments": [appt_json(db, a) for a in ap], "unreadMessages": unread, "t": now()}
 
 
 class ReadIn(BaseModel):

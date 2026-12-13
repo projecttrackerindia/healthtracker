@@ -140,11 +140,13 @@ def _op_fees(db: Session, s: Store, lo: int, hi: int) -> dict:
                                                                                 PartnerUser.role == "doctor")).all()}
     d_lo, d_hi = _ymd(lo), _ymd(hi - 1)
     toks = db.scalars(select(Token).where(Token.store_id == s.id, Token.day >= d_lo, Token.day <= d_hi)).all()
-    desk = [t for t in toks if t.paid and t.paid != "online"]
+    desk = [t for t in toks if t.paid and t.paid not in ("online", "uhqr")]
+    qr = [t for t in toks if t.paid == "uhqr"]          # paid to the Urban Health QR at the desk: ours to settle
     appts = db.scalars(select(Appointment).where(Appointment.store_id == s.id, Appointment.pay == "paid",
                                                  Appointment.slot_date >= d_lo, Appointment.slot_date <= d_hi)).all()
     return {"desk": {"n": len(desk), "amount": sum(docs.get(t.doctor_id, 0) for t in desk)},
-            "online": {"n": len(appts), "amount": sum(int(a.fee or 0) for a in appts), "status": "pending"}}
+            "online": {"n": len(appts) + len(qr), "amount": sum(int(a.fee or 0) for a in appts) + sum(docs.get(t.doctor_id, 0) for t in qr),
+                       "status": "pending"}}
 
 
 # ------------------------------------------------------------------------------------------------ today
