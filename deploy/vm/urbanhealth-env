@@ -27,7 +27,7 @@ while read -r name; do
   fi
   echo "$name"
 done < "$SRC/secrets.txt" | xargs -r -P 8 -I{} sh -c '
-  if v=$(gcloud secrets versions access latest --secret="$1" 2>/dev/null); then printf "%s=%s\n" "$1" "$v" > "$2/$1"
+  if v=$(gcloud secrets versions access latest --secret="$1" 2>/dev/null); then v=$(printf "%s" "$v" | sed -e "1{/^[[:space:]]*$/d}" -e "s/^[[:space:]]*//;s/[[:space:]]*$//"); printf "%s=%s\n" "$1" "$v" > "$2/$1"
   else echo "urbanhealth-env: no secret '"'"'$1'"'"' (skipping)" >&2; fi' _ {} "$PART"
 # keep secrets.txt order, so a later line still wins over an earlier one exactly as before
 while read -r name; do

@@ -26,7 +26,9 @@ put()  {   # put NAME VALUE
   gcloud secrets add-iam-policy-binding "$1" --member="serviceAccount:$VM_SA" --role=roles/secretmanager.secretAccessor >/dev/null 2>&1 || true
   echo "  ✓ $1 saved"
 }
-ask()  { local v; read -r -s -p "  $1: " v; echo; printf '%s' "$v"; }
+# a pasted key often brings a stray space, tab or line break with it (and terminals can add bracketed-paste
+# markers): keep only the visible characters, so "EAA…" with a trailing newline is still "EAA…" (13 Dec 2026)
+ask()  { local v; read -r -s -p "  $1: " v; echo >&2; v=$(printf '%s' "$v" | tr -d '[:space:]' | sed 's/\x1b\[20[01]~//g'); printf '%s' "$v"; }
 CHANGED=0
 
 vapid() {
@@ -95,7 +97,7 @@ whatsapp() {
   echo "  Turn on login codes only once uh_code shows Active in WhatsApp Manager AND a payment method is added there."
   if has WA_TOKEN; then echo "  ✓ WA_TOKEN already set"; else
     v=$(ask "WA_TOKEN (paste; hidden; Enter to skip)")
-    if [[ -z "$v" ]]; then echo "  skipped WA_TOKEN"; elif [[ "$v" != EAA* ]]; then echo "  that does not look like a Meta access token (they start with EAA) — skipped"; else put WA_TOKEN "$v"; CHANGED=1; fi
+    if [[ -z "$v" ]]; then echo "  skipped WA_TOKEN"; elif [[ "$v" != EAA* ]]; then echo "  that does not look like a Meta access token (they start with EAA; this was ${#v} characters starting \"${v:0:3}\") — skipped. In Meta, click Copy beside the token and paste again."; else put WA_TOKEN "$v"; CHANGED=1; fi
   fi
   for kv in WA_PHONE_ID=1427696957101299 WA_TEMPLATE_SOS=uh_sos; do
     n=${kv%%=*}; has "$n" && { echo "  ✓ $n already set"; continue; }; put "$n" "${kv#*=}"; CHANGED=1
