@@ -197,7 +197,7 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
   }
   // today's bills: reprint one, or cancel a wrong one (its strips go back on their own batches; the bill stays in
   // the register marked cancelled). Staff can cancel within an hour of billing; after that the owner does it.
-  const PAYN = { upi: 'UPI', cash: 'Cash', card: 'Card', online: 'Online', credit: 'Credit' };
+  const PAYN = { upi: 'UPI', cash: 'Cash', card: 'Card', online: 'Online', uhqr: 'Urban Health QR', credit: 'Credit' };
   async function todaysBills() {
     let day; try { day = await api('/desk/bills') } catch (e) { toast(e.message); return }
     const now = Date.now() / 1000, t = x => new Date(x * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -872,11 +872,19 @@ table.dk-t{display:table!important;width:100%;border-collapse:collapse;font-size
     d.querySelector('[data-x]').onclick = () => d.remove();
     d.querySelector('[data-ok]').onclick = async () => { try { await api(`/clinic/tokens/${tid}/vitals`, { method: 'POST', body: { bp: $('#vbp').value.trim(), pulse: n('#vpu'), temp: n('#vte'), weight: n('#vwe'), spo2: n('#vsp') } }); d.remove(); done && done() } catch (e) { toast(e.message) } };
   };
-  window.dkPaid = (tid, done) => {
+  window.dkPaid = async (tid, done) => {
     css();
-    const d = sheet(`<h2>How was the visit paid?</h2><div class="dk-seg" role="tablist" aria-label="Paid by" style="grid-auto-columns:minmax(0,1fr)">${[['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card']].map(([k, n]) => `<button role="tab" aria-selected="false" data-h="${k}">${n}</button>`).join('')}</div><div style="margin-top:16px"><button class="dk-b w" data-x>Cancel</button></div>`);
+    let q = { on: false, fee: 0 }; try { q = await api('/clinic/payqr?token=' + encodeURIComponent(tid)) } catch (_) {}
+    const opts = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card']].concat(q.on && q.fee ? [['uhqr', 'Urban Health QR']] : []);
+    const d = sheet(`<h2>How was the visit paid?</h2><p style="color:#5B6474;margin:0 0 14px;font-size:14.5px">Cash, UPI or card to your counter, or let the patient scan the Urban Health QR. QR money is settled to you with online fees.</p><div class="dk-seg" role="tablist" aria-label="Paid by" style="grid-auto-columns:minmax(0,1fr)">${opts.map(([k, n]) => `<button role="tab" aria-selected="false" data-h="${k}">${n}</button>`).join('')}</div><div style="margin-top:16px"><button class="dk-b w" data-x>Cancel</button></div>`);
+    const mark = async how => { try { await api(`/clinic/tokens/${tid}/paid`, { method: 'POST', body: { how } }); d.remove(); done && done() } catch (e) { toast(e.message) } };
     d.querySelector('[data-x]').onclick = () => d.remove();
-    d.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { try { await api(`/clinic/tokens/${tid}/paid`, { method: 'POST', body: { how: b.dataset.h } }); d.remove(); done && done() } catch (e) { toast(e.message) } });
+    d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+      if (b.dataset.h !== 'uhqr') return mark(b.dataset.h);
+      d.querySelector('h2').textContent = 'Scan to pay ₹' + Number(q.fee).toLocaleString('en-IN');
+      d.querySelector('.dk-seg').outerHTML = `<div style="text-align:center"><img src="/api/partner/clinic/tokens/${encodeURIComponent(tid)}/qr.svg" alt="Urban Health UPI QR for ₹${q.fee}" width="240" height="240" style="width:240px;height:240px;border-radius:16px;background:#fff;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.08)"><p style="color:#5B6474;font-size:14px;margin:10px 0 0">Any UPI app. Mark it paid once the patient shows the success screen.</p><button class="dk-b p w" data-ok style="margin-top:14px">Paid to Urban Health</button></div>`;
+      d.querySelector('[data-ok]').onclick = () => mark('uhqr');
+    });
   };
   window.dkClinicToday = async () => {
     let t, al = [], rp = []; try { const [a, b, c] = await Promise.all([api('/clinic/today'), api('/clinic/alerts').catch(() => ({ alerts: [] })), api('/clinic/reports').catch(() => ({ reports: [] }))]); t = a; al = b.alerts; rp = c.reports } catch (e) { shell(ME.store.name, 'Follow-ups', '', `<div class="dk-c" style="padding:30px">${E(e.message)}</div>`); return }

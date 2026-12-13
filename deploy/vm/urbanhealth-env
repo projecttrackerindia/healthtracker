@@ -13,18 +13,28 @@ SRC=/opt/urbanhealth/repo/deploy/gcp
 # env.yaml is simple `KEY: "value"` lines; no parser needed and none wanted on a boot path.
 sed -n 's/^\([A-Z_][A-Z0-9_]*\):[[:space:]]*"\(.*\)"[[:space:]]*$/\1=\2/p' "$SRC/env.yaml" >> "$TMP"
 
+# One `gcloud secrets versions access` takes a few seconds, and secrets.txt names about 60 secrets, most of them
+# optional and not created yet. Asking for each in turn kept the app down for ~5 minutes on every restart. So:
+# list what exists once, skip the rest at once, and fetch the ones that exist in parallel.
+EXISTING=$(gcloud secrets list --format='value(name)' 2>/dev/null | sed 's#.*/##' || true)
+PART=$(mktemp -d); trap 'rm -f "$TMP"; rm -rf "$PART"' EXIT
 missing=0
 while read -r name; do
   case "$name" in ''|\#*) continue;; esac
-  if val=$(gcloud secrets versions access latest --secret="$name" 2>/dev/null); then
-    printf '%s=%s\n' "$name" "$val" >> "$TMP"
-  else
-    # Most of secrets.txt is optional — a watch cloud or a WhatsApp template that has no account yet. A
-    # missing one must not stop the app booting, but it should be visible in the journal.
+  if [ -n "$EXISTING" ] && ! grep -qx "$name" <<<"$EXISTING"; then
     echo "urbanhealth-env: no secret '$name' (skipping)" >&2
-    missing=$((missing+1))
+    continue
   fi
+  echo "$name"
+done < "$SRC/secrets.txt" | xargs -r -P 8 -I{} sh -c '
+  if v=$(gcloud secrets versions access latest --secret="$1" 2>/dev/null); then printf "%s=%s\n" "$1" "$v" > "$2/$1"
+  else echo "urbanhealth-env: no secret '"'"'$1'"'"' (skipping)" >&2; fi' _ {} "$PART"
+# keep secrets.txt order, so a later line still wins over an earlier one exactly as before
+while read -r name; do
+  case "$name" in ''|\#*) continue;; esac
+  if [ -f "$PART/$name" ]; then cat "$PART/$name" >> "$TMP"; else missing=$((missing+1)); fi
 done < "$SRC/secrets.txt"
+chmod 600 "$TMP"
 
 grep -q '^DATABASE_URL=' "$TMP" || { echo "urbanhealth-env: DATABASE_URL is missing — refusing to start"; exit 1; }
 grep -q '^SECRET_KEY='   "$TMP" || { echo "urbanhealth-env: SECRET_KEY is missing — refusing to start"; exit 1; }
