@@ -10,6 +10,7 @@ os.environ["DATABASE_URL"] = "sqlite:///./data/test_email_codes.db"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from api.auth import otp_target  # noqa: E402
 import server  # noqa: E402
 
 H = {"x-tht": "1"}
@@ -77,8 +78,8 @@ def test_mobile_number_gets_its_code_by_email():
     from api.db import session
     from api.models import OtpCode
     with session() as db:
-        assert db.query(OtpCode).filter(OtpCode.target == em).count() >= 2     # sign-up code, then this one
-        assert db.query(OtpCode).filter(OtpCode.target.like("%" + ph)).count() == 0   # nothing went to the number
+        assert db.query(OtpCode).filter(OtpCode.target == otp_target(em)).count() >= 2     # sign-up code, then this one
+        assert db.query(OtpCode).filter(OtpCode.target == otp_target(ph)).count() == 0   # nothing went to the number
     v = c.post("/api/v1/auth/otp/verify", json={"flow": s["flow"], "code": s["demo"]}, headers=H)
     assert v.status_code == 200, v.text
     assert c.get("/api/v2/me", headers=H).json()["user"]["email"] == em
