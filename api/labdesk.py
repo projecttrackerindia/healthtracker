@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from .fieldcrypt import blind
 from .db import get_db
 from .models import (LabDevice, LabQC, LabQCTarget, LabRange, LabTest, LabVisit, Order, PartnerUser, Store, User, now)
 from .partner import me
@@ -305,7 +306,7 @@ def patient(body: PhoneLookupIn, db: Session = Depends(get_db, scope="function")
     if not p:
         return {"app": False, "last": {}, "patient": None}
     hit = db.scalar(select(User).where(User.phone.like(f"%{p}")))
-    past = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone == p, LabVisit.status == "signed")
+    past = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone_ix == blind(p), LabVisit.status == "signed")
                       .order_by(LabVisit.t.desc()).limit(10)).all()
     last: dict[str, dict] = {}
     for v in past:
@@ -408,7 +409,7 @@ def visits(status: str = "open", db: Session = Depends(get_db, scope="function")
         j = visit_json(db, v, rg, st)
         if v.phone and v.status != "signed":
             if v.phone not in lastp:
-                prev = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone == v.phone, LabVisit.status == "signed")
+                prev = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone_ix == blind(v.phone), LabVisit.status == "signed")
                                   .order_by(LabVisit.t.desc()).limit(10)).all()
                 m: dict[str, dict] = {}
                 for pv in prev:

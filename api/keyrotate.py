@@ -262,8 +262,10 @@ def tick(limit: int = 3000) -> dict:
     with session() as db:
         st = scan(db, fix=True, limit=limit)
         key_age_days(db)
+        from .fieldcrypt import backfill_blind
+        st["blindFilled"] = backfill_blind(db, limit)
     return {k: st[k] for k in ("checked", "fixed", "old", "unknown", "fieldFixed", "fieldOld", "fieldUnknown",
-                               "bucketFixed", "bucketOld", "bucketUnknown")}
+                               "bucketFixed", "bucketOld", "bucketUnknown", "blindFilled")}
 
 
 # ---- admin: Security → Encryption keys (owner only) ------------------------------------------------------------------

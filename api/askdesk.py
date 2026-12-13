@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .fieldcrypt import blind
 from .db import get_db
 from .models import ClinicFollow, CounterBill, LabVisit, PartnerUser, Store, Token
 from .partner import PASK_SYSTEM, _snapshot, me
@@ -134,7 +135,7 @@ def _lab(db: Session, s: Store, u: PartnerUser, q: str) -> dict | None:
         for v in open_:
             if not v.phone or not v.results:
                 continue
-            prev = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone == v.phone, LabVisit.status == "signed",
+            prev = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone_ix == blind(v.phone), LabVisit.status == "signed",
                                                      LabVisit.id != v.id).order_by(LabVisit.t.desc()).limit(5)).all()
             last = {}
             for pv in prev:

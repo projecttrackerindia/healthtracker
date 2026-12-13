@@ -168,12 +168,60 @@ COLUMNS = {
     "notices": ("title", "body"),
     "appointments": ("member_name", "why", "note", "summary", "rating_note", "transcript", "rx", "eye"),
     "messages": ("text", "sender_name"),
-    "tokens": ("member", "why", "vitals"),
+    "tokens": ("member", "why", "vitals", "phone"),
     "orders": ("address", "member", "addr", "items", "rating_note", "verify_note", "visit_note"),
-    "lab_visits": ("patient", "results", "referred"),
+    "lab_visits": ("patient", "results", "referred", "phone"),
     "people": ("name",),
     "users": ("name",),
     "scheme_cards": ("insurer", "plan", "terms", "claims"),
     "claim_files": ("name", "what", "docs"),
+    "counter_bills": ("phone",),
     "my_doctors": ("name", "note"),
 }
+
+
+# ---- blind index: find a row by phone without storing the phone readable (13 Dec 2026) ---------------------------------
+# A patient's phone on desk records (lab visits, OP tokens, counter bills) is encrypted like any other field, and a keyed
+# hash of its last ten digits sits beside it (<column>_ix) for lookups. The hash key comes from SECRET_KEY's derived
+# root, which a DATA_KEY rotation does not change, so the index stays valid across planned data-key rotations.
+BLIND = {"lab_visits": ("phone",), "tokens": ("phone",), "counter_bills": ("phone",)}
+
+
+def _bkey() -> bytes:
+    from .family import _legacy_key
+    return hashlib.sha256(b"urbanhealth-blind-v1|" + _legacy_key()).digest()
+
+
+def blind(value: str | None) -> str:
+    """Keyed hash of a phone's last ten digits; "" for no number. Same input, same output, unreadable without the key."""
+    import hmac
+    d = "".join(c for c in (value or "") if c.isdigit())[-10:]
+    return hmac.new(_bkey(), d.encode(), hashlib.sha256).hexdigest()[:40] if len(d) >= 6 else ""
+
+
+def _attach_blind() -> None:
+    """Keep <column>_ix in step with the phone on every insert and update, whoever writes the row."""
+    from sqlalchemy import event
+    from . import models
+    for cls in (models.LabVisit, models.Token, models.CounterBill):
+        def _set(mapper, conn, target):
+            target.phone_ix = blind(target.phone)
+        event.listen(cls, "before_insert", _set)
+        event.listen(cls, "before_update", _set)
+
+
+def backfill_blind(db, limit: int = 2000) -> int:
+    """Rows written before the blind index existed: fill <column>_ix from the (decrypted) phone, a batch at a time."""
+    from sqlalchemy import or_, select, update
+    from . import models
+    n = 0
+    for cls in (models.LabVisit, models.Token, models.CounterBill):
+        rows = db.execute(select(cls.id, cls.phone).where(or_(cls.phone_ix == "", cls.phone_ix.is_(None)), cls.phone != "", cls.phone.is_not(None)).limit(limit)).all()
+        for rid, ph in rows:
+            ix = blind(ph)
+            if ix:
+                db.execute(update(cls).where(cls.id == rid).values(phone_ix=ix))
+                n += 1
+        if n:
+            db.commit()
+    return n
