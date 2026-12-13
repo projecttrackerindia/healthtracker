@@ -173,4 +173,7 @@ COLUMNS = {
     "lab_visits": ("patient", "results", "referred"),
     "people": ("name",),
     "users": ("name",),
+    "scheme_cards": ("insurer", "plan", "terms", "claims"),
+    "claim_files": ("name", "what", "docs"),
+    "my_doctors": ("name", "note"),
 }

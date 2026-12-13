@@ -60,7 +60,8 @@ def _clean(b: DocIn) -> dict:
 @r.get("")
 def list_(request: Request, db: Session = Depends(get_db, scope="function")):
     u = _user(request, db)
-    return {"rows": [_j(d) for d in db.scalars(select(MyDoctor).where(MyDoctor.household_id == u.household_id).order_by(MyDoctor.name)).all()], "specialties": SPECIALTIES}
+    rows = db.scalars(select(MyDoctor).where(MyDoctor.household_id == u.household_id)).all()   # name is encrypted: sorted here
+    return {"rows": [_j(d) for d in sorted(rows, key=lambda d: (d.name or "").lower())], "specialties": SPECIALTIES}
 
 
 @r.post("")

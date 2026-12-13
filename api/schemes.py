@@ -211,6 +211,7 @@ def _card(c: SchemeCard, full: bool = False) -> dict:
          "help": c.helpline or sc.get("help", ""), "help2": getattr(c, "helpline2", "") or "", "sumInsured": c.sum_insured, "kind": "gov" if c.scheme in SCHEMES else c.scheme,
          "files": sorted((c.files or {}).keys()), "terms": c.terms or {}, "claims": c.claims or []}
     d.update(_usage(c))
+    d.update(cover_status(c.valid_until, (c.terms or {}).get("valid_from") or ""))
     if full:
         try:
             d["number"] = (_open(c.blob) or {}).get("n", "")
@@ -241,6 +242,19 @@ def _fill(c: SchemeCard, b: CardIn) -> None:
         raise HTTPException(400, "That looks like an Aadhaar number. Enter the card or policy number instead — we don't store Aadhaar.")
     if b.validUntil and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", b.validUntil):
         raise HTTPException(400, "Valid-until must be a date.")
+    import datetime as _dt
+    for v in (b.validUntil, b.validFrom):
+        if v and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+            try:
+                y = _dt.date.fromisoformat(v).year
+            except ValueError:
+                raise HTTPException(400, "That date does not exist. Check the day and month.")
+            if not 1990 <= y <= _dt.date.today().year + 30:
+                raise HTTPException(400, "Check the year on the card.")
+    if b.validFrom and b.validUntil and re.fullmatch(r"\d{4}-\d{2}-\d{2}", b.validFrom) and b.validFrom > b.validUntil:
+        raise HTTPException(400, "The policy's start date is after its end date. Check both dates on the card.")
+    if b.scheme in SCHEMES and b.sumInsured and b.sumInsured > 2_500_000:
+        raise HTTPException(400, "Government schemes cover up to ₹25 lakh. Check the amount, or choose private insurance.")
     if b.scheme in KINDS and len(b.insurer.strip()) < 2:
         raise HTTPException(400, "Enter the insurer's name.")
     def _one(x: str) -> str:
@@ -258,9 +272,22 @@ def _fill(c: SchemeCard, b: CardIn) -> None:
         c.terms = {**(c.terms or {}), "valid_from": b.validFrom}
 
 
+def _own_members(db: Session, hid: str, b: CardIn) -> None:
+    """Only this family's people can be on its card: an id from another household is dropped, never stored."""
+    from .models import Person
+    want = [m for m in ([*b.members] or ([b.memberId] if b.memberId else [])) if m]
+    if not want:
+        return
+    mine = set(db.scalars(select(Person.id).where(Person.household_id == hid, Person.id.in_(want))).all())
+    b.members = [m for m in b.members if m in mine]
+    if b.memberId and b.memberId not in mine:
+        b.memberId = ""
+
+
 @r.post("/cards")
 def add_card(b: CardIn, request: Request, db: Session = Depends(get_db, scope="function")):
     u = _user(request, db)
+    _own_members(db, u.household_id, b)
     if len(db.scalars(select(SchemeCard.id).where(SchemeCard.household_id == u.household_id)).all()) >= 20:
         raise HTTPException(400, "Up to 20 cards.")
     c = SchemeCard(household_id=u.household_id)
@@ -287,6 +314,23 @@ TERM_KEYS = ("room_rent", "icu_limit", "copay", "deductible", "waiting_initial_d
              "daycare", "pre_post_hospitalisation", "ambulance", "restoration", "no_claim_bonus", "exclusions", "network_url", "tpa", "tpa_phone",
              "cashless_steps", "plain_summary", "valid_from", "policy_type")
 CLAIM_STEPS = ("submitted", "preauth", "approved", "settled")
+
+
+def cover_status(until: str, frm: str = "", today: str | None = None) -> dict:
+    """active · expiring (30 days or less) · expired · not_started · unknown (no date on the card). Shown on the card
+    and checked before a cashless suggestion, so nobody walks into a hospital on a lapsed policy."""
+    import datetime as _dt
+    t = _dt.date.fromisoformat(today) if today else _dt.date.today()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", frm or "") and _dt.date.fromisoformat(frm) > t:
+        return {"status": "not_started", "daysLeft": None, "statusText": f"Cover starts {frm}"}
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", until or ""):
+        return {"status": "unknown", "daysLeft": None, "statusText": "Add the valid-till date from the card"}
+    left = (_dt.date.fromisoformat(until) - t).days
+    if left < 0:
+        return {"status": "expired", "daysLeft": left, "statusText": f"Expired {-left} day{'s' if left != -1 else ''} ago · renew before using it"}
+    if left <= 30:
+        return {"status": "expiring", "daysLeft": left, "statusText": f"Renews in {left} day{'s' if left != 1 else ''}"}
+    return {"status": "active", "daysLeft": left, "statusText": "Active"}
 
 
 def _usage(c: SchemeCard) -> dict:
@@ -417,6 +461,7 @@ def edit_card(cid: str, b: CardIn, request: Request, db: Session = Depends(get_d
     c = db.get(SchemeCard, cid)
     if not c or c.household_id != u.household_id:
         raise HTTPException(404)
+    _own_members(db, u.household_id, b)
     _fill(c, b)
     return _card(c)
 
@@ -504,7 +549,7 @@ def doctors_near(specialty: str = "", lat: float | None = None, lng: float | Non
         dist = round(km((lat, lng), (s.lat, s.lng)), 1) if lat and lng and s.lat is not None else None
         prof = s.profile or {}
         out.append({"name": d.name or "Doctor", "specialty": d.specialty, "hospital": s.name, "area": s.area, "phone": s.phone, "km": dist,
-                    "schemes": prof.get("schemes") or [], "rating": s.rating or None})
+                    "schemes": prof.get("schemes") or (prof.get("cover") or {}).get("schemes") or [], "rating": s.rating or None})
     out.sort(key=lambda x: (x["km"] is None, x["km"] or 0))
     return {"rows": out[:6]}
 
@@ -527,3 +572,38 @@ def quote_interest(b: QuoteIn, request: Request, db: Session = Depends(get_db, s
     else:
         db.add(Setting(key="insurance_interest", value=v))
     return {"ok": True}
+
+
+@r.get("/cards/{cid}/hospitals")
+def network(cid: str, request: Request, lat: float | None = None, lng: float | None = None, km: float = 10,
+            db: Session = Depends(get_db, scope="function")):
+    """Live, verified hospitals near the family that say they take this card cashless, nearest first. A hospital's
+    list is what it told us; the insurer's own network list is the final word, so its link is shown beside it."""
+    from .booking import km as dist
+    from .campus import accepts
+    from .models import Household, Store
+    u = _user(request, db)
+    c = db.get(SchemeCard, cid)
+    if not c or c.household_id != u.household_id:
+        raise HTTPException(404)
+    if lat is None or lng is None:
+        h = db.get(Household, u.household_id)
+        lat, lng = (h.lat, h.lng) if h else (None, None)
+    radius = max(1.0, min(50.0, float(km or 10)))
+    st = cover_status(c.valid_until, (c.terms or {}).get("valid_from") or "")
+    tpa = (c.terms or {}).get("tpa") or ""
+    rows = []
+    for s in db.scalars(select(Store).where(Store.kind == "hospital", Store.active == True, Store.verified == True)).all():  # noqa: E712
+        if not accepts(s, c.scheme, c.insurer or SCHEMES.get(c.scheme, {}).get("name", ""), tpa):
+            continue
+        d = round(dist((lat, lng), (s.lat, s.lng)), 1) if lat is not None and lng is not None and s.lat is not None else None
+        if d is not None and d > radius:
+            continue
+        rows.append({"id": s.id, "name": s.name, "area": s.area or s.city, "km": d, "phone": s.phone, "open24": bool(s.open_24h),
+                     "rating": s.rating if s.rating_n else None, "ratingN": s.rating_n or 0, "lat": s.lat, "lng": s.lng})
+    rows.sort(key=lambda x: (x["km"] is None, x["km"] or 0, -(x["rating"] or 0)))
+    warn = "" if st["status"] in ("active", "expiring") else st["statusText"]
+    return {"card": {"id": c.id, "name": c.insurer or SCHEMES.get(c.scheme, {}).get("name", c.scheme), "last4": c.last4, **st},
+            "km": radius, "rows": rows[:20], "warning": warn,
+            "networkUrl": (c.terms or {}).get("network_url") or SCHEMES.get(c.scheme, {}).get("url", ""),
+            "note": "Call the hospital's insurance desk with your card before admission. The insurer's network list is final."}

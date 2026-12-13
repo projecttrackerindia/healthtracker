@@ -191,6 +191,8 @@ from api import labdesk as _labdesk  # noqa: E402
 app.include_router(_labdesk.r)
 from api import clinicdesk as _clinicdesk  # noqa: E402
 app.include_router(_clinicdesk.r)
+from api import campus as _campus  # noqa: E402
+app.include_router(_campus.r)
 from api import askdesk as _askdesk  # noqa: E402
 app.include_router(_askdesk.r)
 from api import plandesk as _plandesk  # noqa: E402
