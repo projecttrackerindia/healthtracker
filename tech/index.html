@@ -406,7 +406,7 @@ function routeMap(js, pickup) {
   const x0 = cx - W / 2, y0 = cy - H / 2, px = p => X(p.lng, z) - x0, py = p => Y(p.lat, z) - y0;
   let tiles = "";
   for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + W; tx++) for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + H; ty++)
-    tiles += `<img alt="" onerror="this.remove()" src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="left:${tx * 256 - x0}px;top:${ty * 256 - y0}px">`;
+    tiles += `<img alt="" data-rmerr src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="left:${tx * 256 - x0}px;top:${ty * 256 - y0}px">`;
   const path = (pk ? [pk] : []).concat(pts);
   const line = path.map(p => `${px(p).toFixed(1)},${py(p).toFixed(1)}`).join(" ");
   const spec = { k: "techroute", pad: 30, i: 1,
@@ -751,6 +751,9 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 render();
 load();
 })();
+
+/* Strict CSP (13 Dec 2026): map tiles that fail to load are removed (was an inline onerror) */
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-rmerr'))t.remove()},true);
 </script>
 <style id="uh-theme">/* theme: hospital desk design, one look on every screen (tools/retheme.py) */
 @font-face{font-family:Inter;src:url(/a/inter.3100e775.woff2) format('woff2');font-weight:100 900;font-display:swap}
