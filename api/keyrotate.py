@@ -258,10 +258,15 @@ def status(db) -> dict:
 
 
 def tick(limit: int = 3000) -> dict:
+    from .models import now
     from .db import session
     with session() as db:
         st = scan(db, fix=True, limit=limit)
         key_age_days(db)
+        from sqlalchemy import delete as _del
+        from .models import OtpCode, now
+        db.execute(_del(OtpCode).where(OtpCode.created < now() - 86400))   # spent sign-in codes (and old plain targets) go after a day
+        db.commit()
         from .fieldcrypt import backfill_blind
         st["blindFilled"] = backfill_blind(db, limit)
     return {k: st[k] for k in ("checked", "fixed", "old", "unknown", "fieldFixed", "fieldOld", "fieldUnknown",

@@ -180,6 +180,63 @@ def login(body: Login, request: Request, response: Response, db: Session = Depen
     return me_json(db, u)
 
 
+def _session(request: Request, response: Response, db: Session, u: PartnerUser) -> dict:
+    u.last_login, u.fails, u.locked_until = now(), 0, 0
+    u.last_device = (request.headers.get("user-agent") or "")[:80]
+    response.set_cookie(COOKIE, sign({"id": u.id, "k": "partner", "e": int(u.session_epoch or 0)}), httponly=True, samesite="strict",
+                        secure=request.headers.get("x-forwarded-proto", request.url.scheme) == "https", max_age=12 * 3600, path="/")
+    return me_json(db, u)
+
+
+# ---- sign in with a one-time code (13 Dec 2026) ------------------------------------------------------------------------
+# A technician between houses or a pharmacist at the counter often signs in on a shared phone and does not remember a
+# password. They type their mobile number (or email) and get a 6-digit code: by WhatsApp to the mobile when mobile codes are
+# on, otherwise to the email on the sign-in. The authenticator app step still applies to anyone who has one.
+class CodeStart(BaseModel):
+    id: str
+
+
+class CodeVerify(BaseModel):
+    flow: str
+    code: str
+    totp: str = ""
+    enrol: str = ""
+
+
+@r.post("/login/code")
+def login_code(body: CodeStart, request: Request, db: Session = Depends(get_db, scope="function")):
+    from . import messaging
+    from .auth import limit, masked, new_flow, send_code
+    limit(request, "partner-code", 8, 900)
+    u = find_user(db, body.id)
+    ok = u is not None and u.active and not (u.invite_hash and not u.pw_hash) and (u.locked_until or 0) <= now()
+    real_mail = (u.email or "") if ok and not (u.email or "").endswith(".invalid") else ""
+    by_phone = "@" not in (body.id or "") and messaging.phone_codes() and messaging.sms_mode() != "firebase" and ok and bool(u.phone)
+    kind, target = ("phone", u.phone) if by_phone else ("email", real_mail)
+    f = new_flow(db, "pcode", 10, user_id=u.id if ok and target else "", data={"kind": kind, "target": target})
+    out = send_code(request, db, target, kind, "partner") if ok and target else {}
+    # the same answer whether or not the sign-in exists, so the form cannot be used to test numbers
+    sent = ("WhatsApp on " + masked("phone", target)) if kind == "phone" and target else "the email on this sign-in"
+    return {"flow": f.id, "sentTo": sent, "channel": kind, **{k: v for k, v in out.items() if k == "demo"}}
+
+
+@r.post("/login/code/verify")
+def login_code_verify(body: CodeVerify, request: Request, response: Response, db: Session = Depends(get_db, scope="function")):
+    from .auth import FlowCode, get_flow, limit, verify_code
+    limit(request, "partner-code-verify", 20, 900)
+    f = get_flow(db, body.flow, "pcode")
+    if not f.user_id:
+        raise HTTPException(400, "That code is not right. Ask for a new one.")
+    d = f.data or {}
+    verify_code(db, d.get("target", ""), "partner", FlowCode(flow=body.flow, code=body.code))
+    u = db.get(PartnerUser, f.user_id)
+    if not u or not u.active:
+        raise HTTPException(401, "This sign-in is turned off. Ask your store owner.")
+    _partner_totp(db, u, Login(email="", password="", totp=body.totp, enrol=body.enrol))
+    db.delete(f)
+    return _session(request, response, db, u)
+
+
 @r.post("/logout")
 def logout(response: Response):
     response.delete_cookie(COOKIE, path="/")

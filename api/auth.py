@@ -374,6 +374,13 @@ def _iso_dob(d: str) -> str:
     return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else (d or "")
 
 
+def otp_target(target: str) -> str:
+    """Where a one-time code went, as a keyed hash: the codes table never holds an email or mobile readable (13 Dec 2026)."""
+    from .fieldcrypt import email_key, phone_key
+    t = (target or "").strip()
+    return "h:" + ((email_key(t) if "@" in t else phone_key(t)) or "")
+
+
 def new_flow(db: Session, kind: str, minutes: int = 10, **kw) -> AuthFlow:
     db.query(AuthFlow).filter(AuthFlow.expires < now()).delete()
     f = AuthFlow(id=secrets.token_urlsafe(24), kind=kind, expires=now() + minutes * 60, **kw)
@@ -392,9 +399,10 @@ def send_code(request: Request, db: Session, target: str, kind: str, purpose: st
     """Create and deliver a code. Returns {'demo': code} only when OTP_DEMO=1.
     A mobile code goes by WhatsApp (then SMS when there is one). email_to: deliver this mobile's code to that email instead
     ("Didn't get it? Send it to my email"). If every mobile route fails and the account has an email, the code goes there."""
-    limit(request, "otp:target", 8, 3600, subject=target)
-    hour = db.scalar(select(func.count(OtpCode.id)).where(OtpCode.target == target, OtpCode.created > now() - 3600)) or 0
-    last = db.scalar(select(func.max(OtpCode.created)).where(OtpCode.target == target)) or 0
+    tk = otp_target(target)
+    limit(request, "otp:target", 8, 3600, subject=tk)
+    hour = db.scalar(select(func.count(OtpCode.id)).where(OtpCode.target == tk, OtpCode.created > now() - 3600)) or 0
+    last = db.scalar(select(func.max(OtpCode.created)).where(OtpCode.target == tk)) or 0
     if now() - last < 45:
         raise HTTPException(429, f"Please wait {45 - (now() - last)} seconds before asking for another code.")
     if hour >= 6:
@@ -403,8 +411,8 @@ def send_code(request: Request, db: Session, target: str, kind: str, purpose: st
     if not ready and not messaging.demo():
         raise HTTPException(503, ("Email" if kind == "email" else "SMS") + " codes are not set up on this server yet. Use a passkey or password.")
     code = f"{secrets.randbelow(10 ** 6):06d}"
-    db.query(OtpCode).filter(OtpCode.target == target, OtpCode.purpose == purpose, OtpCode.used == False).update({"used": True})  # noqa: E712
-    db.add(OtpCode(target=target, purpose=purpose, code_hash=code_hash(target, code), expires=now() + 600, ip=(request.client.host if request.client else "")[:64]))
+    db.query(OtpCode).filter(OtpCode.target == tk, OtpCode.purpose == purpose, OtpCode.used == False).update({"used": True})  # noqa: E712
+    db.add(OtpCode(target=tk, purpose=purpose, code_hash=code_hash(target, code), expires=now() + 600, ip=(request.client.host if request.client else "")[:64]))
     if kind == "phone" and messaging.sms_mode() == "firebase" and not messaging.demo():
         # Firebase sends the SMS from the browser and checks the digits; the row above only carries the rate limits.
         # The browser comes back with an ID token instead of a code (verify_code below).
@@ -439,7 +447,7 @@ def _backup_email(db: Session, phone: str) -> str:
 
 
 def check_code(db: Session, target: str, purpose: str, code: str) -> bool:
-    c = db.scalar(select(OtpCode).where(OtpCode.target == target, OtpCode.purpose == purpose, OtpCode.used == False).order_by(OtpCode.created.desc()))  # noqa: E712
+    c = db.scalar(select(OtpCode).where(OtpCode.target == otp_target(target), OtpCode.purpose == purpose, OtpCode.used == False).order_by(OtpCode.created.desc()))  # noqa: E712
     if not c or c.expires < now():
         raise HTTPException(400, "The code has expired. Ask for a new one.")
     if c.attempts >= 5:
@@ -467,7 +475,7 @@ def verify_code(db: Session, target: str, purpose: str, body: "FlowCode") -> boo
         db.delete(rf)   # one use only
         return True
     if body.firebaseToken and target.startswith("+") and messaging.sms_mode() == "firebase":
-        c = db.scalar(select(OtpCode).where(OtpCode.target == target, OtpCode.purpose == purpose, OtpCode.used == False).order_by(OtpCode.created.desc()))  # noqa: E712
+        c = db.scalar(select(OtpCode).where(OtpCode.target == otp_target(target), OtpCode.purpose == purpose, OtpCode.used == False).order_by(OtpCode.created.desc()))  # noqa: E712
         if not c or c.expires < now():
             raise HTTPException(400, "This step has expired. Ask for a new code.")
         if c.attempts >= 5:
@@ -1246,7 +1254,7 @@ def erase_user(db: Session, u: User) -> None:
             db.delete(st_)
     targets = [t for t in (u.email, u.phone) if t]
     if targets:
-        db.query(OtpCode).filter(OtpCode.target.in_(targets)).delete(synchronize_session=False)
+        db.query(OtpCode).filter(OtpCode.target.in_([otp_target(t) for t in targets] + targets)).delete(synchronize_session=False)
     db.delete(u)
 
 

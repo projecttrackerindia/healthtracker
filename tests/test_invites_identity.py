@@ -149,7 +149,7 @@ def test_lockout_events_and_ops():
     from api.db import SessionLocal as _S
     from api.models import OtpCode as _O
     with _S() as db:   # the sign-up code was seconds ago; step past the 45-second resend wait
-        db.query(_O).filter(_O.target == f"{u}@example.com").update({"created": _O.created - 120}); db.commit()
+        db.query(_O).filter(_O.target == __import__("api.auth", fromlist=["otp_target"]).otp_target(f"{u}@example.com")).update({"created": _O.created - 120}); db.commit()
     # … but the owner is never shut out: the right password still works, with a code on top
     ok = d.post("/api/v1/auth/password/login", json={"id": f"{u}@example.com", "password": "Zq!8vB#2mLp@9xT"})
     assert ok.status_code == 200 and ok.json()["step"] and ok.json()["locked"] is True

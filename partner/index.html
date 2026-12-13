@@ -563,6 +563,18 @@ function otpBoxes(){return`<div class="otp6" role="group" aria-label="6-digit co
 function otpWire(root,done){const bx=[...root.querySelectorAll('.otp6 input')];const val=()=>bx.map(b=>b.value).join('');
  bx.forEach((b,i)=>{b.oninput=()=>{const d=b.value.replace(/\D/g,'');if(d.length>1){d.slice(0,6).split('').forEach((c,j)=>{if(bx[j])bx[j].value=c});bx[Math.min(5,d.length-1)].focus()}else{b.value=d;if(d&&bx[i+1])bx[i+1].focus()}if(val().length===6)done(val())};
   b.onkeydown=e=>{if(e.key==='Backspace'&&!b.value&&bx[i-1]){bx[i-1].focus();bx[i-1].value=''}}});bx[0].focus();return{clear(){bx.forEach(b=>b.value='');bx[0].focus()}}}
+/* Sign in with a one-time code (13 Dec 2026): by WhatsApp to the mobile when mobile codes are on, else to the sign-in's email */
+function codeView(pre){const c=$('.login .card');
+ c.innerHTML=`<div class="logo"><img src="/brand/svg/user-logo.svg" alt="Urban Health"><small>Partner portal</small></div><h1 class="lh">Sign in with a code</h1><p class="ls">Type the mobile number or email you sign in with. We send a 6-digit code.</p>
+  <form id="cf1"><label>Email or mobile number</label><input id="cid" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required value="${E(pre||'')}"><p class="msg" id="cm1"></p><button class="btn p" style="width:100%;justify-content:center;margin-top:14px">Send code</button></form>
+  <form id="cf2" hidden><p class="ls" id="csent"></p><label>6-digit code</label><input id="ccode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><p class="msg" id="cm2"></p><button class="btn p" style="width:100%;justify-content:center;margin-top:14px">Sign in</button><button class="btn" type="button" id="cagain" style="width:100%;justify-content:center;margin-top:8px">Send a new code</button></form>
+  <button class="btn" type="button" id="cback" style="width:100%;justify-content:center;margin-top:10px">Back to password sign-in</button>`;
+ let flow='';$('#cback').onclick=()=>render();
+ const send=async()=>{const m=$('#cm1');m.className='msg';try{const r=await api('/login/code',{method:'POST',body:{id:$('#cid').value.trim()}});flow=r.flow;$('#cf1').hidden=true;$('#cf2').hidden=false;$('#csent').textContent='If this sign-in exists, we sent a code to '+r.sentTo+'. It works for 10 minutes.'+(r.demo?' (Test code: '+r.demo+')':'');$('#ccode').focus()}catch(x){m.className='msg on err';m.textContent=x.message;$('#cf1').hidden=false;$('#cf2').hidden=true}};
+ $('#cf1').onsubmit=e=>{e.preventDefault();send()};$('#cagain').onclick=send;
+ $('#cf2').onsubmit=async e=>{e.preventDefault();const m=$('#cm2');m.className='msg';const cred={flow,code:$('#ccode').value.trim(),_path:'/login/code/verify'};
+  try{ME=await api('/login/code/verify',{method:'POST',body:{flow:cred.flow,code:cred.code}});signedIn()}catch(x){if(x.status===428&&x.detail&&(x.detail.needTotp||x.detail.enrolTotp))return totpStep(cred,x.detail);m.className='msg on err';m.textContent=x.message}};
+ $('#cid').focus()}
 function totpStep(cred,d){const c=$('.login .card');const enrol=!!d.enrolTotp;
  c.innerHTML=`<div class="tf"><div class="logo"><img src="/brand/svg/user-logo.svg" alt="Urban Health"><small>Partner portal</small></div>${enrol?`<h2>Keep patients' details safe</h2><p>Scan this with an authenticator app on your phone. Each sign-in will ask for the 6-digit code it shows.</p>
   <div class="qr">${d.qr||''}</div><div class="apps">Google Authenticator · Microsoft Authenticator · 1Password · Apple Passwords</div>
@@ -571,13 +583,14 @@ function totpStep(cred,d){const c=$('.login .card');const enrol=!!d.enrolTotp;
   ${otpBoxes()}<p class="msg" id="terr"></p><button class="btn" type="button" id="tback" style="width:100%;justify-content:center;margin-top:8px">Back</button></div>`;
  if($('#cpk'))$('#cpk').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(d.secret);toast('Key copied')};$('#tback').onclick=()=>render();
  let busy=false;const w=otpWire(c,async code=>{if(busy)return;busy=true;const m=$('#terr');m.className='msg';
-  try{ME=await api('/login',{method:'POST',body:{...cred,totp:code,enrol:d.enrol||''}});if(enrol)toast('Authenticator set up');signedIn()}
+  try{ME=await api(cred._path||'/login',{method:'POST',body:{...cred,_path:undefined,totp:code,enrol:d.enrol||''}});if(enrol)toast('Authenticator set up');signedIn()}
   catch(x){m.className='msg on err';m.textContent=x.message;w.clear()}finally{busy=false}})}
 function render(){const root=$('#root');if(!ME){root.innerHTML=`<div class="login"><div class="card"><div class="logo"><img src="/brand/svg/user-logo.svg" alt="Urban Health"><small>Partner portal</small></div>
   <h1 class="lh">Welcome back</h1><p class="ls">Sign in with the email and password from your invitation.</p>
-  <form id="lf"><label>Email</label><input id="le" type="email" autocomplete="username" required><label>Password</label><input id="lp" type="password" autocomplete="current-password" required><p class="msg" id="lm"></p><button class="btn p" style="width:100%;justify-content:center;margin-top:14px">Sign in</button></form>
+  <form id="lf"><label>Email or mobile number</label><input id="le" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required><label>Password</label><input id="lp" type="password" autocomplete="current-password" required><p class="msg" id="lm"></p><button class="btn p" style="width:100%;justify-content:center;margin-top:14px">Sign in</button></form>
+  <button class="btn" type="button" id="codeLink" style="width:100%;justify-content:center;margin-top:10px">Sign in with a one-time code</button>
   <p class="lf">New to Urban Health? <a href="#" id="applyLink"><b>Start free</b></a> · set up in minutes<br>Help: <a href="mailto:partner@urbanhealth.in">partner@urbanhealth.in</a></p></div></div>`;
-  $('#applyLink').onclick=e=>{e.preventDefault();applyView()};
+  $('#applyLink').onclick=e=>{e.preventDefault();applyView()};$('#codeLink').onclick=()=>codeView($('#le').value);
   if(/^#(start|signup)$/.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);applyView();return}
   $('#lf').onsubmit=async e=>{e.preventDefault();const m=$('#lm');m.className='msg';const cred={email:$('#le').value,password:$('#lp').value};try{ME=await api('/login',{method:'POST',body:cred});signedIn()}catch(err){if(err.status===428&&err.detail&&(err.detail.needTotp||err.detail.enrolTotp))return totpStep(cred,err.detail);m.className='msg on err';m.textContent=err.message}};return}
  const s=ME.store,c=ME.counts,isLab=s.kind==='lab',isHosp=s.kind==='hospital';
