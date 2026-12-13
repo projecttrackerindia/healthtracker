@@ -2121,13 +2121,15 @@ def inbox(u: User = Depends(need_user), db: Session = Depends(get_db, scope="fun
     people = {p.id: access(db, u, p) for p in db.scalars(select(Person).where(Person.household_id == u.household_id))}
     marks = {m.notice_id: m for m in db.scalars(select(NoticeMark).where(NoticeMark.user_id == u.id))}
     names = {p.id: p.name for p in db.scalars(select(Person).where(Person.household_id == u.household_id))}
+    from .notice_i18n import tr
+    lang = u.lang or "en"     # the bell in the reader's own language; the stored notice stays English
     out = []
     for n in db.scalars(select(Notice).where(Notice.household_id == u.household_id).order_by(Notice.t.desc(), Notice.id.desc()).limit(300)):
         mk = marks.get(n.id)
         if (mk and mk.cleared) or not _visible(db, u, n, people):
             continue
         from .inbox import CATEGORY
-        out.append({"id": n.id, "kind": n.kind, "cat": CATEGORY.get(n.kind, "other"), "title": n.title, "body": n.body, "ref": n.ref or {},
+        out.append({"id": n.id, "kind": n.kind, "cat": CATEGORY.get(n.kind, "other"), "title": tr(n.title, lang), "body": tr(n.body, lang), "ref": n.ref or {},
                     "t": n.t, "read": bool(mk and mk.read), "person": n.member_id if n.member_id in names else "", "personName": names.get(n.member_id, "")})
         if len(out) >= 150:
             break
