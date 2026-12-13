@@ -128,6 +128,8 @@ def ensure_columns() -> None:
     wanted["tokens"] = [("vitals", "JSON"), ("paid", "VARCHAR(12) DEFAULT ''")] + wanted_op["tokens"]
     wanted["appointments"] += wanted_op["appointments"]
     wanted["lab_visits"] = [("pq_sig", "JSON")]
+    wanted["users"] += [("email_ix", "VARCHAR(40)"), ("phone_ix", "VARCHAR(40)"), ("recovery_ix", "VARCHAR(40)")]   # sign-in lookup hashes
+    wanted["partner_users"] += [("email_ix", "VARCHAR(40)"), ("phone_ix", "VARCHAR(40)")]
     for _t in ("lab_visits", "tokens", "counter_bills"):                       # blind index for the encrypted phone
         wanted[_t] = wanted.get(_t, []) + [("phone_ix", "VARCHAR(40) DEFAULT ''")]                                   # post-quantum report signature (api/pqc.py)
     wanted["partner_users"] = wanted.get("partner_users", []) + [("pin_hash", "VARCHAR(200) DEFAULT ''"), ("pin_fails", "INTEGER DEFAULT 0"),
@@ -167,6 +169,15 @@ def ensure_columns() -> None:
         for table in ("lab_visits", "tokens", "counter_bills"):
             if table in insp.get_table_names():
                 conn.execute(text(f"CREATE INDEX IF NOT EXISTS ix_{table}_phone_ix ON {table} (phone_ix)"))
+        for table, cols in (("users", ("email_ix", "phone_ix", "recovery_ix")), ("partner_users", ("email_ix", "phone_ix"))):
+            if table in insp.get_table_names():
+                for c in cols:
+                    conn.execute(text(f"CREATE INDEX IF NOT EXISTS ix_{table}_{c} ON {table} ({c})"))
+        # Sign-in finds accounts through these hashes, so every account has them before the first request is served.
+        from .fieldcrypt import backfill_accounts
+        n = backfill_accounts(conn)
+        if n:
+            print(f"[db] sign-in lookup hashes checked for {n} accounts", flush=True)
 
 
 def ensure_indexes() -> None:

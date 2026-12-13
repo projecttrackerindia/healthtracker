@@ -13,6 +13,7 @@ os.environ["DATABASE_URL"] = "sqlite:///./data/test_carelink.db"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from api.fieldcrypt import email_key, phone_key  # noqa: E402
 import server  # noqa: E402
 from api.db import Base, engine, session  # noqa: E402
 from api.models import CatalogMed, StockBatch, Household, LabTest, Order, PartnerUser, Store, StoreItem, Token, VisitRx, now  # noqa: E402
@@ -188,7 +189,7 @@ def test_pharmacist_check_and_h1_from_app_orders():
     po = fam.post(f"/api/v1/rx/visit/{tid}/send", headers={"x-dokko-key": key}, json={"pharmacy": pid, "addr": {"line1": "12, 4th Cross St", "area": "Kasturba Nagar", "city": "Chennai", "pin": "600020", "lat": 13.0, "lng": 80.2}}).json()["sent"]["pharmacy"]
     ph = partner(f"ph{tag}@p.test")
     with session() as db:
-        u = db.scalar(__import__("sqlalchemy").select(PartnerUser).where(PartnerUser.email == f"ph{tag}@p.test"))
+        u = db.scalar(__import__("sqlalchemy").select(PartnerUser).where(PartnerUser.email_ix == email_key(f"ph{tag}@p.test")))
         u.reg_no, u.verified = "TNPC-1234", True
     ph.post(f"/api/partner/orders/{po}/accept", headers=H)
     o = next(x for x in ph.get("/api/partner/orders", headers=H).json()["orders"] if x["id"] == po)

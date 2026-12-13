@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from .admin import Admin, log
 from .admin import me as admin_me
 from .auth import limit
+from .fieldcrypt import email_key
 from .db import get_db
 from .models import Order, PartnerApplication, PartnerUser, Payout, Store, now
 from .security import hash_pw
@@ -72,7 +73,7 @@ def apply(body: ApplyIn, request: Request, db: Session = Depends(get_db, scope="
     dup = db.scalar(select(PartnerApplication).where(PartnerApplication.email == email, PartnerApplication.status == "new"))
     if dup:
         return {"ok": True, "id": dup.id, "status": "new", "message": "We already have your application; the partner team will write to you within 2 working days."}
-    if db.scalar(select(PartnerUser.id).where(PartnerUser.email == email)):
+    if db.scalar(select(PartnerUser.id).where(PartnerUser.email_ix == email_key(email))):
         raise HTTPException(400, "This email already has a partner sign-in. Sign in at /partner, or write to partner@urbanhealth.in.")
     a = PartnerApplication(kind=body.kind, name=body.name.strip()[:120], contact=body.contact.strip()[:80], email=email, phone=body.phone.strip()[:24], address=body.address.strip()[:240],
                            area=body.area.strip()[:80], city=body.city.strip()[:80], pin=body.pin.strip()[:12], lat=body.lat, lng=body.lng, licence=body.licence.strip()[:64],
@@ -118,7 +119,7 @@ def approve(aid: str, body: DecideIn, a: Admin = Depends(admin_me), db: Session 
         raise HTTPException(404)
     if ap.lat is None or ap.lng is None:
         raise HTTPException(400, "Set the store's location (lat/lng) before approving so it shows up in Nearby.")
-    if db.scalar(select(PartnerUser.id).where(PartnerUser.email == ap.email)):
+    if db.scalar(select(PartnerUser.id).where(PartnerUser.email_ix == email_key(ap.email))):
         raise HTTPException(400, "This email already has a partner sign-in.")
     s = Store(kind=ap.kind, name=ap.name, address=ap.address, area=ap.area, city=ap.city, pin=ap.pin, lat=ap.lat, lng=ap.lng, phone=ap.phone, licence=ap.licence,
               verified=bool(body.verified), active=True, owner_email=ap.email, notes=(f"From application {ap.id}. GSTIN {ap.gstin}. {ap.services}".strip() + (" " + body.note if body.note else ""))[:2000],

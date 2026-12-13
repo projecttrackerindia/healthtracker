@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .fieldcrypt import blind
+from .fieldcrypt import blind, phone_key
 from .db import get_db
 from .models import (LabDevice, LabQC, LabQCTarget, LabRange, LabTest, LabVisit, Order, PartnerUser, Store, User, now)
 from .partner import me
@@ -305,7 +305,7 @@ def patient(body: PhoneLookupIn, db: Session = Depends(get_db, scope="function")
     p = _phone10(body.phone)
     if not p:
         return {"app": False, "last": {}, "patient": None}
-    hit = db.scalar(select(User).where(User.phone.like(f"%{p}")))
+    hit = db.scalar(select(User).where(User.phone_ix == phone_key(p)))
     past = db.scalars(select(LabVisit).where(LabVisit.store_id == s.id, LabVisit.phone_ix == blind(p), LabVisit.status == "signed")
                       .order_by(LabVisit.t.desc()).limit(10)).all()
     last: dict[str, dict] = {}
@@ -383,7 +383,7 @@ def register(body: VisitIn, db: Session = Depends(get_db, scope="function"), u: 
                  tests=tests, total=max(0, sum(t["price"] for t in tests) - body.discount), pay=body.pay if body.pay in ("cash", "upi", "card", "app") else "cash",
                  by=u.id)
     if body.sendToApp and p:
-        hit = db.scalar(select(User).where(User.phone.like(f"%{p}")))
+        hit = db.scalar(select(User).where(User.phone_ix == phone_key(p)))
         if hit and hit.household_id:
             v.household_id = hit.household_id
     db.add(v)
@@ -631,7 +631,7 @@ def _deliver(db: Session, s: Store, v: LabVisit, data: bytes, u: PartnerUser, j:
         from .models import Person
         fid = f"labwalk_{v.id}"
         storage.put(db, v.household_id, fid, data, "application/pdf", name, "partner:" + u.id)
-        hit = db.scalar(select(User).where(User.household_id == v.household_id, User.phone.like(f"%{v.phone}")))
+        hit = db.scalar(select(User).where(User.household_id == v.household_id, User.phone_ix == phone_key(v.phone)))
         member = (hit.member_id if hit and getattr(hit, "member_id", None) else "") or ""
         if member and db.get(Person, member):
             fake = types.SimpleNamespace(id=v.id, household_id=v.household_id, member_id=member, items=[{"name": t["name"]} for t in v.tests])

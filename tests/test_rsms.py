@@ -11,6 +11,7 @@ os.environ["REVERSE_SMS_SECRET"] = "s3cret-forwarder"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from api.fieldcrypt import email_key, phone_key  # noqa: E402
 import server  # noqa: E402
 
 H = {"x-tht": "1"}
@@ -100,9 +101,9 @@ def test_unknown_number_and_code_fallback():
     from api.models import AuthFlow, User
     from sqlalchemy import select
     with SessionLocal() as db:   # make the account exist for this test
-        if not db.scalar(select(User.id).where(User.phone == "+91" + mob2)):
+        if not db.scalar(select(User.id).where(User.phone_ix == phone_key("+91" + mob2))):
             db.add(User(name="Code Person", phone="+91" + mob2, pw_hash="x", phone_verified=True)); db.commit()
-        uid = db.scalar(select(User.id).where(User.phone == "+91" + mob2))
+        uid = db.scalar(select(User.id).where(User.phone_ix == phone_key("+91" + mob2)))
         f = db.get(AuthFlow, s2["flow"]); f.user_id = uid; db.commit()
     sent = k.post("/api/v1/auth/code/send", json={"flow": s2["flow"], "kind": "otp"}).json()
     assert sent.get("demo") and sent["channel"] == "phone"

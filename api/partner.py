@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import storage
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .inbox import appt_json, msg_json, notify
 from .models import Appointment, Household, LabTest, Message, Order, PartnerUser, Store, StoreItem, StoredFile, now
@@ -103,12 +104,12 @@ def find_user(db: Session, ident: str) -> PartnerUser | None:
     if not ident:
         return None
     if "@" in ident:
-        return db.scalar(select(PartnerUser).where(PartnerUser.email == ident))
+        return db.scalar(select(PartnerUser).where(PartnerUser.email_ix == email_key(ident)))
     digits = phone10(ident)
     if len(digits) < 10:
         return None
     rows = db.scalars(select(PartnerUser).where(PartnerUser.active == True,
-                                                PartnerUser.phone.like(f"%{digits}")).limit(20)).all()  # noqa: E712
+                                                PartnerUser.phone_ix == phone_key(digits)).limit(20)).all()  # noqa: E712
     hits = [u for u in rows if phone10(u.phone) == digits]
     return hits[0] if len(hits) == 1 else None
 
@@ -656,7 +657,7 @@ def tech_add(body: TechIn, request: Request, db: Session = Depends(get_db, scope
         raise HTTPException(400, "A pharmacist needs their State Pharmacy Council registration number.")
     # The phone is a sign-in identifier, so it has to point at one person.
     clash = [x for x in db.scalars(select(PartnerUser).where(PartnerUser.active == True,  # noqa: E712
-                                                             PartnerUser.phone.like(f"%{digits}")).limit(20)).all()
+                                                             PartnerUser.phone_ix == phone_key(digits)).limit(20)).all()
              if phone10(x.phone) == digits]
     if clash:
         raise HTTPException(400, "That mobile number already signs in here.")
@@ -664,7 +665,7 @@ def tech_add(body: TechIn, request: Request, db: Session = Depends(get_db, scope
     if email:
         if "@" not in email:
             raise HTTPException(400, "That email address does not look right.")
-        if db.scalar(select(PartnerUser.id).where(PartnerUser.email == email)):
+        if db.scalar(select(PartnerUser.id).where(PartnerUser.email_ix == email_key(email))):
             raise HTTPException(400, "That email already signs in here.")
     else:
         # No address of their own: the account is still keyed by one, because that column is the primary

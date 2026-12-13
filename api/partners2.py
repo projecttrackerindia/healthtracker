@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .admin import log, me as admin_me
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .models import Admin, Complaint, Household, Order, PartnerUser, QualityFlag, Store, now
 from .security import hash_pw
@@ -119,9 +120,9 @@ def invite(sid: str, body: InviteIn, request: Request, a: Admin = Depends(admin_
         raise HTTPException(400, "A partner can have up to 25 sign-ins. Remove someone first.")
     if body.role == "owner" and db.scalar(select(PartnerUser).where(PartnerUser.store_id == sid, PartnerUser.role == "owner", PartnerUser.active == True)):  # noqa: E712
         raise HTTPException(409, "This partner already has an owner. Change their role first.")
-    if phone and db.scalar(select(PartnerUser).where(PartnerUser.phone == phone, PartnerUser.active == True)):  # noqa: E712
+    if phone and db.scalar(select(PartnerUser).where(PartnerUser.phone_ix == phone_key(phone), PartnerUser.active == True)):  # noqa: E712
         raise HTTPException(409, "This mobile number already signs in for a partner.")
-    if email and db.scalar(select(PartnerUser).where(PartnerUser.email == email)):
+    if email and db.scalar(select(PartnerUser).where(PartnerUser.email_ix == email_key(email))):
         raise HTTPException(409, "This email already signs in for a partner.")
     tok = secrets.token_urlsafe(24)
     u = PartnerUser(store_id=sid, name=name, phone=phone, email=email or f"p{phone.lstrip('+')}@phone.invalid", role=body.role, pw_hash="",

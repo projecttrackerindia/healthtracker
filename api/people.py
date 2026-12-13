@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session
 
 from . import messaging
 from .auth import csrf, limit, need_user
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .family import decrypt, encrypt
 import hashlib
@@ -1593,7 +1594,7 @@ def invite(body: InviteIn, request: Request, u: User = Depends(need_user), db: S
     rel, name = norm_relation(body.relation), norm_name(body.name)
     if c in ((u.phone or ""), (u.email or "").lower()):
         raise HTTPException(400, "That is your own " + ("email" if kind == "email" else "number"))
-    member = db.scalar(select(User).where(User.household_id == h.id, (User.email == c) if kind == "email" else (User.phone == c)))
+    member = db.scalar(select(User).where(User.household_id == h.id, (User.email_ix == email_key(c)) if kind == "email" else (User.phone_ix == phone_key(c))))
     if member:
         raise HTTPException(409, f"{member.name or 'This person'} is already in your family")
     live = db.scalars(select(HouseholdInvite).where(HouseholdInvite.household_id == h.id, HouseholdInvite.used_by.is_(None))).all()

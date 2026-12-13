@@ -1,3 +1,4 @@
+from api.fieldcrypt import email_key, phone_key
 """Uploads are judged by their bytes, sign-up consent is recorded, and only one worker runs the background loops."""
 import os, uuid
 os.environ.setdefault("OTP_DEMO", "1")
@@ -57,6 +58,6 @@ def test_signup_records_consent():
     r = client.post("/api/v1/auth/signup/verify", json={"flow": d["flow"], "code": d["demo"]})
     assert r.status_code == 200, r.text
     with session() as db:
-        uid = db.query(User).filter(User.email == f"c{u}@ex.com").one().id
+        uid = db.query(User).filter(User.email_ix == email_key(f"c{u}@ex.com")).one().id
         kinds = sorted(c.kind for c in db.query(ConsentLog).filter(ConsentLog.user_id == uid))
     assert kinds == ["health_data", "privacy", "terms"]

@@ -106,11 +106,27 @@ def is_current(token: str, column: str) -> bool:
         return False
 
 
+from sqlalchemy.sql import operators as _ops
+
+
+class _Guard(TypeDecorator.Comparator):
+    """An encrypted column compared with a value in SQL never matches (each write has a fresh nonce), so a forgotten
+    `User.email == x` would fail silently. Fail loudly instead; look rows up through the blind index (*_ix)."""
+    _BAD = {_ops.eq, _ops.ne, _ops.like_op, _ops.ilike_op, _ops.notlike_op, _ops.notilike_op, _ops.in_op, _ops.not_in_op,
+            _ops.startswith_op, _ops.endswith_op, _ops.contains_op}
+
+    def operate(self, op, *other, **kw):
+        if op in self._BAD and other and not (other[0] is None or other[0] == ""):
+            raise TypeError("Encrypted column compared in SQL: use its blind index (api/fieldcrypt).")
+        return super().operate(op, *other, **kw)
+
+
 class EncText(TypeDecorator):
     """A text column stored encrypted. Python sees plain str; the database sees e1:… ciphertext."""
 
     impl = Text
     cache_ok = True
+    comparator_factory = _Guard
 
     def __init__(self, column: str, *a, **kw):
         super().__init__(*a, **kw)
@@ -172,7 +188,8 @@ COLUMNS = {
     "orders": ("address", "member", "addr", "items", "rating_note", "verify_note", "visit_note"),
     "lab_visits": ("patient", "results", "referred", "phone"),
     "people": ("name",),
-    "users": ("name",),
+    "users": ("name", "email", "phone", "recovery_phone"),
+    "partner_users": ("email", "phone"),
     "scheme_cards": ("insurer", "plan", "terms", "claims"),
     "claim_files": ("name", "what", "docs"),
     "counter_bills": ("phone",),
@@ -224,4 +241,56 @@ def backfill_blind(db, limit: int = 2000) -> int:
                 n += 1
         if n:
             db.commit()
+    return n
+
+
+# ---- account sign-in contacts (13 Dec 2026) -------------------------------------------------------------------------
+# A family account's email, mobile and recovery mobile, and a partner sign-in's email and mobile, are encrypted. Sign-in
+# finds the account through these keyed hashes. None (not "") when there is no value, so many empty rows never collide.
+def email_key(value: str | None) -> str | None:
+    import hmac
+    v = (value or "").strip().lower()
+    return hmac.new(_bkey(), b"email|" + v.encode(), hashlib.sha256).hexdigest()[:40] if "@" in v else None
+
+
+def phone_key(value: str | None) -> str | None:
+    return blind(value) or None
+
+
+ACCOUNT = {"users": (("email", "email_ix", email_key), ("phone", "phone_ix", phone_key), ("recovery_phone", "recovery_ix", phone_key)),
+           "partner_users": (("email", "email_ix", email_key), ("phone", "phone_ix", phone_key))}
+
+
+def _attach_accounts() -> None:
+    from sqlalchemy import event
+    from . import models
+    for cls, table in ((models.User, "users"), (models.PartnerUser, "partner_users")):
+        def _set(mapper, conn, target, _t=table):
+            for col, ix, fn in ACCOUNT[_t]:
+                setattr(target, ix, fn(getattr(target, col, None)))
+        event.listen(cls, "before_insert", _set)
+        event.listen(cls, "before_update", _set)
+
+
+def backfill_accounts(conn) -> int:
+    """Fill every account's lookup hashes from its stored contact (plain or encrypted), all at once, at startup:
+    sign-in depends on them, so this cannot wait for the hourly task. Idempotent; quick for thousands of rows."""
+    from sqlalchemy import text as _text
+    n = 0
+    for table, cols in ACCOUNT.items():
+        names = ", ".join([c for c, _, _ in cols] + [x for _, x, _ in cols])
+        rows = conn.execute(_text(f"SELECT id, {names} FROM {table}")).all()
+        k = len(cols)
+        for row in rows:
+            vals, have, sets = list(row[1:1 + k]), list(row[1 + k:]), {}
+            for (col, ix, fn), raw in zip(cols, vals):
+                try:
+                    plain = decrypt_str(raw, f"{table}.{col}") if isinstance(raw, str) and raw.startswith(PREFIX) else raw
+                except Exception:
+                    continue                         # unreadable under the current keys: leave its hash as it is
+                sets[ix] = fn(plain)
+            if all(sets.get(x, h) == h for (_, x, _), h in zip(cols, have)):
+                continue
+            conn.execute(_text(f"UPDATE {table} SET " + ", ".join(f"{k} = :{k}" for k in sets) + " WHERE id = :id"), {**sets, "id": row[0]})
+            n += 1
     return n

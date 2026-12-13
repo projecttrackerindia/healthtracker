@@ -10,6 +10,7 @@ os.environ["DATABASE_URL"] = "sqlite:///./data/test_whatsapp_codes.db"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from api.fieldcrypt import email_key, phone_key  # noqa: E402
 import server  # noqa: E402
 from api import messaging, whatsapp  # noqa: E402
 
@@ -127,7 +128,7 @@ def _account(c, ph, email):
     from api.models import Household, OtpCode, User
     import uuid
     with session() as db:
-        u = db.query(User).filter(User.phone == "+91" + ph).one()
+        u = db.query(User).filter(User.phone_ix == phone_key("+91" + ph)).one()
         if not u.household_id:   # the app's first load makes the household
             h = Household(key=uuid.uuid4().hex)
             db.add(h)

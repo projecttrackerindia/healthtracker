@@ -13,6 +13,7 @@ os.environ["DATABASE_URL"] = "sqlite:///./data/test_whatsapp_queue.db"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from api.fieldcrypt import email_key, phone_key  # noqa: E402
 import server  # noqa: E402
 from api import whatsapp  # noqa: E402
 from api.db import Base, engine, session  # noqa: E402
@@ -142,7 +143,7 @@ def test_unmapped_kinds_need_words_written_for_whatsapp(wa):
     _, phone = app_user(True)
     with session() as db:
         from sqlalchemy import select
-        hid = db.scalar(select(User.household_id).where(User.phone == phone))
+        hid = db.scalar(select(User.household_id).where(User.phone_ix == phone_key(phone)))
         notify(db, hid, "appointment", "Oncology at Sunrise: visit confirmed", "x")
         notify(db, hid, "appointment", "x", "x", wa=("WA_TEMPLATE_VISIT", ["it is confirmed for Mon 15 Dec, 10:30 AM"]))
         notify(db, hid, "lab_result", "Your report is ready · Sunrise", "HbA1c")     # was never sent before: lab_result had no category

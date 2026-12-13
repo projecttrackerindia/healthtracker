@@ -1,3 +1,4 @@
+from api.fieldcrypt import email_key, phone_key
 """Invites never duplicate and can be resent or cancelled; identity details change once a week with an emailed code."""
 import os
 os.environ.setdefault("OTP_DEMO", "1")
@@ -84,7 +85,7 @@ def test_meds_abha_handover_relation_dupes():
     from api.db import SessionLocal as _S
     from api.models import User as _U
     with _S() as db:   # the number is proved by the code it received
-        me_ = db.query(_U).filter(_U.email == f"{u}@example.com").one(); me_.phone_verified = True; db.commit()
+        me_ = db.query(_U).filter(_U.email_ix == email_key(f"{u}@example.com")).one(); me_.phone_verified = True; db.commit()
     assert a.post("/api/v2/household/join", json={"token": tok}).json()["handover"]
     me = a.get("/api/v2/me").json()
     assert me["me"] == kid["id"]
@@ -155,7 +156,7 @@ def test_lockout_events_and_ops():
     from api.db import SessionLocal
     from api.models import SecurityEvent, User
     with SessionLocal() as db:
-        uid = db.query(User).filter(User.email == f"{u}@example.com").one().id
+        uid = db.query(User).filter(User.email_ix == email_key(f"{u}@example.com")).one().id
         kinds = [e.kind for e in db.query(SecurityEvent).filter(SecurityEvent.user_id == uid)]
     assert "locked" in kinds and kinds.count("password:wrong") == 6 and any(k.startswith("signin:") for k in kinds)
     assert c.post("/api/v2/client-error", json={"where": "uh.html:12", "message": "TypeError x for a@b.com"}).status_code == 204

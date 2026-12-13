@@ -344,11 +344,14 @@ class PerfSample(Base):
 class User(Base):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("u"))
-    email: Mapped[str | None] = mapped_column(String(160), unique=True, nullable=True)
-    phone: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)  # E.164, e.g. +919876543210
+    email: Mapped[str | None] = mapped_column(EncText("users.email"), nullable=True)            # encrypted; looked up by email_ix
+    phone: Mapped[str | None] = mapped_column(EncText("users.phone"), nullable=True)  # E.164, e.g. +919876543210 · encrypted; phone_ix
+    email_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)          # api/fieldcrypt.email_key
+    phone_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)          # api/fieldcrypt.phone_key
     name: Mapped[str] = mapped_column(EncText("users.name"), default="")
     pw_hash: Mapped[str] = mapped_column(String(200), default="")
-    recovery_phone: Mapped[str] = mapped_column(String(20), default="")     # a second, verified mobile that can also get sign-in codes
+    recovery_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    recovery_phone: Mapped[str] = mapped_column(EncText("users.recovery_phone"), default="")     # a second, verified mobile that can also get sign-in codes
     pw_changed: Mapped[int | None] = mapped_column(Integer, nullable=True)
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     phone_verified: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -615,9 +618,11 @@ class PartnerUser(Base):
     __tablename__ = "partner_users"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("pu"))
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id", ondelete="CASCADE"), index=True)
-    email: Mapped[str] = mapped_column(String(160), unique=True)
+    email: Mapped[str] = mapped_column(EncText("partner_users.email"))                         # encrypted; looked up by email_ix
     name: Mapped[str] = mapped_column(String(80), default="")
-    phone: Mapped[str] = mapped_column(String(20), default="")
+    phone: Mapped[str] = mapped_column(EncText("partner_users.phone"), default="")
+    email_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    phone_ix: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
     pw_hash: Mapped[str] = mapped_column(String(200), default="")
     role: Mapped[str] = mapped_column(String(16), default="staff")  # owner | staff | doctor
     reg_no: Mapped[str] = mapped_column(String(40), default="")     # doctors: NMC / state medical council registration
@@ -2019,5 +2024,6 @@ class UserSetup(Base):
     updated: Mapped[int] = mapped_column(Integer, default=now)
 
 
-from .fieldcrypt import _attach_blind  # noqa: E402
+from .fieldcrypt import _attach_accounts, _attach_blind  # noqa: E402
 _attach_blind()
+_attach_accounts()
