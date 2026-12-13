@@ -56,6 +56,13 @@ def same_as() -> list[str]:
 # Feature pages
 # --------------------------------------------------------------------------------------------------------------------
 UPDATED = "2026-12-12"   # change with the copy; the sitemap's lastmod for these pages comes from here
+# A page whose words change on their own carries its own "updated" date, so the other pages keep theirs.
+# server.PAGE_UPDATED should read page_updated(p) rather than UPDATED (server.py is outside the SEO agent's scope).
+
+
+def page_updated(path: str) -> str:
+    return PAGES[path].get("updated", UPDATED)
+
 SIGNUP = "/app?auth=signup"
 
 PAGES: dict[str, dict] = {
@@ -76,6 +83,15 @@ PAGES: dict[str, dict] = {
             ("Reports from any lab or hospital", "<p>It does not matter which lab did the test. A clear photo of the printed report or the PDF the lab emailed you is enough. "
              "Common panels like the complete blood count (haemoglobin), lipid profile (total cholesterol, LDL), liver function (SGPT/ALT), thyroid (TSH) and diabetes tests (HbA1c, fasting sugar) "
              "are followed across every report you add, so you can see the trend for each value over the years.</p>"),
+            ("How to read a blood test report yourself", "<p>Most Indian lab reports print the same four columns:</p><ul>"
+             "<li><b>Test</b>: what was measured, for example haemoglobin or TSH.</li>"
+             "<li><b>Result</b>: your value, with its <b>unit</b> (g/dL, mg/dL, mIU/L). Compare values only when the units match.</li>"
+             "<li><b>Reference range</b> (sometimes called the biological reference interval): the range the lab expects for most healthy people. "
+             "It can differ from lab to lab, and by age and sex, which is why Urban Health checks your result against the range printed on your own report.</li>"
+             "<li><b>Flag</b>: many labs print <b>H</b> (high) or <b>L</b> (low), or a star, next to a value outside the range. Urban Health keeps the lab's own flag.</li></ul>"
+             "<p>A value just outside the range does not by itself mean something is wrong. Your doctor reads it together with your symptoms, your medicines and your other results.</p>"),
+            ("Scan reports and your next visit", "<p>For an X-ray, ultrasound, CT, MRI or ECG report, the doctor's impression is kept exactly as it is printed, next to your blood reports. "
+             "Before a visit, <b>Prepare for the visit</b> puts your medicines, your recent results and your own questions on one page, so nothing is forgotten in the consulting room.</p>"),
             ("For the whole family", "<p>Add reports for your parents, your partner and your children. Each person has their own record and their own body view, "
              "and each person decides what the rest of the family can see.</p>"),
             ("What it does not do", "<p>Urban Health helps you understand and organise your results. It does not diagnose and does not replace your doctor. "
@@ -84,10 +100,13 @@ PAGES: dict[str, dict] = {
         "faq": [
             ("Is Urban Health free?", "Yes. Urban Health is free for families. Labs, pharmacies, clinics and hospitals pay for the software they use; families are never charged."),
             ("Will it tell me if something is wrong?", "It shows which values are outside their normal range and explains in plain words what each one is about. It does not diagnose. Talk to your doctor about any result that worries you."),
+            ("What do H and L mean on my lab report?", "H means the result is higher than the lab's reference range and L means it is lower. A value just outside the range does not by itself mean something is wrong; ask your doctor what it means for you."),
+            ("Why is the normal range different on reports from different labs?", "Each lab sets its range for its own machines and methods, and some ranges change with age and sex. That is why Urban Health uses the range printed on your own report."),
             ("Who can see my reports?", "Only you, and the family members you choose. Each person owns their record and can change who sees it at any time. Records are stored in India."),
             ("Can I use it in Tamil, Telugu or Hindi?", "Yes. The app can be used in English, Tamil, Telugu and Hindi."),
         ],
         "related": ["/family-health-records", "/medicine-reminder-app", "/pregnancy-week-by-week"],
+        "updated": "2026-12-13",
     },
     "/family-health-records": {
         "nav": "Family health records",
@@ -307,7 +326,7 @@ def render(path: str, origin: str) -> str:
     rel = "".join(f'<a href="{x}">{E(names[x])} →</a>' for x in p["related"])
     graph = [
         {"@type": "WebPage", "@id": url + "#page", "url": url, "name": p["title"], "description": p["desc"], "inLanguage": "en-IN",
-         "isPartOf": {"@id": origin + "/#site"}, "publisher": {"@id": origin + "/#org"}, "dateModified": UPDATED,
+         "isPartOf": {"@id": origin + "/#site"}, "publisher": {"@id": origin + "/#org"}, "dateModified": page_updated(path),
          "breadcrumb": {"@id": url + "#crumbs"}},
         {"@type": "BreadcrumbList", "@id": url + "#crumbs", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Urban Health", "item": origin + "/"},
