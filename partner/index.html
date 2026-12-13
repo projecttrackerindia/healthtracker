@@ -594,6 +594,8 @@ function render(){const root=$('#root');if(!ME){root.innerHTML=`<div class="logi
   :isPh?[['host','Host mode','power'],['today','Today','today'],['counter','Counter','pill'],['orders','Orders','box',c.openOrders],['dstock','Stock','box'],['purchases','Purchases','tag'],['records','Records','doc'],money?['earnings','Earnings','earn']:null,['msgs','Messages','msgs',c.unreadMessages],['team','Team','team'],['profile','Profile','gear']]
   :[['today','Today','today'],['orders','Orders','box',c.openOrders],isShop?null:['prices','Stock & prices','pill'],money?['earnings','Earnings','earn']:null,['msgs','Messages','msgs',c.unreadMessages],['profile','Profile','gear']]).filter(Boolean);
  if(ME.user.role==='doctor'&&!isHosp)N.splice(N.length-1,0,['blood','Blood requests','drop']);
+ /* Hospital campus (13 Dec 2026): the hospital with its own pharmacy and lab, the team scorecard and the cover it accepts (pcampus.js) */
+ if(money&&s.campus&&window.pcampus)N.splice(N.length-1,0,['campus','Hospital','today']);if(money&&window.pcampus&&ME.user.role!=='tech')N.splice(N.length-1,0,['scorecard','Scorecard','team']);if(money&&isHosp&&window.pcampus)N.splice(N.length-1,0,['cover','Insurance','doc']);
  if(ME.user.role==='delivery')N.splice(0,N.length,['orders','Orders','box',c.openOrders],['profile','Profile','gear']);
  if(ME.user.role==='tech'){const hi=N.findIndex(x=>x[0]==='host');if(hi>=0)N.splice(hi,1)}
  const P=N.map(([v,n,i,b])=>[v,n,v,[[v,n,b]],i]);
@@ -1816,6 +1818,7 @@ new MutationObserver(()=>{clearTimeout(gbHead.k);gbHead.k=setTimeout(gbHead,120)
 <script src="/pdesk.js?v=10"></script>
 <script src="/phost.js?v=1"></script>
 <script src="/ptoday.js?v=1"></script>
+<script src="/pcampus.js?v=1"></script>
 <script>/* Ask bar steps aside while you scroll down through content, and comes back when you scroll up or reach the end */
 (()=>{let y=scrollY,t;addEventListener('scroll',()=>{const b=document.querySelector('.askbar,.pask');if(!b)return;const n=scrollY,end=n+innerHeight>=document.documentElement.scrollHeight-40;if(document.activeElement&&b.contains(document.activeElement)){y=n;return}b.classList.toggle('ask-away',n>y+4&&n>80&&!end);if(n<y-4||end)b.classList.remove('ask-away');y=n},{passive:true})})();
 /* Strict CSP (13 Dec 2026): no inline event handlers; buttons carry data-pa and this one listener runs them. */

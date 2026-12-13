@@ -26,7 +26,7 @@ def _script_src(policy: str) -> str:
 
 
 def test_portals_have_no_inline_event_handlers():
-    for f in list(PORTALS.values()) + ["web/pdesk.js", "web/phost.js", "web/ptoday.js", "web/geopick.js", "web/umap.js"]:
+    for f in list(PORTALS.values()) + ["web/pdesk.js", "web/phost.js", "web/ptoday.js", "web/pcampus.js", "web/geopick.js", "web/umap.js"]:
         src = (ROOT / f).read_text(encoding="utf-8")
         hits = [m.start() for m in HANDLER.finditer(src)]
         assert not hits, f"{f} has an inline on…= handler; use data-* and the page's listener"

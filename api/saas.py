@@ -101,6 +101,12 @@ def quote(cfg: dict, kind: str, plan: str, period: str, branches: int = 1) -> di
 
 # ---- a store's subscription -------------------------------------------------------------------------------------------------
 def row_for(db: Session, s: Store) -> StorePlan:
+    # A hospital's in-house pharmacy or lab runs on the hospital's plan: one subscription for the campus (api/campus.py)
+    if s is not None and s.kind != "hospital" and (s.profile or {}).get("campus"):
+        from .campus import root_of
+        root = root_of(db, s)
+        if root is not None and root.id != s.id:
+            return row_for(db, root)
     r = db.get(StorePlan, s.id)
     if r:
         return r

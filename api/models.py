@@ -1619,15 +1619,15 @@ class SchemeCard(Base):
     blob: Mapped[str] = mapped_column(Text, default="")
     last4: Mapped[str] = mapped_column(String(4), default="")
     valid_until: Mapped[str] = mapped_column(String(10), default="")
-    insurer: Mapped[str] = mapped_column(String(80), default="")       # private / employer cover: "Star Health"
-    plan: Mapped[str] = mapped_column(String(80), default="")          # "Family Floater"
+    insurer: Mapped[str] = mapped_column(EncText("scheme_cards.insurer"), default="")       # private / employer cover: "Star Health"
+    plan: Mapped[str] = mapped_column(EncText("scheme_cards.plan"), default="")          # "Family Floater"
     sum_insured: Mapped[int] = mapped_column(Integer, default=0)
     helpline: Mapped[str] = mapped_column(String(20), default="")
     helpline2: Mapped[str] = mapped_column(String(20), default="")   # a second line (customer care beside the TPA)
     members: Mapped[list | None] = mapped_column(JSON, nullable=True)  # person ids covered
     files: Mapped[dict | None] = mapped_column(JSON, nullable=True)    # {front, back, doc} → stored file ids (encrypted)
-    terms: Mapped[dict | None] = mapped_column(JSON, nullable=True)    # read from the policy PDF or typed: room rent, co-pay, waiting…
-    claims: Mapped[list | None] = mapped_column(JSON, nullable=True)   # [{id, person, hospital, amount, approved, date, kind, status, t}]
+    terms: Mapped[dict | None] = mapped_column(EncJSON("scheme_cards.terms"), nullable=True)    # read from the policy PDF or typed: room rent, co-pay, waiting…
+    claims: Mapped[list | None] = mapped_column(EncJSON("scheme_cards.claims"), nullable=True)   # [{id, person, hospital, amount, approved, date, kind, status, t}]
     created: Mapped[int] = mapped_column(Integer, default=now)
 
 
@@ -1637,12 +1637,12 @@ class MyDoctor(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: uuid.uuid4().hex)
     household_id: Mapped[str] = mapped_column(String(32), index=True)
     member_id: Mapped[str] = mapped_column(String(32), default="")
-    name: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = mapped_column(EncText("my_doctors.name"))
     specialty: Mapped[str] = mapped_column(String(80), default="")
     hospital: Mapped[str] = mapped_column(String(120), default="")
     phone: Mapped[str] = mapped_column(String(20), default="")
     reg_no: Mapped[str] = mapped_column(String(40), default="")
-    note: Mapped[str] = mapped_column(String(200), default="")
+    note: Mapped[str] = mapped_column(EncText("my_doctors.note"), default="")
     created: Mapped[int] = mapped_column(Integer, default=now)
 
 
@@ -1881,12 +1881,12 @@ class ClaimFile(Base):
     __tablename__ = "claim_files"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("cl"))
     store_id: Mapped[str] = mapped_column(String(32), index=True)
-    name: Mapped[str] = mapped_column(String(80))
+    name: Mapped[str] = mapped_column(EncText("claim_files.name"))
     phone: Mapped[str] = mapped_column(String(20), default="")
     household_id: Mapped[str] = mapped_column(String(32), default="")
     insurer: Mapped[str] = mapped_column(String(80), default="")
-    what: Mapped[str] = mapped_column(String(160), default="")
-    docs: Mapped[list] = mapped_column(JSON, default=list)            # [{label, have}]
+    what: Mapped[str] = mapped_column(EncText("claim_files.what"), default="")
+    docs: Mapped[list] = mapped_column(EncJSON("claim_files.docs"), default=list)            # [{label, have}]
     status: Mapped[str] = mapped_column(String(12), default="papers")  # papers | sent | approved | denied
     t: Mapped[int] = mapped_column(Integer, default=now)
 
