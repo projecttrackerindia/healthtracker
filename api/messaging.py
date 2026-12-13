@@ -106,13 +106,15 @@ def demo() -> bool:
 
 
 def _html(code: str, purpose: str) -> str:
-    what = {"signup": "finish creating your account", "reset": "reset your password", "step": "finish signing in", "verify": "verify this address", "partner": "set up your Urban Health partner account"}.get(purpose, "sign in")
-    return f"""<div style="font-family:Inter,Segoe UI,Arial,sans-serif;max-width:460px;margin:auto;padding:28px;color:#14151b">
-<p style="font-weight:700;font-size:18px;margin:0 0 18px">Urban <span style="color:#2F5BFF">Health</span></p>
-<p style="margin:0 0 10px">Use this code to {what}:</p>
-<p style="font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;margin:0 0 16px;color:#2F5BFF">{code}</p>
-<p style="color:#5f6577;font-size:13px;margin:0">It expires in 10 minutes. If you did not ask for it, ignore this email — nobody can sign in without the code.
-Our team will never ask you for this code.</p></div>"""
+    from .mailbrand import code_block, note, wrap
+    what = {"signup": "finish creating your account", "reset": "reset your password", "step": "finish signing in", "verify": "verify this address",
+            "partner": "sign in to the Urban Health partner portal", "contact": "confirm this address on your account"}.get(purpose, "sign in")
+    title = {"signup": "Welcome to Urban Health", "reset": "Reset your password", "verify": "Confirm your email", "contact": "Confirm your email",
+             "partner": "Your partner portal code"}.get(purpose, "Your sign-in code")
+    body = (f'<p style="margin:0">Use this code to {what}. It works for <b>10 minutes</b>.</p>' + code_block(code)
+            + note("<b>Keep this code to yourself.</b> Urban Health staff will never call or message you for it. "
+                   "If you did not ask for a code, ignore this email. Nobody can sign in without it.", "warn"))
+    return wrap(title, body, preheader=f"{code} is your code. It works for 10 minutes.")
 
 
 def send_email(to: str, code: str, purpose: str) -> None:
@@ -241,11 +243,13 @@ def send_invite_email(to: str, by: str, name: str, link: str) -> None:
     text = (f"{by} has set up a profile for {name or 'you'} on {APP}, the family health app.\n\n"
             f"Create your account with this link to see your own records and your family's: {link}\n\n"
             f"The link works for 7 days. If you were not expecting this, you can ignore it.")
-    html = f"""<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0f1220">
-<p style="font-size:18px;margin:0 0 12px"><b>{by}</b> added you to the family on {APP}</p>
-<p>A profile for <b>{name or 'you'}</b> is ready. Create your account to see your own records and your family's, on your own phone.</p>
-<p style="margin:20px 0"><a href="{link}" style="background:#2F5BFF;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600">Create my account</a></p>
-<p style="color:#5f6577;font-size:13px">The link works for 7 days. If you were not expecting this, ignore this email.</p></div>"""
+    from .mailbrand import button, esc, note, wrap
+    html = wrap(f"{by} added you to the family",
+                f'<p style="margin:0 0 10px"><b>{esc(by)}</b> has set up a profile for <b>{esc(name or "you")}</b> on Urban Health, the family health app.</p>'
+                '<p style="margin:0">Create your account to see your own reports, medicines and visits, and your family\'s, on your own phone.</p>'
+                + button("Create my account", link)
+                + note("The link works for <b>7 days</b>. If you were not expecting this, you can ignore this email."),
+                preheader=f"{by} set up a profile for you on Urban Health.")
     if _use_resend():
         req = urllib.request.Request("https://api.resend.com/emails", method="POST",
                                      data=json.dumps({"from": sender, "to": [to], "subject": subject, "text": text, "html": html}).encode(),
@@ -275,7 +279,9 @@ def send_invite_email(to: str, by: str, name: str, link: str) -> None:
 def send_mail(to: str, subject: str, text: str, html: str = "") -> None:
     """Any transactional email (partner alerts, welcome mails, admin attention). Same transport as the codes."""
     sender = os.getenv("MAIL_FROM", f"{APP} <no-reply@urbanhealth.in>")
-    html = html or "<div style=\"font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#0f1220;white-space:pre-line\">" + text.replace("&", "&amp;").replace("<", "&lt;") + "</div>"
+    if not html:
+        from .mailbrand import text_to_html
+        html = text_to_html(subject, text)
     if _use_resend():
         req = urllib.request.Request("https://api.resend.com/emails", method="POST",
                                      data=json.dumps({"from": sender, "to": [to], "subject": subject, "text": text, "html": html}).encode(),
