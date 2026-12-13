@@ -56,6 +56,8 @@ done < <(grep -E '^[A-Z_][A-Z0-9_]*:[[:space:]]*".*"[[:space:]]*$' "$WORK/deploy
 sudo install -m 0644 "$WORK/deploy/gcp/secrets.txt" "$SRC/secrets.txt" 2>/dev/null || true
 sudo install -m 0755 "$WORK/deploy/vm/urbanhealth-env" /usr/local/bin/urbanhealth-env
 sudo install -m 0755 "$WORK/deploy/vm/release.sh" /usr/local/bin/urbanhealth-release
+# the auto-deploy checker itself, so improvements to it reach the server with the next release (13 Dec 2026)
+[ -f "$WORK/deploy/vm/autoship.sh" ] && sudo install -m 0755 "$WORK/deploy/vm/autoship.sh" /usr/local/bin/urbanhealth-autoship || true
 
 if sudo CADDYFILE="$WORK/deploy/vm/Caddyfile" /usr/local/bin/urbanhealth-release "urbanhealth-local:$SHA" "$SHA"; then
   echo "== Live and verified: $SHA"
