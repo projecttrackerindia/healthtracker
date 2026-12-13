@@ -119,7 +119,7 @@ def scan(db, fix: bool, limit: int = 400) -> dict:
     for cls, name in _columns():
         col = getattr(cls, name)
         where = f"{cls.__tablename__}.{name}"
-        for row in db.scalars(select(cls).where(col.is_not(None))).yield_per(200):
+        for row in db.scalars(select(cls).where(col.is_not(None))).all():
             val = getattr(row, name)
             if not val:                       # empty default (b""): nothing sealed here
                 continue
@@ -138,6 +138,8 @@ def scan(db, fix: bool, limit: int = 400) -> dict:
                 setattr(row, name, rewrap(ctx, raw))
                 budget -= 1
                 st["fixed"] += 1
+                if st["fixed"] % 100 == 0:
+                    db.commit()             # short transactions: never hold locks for a whole pass
         if fix:
             db.flush()
     f = _fields(db, fix, budget)
@@ -192,6 +194,8 @@ def _fields(db, fix: bool, budget: int) -> dict:
                     db.execute(update(t).where(*[c == getattr(row, c.name) for c in pk]).values({name: value}))
                     budget -= 1
                     out["fieldFixed"] += 1
+                    if out["fieldFixed"] % 100 == 0:
+                        db.commit()         # short transactions: never hold locks for a whole pass
     out["fieldOld"] -= out["fieldFixed"]
     out["_budget"] = budget
     return out
@@ -206,7 +210,7 @@ def _bucket(db, fix: bool, budget: int) -> dict:
     if not s3:
         return out
     bucket = os.getenv("S3_BUCKET")
-    for row in db.scalars(select(StoredFile).where(StoredFile.where == "s3")).yield_per(100):
+    for row in db.scalars(select(StoredFile).where(StoredFile.where == "s3")).all():
         key = f"{storage.PREFIX}{row.household_id}/{row.file_id}"
         try:
             blob = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
