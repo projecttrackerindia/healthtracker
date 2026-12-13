@@ -7,7 +7,8 @@ Before this, a family could only *ask* for a time and wait for the desk to confi
     session so the walk-in line never waits for a block at the end.
   * A slot is booked once (or `perSlot` times). The check and the booking happen under a lock on the doctor's row,
     so two phones tapping the same slot in the same second cannot both get it.
-  * The family can pay the fee ahead through Razorpay, or at the desk. A paid slot is held for 10 minutes while
+  * A visit booked in the app is paid through Urban Health (Razorpay) whenever online payment is live; the desk
+    takes cash, UPI, card or the Urban Health QR only for walk-ins. A paid slot is held for 10 minutes while
     Checkout is open and released if the payment never lands.
   * Cancel or move for free until 2 hours before; after that half the fee comes back; nothing after the slot has
     passed. When the hospital cancels (a doctor on leave, say) the family always gets the whole fee back.
@@ -302,7 +303,9 @@ def book(db: Session, h, s: Store, d: PartnerUser, date: str, hm: str, member: s
     if dup:
         raise HTTPException(409, f"Already booked with {d.name} that day at {dup.slot_time}. Move that booking instead.")
     fee = (d.video_fee if kind == "video" else d.fee) or 0
-    paying = fee > 0 and online_on() and (pay_now or c["pay"] == "required")
+    # A visit booked in the app is paid through Urban Health (founder's rule, 13 Dec 2026): whenever online payment
+    # is live, the fee is taken at booking. Paying at the desk is for walk-ins and people the desk books itself.
+    paying = fee > 0 and online_on()
     a = Appointment(household_id=h.id, member_id=(member or "")[:32], member_name=(member_name or "")[:80], store_id=s.id, kind="video" if kind == "video" else "visit",
                     date=date, time=hm[:5], why=(why or "")[:160], doctor=d.name or "", doctor_id=d.id, fee=fee,
                     status="held" if paying else "confirmed", slot_date=date, slot_time=hm[:5], pay="due" if paying else ("desk" if fee else ""),

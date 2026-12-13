@@ -337,7 +337,7 @@ def desk_today(db: Session = Depends(get_db, scope="function"), u: PartnerUser =
                     "walkins": sum(1 for t in toks if t.kind == "walkin"), "noShows": sum(1 for t in toks if t.state == "skipped"),
                     "avgWait": round(sum(waits) / len(waits)) if waits else None,
                     "unpaid": sum(1 for t in toks if not t.paid and t.state != "skipped"),
-                    "paid": {k: sum(1 for t in toks if t.paid == k) for k in ("upi", "card", "cash", "online")},
+                    "paid": {k: sum(1 for t in toks if t.paid == k) for k in ("upi", "card", "cash", "online", "uhqr")},
                     "collected": collected, "due": owed,
                     "roomsBusy": sum(1 for d in doctors if d["withNow"]), "rooms": sum(1 for d in doctors if not d["leave"])},
             "doctors": doctors, "needs": needs[:8],

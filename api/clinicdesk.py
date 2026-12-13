@@ -269,12 +269,56 @@ class PaidIn(BaseModel):
 def paid(tid: str, body: PaidIn, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
     s = _clinic(db, u)
     t = _tok(db, s, tid)
-    if body.how not in ("cash", "upi", "card", "online", ""):
-        raise HTTPException(400, "cash, upi, card or online")
+    if body.how not in ("cash", "upi", "card", "online", "uhqr", ""):
+        raise HTTPException(400, "cash, upi, card, online or uhqr")
+    if body.how == "uhqr" and not _qr_on():
+        raise HTTPException(409, "The Urban Health QR isn't switched on yet. Take cash, UPI or card.")
     t.paid = body.how
     from .activity import act
     act(db, u, "clinic", f"Token {t.number} · {t.member or 'patient'} · paid {t.paid}", t.id)
     return {"paid": t.paid}
+
+
+# ---- the Urban Health QR at the desk ----------------------------------------------------------------------------------
+# A walk-in can pay the fee to Urban Health instead of the hospital's own UPI: the desk shows our QR with the exact
+# fee and the token in the note, the patient pays in any UPI app, and the desk marks it "uhqr". That money is ours to
+# settle to the hospital with online fees (less commission); the admin matches it on the bank statement.
+def _qr_on() -> bool:
+    from .upipay import enabled
+    return enabled()
+
+
+def _fee(db: Session, t: Token) -> int:
+    d = db.get(PartnerUser, t.doctor_id) if t.doctor_id else None
+    return int((d.fee if d else 0) or 0)
+
+
+@r.get("/payqr")
+def payqr(token: str = "", db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    s = _clinic(db, u)
+    fee = _fee(db, _tok(db, s, token)) if token else 0
+    return {"on": _qr_on(), "fee": fee}
+
+
+@r.get("/tokens/{tid}/qr.svg")
+def token_qr(tid: str, db: Session = Depends(get_db, scope="function"), u: PartnerUser = Depends(me)):
+    import io
+
+    import qrcode
+    import qrcode.image.svg
+    from fastapi.responses import Response
+
+    from .upipay import accounts, upi_link
+    s = _clinic(db, u)
+    t = _tok(db, s, tid)
+    fee = _fee(db, t)
+    if not _qr_on() or fee <= 0:
+        raise HTTPException(404, "No fee to collect, or the Urban Health QR is off.")
+    note = f"UH OP {t.day.replace('-', '')} {s.id[-4:].upper()} T{t.number}"
+    img = qrcode.make(upi_link(accounts()[0], fee, note), image_factory=qrcode.image.svg.SvgPathImage, box_size=10, border=2)
+    buf = io.BytesIO()
+    img.save(buf)
+    return Response(buf.getvalue(), media_type="image/svg+xml", headers={"Cache-Control": "private, no-store"})
 
 
 # ---- cashless claims: which papers are in
