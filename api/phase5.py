@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .admin import log, me as admin_me
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .models import (AccessGrant, Admin, Company, CompanyMember, Complaint, DataRequest, HealthRecord, Household, Notice, Offer, OfferUse, Order,
                      Person, Setting, Store, User, now)
@@ -50,7 +51,7 @@ def families(q: str = "", a: Admin = Depends(admin_me), db: Session = Depends(ge
         kind, v = norm_id(q)
     except HTTPException:
         return {"rows": [], "hint": "Enter a full 10-digit mobile number or a complete email address."}
-    u = db.scalar(select(User).where((User.email if kind == "email" else User.phone) == v))
+    u = db.scalar(select(User).where(((User.email_ix == email_key(v)) if kind == "email" else (User.phone_ix == phone_key(v)))))
     hh = [db.get(Household, u.household_id)] if u and u.household_id else []
     if not hh:
         hh = db.scalars(select(Household).where((Household.email if kind == "email" else Household.phone) == v)).all()

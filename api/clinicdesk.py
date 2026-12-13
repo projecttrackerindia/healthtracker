@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fieldcrypt import blind
+from .fieldcrypt import blind, phone_key
 from .db import get_db
 from .models import Appointment, ClaimFile, ClinicFollow, PartnerUser, Store, Token, User, now
 from .partner import me
@@ -130,7 +130,7 @@ def add_follow(body: FollowIn, db: Session = Depends(get_db, scope="function"), 
     hh = ""
     d = "".join(c for c in body.phone if c.isdigit())[-10:]
     if len(d) == 10:
-        hit = db.scalar(select(User).where(User.phone.like(f"%{d}")))
+        hit = db.scalar(select(User).where(User.phone_ix == phone_key(d)))
         hh = hit.household_id if hit and hit.household_id else ""
     f = ClinicFollow(store_id=s.id, doctor_id=body.doctorId or (u.id if u.role == "doctor" else ""), name=body.name.strip(),
                      phone=body.phone.strip()[:20], household_id=hh, reason=body.reason.strip()[:160], due=body.due)
@@ -349,7 +349,7 @@ def add_claim(body: ClaimIn, db: Session = Depends(get_db, scope="function"), u:
     d = "".join(c for c in body.phone if c.isdigit())[-10:]
     hh = ""
     if len(d) == 10:
-        hit = db.scalar(select(User).where(User.phone.like(f"%{d}")))
+        hit = db.scalar(select(User).where(User.phone_ix == phone_key(d)))
         hh = hit.household_id if hit and hit.household_id else ""
     labels = [x.strip()[:60] for x in (body.docs or DOCS) if x.strip()][:12]
     c = ClaimFile(store_id=s.id, name=body.name.strip(), phone=body.phone.strip()[:20], household_id=hh, insurer=body.insurer.strip()[:80],

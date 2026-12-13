@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from . import ai as AI
 from .ai import LAST_ERROR as AI_LAST_ERROR
+from .fieldcrypt import email_key
 from .db import get_db
 from .models import Admin, AiJob, Audit, Household, HouseholdState, HouseholdStateHistory, LabTest, PartnerUser, Order, Plan, Seasonal, Store, StoreItem, Subscription, Video, now
 from .security import check_pw, hash_pw, needs_rehash, sign, verify
@@ -1051,11 +1052,14 @@ def users(q: str = "", page: int = 1, size: int = 50, a: Admin = Depends(me), db
     qry = select(User)
     needle = q.strip().lower()[:80]
     if needle:
-        # Names are encrypted at rest (api/fieldcrypt.py), so they are matched after reading; email and phone are
-        # still matched in SQL. The name scan covers the newest 20,000 accounts.
-        like = f"%{needle}%"
-        by_contact = set(db.scalars(select(User.id).where(or_(func.lower(User.email).like(like), User.phone.like(like)))))
-        by_name = {x.id for x in db.scalars(select(User).order_by(User.created.desc()).limit(20000)) if needle in (x.name or "").lower()}
+        # Names, emails and phones are encrypted at rest (api/fieldcrypt.py). A full email or mobile is found through its
+        # lookup hash; anything else is matched after reading, over the newest 20,000 accounts.
+        from .fieldcrypt import email_key, phone_key
+        by_contact = set(db.scalars(select(User.id).where(or_(User.email_ix == email_key(needle), User.phone_ix == phone_key(needle)))))
+        recent = db.scalars(select(User).order_by(User.created.desc()).limit(20000)).all()
+        digits = "".join(c for c in needle if c.isdigit())
+        by_name = {x.id for x in recent if needle in (x.name or "").lower() or needle in (x.email or "").lower()
+                   or (len(digits) >= 4 and digits in "".join(c for c in (x.phone or "") if c.isdigit()))}
         qry = qry.where(User.id.in_(list(by_contact | by_name) or [""]))
     total = db.scalar(select(func.count()).select_from(qry.subquery())) or 0
     rows = db.scalars(qry.order_by(User.created.desc()).offset((page - 1) * size).limit(size)).all()
@@ -1097,7 +1101,7 @@ def user_action(uid: str, body: dict, a: Admin = Depends(me), db: Session = Depe
             raise HTTPException(400, "Enter a valid email address.")
         if u.email and u.email_verified:
             raise HTTPException(409, "This account already has a verified email.")
-        if db.scalar(select(User).where(func.lower(User.email) == em, User.id != u.id)):
+        if db.scalar(select(User).where(User.email_ix == email_key(em), User.id != u.id)):
             raise HTTPException(409, "Another account already uses this email.")
         u.email, u.email_verified = em, False
         u.contact_changed, u.contact_changed_kind = now(), "email"

@@ -30,6 +30,7 @@ from webauthn.helpers.structs import (AuthenticatorSelectionCriteria, PublicKeyC
                                       UserVerificationRequirement)
 
 from . import messaging, passwords
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .models import AuthFlow, AuthSession, OtpCode, Passkey, User, now
 from .security import SECRET
@@ -239,9 +240,9 @@ def norm_id(s: str) -> tuple[str, str]:
 
 def find_user(db: Session, ident: str) -> User | None:
     kind, v = norm_id(ident)
-    u = db.scalar(select(User).where((User.email if kind == "email" else User.phone) == v))
+    u = db.scalar(select(User).where(((User.email_ix == email_key(v)) if kind == "email" else (User.phone_ix == phone_key(v)))))
     if not u and kind == "phone" and v:
-        u = db.scalar(select(User).where(User.recovery_phone == v))   # the backup mobile also gets sign-in codes
+        u = db.scalar(select(User).where(User.recovery_ix == phone_key(v)))   # the backup mobile also gets sign-in codes
     return u
 
 
@@ -548,7 +549,7 @@ def signup_start(body: Signup, request: Request, db: Session = Depends(get_db, s
         raise HTTPException(400, "Please enter your mobile number")
     if not email:
         raise HTTPException(400, "Please enter your email address")
-    if email and db.scalar(select(User.id).where(User.email == email)) or phone and db.scalar(select(User.id).where(User.phone == phone)):
+    if email and db.scalar(select(User.id).where(User.email_ix == email_key(email))) or phone and db.scalar(select(User.id).where(User.phone_ix == phone_key(phone))):
         raise HTTPException(409, "An account with this email or mobile already exists. Sign in instead.")
     issues = passwords.check(body.password, name, email or "", phone or "")
     n = passwords.pwned(body.password) if not issues else 0
@@ -582,7 +583,7 @@ def signup_verify(body: FlowCode, request: Request, response: Response, db: Sess
     f = get_flow(db, body.flow, "signup")
     d = f.data
     verify_code(db, d["target"], "signup", body)
-    if d["email"] and db.scalar(select(User.id).where(User.email == d["email"])) or d["phone"] and db.scalar(select(User.id).where(User.phone == d["phone"])):
+    if d["email"] and db.scalar(select(User.id).where(User.email_ix == email_key(d["email"]))) or d["phone"] and db.scalar(select(User.id).where(User.phone_ix == phone_key(d["phone"]))):
         raise HTTPException(409, "This account already exists. Sign in instead.")
     u = User(name=d["name"], email=d["email"], phone=d["phone"], pw_hash=d["pw"], pw_changed=now(),
              email_verified=d["kind"] == "email", phone_verified=d["kind"] == "phone",
@@ -802,7 +803,7 @@ def otp_create(body: NewAcct, request: Request, response: Response, db: Session 
             raise HTTPException(400, "Enter a valid mobile number")
         if mk != "phone":
             raise HTTPException(400, "Please enter your mobile number")
-        if db.scalar(select(User.id).where((User.phone == mv) | (User.recovery_phone == mv))):
+        if db.scalar(select(User.id).where((User.phone_ix == phone_key(mv)) | (User.recovery_ix == phone_key(mv)))):
             raise HTTPException(409, "This mobile number is linked to another account.")
         u = User(name=name, email=first, email_verified=True, phone=mv, phone_verified=False, pw_hash="", two_step=False)
         db.add(u)
@@ -1136,7 +1137,7 @@ def backup_start(body: ContactStart, request: Request, db: Session = Depends(get
         raise HTTPException(400, "Enter a 10-digit mobile number")
     if target == u.phone:
         raise HTTPException(400, "That's the number you sign in with. Add a different one.")
-    if db.scalar(select(User.id).where((User.phone == target) | (User.recovery_phone == target), User.id != u.id)):
+    if db.scalar(select(User.id).where((User.phone_ix == phone_key(target)) | (User.recovery_ix == phone_key(target)), User.id != u.id)):
         raise HTTPException(409, "This mobile number is linked to another account.")
     f = new_flow(db, "contact", 10, user_id=u.id, data={"kind": "phone2", "target": target})
     return {"flow": f.id, "sentTo": masked("phone", target), "channel": "phone", **send_code(request, db, target, "phone", "contact")}
@@ -1156,7 +1157,7 @@ def contact_start(body: ContactStart, request: Request, db: Session = Depends(ge
         raise HTTPException(400, "Mobile numbers can't get codes just now, so this one can't be verified yet. Codes come to your email.")
     if (kind == "email" and u.email == target and u.email_verified) or (kind == "phone" and u.phone == target and u.phone_verified):
         raise HTTPException(400, "This is already verified on your account.")
-    other = db.scalar(select(User.id).where((User.email if kind == "email" else User.phone) == target, User.id != u.id))
+    other = db.scalar(select(User.id).where(((User.email_ix == email_key(target)) if kind == "email" else (User.phone_ix == phone_key(target))), User.id != u.id))
     if other:
         raise HTTPException(409, "This " + ("email" if kind == "email" else "mobile number") + " is linked to another account.")
     f = new_flow(db, "contact", 10, user_id=u.id, data={"kind": kind, "target": target})
@@ -1173,13 +1174,13 @@ def contact_verify(body: FlowCode, request: Request, db: Session = Depends(get_d
     d = f.data
     verify_code(db, d["target"], "contact", body)
     if d["kind"] == "phone2":
-        if db.scalar(select(User.id).where((User.phone == d["target"]) | (User.recovery_phone == d["target"]), User.id != u.id)):
+        if db.scalar(select(User.id).where((User.phone_ix == phone_key(d["target"])) | (User.recovery_ix == phone_key(d["target"])), User.id != u.id)):
             raise HTTPException(409, "This is now linked to another account.")
         u.recovery_phone = d["target"]
         db.delete(f)
         return me_json(u)
-    col = User.email if d["kind"] == "email" else User.phone
-    if db.scalar(select(User.id).where(col == d["target"], User.id != u.id)):
+    match = (User.email_ix == email_key(d["target"])) if d["kind"] == "email" else (User.phone_ix == phone_key(d["target"]))
+    if db.scalar(select(User.id).where(match, User.id != u.id)):
         raise HTTPException(409, "This is now linked to another account.")
     old = u.email if d["kind"] == "email" else u.phone
     if d["kind"] == "email":
@@ -1361,7 +1362,7 @@ def google_signin(body: GoogleIn, request: Request, response: Response, db: Sess
     if not c:
         raise HTTPException(400, "Google could not confirm this account. Try again.")
     email = c["email"].strip().lower()
-    u = db.scalar(select(User).where(User.email == email))
+    u = db.scalar(select(User).where(User.email_ix == email_key(email)))
     new = False
     if u:
         if u.disabled:

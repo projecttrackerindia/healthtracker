@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from . import messaging
 from .auth import COOKIE, csrf, current_user, limit, need_user, norm_id  # noqa: F401
+from .fieldcrypt import email_key, phone_key
 from .db import get_db
 from .models import AuthSession, Household, HouseholdState, HouseholdStateHistory, Invite, User, now
 from .security import SECRET
@@ -245,7 +246,7 @@ def family_invite(body: InviteIn, request: Request, db: Session = Depends(get_db
     kind = ""
     if contact:
         kind, contact = norm_id(contact)
-        if db.scalar(select(User.id).where((User.email if kind == "email" else User.phone) == contact, User.household_id == h.id)):
+        if db.scalar(select(User.id).where(((User.email_ix == email_key(contact)) if kind == "email" else (User.phone_ix == phone_key(contact))), User.household_id == h.id)):
             raise HTTPException(409, "This person already has an account in your family.")
     # one live invite per profile
     for old in db.scalars(select(Invite).where(Invite.household_id == h.id, Invite.member_id == body.member_id, Invite.used == None)).all():  # noqa: E711

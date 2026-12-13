@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from .fieldcrypt import phone_key
 from .db import get_db
 from .models import (CatalogMed, CounterBill, Order, PartnerUser, Purchase, StockBatch, StockLevel, Store, StoreItem,
                      Supplier, User, now)
@@ -209,7 +210,7 @@ def customer(body: PhoneLookupIn, db: Session = Depends(get_db, scope="function"
     p = _phone10(body.phone)
     if not p:
         return {"app": False}
-    hit = db.scalar(select(User).where(User.phone.like(f"%{p}")))
+    hit = db.scalar(select(User).where(User.phone_ix == phone_key(p)))
     return {"app": bool(hit and hit.household_id)}
 
 
@@ -329,7 +330,7 @@ def make_bill(body: BillIn, db: Session = Depends(get_db, scope="function"), u: 
             _sync_item(db, s, sku)
     sent = False
     if body.sendToApp and b.phone:
-        hit = db.scalar(select(User).where(User.phone.like(f"%{b.phone}")))
+        hit = db.scalar(select(User).where(User.phone_ix == phone_key(b.phone)))
         if hit and hit.household_id:
             from .inbox import notify
             names = ", ".join(f"{ln['name']} × {ln['qty']}" for ln in out_lines)[:240]

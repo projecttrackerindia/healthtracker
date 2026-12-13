@@ -10,6 +10,7 @@ os.environ.setdefault("PWNED_CHECK", "0")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from api.fieldcrypt import email_key, phone_key  # noqa: E402
 import server  # noqa: E402
 from api import totp  # noqa: E402
 
@@ -48,7 +49,7 @@ def mobile_only():
     r = c.post("/api/v1/auth/signup/start", json={"name": "Ravi K", "email": f"{u}@example.com", "phone": phone, "password": "Zq!8vB#2mLp@9xT", "terms": True})
     assert c.post("/api/v1/auth/signup/verify", json={"flow": r.json()["flow"], "code": r.json()["demo"]}).status_code == 200
     with SessionLocal() as db:
-        row = db.query(User).filter(User.email == f"{u}@example.com").first()
+        row = db.query(User).filter(User.email_ix == email_key(f"{u}@example.com")).first()
         row.email, row.email_verified, row.phone_verified = "", False, True
         db.commit()
         return row.id, phone

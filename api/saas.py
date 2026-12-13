@@ -30,6 +30,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import flag_modified
 
+from .fieldcrypt import email_key
 from .db import get_db
 from .models import Admin, PartnerApplication, PartnerUser, Setting, Store, StoreInvoice, StorePlan, now
 
@@ -468,7 +469,7 @@ def public_router():
         email = body.email.strip().lower()
         if "@" not in email or "." not in email.split("@")[-1] or len(email) > 160:
             raise HTTPException(400, "Enter a working email address.")
-        if db.scalar(select(PartnerUser.id).where(func.lower(PartnerUser.email) == email)):
+        if db.scalar(select(PartnerUser.id).where(PartnerUser.email_ix == email_key(email))):
             raise HTTPException(409, "This email already has a partner sign-in. Sign in instead.")
         f = new_flow(db, "psignup", 30, data={"target": email})
         out = send_code(request, db, email, "email", "partner")
@@ -508,7 +509,7 @@ def public_router():
         if issues:
             raise HTTPException(400, issues[0])
         verify_code(db, email, "partner", FlowCode(flow=body.flow, code=body.code))
-        if db.scalar(select(PartnerUser.id).where(func.lower(PartnerUser.email) == email)):
+        if db.scalar(select(PartnerUser.id).where(PartnerUser.email_ix == email_key(email))):
             raise HTTPException(409, "This email already has a partner sign-in. Sign in instead.")
         cfg = config(db)
         s = Store(kind="hospital" if kind == "clinic" else kind, name=name[:120], address=body.address.strip()[:240], area=body.area.strip()[:80], city=city[:80], pin=body.pin.strip()[:12],
