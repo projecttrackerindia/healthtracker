@@ -5,3 +5,9 @@ date,slot,page,strategy,performance,seo,accessibility,best_practices,lcp_ms,cls,
 2026-12-13,morning,/lab-report-explained,desktop,100,100,95,100,428,0.024,0,
 2026-12-13,morning,/medicine-reminder-app,mobile,,100,94,,,,,performance run failed (NO_NAVSTART)
 2026-12-13,morning,/medicine-reminder-app,desktop,99,100,94,100,242,0.020,0,
+2026-12-14,morning,/,mobile,58,100,97,96,2505,0.000,206874,WebGL loop software-rendered without GPU (lab artefact for TBT)
+2026-12-14,morning,/,desktop,62,100,97,100,510,0.000,47648,PROTOCOL_TIMEOUT; WebGL loop software-rendered without GPU
+2026-12-14,morning,/family-health-records,mobile,100,100,100,100,856,0.000,0,
+2026-12-14,morning,/family-health-records,desktop,100,100,100,100,442,0.000,0,
+2026-12-14,morning,/pregnancy-week-by-week,mobile,100,100,100,100,1020,0.000,2,
+2026-12-14,morning,/pregnancy-week-by-week,desktop,100,100,100,100,453,0.000,0,

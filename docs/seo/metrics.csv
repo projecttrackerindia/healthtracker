@@ -2,3 +2,4 @@ date,slot,pages_ok,pages_failed,avg_ttfb_ms,home_perf_mobile,home_perf_desktop,h
 2026-12-13,morning,23,0,285,,,,,,,0,,,,,7
 2026-12-13,midday,23,0,276,,,,,,,0,23,3,0.1304,11.17,5
 2026-12-13,evening,26,0,281,,,,,,,0,23,3,0.1304,11.17,5
+2026-12-14,morning,26,0,282,,,,,,,0,39,5,0.1282,14.36,7

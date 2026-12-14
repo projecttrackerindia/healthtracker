@@ -68,7 +68,7 @@ SIGNUP = "/app?auth=signup"
 PAGES: dict[str, dict] = {
     "/lab-report-explained": {
         "nav": "Lab reports explained",
-        "title": "Lab Report Explained in Plain Words | Urban Health",
+        "title": "Blood Test Report Explained in Plain Words | Urban Health",
         "desc": "Photo or PDF of any blood test report in, plain words out. Urban Health checks every value against its range and shows it on the organ it belongs to.",
         "kicker": "Lab reports",
         "h1": "Your lab report, explained in plain words",
@@ -235,7 +235,7 @@ PAGES: dict[str, dict] = {
     },
     "/blood-donors": {
         "nav": "Blood donors",
-        "title": "Become a Blood Donor in Chennai | Urban Health",
+        "title": "Register as a Blood Donor in Chennai | Urban Health",
         "desc": "Turn on blood donor in your Medical ID. When a verified hospital or blood bank near you needs your group, you get a notice. Nothing is shared unless you offer.",
         "kicker": "Blood donation",
         "h1": "Be there when a hospital near you needs blood",
