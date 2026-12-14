@@ -1545,6 +1545,8 @@ def code_send(body: CodeSend, request: Request, db: Session = Depends(get_db, sc
     pf = get_flow(db, body.flow, _PARENT[body.kind][0])
     d = pf.data or {}
     purpose = d.get("purpose") or _PARENT[body.kind][1]
+    if body.kind == "otp" and d.get("new"):
+        purpose = "signup"   # a new number or email is verified against "signup" (otp_verify), so a resent code must be too
     if body.kind == "otp" and d.get("via") == "phone":   # a mobile number whose code goes to the account's email
         if pf.user_id and d.get("target"):
             send_code(request, db, d["target"], "email", purpose)

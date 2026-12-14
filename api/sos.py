@@ -90,13 +90,14 @@ def message(a: SosAlert, origin: str) -> str:
 
 def _email_html(a: SosAlert, origin: str) -> str:
     where = f'<p><a href="{maps_link(a.lat, a.lng)}" style="color:#2F5BFF">Open the location in Google Maps</a> · <a href="{directions_link(a.lat, a.lng)}" style="color:#2F5BFF">Directions</a></p>' if a.lat is not None else "<p>Location not available yet; the live page updates when it is.</p>"
-    return f"""<div style="font-family:Inter,Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#14151b">
+    from .mailbrand import wrap
+    return wrap("Emergency alert", f"""<div>
 <div style="background:#E11D48;color:#fff;border-radius:14px;padding:18px 20px"><p style="margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85">Emergency</p><p style="margin:6px 0 0;font-size:22px;font-weight:700">{html.escape(a.name)} needs help</p></div>
 <p style="font-size:16px;margin:18px 0 6px"><a href="{origin}/sos/{a.token}" style="display:inline-block;background:#14151b;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:600">Open the live page</a></p>
 {where}
 <p style="white-space:pre-line;background:#f4f5f9;border-radius:12px;padding:14px;font-size:14px">{html.escape(a.data.get('summary') or '')}</p>
 {f'<p>Call them: <a href="tel:{html.escape(a.data["phone"])}">{html.escape(a.data["phone"])}</a></p>' if a.data.get("phone") else ''}
-<p style="color:#6b7080;font-size:12px">Sent by {APP} SOS at {datetime.fromtimestamp(a.created, timezone.utc).astimezone().strftime('%d %b %Y, %H:%M')}. Call 112 if you are near them.</p></div>"""
+<p style="color:#6b7080;font-size:12px">Sent by {APP} SOS at {datetime.fromtimestamp(a.created, timezone.utc).astimezone().strftime('%d %b %Y, %H:%M')}. Call 112 if you are near them.</p></div>""", preheader=f"{a.name} pressed SOS. Open the live page for their location.")
 
 
 def _digits(x: str) -> str:
