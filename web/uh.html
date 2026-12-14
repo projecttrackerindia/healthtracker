@@ -5887,7 +5887,7 @@ function stepHead(n){const done=n>4;return`<div class="sth"><span>${done?'Almost
 function stepImg(){return'<img class="stimg" src="/brand/auth-blue.webp" alt="" width="52" height="66">'}
 /* mob: mobile numbers can get codes. Off on the live server since 7 Dec 2026 (no SMS route yet): an email creates the account,
    and a mobile number signs in with a code sent to the email on its account. Turns back on with the server's PHONE_CODES=1. */
-async function authPage(mode){mode=mode||'signin';try{localStorage.removeItem('uh-act')}catch(_){}const cfg=await authCfg(),mob=cfg.phoneCodes!==false&&!!cfg.sms;
+async function authPage(mode){mode=mode||'signin';if(doorOn())return doorPage();try{localStorage.removeItem('uh-act')}catch(_){}const cfg=await authCfg(),mob=cfg.phoneCodes!==false&&!!cfg.sms;
  const su=mode==='signup';document.body.dataset.uhstep=su?'s1':'signin';mode='signin';{const pkOK=!!window.PublicKeyCredential&&!su,keep=su||!!sessionStorage.getItem('uh-id')||!pkOK;
  authShell(`${su?stepHead(1):''}<img src="/brand/svg/user-logo.svg" alt="Urban Health" height="32" style="margin:10px 0 24px"><div class="alogo"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#fff"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h.4" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#fff"/></svg>Urban Health</div>${su?(mob?`<h1 class="big">${stepImg()}Verify your mobile number</h1><p class="line">So only you can open your family’s records. We send a 6-digit code.</p>`:`<h1 class="big">${stepImg()}Verify your email</h1><p class="line">So only you can open your family’s records. We email you a 6-digit code.</p>`):`<h1 class="big"><span class="amb">Your family's health, on one body.</span><span class="adk">Sign in</span></h1><p class="line"><span class="amb">Reports, medicines and doctors for everyone you look after.</span><span class="adk">Use a passkey, or your mobile number or email.</span></p>`}<i class="aspc" aria-hidden="true"></i>
  ${pkOK?`<button class="btn pri" style="width:100%;margin-top:18px" id="pkb" data-onclick="passkeyLogin()">${ic(I.lock,'#fff',20)}Sign in with passkey</button>`:''}
@@ -5907,6 +5907,68 @@ async function authPage(mode){mode=mode||'signin';try{localStorage.removeItem('u
    if(su&&mob&&!ph){b.disabled=false;return toast('Enter a mobile number to create your account')}
    if(su&&!mob&&ph){b.disabled=false;return toast('Enter your email to create your account')}
    const r=await API('/api/v1/auth/otp/start',{json:{id,purpose:'signin',method:ph&&cfg.rsms?'rsms':'code'}});r.id=id;return r.rsms?rsmsPage('otp',r):codePage('otp',r)}}catch(err){toast(err.message)}finally{b.disabled=false}}}
+/* ===== One door (blueprint UH-01, 14 Dec 2026). One mobile number is the key: new or returning, it is the same page.
+   Behind a switch while it is tried: /app?door=1 turns it on for this browser, ?door=0 turns it off. The server calls
+   are the same ones the older pages use (otp/start, otp/verify, otp/create), so nothing about who may sign in changes.
+   Passkey, Google, email and password are one tap away under "Another way in". ===== */
+function doorOn(){try{const q=new URLSearchParams(location.search).get('door');if(q==='1')localStorage.setItem('uh-door','1');if(q==='0')localStorage.removeItem('uh-door');return localStorage.getItem('uh-door')==='1'}catch(_){return false}}
+const DOORMARK='<svg viewBox="0 0 220 220" width="188" height="188" aria-hidden="true"><defs><linearGradient id="drnk" x1="0" x2="1"><stop offset="0" stop-color="#2B2E34"/><stop offset=".5" stop-color="#8A9099"/><stop offset="1" stop-color="#2B2E34"/></linearGradient><radialGradient id="drgl"><stop offset="0" stop-color="#2F5BFF" stop-opacity=".8"/><stop offset="1" stop-color="#2F5BFF" stop-opacity="0"/></radialGradient></defs><circle cx="110" cy="110" r="108" fill="none" stroke="#24262B"/><circle cx="110" cy="110" r="78" fill="none" stroke="#24262B"/><rect x="62" y="22" width="96" height="176" rx="48" fill="url(#drnk)"/><rect x="75" y="35" width="70" height="150" rx="35" fill="#0E0F11"/><circle cx="110" cy="110" r="32" fill="url(#drgl)"/><path d="M103 100v20h7v-9" fill="none" stroke="#F2F3F5" stroke-width="4.5" stroke-linecap="round"/><path d="M110 110h3l3-5 3 10 3-5h3" fill="none" stroke="#2F5BFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function doorShell(inner){layer(`<div class="page door" style="left:0"><div class="drw">${inner}</div></div>`)}
+async function doorPage(){const cfg=await authCfg(),mob=cfg.phoneCodes!==false&&!!cfg.sms,pkOK=!!window.PublicKeyCredential;let em=!mob;document.body.dataset.uhstep='signin';
+ const saved=(()=>{try{return sessionStorage.getItem('uh-id')||''}catch(_){return''}})();if(saved&&!isPhoneId(saved))em=true;
+ doorShell(`<div class="drart">${DOORMARK}</div><p class="dreb" data-noi18n>URBAN HEALTH</p>
+ <h1 class="drh" id="drh"></h1><p class="drl" id="drl"></p>${inviteCard()}
+ <form id="af" class="drf"><label class="drsr" for="drid" id="drlab"></label><div class="drin"><span id="drcc" data-noi18n>+91</span><i id="drbar"></i><input id="drid" name="id" required></div>
+ <button class="drgo" id="ab">Continue</button></form>
+ <button class="drmore" id="drm" aria-expanded="false">Another way in</button>
+ <div id="drx" hidden>${pkOK?'<button class="drop" id="drpk">Face ID, fingerprint or passkey</button>':''}<button class="drop" id="drsw"></button><button class="drop" id="drpw">Use my password</button>
+ <div id="gwrap" style="display:none"><div id="gbtn" style="display:flex;justify-content:center;margin-top:12px;min-height:44px"></div></div></div>
+ ${window.UHL?`<div class="drlang">${['en','ta','te','hi'].map(l=>`<button class="${UHL.get()===l?'on':''}" lang="${l}" data-l="${l}" data-noi18n>${UHL.names[l]}</button>`).join('')}</div>`:''}`);
+ const i=$('#drid'),T=x=>window.UHL&&UHL.t?UHL.t(x):x;
+ const paint=()=>{$('#drh').textContent=em?'Your email is the key.':'One number. That’s the key.';$('#drl').textContent='New or returning, it is the same door. No password to remember.';
+  $('#drlab').textContent=em?'Email':'Mobile number';$('#drcc').hidden=$('#drbar').hidden=em;i.type=em?'email':'tel';i.inputMode=em?'email':'tel';i.autocomplete=em?'email':'tel';i.placeholder=em?'name@gmail.com':'98765 43210';
+  $('#drsw').textContent=em?'Use my mobile number':'Use my email';$('#drsw').hidden=em&&!mob};
+ paint();i.value=saved&&(isPhoneId(saved)!==em)?saved.replace(/^\+91\s*/,''):'';setTimeout(()=>i.focus(),250);
+ $('#drm').onclick=()=>{const x=$('#drx'),o=x.hidden;x.hidden=!o;$('#drm').setAttribute('aria-expanded',String(o));if(o)googleInit()};
+ $('#drsw').onclick=()=>{em=!em;i.value='';paint();i.focus()};$('#drpw').onclick=()=>pwPage(i.value);{const pk=$('#drpk');if(pk)pk.onclick=()=>passkeyLogin()}
+ document.querySelectorAll('.drlang button').forEach(b=>b.onclick=()=>{UHL.set(b.dataset.l);doorPage()});
+ $('#af').onsubmit=async e=>{e.preventDefault();const b=$('#ab'),id=i.value.trim();if(!em&&id.replace(/\D/g,'').length<10)return toast('Enter your 10-digit mobile number');
+  b.disabled=true;try{try{sessionStorage.setItem('uh-id',id)}catch(_){}const ph=isPhoneId(id);
+   const r=await API('/api/v1/auth/otp/start',{json:{id,purpose:'signin',method:ph&&cfg.rsms?'rsms':'code'}});r.id=id;return r.rsms?rsmsPage('otp',r):codePage('otp',r)}catch(err){toast(err.message)}finally{b.disabled=false}}}
+/* the code: six boxes that fill themselves, and the route the code is taking, shown instead of explained */
+function doorCode(r){const ch=r.channel||r.ch,mail=ch==='email'||r.viaEmail,wa=ch==='phone'&&!!r.wa;
+ const rt=(on,name,st)=>`<div class="drrt${on?' on':''}"><i></i><span>${name}</span><small>${st}</small></div>`;
+ doorShell(`<button class="drback" id="drb" aria-label="Change number">${ic('<path d="M15 6l-6 6 6 6"/>','#F2F3F5',20)}</button><p class="drto" data-noi18n>${esc(r.sentTo||'')}</p>
+ <h1 class="drh">Code sent.</h1><p class="drl">${mail?'Check your email. Look in spam if it is not there.':wa?'Tap Copy code in WhatsApp, then paste it here.':'It fills in by itself from the message.'}</p>
+ <form id="cf"><div class="dro6" id="o6">${[0,1,2,3,4,5].map(k=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${k+1}" ${k?'':'autocomplete="one-time-code"'} value="${esc((r.demo||'')[k]||'')}">`).join('')}</div><button class="drgo" id="cfb" hidden>Verify</button></form>
+ <p class="dreb" style="margin-top:30px">Route of your code</p>
+ <div class="drrts">${ch==='phone'?rt(!mail,wa?'WhatsApp':'Text message','Sent')+(wa?rt(false,'Email, if one is saved','If it does not arrive'):''):rt(true,'Email','Sent')}</div>
+ <div class="drrow"><span id="rsd">Send again in <b>0:45</b></span><button id="rsn" class="drlk" hidden>Send again</button>${wa?'<button id="toem" class="drlk">Send to my email</button>':''}</div>
+ ${ch==='phone'?`<label class="drwa"><input type="checkbox" id="wao"><span>Also send reminders and order updates on WhatsApp. You can turn this off in Settings.</span></label>`:''}
+ <p class="drfoot">The code works once, for 10 minutes. Urban Health never asks for it on a call.</p><button class="drlk" id="otho" style="align-self:center">Another way in</button>`);
+ const bx=[...document.querySelectorAll('#o6 input')],fill=v=>{const d=String(v).replace(/\D/g,'').slice(0,6).split('');bx.forEach((b,k)=>{b.value=d[k]||'';b.classList.toggle('f',!!b.value)});bx[Math.min(d.length,5)].focus();if(d.length===6)$('#cf').requestSubmit()};
+ bx.forEach((b,k)=>{b.classList.toggle('f',!!b.value);b.oninput=()=>{if(b.value.length>1)return fill(b.value);b.value=b.value.replace(/\D/g,'');b.classList.toggle('f',!!b.value);if(b.value&&k<5)bx[k+1].focus();if(bx.every(x=>x.value))$('#cf').requestSubmit()};
+  b.onkeydown=e=>{if(e.key==='Backspace'&&!b.value&&k)bx[k-1].focus()};b.onpaste=e=>{e.preventDefault();fill((e.clipboardData||window.clipboardData).getData('text'))}});
+ setTimeout(()=>bx[0]&&bx[0].focus(),200);
+ try{if('OTPCredential' in window&&ch==='phone'){const ac=new AbortController();$('#cf').addEventListener('submit',()=>ac.abort(),{once:true});navigator.credentials.get({otp:{transport:['sms']},signal:ac.signal}).then(o=>{if(o&&o.code)fill(o.code)}).catch(()=>{})}}catch(_){}
+ let t=45;const tm=setInterval(()=>{const el=$('#rsd'),rb=$('#rsn');if(!el)return clearInterval(tm);if(--t<=0){clearInterval(tm);el.hidden=true;if(rb)rb.hidden=false}else el.querySelector('b').textContent='0:'+String(t).padStart(2,'0')},1000);
+ $('#drb').onclick=()=>doorPage();$('#otho').onclick=()=>codePage('otp',{...r,legacy:1});
+ $('#rsn').onclick=async()=>{const rb=$('#rsn');rb.disabled=true;try{const s=await API('/api/v1/auth/code/send',{json:{flow:r.flow,kind:'otp'}});toast('A new code is on its way');codePage('otp',{...r,...s})}catch(e){toast(e.message);rb.disabled=false}};
+ {const te=$('#toem');if(te)te.onclick=async()=>{te.disabled=true;try{const s=await API('/api/v1/auth/code/send',{json:{flow:r.flow,kind:'otp',to:'email'}});toast('Sent to '+(s.sentTo||'your email'));codePage('otp',{...r,...s,wa:false})}catch(e){toast(e.message);te.disabled=false}}}
+ $('#cf').onsubmit=async e=>{e.preventDefault();const code=bx.map(x=>x.value).join('');if(code.length<6)return toast('Enter all 6 digits');bx.forEach(x=>x.disabled=true);
+  try{const body={flow:r.flow,code};{const w=$('#wao');if(w&&w.checked)body.wa=true}const out=await API('/api/v1/auth/otp/verify',{json:body});return afterProof('otp',r,out)}
+  catch(err){toast(err.message);bx.forEach(x=>{x.disabled=false;if(/expired|too many|not right/i.test(err.message)){x.value='';x.classList.remove('f')}});bx[0].focus()}}}
+/* a new number: creating the account is one question. A backup way in is offered, never demanded. */
+function doorName(out){const em=out.channel==='email';
+ doorShell(`<p class="dreb" style="margin-top:12px"><span data-noi18n>${esc(out.email||out.phone||'')}</span> · Verified</p>
+ <h1 class="drh">One question. What’s your name?</h1><p class="drl">That is all we need. Family, reports and Google can be added any time, from inside.</p>
+ <form id="naf" class="drf" style="margin-top:22px"><label class="drsr" for="drnm">Your name</label><div class="drin"><input id="drnm" name="name" autocomplete="name" required minlength="2" placeholder="Full name"></div>
+ ${em?`<label class="drsr" for="drbk">Your mobile number</label><div class="drin" style="margin-top:10px"><span data-noi18n>+91</span><i></i><input id="drbk" name="backup" required autocomplete="tel" inputmode="tel" placeholder="98765 43210"></div><p class="drhint">For SOS calls and family invites.</p>`:`<input type="hidden" name="backup" value="">`}
+ <label class="drwa" style="margin-top:16px"><input type="checkbox" name="terms" required><span>I am 18 or older and agree to the <a href="/terms" target="_blank" rel="noopener">terms</a> and <a href="/privacy" target="_blank" rel="noopener">privacy policy</a></span></label>
+ <button class="drgo" id="nab">Open my body</button></form><p class="drfoot">Your records are encrypted. Only you and the people you invite can see them.</p>`);
+ const f=$('#naf');setTimeout(()=>f.name.focus(),200);f.onsubmit=async e=>{e.preventDefault();const b=$('#nab');b.disabled=true;
+  try{const r=await API('/api/v1/auth/otp/create',{json:{flow:out.newAccount,name:f.name.value,backup:f.backup.value,terms:f.terms.checked}});
+   if(r.verifyNext)return codePage('contact',{...r.verifyNext,ch:r.verifyNext.channel,backup:1});return authDone(true)}catch(err){b.disabled=false;toast(err.message)}}}
 /* Password sign-in, with "Forgot password?" (a text or a code, then a new password) */
 function pwPage(id){id=String(id||sessionStorage.getItem('uh-id')||'').trim();
  authShell(`${AUTHBACK("authPage('signin')")}<h1 class="big">Your password</h1>
@@ -5928,7 +5990,7 @@ async function afterProof(kind,r,out){if(out&&out.reset)return newPwPage(out.res
 
 /* Board "Welcome": a new mobile number makes the account. The code already proved the number; now a name, and a gentle
    offer of a backup way in, so a lost or changed SIM never locks a family out of its records. */
-function newAcctPage(out){authShell(`<img src="/brand/svg/user-logo.svg" alt="Urban Health" height="32" style="margin:10px 0 24px"><div class="alogo"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#fff"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h.4" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#fff"/></svg>Urban Health</div>
+function newAcctPage(out){if(doorOn())return doorName(out);authShell(`<img src="/brand/svg/user-logo.svg" alt="Urban Health" height="32" style="margin:10px 0 24px"><div class="alogo"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M21.5 15a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V37.5H13a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4h8.5z" fill="#fff"/><path d="M32 32h5l3.2-8 4.6 16 3.2-8h.4" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55.2" cy="32" r="3.3" fill="#fff"/></svg>Urban Health</div>
  <p class="eyebrow" style="color:var(--blue)">${esc(out.email||out.phone||'')} · VERIFIED</p><h1 class="big">Nice to meet you</h1><p class="line">What should we call you? Your family sees this name.</p>
  <form id="naf" style="margin-top:18px"><label class="sub" style="display:block">Your name<input class="inp2" name="name" autocomplete="name" required minlength="2" placeholder="Full name" style="display:block;width:100%;margin-top:6px"></label>
  ${out.channel==='email'?`<label class="sub" style="display:block;margin-top:16px">Your mobile number<input class="inp2" name="backup" required autocomplete="tel" inputmode="tel" placeholder="98765 43210" style="display:block;width:100%;margin-top:6px"></label>
@@ -6143,7 +6205,7 @@ async function rsmsPage(kind,r,again){let t;try{t=await API('/api/v1/auth/rsms/s
 function rsVis(){const P=RSP;if(!document.hidden&&P&&P.state==='send'&&matchMedia('(pointer:coarse)').matches){P.state='wait';P.draw();P.poll()}}
 function rsStop(){if(RSP){clearInterval(RSP.timer);RSP=null}document.removeEventListener('visibilitychange',rsVis)}
 async function codeInstead(kind,r){try{const s=await API('/api/v1/auth/code/send',{json:{flow:r.flow,kind}});return codePage(kind,{...r,...s,channel:s.channel||r.channel})}catch(e){toast(e.message);return codePage(kind,{...r})}}
-async function codePage(kind,r){rsStop();if(r.firebase){toast('Sending a code to '+(r.sentTo||r.phone)+'…');try{await fbSend(r.phone)}catch(e){return toast(e.message||'Could not send the code')}}
+async function codePage(kind,r){rsStop();if(doorOn()&&kind==='otp'&&!r.firebase&&!r.reset&&!r.legacy&&(r.channel||r.ch)!=='app')return doorCode(r);if(r.firebase){toast('Sending a code to '+(r.sentTo||r.phone)+'…');try{await fbSend(r.phone)}catch(e){return toast(e.message||'Could not send the code')}}
  const ch=r.channel||r.ch,steps=kind==='signup'||kind==='contact'?`<div class="steps3">${[1,2,3].map(k=>`<i class="${k<=(kind==='contact'?3:2)?'on':''}"></i>`).join('')}</div>`:'';
  authShell(`${kind==='contact'||kind==='step'?'':AUTHBACK(kind==='signup'?"authPage('signup')":"authPage('signin')")}${steps}
  <h1 class="big">${kind==='signup'||kind==='contact'?(ch==='phone'?'Verify your mobile':'Verify your email'):r.reset?'Reset your password':'Enter the code'}</h1>
@@ -7444,6 +7506,40 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
   else box.textContent=v.length<12?`${12-v.length} more characters`:'';}
  const sb=f.querySelector('button.btn.pri,button[type=submit]');if(sb&&f.querySelector('#pwr')){sb.disabled=!!fails||pw.value.length<12;sb.style.opacity=sb.disabled?.45:1}},true);
 </script>
+<style id="door">
+/* One door (blueprint UH-01): graphite ground, one field, one button. Blue marks only what can be pressed. */
+#layer .page.door,.page.door{background:#0E0F11!important;color:#F2F3F5;overflow-y:auto;overflow-x:hidden;left:0;animation:fade .2s both;box-shadow:none}
+.drw{box-sizing:border-box;max-width:440px;min-height:100%;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.drart{display:flex;justify-content:center;margin:8px 0 22px}
+.dreb{margin:0;font:500 11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#9EA3AB}
+.page.door h1.drh{margin:10px 0 0;font:300 38px/1.08 Inter,system-ui,sans-serif!important;font-weight:300!important;letter-spacing:-.025em;color:#F2F3F5}
+.drin input#drnm{font:500 20px Inter,system-ui,sans-serif}
+.drl{margin:10px 0 0;font-size:15px;line-height:1.5;color:#B9BDC4}
+.drf{display:flex;flex-direction:column;margin-top:26px}
+.drsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.drin{height:68px;border-radius:22px;background:#F2F3F5;display:flex;align-items:center;padding:0 20px;gap:14px}
+.drin span{font:500 20px ui-monospace,Menlo,Consolas,monospace;color:#5A5F68}.drin i{width:1px;height:28px;background:#C4C8CE}
+.drin input{flex:1;min-width:0;border:0;background:transparent;font:500 22px ui-monospace,Menlo,Consolas,monospace;color:#0E0F11;outline:none;padding:0}
+.drin:focus-within{box-shadow:0 0 0 3px #2F5BFF}
+.drgo{height:60px;margin-top:12px;border-radius:20px;border:0;background:#2F5BFF;color:#fff;font:400 20px Jost,Inter,system-ui,sans-serif;cursor:pointer}.drgo:disabled{opacity:.55}.drgo:focus-visible,.drop:focus-visible,.drlk:focus-visible,.drmore:focus-visible,.drback:focus-visible{outline:3px solid #8FA5FF;outline-offset:2px}
+.drmore,.drlk{min-height:44px;margin-top:6px;border:0;background:transparent;color:#8FA5FF;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+#drx{display:flex;flex-direction:column;gap:8px;margin-top:4px}#drx[hidden]{display:none}
+.drop{min-height:52px;border-radius:16px;border:1px solid #2E3036;background:transparent;color:#F2F3F5;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.drlang{display:flex;justify-content:center;gap:6px;margin-top:auto;padding-top:22px;flex-wrap:wrap}.drlang button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #2E3036;background:transparent;color:#B9BDC4;font-size:14px;cursor:pointer}.drlang button.on{background:#F2F3F5;color:#0E0F11;border-color:#F2F3F5}
+.page.door .ucard{margin-top:16px}
+.drback{width:44px;height:44px;border-radius:22px;border:1px solid #2E3036;background:transparent;display:grid;place-items:center;cursor:pointer}
+.drto{margin:18px 0 0;font:500 14px ui-monospace,Menlo,Consolas,monospace;color:#B9BDC4}
+.dro6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}
+.dro6 input{height:64px;min-width:0;border-radius:16px;border:1px solid #2E3036;background:transparent;color:#F2F3F5;text-align:center;font:500 28px ui-monospace,Menlo,Consolas,monospace;outline:none;padding:0}
+.dro6 input:focus{border:2px solid #2F5BFF}.dro6 input.f{background:#F2F3F5;color:#0E0F11;border-color:#F2F3F5}
+.drrts{margin-top:10px}.drrt{display:flex;align-items:center;gap:14px;min-height:44px;font-size:15px;color:#9EA3AB}.drrt i{width:12px;height:12px;border-radius:6px;border:1px solid #9EA3AB;box-sizing:border-box;flex:none}.drrt span{flex:1}.drrt small{font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.drrt.on{color:#F2F3F5}.drrt.on i{background:#2F5BFF;border-color:#2F5BFF}.drrt.on small{color:#8FA5FF}
+.drrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:8px;font-size:14px;color:#9EA3AB}.drrow .drlk{margin:0}
+.drwa{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.45;color:#B9BDC4}.drwa input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#2F5BFF}.drwa a{color:#8FA5FF}
+.drhint{margin:8px 4px 0;font-size:13px;color:#9EA3AB}
+.drfoot{margin:22px 0 0;font-size:13px;line-height:1.5;color:#9EA3AB}
+@media (prefers-reduced-motion:reduce){.page.door{animation:none}}
+</style>
 <style id="auth2">
 /* ===== Sign-in and create account, Brand blue (approved Nov 2026). Last in the page so it wins over the older auth rules. */
 #layer .page.auth,body .page.auth{background:#FBFBFD!important}
