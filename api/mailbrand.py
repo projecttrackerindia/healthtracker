@@ -1,4 +1,7 @@
-"""Branded email layout (13 Dec 2026): every email Urban Health sends uses this one frame.
+"""Email layout (14 Dec 2026): every email Urban Health sends uses this one plain frame.
+
+Design rule (blueprint UH-06): the thing the reader came for comes first, then nothing. No banners, no tinted boxes,
+no marketing. A sign-in code is never put in the subject or the preview line, so a locked phone shows nothing useful.
 
 Email clients are not browsers: no SVG (Gmail drops it), no external CSS, no flexbox. So this is table layout with inline
 styles, a PNG logo served from urbanhealth.in (with alt text styled as the wordmark, for clients that block images until
@@ -31,45 +34,38 @@ def button(label: str, url: str) -> str:
 
 
 def code_block(code: str) -> str:
-    """The six digits, large and spaced, each in its own box; selectable as one number."""
-    cells = "".join(f'<td style="padding:0 4px"><div style="width:44px;height:56px;line-height:56px;text-align:center;border:1px solid {LINE};'
-                    f'border-radius:12px;background:#F7F9FF;font:700 28px/56px ui-monospace,Menlo,Consolas,monospace;color:{INK}">{esc(c)}</div></td>'
-                    for c in str(code))
-    return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 8px"><tr>{cells}</tr></table>'
-            f'<p style="margin:0;font:13px/1.5 {FONT};color:{MUTED}">Or copy: <b style="color:{INK};letter-spacing:.08em">{esc(code)}</b></p>')
+    """The code, as one large number. Nothing around it: it is the only thing the reader came for."""
+    return (f'<p style="margin:4px 0 18px;font:700 40px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:{INK}">'
+            f'{esc(code)}</p>')
 
 
 def note(text: str, tone: str = "info") -> str:
-    bg, bd = {"info": ("#F2F5FF", "#D9E2FF"), "warn": ("#FFF7ED", "#FED7AA"), "ok": ("#ECFDF3", "#BBF7D0")}.get(tone, ("#F2F5FF", "#D9E2FF"))
-    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0"><tr>'
-            f'<td style="background:{bg};border:1px solid {bd};border-radius:12px;padding:12px 14px;font:13px/1.55 {FONT};color:{INK}">{text}</td></tr></table>')
+    """A plain second paragraph. No tinted boxes: colour is kept for what can be acted on."""
+    return f'<p style="margin:14px 0 0;font:14px/1.6 {FONT};color:{MUTED}">{text}</p>'
 
 
-def wrap(title: str, body_html: str, preheader: str = "", footer_note: str = "") -> str:
-    """The full email: logo header, white card with the message, and the footer."""
+def wrap(title: str, body_html: str, preheader: str = "", footer_note: str = "", lead: str = "") -> str:
+    """The full email: small logo, then `lead` (a code goes here, before any words), the title, the message, one line of sender."""
     base = _base()
-    logo = (f'<img src="{base}/brand/png/user-logo.png" width="168" height="32" alt="Urban Health" '
-            f'style="display:block;border:0;outline:none;height:32px;width:168px;font:700 20px {FONT};color:{BLUE}">')
+    logo = (f'<img src="{base}/brand/png/user-logo.png" width="126" height="24" alt="Urban Health" '
+            f'style="display:block;border:0;outline:none;height:24px;width:126px;font:700 16px {FONT};color:{INK}">')
     pre = (f'<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">{esc(preheader)}'
            + "&#847;&zwnj;&nbsp;" * 40 + "</div>") if preheader else ""
-    extra = f'<p style="margin:0 0 8px">{footer_note}</p>' if footer_note else ""
+    extra = f'<p style="margin:0 0 6px">{footer_note}</p>' if footer_note else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>{esc(title)}</title></head>
-<body style="margin:0;padding:0;background:{PAGE};-webkit-text-size-adjust:100%">{pre}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PAGE}" style="background:{PAGE}"><tr><td align="center" style="padding:28px 12px">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
-  <tr><td style="padding:4px 8px 18px"><a href="{base}" style="text-decoration:none">{logo}</a></td></tr>
-  <tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid {LINE};border-radius:20px;padding:32px 28px;font:15px/1.6 {FONT};color:{INK}">
-   <h1 style="margin:0 0 12px;font:700 22px/1.3 {FONT};color:{INK}">{esc(title)}</h1>
+<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%">{pre}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"><tr><td align="center" style="padding:32px 20px">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
+  <tr><td style="padding:0 0 28px"><a href="{base}" style="text-decoration:none">{logo}</a></td></tr>
+  <tr><td style="font:16px/1.6 {FONT};color:{INK}">
+   {lead}<h1 style="margin:0 0 10px;font:600 18px/1.35 {FONT};color:{INK}">{esc(title)}</h1>
    {body_html}
   </td></tr>
-  <tr><td style="padding:20px 10px 8px;font:12px/1.6 {FONT};color:{MUTED};text-align:center">
-   {extra}<p style="margin:0 0 6px"><b style="color:{INK}">Urban Health</b> · your family's health, on one body · Chennai, India</p>
-   <p style="margin:0 0 6px">Records are encrypted and stored in India. We never ask for a code or password on a call.</p>
-   <p style="margin:0"><a href="{base}/app" style="color:{BLUE};text-decoration:none">Open the app</a> &nbsp;·&nbsp;
-   <a href="{base}/privacy" style="color:{BLUE};text-decoration:none">Privacy</a> &nbsp;·&nbsp;
-   <a href="mailto:support@urbanhealth.in" style="color:{BLUE};text-decoration:none">support@urbanhealth.in</a></p>
+  <tr><td style="padding:28px 0 0;border-top:0;font:12px/1.6 {FONT};color:{MUTED}">
+   <div style="height:1px;background:{LINE};margin:0 0 16px;font-size:0;line-height:0">&nbsp;</div>
+   {extra}<p style="margin:0">Urban Health, Chennai · <a href="mailto:support@urbanhealth.in" style="color:{MUTED}">support@urbanhealth.in</a></p>
   </td></tr>
  </table>
 </td></tr></table></body></html>"""

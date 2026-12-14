@@ -111,15 +111,14 @@ def _html(code: str, purpose: str) -> str:
             "partner": "sign in to the Urban Health partner portal", "contact": "confirm this address on your account"}.get(purpose, "sign in")
     title = {"signup": "Welcome to Urban Health", "reset": "Reset your password", "verify": "Confirm your email", "contact": "Confirm your email",
              "partner": "Your partner portal code"}.get(purpose, "Your sign-in code")
-    body = (f'<p style="margin:0">Use this code to {what}. It works for <b>10 minutes</b>.</p>' + code_block(code)
-            + note("<b>Keep this code to yourself.</b> Urban Health staff will never call or message you for it. "
-                   "If you did not ask for a code, ignore this email. Nobody can sign in without it.", "warn"))
-    return wrap(title, body, preheader=f"{code} is your code. It works for 10 minutes.")
+    body = (f'<p style="margin:0">Use it to {what}. It works once, for 10 minutes.</p>'
+            + note("Nobody from Urban Health will ever ask you for this code. If you did not ask for it, ignore this email."))
+    return wrap(title, body, preheader="It works once, for 10 minutes. Keep it to yourself.", lead=code_block(code))
 
 
 def send_email(to: str, code: str, purpose: str) -> None:
     sender = os.getenv("MAIL_FROM", f"{APP} <no-reply@urbanhealth.in>")
-    subject = f"{code} is your {APP} code"
+    subject = f"Your {APP} code"   # never the code itself: subjects show on locked phones
     text = f"Your {APP} code is {code}. It expires in 10 minutes. Never share it with anyone."
     if _use_resend():
         req = urllib.request.Request("https://api.resend.com/emails", method="POST",
