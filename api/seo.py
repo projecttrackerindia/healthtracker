@@ -68,7 +68,7 @@ SIGNUP = "/app?auth=signup"
 PAGES: dict[str, dict] = {
     "/lab-report-explained": {
         "nav": "Lab reports explained",
-        "title": "Lab Report Explained in Plain Words | Urban Health",
+        "title": "Blood Test Report Explained in Plain Words | Urban Health",
         "desc": "Photo or PDF of any blood test report in, plain words out. Urban Health checks every value against its range and shows it on the organ it belongs to.",
         "kicker": "Lab reports",
         "h1": "Your lab report, explained in plain words",
@@ -118,6 +118,8 @@ PAGES: dict[str, dict] = {
         "sections": [
             ("One record for each person", "<p>Add yourself, your partner, your parents and your children. Each person gets their own record: reports, medicines, and for children, height and vaccines. "
              "Everyone you love in one app, without mixing up whose report is whose.</p>"),
+            ("A health record for your child", "<p>A child's record keeps the vaccine schedule and a growth chart that follow their age. Add the vaccines already given, and the app shows what is due now or "
+             "to catch up on. Take it to the doctor with the rest of your child's reports and medicines.</p>"),
             ("Reports you can actually read", "<p>Every lab report you add is read and explained in plain words, and its values are followed over time. "
              "<a href=\"/lab-report-explained\">See how lab reports are explained</a>.</p>"),
             ("Medicines and reminders", "<p>Medicines are read straight from the prescription and turned into reminders for whoever takes them. "
@@ -130,11 +132,13 @@ PAGES: dict[str, dict] = {
         ],
         "faq": [
             ("Can I keep records for my parents and children?", "Yes. Each family member gets their own record. Adults can have their own sign-in and decide what they share with the family."),
+            ("Can I keep my child's vaccine record in the app?", "Yes. A child's record has a vaccine schedule and growth chart that follow their age. Add the vaccines already given, and the app shows which are due or to catch up on. It does not replace your child's doctor."),
             ("Is my family's health data safe?", "Each person owns their record and chooses who sees it. Records are stored in India, and you can delete your account and data at any time."),
             ("What does it cost?", "Nothing. Urban Health is free for families."),
             ("Does it work on Android and iPhone?", "Yes. There is an Android app, and Urban Health also runs in the browser on any phone, including iPhone."),
         ],
         "related": ["/lab-report-explained", "/medicine-reminder-app", "/emergency-sos-app"],
+        "updated": "2026-12-18",
     },
     "/medicine-reminder-app": {
         "nav": "Medicine reminders",
@@ -185,7 +189,7 @@ PAGES: dict[str, dict] = {
     "/hospital-bag-checklist": {
         "nav": "Hospital bag checklist",
         "title": "Hospital Bag Checklist for Delivery (India) | Urban Health",
-        "desc": "What to pack in your hospital bag for delivery: documents, things for the mother, the baby and your partner. A simple checklist to have ready by week 36.",
+        "desc": "What to pack in your hospital bag for delivery: documents, things for the mother, baby and partner, and C-section extras. A checklist to have ready by week 36.",
         "kicker": "Pregnancy",
         "h1": "Hospital bag checklist for delivery",
         "lead": "Have the bag packed and by the door by week 36. Start with the documents; they are the ones people forget.",
@@ -196,17 +200,29 @@ PAGES: dict[str, dict] = {
             ("For the baby", "<ul><li>5 soft cotton outfits</li><li>Newborn nappies</li><li>2 soft towels</li><li>Swaddle cloths</li><li>Caps, socks and mittens</li>"
              "<li>Baby wipes or cotton</li><li>Car seat, if driving home</li></ul>"),
             ("For your partner", "<ul><li>Change of clothes</li><li>Cash, and UPI ready</li><li>A list of phone numbers</li><li>Snacks for the long night</li></ul>"),
+            ("If you are having a C-section", "<p>Pack everything above, and add a few things for a more comfortable recovery:</p><ul>"
+             "<li>High-waisted or disposable underwear one size up, so it sits above the stitches</li>"
+             "<li>A belly support belt; ask your doctor when you can start wearing it</li>"
+             "<li>Loose, front-opening nighties that do not press on your tummy</li>"
+             "<li>A few extra sets of clothes and pads, as the hospital stay is often longer; ask your hospital how many days to plan for</li>"
+             "<li>Slip-on footwear, so you do not have to bend down</li></ul>"
+             "<p>If you are not sure yet how the baby will be born, pack for a normal delivery and keep these few extras ready at home.</p>"),
+            ("Twins, and cooler months", "<p>Expecting twins? Double the baby list. For a birth between November and February, add an extra set of caps and socks, "
+             "and a warm blanket for the journey home.</p>"),
             ("Tick it off together", "<p>In the Urban Health app this list is shared: you and your partner see the same ticks, so nothing is packed twice or forgotten. "
              "Your hospital may ask for a few more things; follow their list too.</p>"),
             ("Or have the bag delivered", "<p>Prefer not to shop for it? The <a href=\"/hospital-bag\">Urban Health hospital bag</a> brings the essentials for you and your baby to your door before week 36. "
-             "Take the complete bag or build your own.</p>"),
+             "Take the complete bag or build your own: choose C-section and a belly support belt is added, choose twins and the baby items are doubled, "
+             "and anything your hospital already provides is taken off.</p>"),
         ],
         "faq": [
             ("When should I pack my hospital bag?", "Aim to have it packed and by the door by week 36, so you are ready if the baby comes early."),
             ("Which documents do I need for delivery?", "Carry ID proof (Aadhaar), your hospital file with all scan reports, your health insurance card, your blood group report and your birth plan if you have one. Ask your hospital whether they need anything else."),
+            ("What extra should I pack for a C-section?", "High-waisted or disposable underwear one size up, a belly support belt (ask your doctor when to start wearing it), loose front-opening nighties, slip-on footwear, and a few extra sets of clothes and pads for a longer stay."),
             ("Do I need to buy everything new?", "No. Use what you have. The list is a reminder of what to carry, not a shopping list."),
         ],
         "related": ["/pregnancy-week-by-week", "/hospital-bag", "/family-health-records"],
+        "updated": "2026-12-14",
     },
     "/emergency-sos-app": {
         "nav": "Emergency SOS",
@@ -235,7 +251,7 @@ PAGES: dict[str, dict] = {
     },
     "/blood-donors": {
         "nav": "Blood donors",
-        "title": "Become a Blood Donor in Chennai | Urban Health",
+        "title": "Register as a Blood Donor in Chennai | Urban Health",
         "desc": "Turn on blood donor in your Medical ID. When a verified hospital or blood bank near you needs your group, you get a notice. Nothing is shared unless you offer.",
         "kicker": "Blood donation",
         "h1": "Be there when a hospital near you needs blood",
