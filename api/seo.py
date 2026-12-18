@@ -118,6 +118,8 @@ PAGES: dict[str, dict] = {
         "sections": [
             ("One record for each person", "<p>Add yourself, your partner, your parents and your children. Each person gets their own record: reports, medicines, and for children, height and vaccines. "
              "Everyone you love in one app, without mixing up whose report is whose.</p>"),
+            ("A health record for your child", "<p>A child's record keeps the vaccine schedule and a growth chart that follow their age. Add the vaccines already given, and the app shows what is due now or "
+             "to catch up on. Take it to the doctor with the rest of your child's reports and medicines.</p>"),
             ("Reports you can actually read", "<p>Every lab report you add is read and explained in plain words, and its values are followed over time. "
              "<a href=\"/lab-report-explained\">See how lab reports are explained</a>.</p>"),
             ("Medicines and reminders", "<p>Medicines are read straight from the prescription and turned into reminders for whoever takes them. "
@@ -130,11 +132,13 @@ PAGES: dict[str, dict] = {
         ],
         "faq": [
             ("Can I keep records for my parents and children?", "Yes. Each family member gets their own record. Adults can have their own sign-in and decide what they share with the family."),
+            ("Can I keep my child's vaccine record in the app?", "Yes. A child's record has a vaccine schedule and growth chart that follow their age. Add the vaccines already given, and the app shows which are due or to catch up on. It does not replace your child's doctor."),
             ("Is my family's health data safe?", "Each person owns their record and chooses who sees it. Records are stored in India, and you can delete your account and data at any time."),
             ("What does it cost?", "Nothing. Urban Health is free for families."),
             ("Does it work on Android and iPhone?", "Yes. There is an Android app, and Urban Health also runs in the browser on any phone, including iPhone."),
         ],
         "related": ["/lab-report-explained", "/medicine-reminder-app", "/emergency-sos-app"],
+        "updated": "2026-12-18",
     },
     "/medicine-reminder-app": {
         "nav": "Medicine reminders",
