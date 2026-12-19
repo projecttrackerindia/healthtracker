@@ -192,7 +192,7 @@ PAGES: dict[str, dict] = {
         "desc": "What to pack in your hospital bag for delivery: documents, things for the mother, baby and partner, and C-section extras. A checklist to have ready by week 36.",
         "kicker": "Pregnancy",
         "h1": "Hospital bag checklist for delivery",
-        "lead": "Have the bag packed and by the door by week 36. Start with the documents; they are the ones people forget.",
+        "lead": "This hospital bag list for delivery (some call it a delivery bag packing list) covers documents, mother, baby and partner. Have the bag packed and by the door by week 36. Start with the documents; they are the ones people forget.",
         "sections": [
             ("Documents", "<ul><li>ID proof (Aadhaar)</li><li>Hospital file and all scan reports</li><li>Health insurance card</li><li>Blood group report</li><li>MCP card (Mother and Child Protection card), if you have one</li><li>Birth plan, if you have one</li></ul>"),
             ("For the mother", "<ul><li>3 front-opening nighties</li><li>Maternity pads</li><li>2 nursing bras</li><li>Toiletries and hair ties</li><li>Slippers and socks</li>"
@@ -219,10 +219,11 @@ PAGES: dict[str, dict] = {
             ("When should I pack my hospital bag?", "Aim to have it packed and by the door by week 36, so you are ready if the baby comes early."),
             ("Which documents do I need for delivery?", "Carry ID proof (Aadhaar), your hospital file with all scan reports, your health insurance card, your blood group report and your birth plan if you have one. Ask your hospital whether they need anything else."),
             ("What extra should I pack for a C-section?", "High-waisted or disposable underwear one size up, a belly support belt (ask your doctor when to start wearing it), loose front-opening nighties, slip-on footwear, and a few extra sets of clothes and pads for a longer stay."),
+            ("What should I pack for my baby in the hospital bag?", "About 5 soft cotton outfits, newborn nappies, 2 soft towels, swaddle cloths, caps, socks and mittens, baby wipes or cotton, and a car seat if you are driving home. Expecting twins: double the baby list."),
             ("Do I need to buy everything new?", "No. Use what you have. The list is a reminder of what to carry, not a shopping list."),
         ],
         "related": ["/pregnancy-week-by-week", "/hospital-bag", "/family-health-records"],
-        "updated": "2026-12-14",
+        "updated": "2026-12-19",
     },
     "/emergency-sos-app": {
         "nav": "Emergency SOS",
