@@ -1,4 +1,4 @@
-# Backlink prospects (20 Dec 2026)
+# Backlink prospects (20 Dec 2026, rechecked 27 Dec: unchanged, still on hold)
 
 Ahrefs backlink tools need a higher plan ("Insufficient plan"), so there are no link counts or competitor link data. These come from web search only.
 **Hold all outreach until https://urbanhealth.in serves the right site again** (see the 20 Dec report). Gmail has 3 DRAFTS, none sent, no recipient filled in.
