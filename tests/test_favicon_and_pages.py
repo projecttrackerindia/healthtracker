@@ -158,9 +158,9 @@ def test_feature_page_basics(live, path):
 
 @pytest.mark.parametrize("path", list(seo.PAGES))
 def test_feature_page_snippet_fits_in_a_search_result(path):
-    """docs/SEO.md: titles up to 60 characters and descriptions 140 to 160, so Google shows them whole."""
+    """docs/SEO.md: titles 50 to 60 characters and descriptions 140 to 160, so Google shows them whole."""
     p = seo.PAGES[path]
-    assert len(p["title"]) <= 60, (path, len(p["title"]))
+    assert 50 <= len(p["title"]) <= 60, (path, len(p["title"]))
     assert 140 <= len(p["desc"]) <= 160, (path, len(p["desc"]))
 
 
